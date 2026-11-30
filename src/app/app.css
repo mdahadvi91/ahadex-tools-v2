@@ -40,8 +40,8 @@
 
 @keyframes ahadexRise {
   from {
-    opacity: 0.94;
-    transform: translate3d(0, 6px, 0);
+    opacity: 0.92;
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -49,23 +49,47 @@
   }
 }
 
+@keyframes ahadexDropdown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .ahadex-enter {
-  animation: ahadexRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ahadexRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ahadex-dropdown {
+  animation: ahadexDropdown 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ahadex-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .ahadex-card {
   transition:
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms ease-out;
+    transform 210ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 210ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 210ms ease-out;
 }
 
 .ahadex-card:hover {
-  transform: translate3d(0, -2px, 0);
+  transform: translate3d(0, -3px, 0) scale(1.012);
+  box-shadow:
+    0 14px 30px -14px rgba(29, 78, 216, 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
 .ahadex-card:active {
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(0.996);
 }
 
 .tabular-nums {

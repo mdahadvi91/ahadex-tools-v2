@@ -62,9 +62,23 @@ describe('cv-maker templates and profession presets', () => {
     expect(layouts.size).toBe(10);
   });
 
-  it('provides 12 curated profession presets plus custom starter and populates form cleanly', () => {
+  it('provides 12 curated modern profession presets plus custom starter and populates form cleanly', () => {
     expect(PROFESSION_PRESETS.length).toBe(12);
     expect(BLANK_PROFESSION_PRESET.id).toBe('custom-blank');
+
+    const expectedModernIds = [
+      'software-engineer',
+      'product-designer',
+      'finance-manager',
+      'registered-nurse',
+      'academic-researcher',
+    ];
+    for (const id of expectedModernIds) {
+      expect(PROFESSION_PRESETS.some((p) => p.id === id)).toBe(true);
+    }
+    for (const removedId of ['labour', 'electrician', 'welder', 'plumber', 'mechanic']) {
+      expect(PROFESSION_PRESETS.some((p) => p.id === removedId)).toBe(false);
+    }
 
     for (const preset of PROFESSION_PRESETS) {
       const form = createCvFormFromPreset(preset.id);

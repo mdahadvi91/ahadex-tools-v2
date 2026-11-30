@@ -7,7 +7,7 @@ interface ToolSearchProps {
 export default function ToolSearch({
   value,
   onChange,
-  placeholder = 'Search tools by name or format (e.g., compress, resize, JPG, PDF)...',
+  placeholder = 'Search tools (e.g., compress, PDF, CV)...',
 }: ToolSearchProps) {
   return (
     <div className="relative w-full">
@@ -33,7 +33,7 @@ export default function ToolSearch({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Search tools"
-        className="h-11 w-full rounded-lg border border-[#d5cfc2] bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15"
+        className="h-11 w-full rounded-xl border border-[#d5cfc2] bg-white/90 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
       />
       {value && (
         <button

@@ -39,7 +39,12 @@ export default function Home() {
         '@id': `${origin}/#organization`,
         name: 'AHADEX Tools',
         url: `${origin}/`,
-        logo: `${origin}/logo.svg`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${origin}/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
         sameAs: ['https://github.com/mdahadvi91/ahadex-tools-v2'],
         contactPoint: {
           '@type': 'ContactPoint',

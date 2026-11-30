@@ -28,7 +28,7 @@ export const SECTIONS = [
     ],
     list: [
       '30 visually distinct templates across ATS, sidebar, timeline, creative, and minimal categories',
-      '12 curated profession presets that pre-populate role-appropriate wording and metrics',
+      '12 curated modern profession presets across engineering, design, finance, healthcare, and education',
       'Optional portrait photo embedding supporting JPG, PNG, and WebP images',
       'Unlimited additions or deletions across work experience, degrees, skills, and certifications',
       'True client-side A4 vector PDF generation via pdf-lib with selectable text',
@@ -45,15 +45,15 @@ export const SECTIONS = [
   {
     heading: 'Tailoring content by profession and measurable impact',
     paragraphs: [
-      'Generic resume summaries rarely stand out during a six-second recruiter scan. Selecting a matching profession in Step 2 provides realistic role structure—such as latency reductions and system scale for Software Engineers, conversion lift and usability studies for Product Designers, or month-end close velocity and IFRS compliance for Finance Managers.',
-      'Treat the pre-filled demo text as a scaffold rather than final copy. Replace sample company names, swap in your real numbers (revenue saved, team size mentored, uptime achieved, or patient volume cared for), and remove skills you cannot comfortably discuss during a technical interview. Focused specificity signals credibility far better than padded buzzwords.',
+      'Generic resume summaries rarely stand out during a six-second recruiter scan. Selecting a matching profession in Step 2 provides realistic role structure—such as latency reductions and system scale for Software Engineers, conversion lift and usability studies for Product Designers, or IFRS forecasting and audit precision for Accountants and Finance Managers.',
+      'Treat the pre-filled demo text as a scaffold rather than final copy. Replace sample company names, swap in your real numbers (revenue saved, team size mentored, projects completed, or research milestones achieved), and remove skills you cannot comfortably discuss during an interview. Focused specificity signals credibility far better than padded buzzwords.',
     ],
   },
   {
     heading: 'Including profile photos, degrees, and certifications thoughtfully',
     paragraphs: [
       'Resume photo expectations vary widely by country and hiring culture. Across Europe, the Middle East, and parts of Asia, a well-lit headshot is frequently welcomed on CVs. Conversely, employers in the United States, United Kingdom, and Canada generally prefer photo-free resumes to support fair screening practices. CV Maker makes portrait photos strictly optional so you can include or remove one in a single click.',
-      'In the education step, add one or multiple schools, universities, or vocational diplomas in reverse-chronological order. Recent graduates can highlight relevant coursework, thesis topics, or academic honors, while experienced professionals can keep education concise and spotlight recent certifications, licenses, or language fluencies in the skills step.',
+      'In the education step, add one or multiple schools, universities, or postgraduate programs in reverse-chronological order. Recent graduates can highlight relevant coursework, thesis topics, or academic honors, while experienced professionals can keep education concise and spotlight recent certifications, licenses, or language fluencies in the skills step.',
     ],
   },
   {
@@ -85,8 +85,8 @@ export const HOW_IT_WORKS = [
   },
   {
     step: 3,
-    title: 'Edit each section step by step',
-    body: 'Update personal contact info, upload an optional photo, customize summary bullets, and add or remove jobs and school degrees.',
+    title: 'Edit each section side by side',
+    body: 'Update personal contact info, upload an optional photo, customize summary bullets, and watch your live CV preview update immediately.',
   },
   {
     step: 4,
@@ -105,8 +105,8 @@ export const USE_CASES = [
     body: 'Add multiple schools, degrees, honors, and project skills using clean editorial serif or ATS single-column templates.',
   },
   {
-    title: 'Career switchers & freelancers',
-    body: 'Try multiple templates on the same edited career data—from Zurich Timeline to Bento Slate—without retyping your experience.',
+    title: 'Corporate, analytics & healthcare specialists',
+    body: 'Build clear, high-trust resumes for Software Engineers, UI/UX Designers, Accountants, Data Analysts, Registered Nurses, Teachers, and Project Managers.',
   },
   {
     title: 'Privacy-sensitive executive roles',

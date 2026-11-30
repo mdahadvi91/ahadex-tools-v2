@@ -1,12 +1,12 @@
 /*
  * AHADEX Tools Design System Tokens (Tailwind CSS v4 @theme).
  * Crisp neutral canvas, deep slate ink, disciplined cobalt-blue primary action accent,
- * and strict 2+1 typography pairing (Plus Jakarta Sans, DM Sans, JetBrains Mono).
+ * and strict 2+1 typography pairing (Plus Jakarta Sans, Inter, JetBrains Mono).
  */
 
 @theme {
   --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-brand-50: #eff6ff;

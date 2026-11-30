@@ -26,7 +26,7 @@ export const SUPPORTED_OUTPUT_FORMATS = ['A4 Vector PDF (application/pdf)'] as c
 export const FACTS: readonly GeoFact[] = [
   { label: 'Runs in', value: 'Web browser (Chrome, Firefox, Safari, Edge)' },
   { label: 'Design templates', value: '30 distinct layout, color, and typography templates' },
-  { label: 'Profession starters', value: '12 role presets plus blank custom CV builder' },
+  { label: 'Profession starters', value: '12 modern role presets plus blank custom CV builder' },
   { label: 'File processing', value: 'Local PDF synthesis via pdf-lib, zero upload' },
   { label: 'Output format', value: 'Multi-page A4 vector PDF with selectable text' },
   { label: 'Cost', value: 'Free, no watermark, no account required' },

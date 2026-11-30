@@ -6,6 +6,8 @@ interface ToolGridProps {
   variant?: 'default' | 'compact';
   emptyMessage?: string;
   onResetFilters?: () => void;
+  isFavorite?: (path: string) => boolean;
+  onToggleFavorite?: (path: string) => void;
 }
 
 export default function ToolGrid({
@@ -13,6 +15,8 @@ export default function ToolGrid({
   variant = 'default',
   emptyMessage = 'No matching tools found.',
   onResetFilters,
+  isFavorite,
+  onToggleFavorite,
 }: ToolGridProps) {
   if (routes.length === 0) {
     return (
@@ -34,7 +38,13 @@ export default function ToolGrid({
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
       {routes.map((route) => (
-        <ToolCard key={route.path} route={route} variant={variant} />
+        <ToolCard
+          key={route.path}
+          route={route}
+          variant={variant}
+          isFavorite={isFavorite ? isFavorite(route.path) : false}
+          onToggleFavorite={onToggleFavorite}
+        />
       ))}
     </div>
   );

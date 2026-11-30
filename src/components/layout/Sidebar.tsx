@@ -25,7 +25,7 @@ export default function Sidebar() {
 
   return (
     <aside aria-label="Tools and page sections sidebar" className="hidden w-64 shrink-0 lg:block">
-      <div className="sticky top-24 space-y-5 rounded-xl border border-[#e6e2d8] bg-white p-4 shadow-xs">
+      <div className="ahadex-glass sticky top-24 space-y-5 rounded-2xl border border-[#e6e2d8]/90 p-4 shadow-xs">
         {imageTools.length > 0 && (
           <div>
             <h2 className="px-2 text-xs font-semibold tracking-wide text-slate-600">

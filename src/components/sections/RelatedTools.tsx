@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { sortRoutesWithFavorites, useFavoriteTools } from '../../lib/favorites';
 import { toolRoutes } from '../../router/route-registry';
 import ToolCard from '../tools/ToolCard';
 
@@ -8,7 +9,11 @@ interface RelatedToolsProps {
 }
 
 export default function RelatedTools({ currentPath, limit = 4 }: RelatedToolsProps) {
-  const related = toolRoutes.filter((r) => r.path !== currentPath).slice(0, limit);
+  const { favorites, isFavorite, toggleFavorite } = useFavoriteTools();
+  const related = sortRoutesWithFavorites(
+    toolRoutes.filter((r) => r.path !== currentPath),
+    favorites,
+  ).slice(0, limit);
 
   if (related.length === 0) return null;
 
@@ -38,7 +43,13 @@ export default function RelatedTools({ currentPath, limit = 4 }: RelatedToolsPro
         }`}
       >
         {related.map((route) => (
-          <ToolCard key={route.path} route={route} variant={isToolPage ? 'compact' : 'default'} />
+          <ToolCard
+            key={route.path}
+            route={route}
+            variant={isToolPage ? 'compact' : 'default'}
+            isFavorite={isFavorite(route.path)}
+            onToggleFavorite={toggleFavorite}
+          />
         ))}
       </div>
     </section>

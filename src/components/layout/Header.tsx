@@ -1,49 +1,118 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  detectToolCategory,
+  detectToolVisualKind,
+  getCategoryLabel,
+  getShortToolName,
+} from '../../lib/tool-display';
+import { toolRoutes } from '../../router/route-registry';
+import ToolVectorIcon from '../tools/ToolVectorIcon';
 import MobileNavigation from './MobileNavigation';
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  const matches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return toolRoutes.filter((route) => {
+      const shortName = getShortToolName(route.meta.title).toLowerCase();
+      const cat = getCategoryLabel(detectToolCategory(route)).toLowerCase();
+      return (
+        shortName.includes(q) ||
+        route.meta.title.toLowerCase().includes(q) ||
+        route.meta.description.toLowerCase().includes(q) ||
+        route.path.toLowerCase().includes(q) ||
+        cat.includes(q)
+      );
+    });
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, []);
+
+  const handleSelectTool = (path: string) => {
+    setSearchOpen(false);
+    setSearchQuery('');
+    setActiveIndex(0);
+    navigate(path);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      setSearchOpen(false);
+      return;
+    }
+    if (matches.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % matches.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + matches.length) % matches.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = matches[activeIndex] ?? matches[0];
+      if (chosen) handleSelectTool(chosen.path);
+    }
+  };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors ${
+    `whitespace-nowrap shrink-0 text-[13.5px] font-medium tracking-[-0.01em] transition-colors ${
       isActive
         ? 'text-brand-600 underline decoration-2 underline-offset-8'
-        : 'text-slate-600 hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8'
+        : 'text-slate-700 hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e6e2d8] bg-[#faf8f5]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
+    <header className="ahadex-glass sticky top-0 z-40 border-b border-[#e6e2d8]/90 shadow-2xs">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8">
         <Link
           to="/"
           className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap text-slate-900 no-underline"
         >
           <img
-            src="/logo-mark.svg"
+            src="/brand-logo.png"
             alt="AHADEX Tools logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 shrink-0 object-contain transition-transform duration-150 group-hover:scale-105"
+            width={36}
+            height={36}
+            className="h-9 w-9 shrink-0 rounded-full object-cover shadow-xs ring-1 ring-slate-900/10 transition-transform duration-150 group-hover:scale-105"
           />
-          <span className="font-display text-lg font-extrabold tracking-tight text-slate-900">
-            AHADEX <span className="font-semibold text-slate-600">Tools</span>
+          <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-slate-900 sm:text-[19px]">
+            AHADEX{' '}
+            <span className="bg-gradient-to-r from-brand-700 via-brand-600 to-sky-600 bg-clip-text font-bold text-transparent">
+              Tools
+            </span>
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-5 lg:flex lg:gap-6">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
           <a
             href="/#tools"
-            className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8"
+            className="whitespace-nowrap shrink-0 text-[13.5px] font-medium tracking-[-0.01em] text-slate-700 transition-colors hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8"
           >
             All Tools
           </a>
           <a
             href="/#categories"
-            className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8"
+            className="whitespace-nowrap shrink-0 text-[13.5px] font-medium tracking-[-0.01em] text-slate-700 transition-colors hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8"
           >
             Categories
           </a>
@@ -56,9 +125,98 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <div ref={searchBoxRef} className="relative hidden md:block">
+            <label htmlFor="header-tool-search" className="sr-only">
+              Find a tool
+            </label>
+            <div className="relative flex items-center">
+              <svg
+                className="pointer-events-none absolute left-3 h-4 w-4 text-slate-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <input
+                id="header-tool-search"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                value={searchQuery}
+                aria-label="Find a tool"
+                aria-expanded={searchOpen && searchQuery.trim().length > 0}
+                aria-controls={
+                  searchOpen && searchQuery.trim().length > 0 ? 'header-search-results' : undefined
+                }
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder="Search tools..."
+                className="h-9 w-48 rounded-xl border border-[#dfd9cc] bg-white/85 pl-9 pr-3 text-xs font-medium text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm transition-all duration-150 focus:w-64 focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/15 focus:outline-none lg:w-56"
+              />
+            </div>
+
+            {searchOpen && searchQuery.trim().length > 0 && (
+              <div
+                id="header-search-results"
+                role="listbox"
+                aria-label="Matching tools"
+                className="ahadex-dropdown absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-[#e6e2d8] bg-white/95 shadow-lg backdrop-blur-md"
+              >
+                {matches.length === 0 ? (
+                  <p className="px-4 py-3 text-xs text-slate-600">
+                    No tools matched &ldquo;{searchQuery.trim()}&rdquo;.
+                  </p>
+                ) : (
+                  <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto py-1">
+                    {matches.map((route, idx) => {
+                      const isActive = idx === activeIndex;
+                      const shortName = getShortToolName(route.meta.title);
+                      const category = getCategoryLabel(detectToolCategory(route));
+                      return (
+                        <li key={route.path} role="option" aria-selected={isActive}>
+                          <button
+                            type="button"
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => handleSelectTool(route.path)}
+                            className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                              isActive ? 'bg-brand-50' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <ToolVectorIcon kind={detectToolVisualKind(route)} size="xs" />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-display text-xs font-bold text-slate-900">
+                                {shortName}
+                              </p>
+                              <p className="truncate text-[11px] text-slate-600">{category}</p>
+                            </div>
+                            <span aria-hidden="true" className="text-xs text-brand-600">
+                              →
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
           <a
             href="/#tools"
-            className="hidden whitespace-nowrap shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-brand-700 active:scale-[0.98] md:inline-flex"
+            className="hidden whitespace-nowrap shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-brand-700 active:scale-[0.98] sm:inline-flex"
           >
             Browse Tools
           </a>
@@ -69,7 +227,7 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             aria-label="Toggle navigation menu"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 lg:hidden"
           >
             <svg
               className="h-6 w-6"

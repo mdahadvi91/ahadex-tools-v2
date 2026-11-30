@@ -246,7 +246,7 @@ export const PROFESSION_PRESETS: readonly ProfessionPreset[] = [
   },
   {
     id: 'finance-manager',
-    title: 'Finance & Accounting Manager',
+    title: 'Accountant & Finance Manager',
     categoryLabel: 'Finance',
     shortHint: 'FP&A, month-end close, audit readiness & cash flow strategy',
     headline: 'Chartered Finance & Accounting Manager',

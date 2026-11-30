@@ -92,7 +92,7 @@ test.describe('Homepage, search, and mobile responsiveness', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('Fast, Privacy-First Online File Tools');
 
-    const searchInput = page.getByLabel('Search tools');
+    const searchInput = page.getByLabel('Search tools', { exact: true });
     await searchInput.fill('split');
     await expect(page.getByRole('link', { name: /Split PDF/i }).first()).toBeVisible();
     await expect(page.locator('#tools a', { hasText: 'Image Compressor' })).toHaveCount(0);
@@ -103,7 +103,66 @@ test.describe('Homepage, search, and mobile responsiveness', () => {
       .click();
     await expect(page).toHaveURL(/\/split-pdf\/?$/);
     await expect(page.locator('h1')).toContainText('Split PDF');
+
+    // Header real-time quick search dropdown filters and navigates cleanly
+    const headerSearch = page.getByLabel('Find a tool', { exact: true });
+    await headerSearch.fill('cv');
+    const dropdown = page.locator('#header-search-results');
+    await expect(dropdown).toBeVisible();
+    await expect(dropdown).toContainText('CV Maker');
+    await dropdown.getByRole('button', { name: /CV Maker/i }).click();
+    await expect(page).toHaveURL(/\/cv-maker\/?$/);
+    await expect(page.locator('h1')).toContainText('CV Maker');
+
     expect(pageErrors).toEqual([]);
+  });
+
+  test('pins favourite tools to position #1, persists in localStorage, resets scroll on navigation, and guards home back button', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const gridCards = page.locator('#tools [data-testid="tool-card"]');
+    const initialFirstPath = await gridCards.first().getAttribute('data-tool-path');
+    expect(initialFirstPath).not.toBe('/split-pdf/');
+
+    const splitCard = page.locator('#tools [data-tool-path="/split-pdf/"]');
+    await splitCard.getByTestId('tool-favorite-btn').click();
+    await expect(gridCards.first()).toHaveAttribute('data-tool-path', '/split-pdf/');
+
+    // Persists across reload
+    await page.reload();
+    await expect(page.locator('#tools [data-testid="tool-card"]').first()).toHaveAttribute(
+      'data-tool-path',
+      '/split-pdf/',
+    );
+
+    // Unpinning restores original first position
+    await page
+      .locator('#tools [data-tool-path="/split-pdf/"]')
+      .getByTestId('tool-favorite-btn')
+      .click();
+    await expect(page.locator('#tools [data-testid="tool-card"]').first()).toHaveAttribute(
+      'data-tool-path',
+      initialFirstPath ?? '',
+    );
+
+    // Scroll down on home, click a tool, verify scroll resets to top (0)
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page
+      .locator('#tools [data-tool-path="/split-pdf/"]')
+      .getByRole('link', { name: /Split PDF/i })
+      .click();
+    await expect(page).toHaveURL(/\/split-pdf\/?$/);
+    await expect(page.locator('h1')).toContainText('Split PDF');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    // Back button returns cleanly from subpage to Home, then stays on Home when pressed again
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(100);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test('has zero horizontal overflow on mobile viewport and toggles mobile drawer', async ({
@@ -390,15 +449,24 @@ test.describe('Local browser-only tool workflows', () => {
       .first()
       .click();
 
-    // Step 2: Select Data Analyst profession to verify auto-fill
+    // Step 2: Verify Profession dropdown works (Accountant & Finance Manager) and updates live preview immediately
+    const professionSelect = page.getByLabel(/Select Profession from Dropdown/i);
+    await professionSelect.selectOption('finance-manager');
+    await expect(page.getByTestId('cv-live-preview')).toContainText(
+      'Chartered Finance & Accounting Manager',
+    );
+
+    // Then select Data Analyst profession card to verify auto-fill
     await page
       .getByTestId('cv-profession-card')
       .filter({ hasText: 'Data Analyst & BI Specialist' })
       .click();
+    await expect(professionSelect).toHaveValue('data-analyst');
     await page.getByRole('button', { name: /Next: Personal/i }).click();
 
-    // Step 3: Edit full name
+    // Step 3: Edit full name and verify side-by-side live preview updates immediately
     await page.getByLabel('Full Name').fill('Samir Hasan');
+    await expect(page.getByTestId('cv-live-preview')).toContainText('Samir Hasan');
     await page.getByRole('button', { name: /Next: Summary/i }).click();
 
     // Step 4: Verify profession auto-filled summary is present

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { sortRoutesWithFavorites, useFavoriteTools } from '../../lib/favorites';
 import { detectToolCategory } from '../../lib/tool-display';
 import { toolRoutes } from '../../router/route-registry';
 import CategoryTabs, { type ToolCategory } from '../tools/CategoryTabs';
@@ -8,10 +9,11 @@ import ToolSearch from '../tools/ToolSearch';
 export default function AllToolsSection() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ToolCategory>('all');
+  const { favorites, isFavorite, toggleFavorite } = useFavoriteTools();
 
   const filteredRoutes = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return toolRoutes.filter((route) => {
+    const matched = toolRoutes.filter((route) => {
       const cat = detectToolCategory(route);
       if (category !== 'all' && cat !== category) {
         return false;
@@ -23,7 +25,8 @@ export default function AllToolsSection() {
         route.path.toLowerCase().includes(q)
       );
     });
-  }, [query, category]);
+    return sortRoutesWithFavorites(matched, favorites);
+  }, [query, category, favorites]);
 
   const handleReset = () => {
     setQuery('');
@@ -54,6 +57,8 @@ export default function AllToolsSection() {
           routes={filteredRoutes}
           emptyMessage={`No tools matched "${query || category}".`}
           onResetFilters={handleReset}
+          isFavorite={isFavorite}
+          onToggleFavorite={toggleFavorite}
         />
       </div>
     </section>

@@ -20,8 +20,23 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <Link to="/" className="font-display text-base font-bold text-slate-900 no-underline">
-              AHADEX Tools
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 font-display text-base font-extrabold tracking-tight text-slate-900 no-underline"
+            >
+              <img
+                src="/brand-logo.png"
+                alt="AHADEX Tools logo"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-900/10"
+              />
+              <span>
+                AHADEX{' '}
+                <span className="bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text font-bold text-transparent">
+                  Tools
+                </span>
+              </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
               Privacy-first browser utilities. Every image and PDF operation runs locally on your
