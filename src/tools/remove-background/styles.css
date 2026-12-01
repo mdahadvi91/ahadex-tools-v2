@@ -1,0 +1,51 @@
+/**
+ * Scoped styles for the AI Image Background Remover workspace.
+ * Uses repeating CSS conic gradient for crisp transparent checkerboard backdrops.
+ */
+
+.remove-bg-checkerboard {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+
+.remove-bg-stage-shell {
+  position: relative;
+}
+
+.remove-bg-preview-scroll {
+  scrollbar-gutter: stable;
+}
+
+.remove-bg-slider-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+}
+
+.remove-bg-slider-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+}

@@ -15,6 +15,7 @@ const ROUTES = [
   '/merge-pdf/',
   '/split-pdf/',
   '/cv-maker/',
+  '/remove-background/',
 ] as const;
 
 test.describe('WCAG 2.2 A/AA accessibility', () => {

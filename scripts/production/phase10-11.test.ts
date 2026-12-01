@@ -128,6 +128,7 @@ describe('Phase 11 Cloudflare Pages deployment config validation', () => {
         '/merge-pdf/',
         '/split-pdf/',
         '/cv-maker/',
+        '/remove-background/',
       ]),
       'utf8',
     );

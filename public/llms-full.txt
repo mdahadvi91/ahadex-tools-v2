@@ -1,0 +1,196 @@
+# AHADEX Tools — Complete AI Knowledge Reference
+
+> Fast, Privacy-First Browser Utilities. All tools run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers.
+
+- Canonical Origin: https://ahadex.online/
+- Concise Index: https://ahadex.online/llms.txt
+- XML Sitemap: https://ahadex.online/sitemap.xml
+
+## Image Compressor
+- URL: https://ahadex.online/image-compressor/
+- Primary Topic: image compressor
+- Related Capabilities: compress image online, compress jpg, compress png, compress webp, reduce image size, photo compressor, image compression tool
+- Summary: Image Compressor is a free browser-based tool that reduces the file size of JPG, PNG, WebP, GIF and AVIF images by re-encoding them locally using the browser Canvas API. Files are not transmitted to a server during processing, and no account is required.
+- Workflow:
+  1. Add images: Drag one or more images into the drop zone, or click to open your file browser. Each file is checked for supported format and size before processing.
+  2. Pick your settings: Choose the output format and quality. Optionally cap the maximum dimension to resize large photos. Presets set sensible defaults.
+  3. Compress and download: The browser decodes, resizes and re-encodes each file locally. Download the result when complete.
+- Supported Limits & Constraints:
+  - Maximum input size: 25 MB per image.
+  - Maximum decoded pixels: 25 million.
+  - GIF output is not supported; only the first frame is used.
+  - AVIF output is not supported yet; use WebP or JPEG.
+  - JPEG and WebP compression are lossy. Visual quality decreases at lower quality settings.
+  - PNG output is lossless and may not reduce file size for already-optimized PNGs.
+- Frequently Asked Questions:
+  - Q: Is my image sent to a server?
+    A: No. The file is read into browser memory and compressed by code running locally in your browser. The file is not transmitted to a server for processing.
+  - Q: What file size can I compress?
+    A: Up to 25 MB per image. This limit is enforced before processing to protect browser memory.
+  - Q: Which image formats are supported?
+    A: Input: JPG, JPEG, PNG, WebP, GIF and AVIF. Output: JPEG, WebP and PNG. GIF animations are not preserved; only a single frame is output.
+  - Q: Does compression reduce image quality?
+    A: JPEG and WebP use lossy compression, so some quality is lost at lower settings. PNG output is lossless. Adjust the quality slider to balance size against visual quality.
+  - Q: Does this tool work without internet?
+    A: After the first load, some parts of the tool may continue to work because the browser has cached the page. However, this site does not currently include a service worker, so it is not guaranteed to work offline.
+
+## Image Resizer
+- URL: https://ahadex.online/image-resizer/
+- Primary Topic: image resizer
+- Related Capabilities: resize image online, resize jpg, resize png, resize webp, change image dimensions, resize photo by pixels, image dimension converter
+- Summary: Image Resizer is a free browser-based tool that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images. Resizing happens locally in the browser using the Canvas API. Files are not transmitted to a server during processing, and no account is required.
+- Workflow:
+  1. Add images: Drag one or more images into the drop zone, or click to open your file browser.
+  2. Choose dimensions: Enter exact pixel dimensions, pick a preset, or scale by percentage. Lock the aspect ratio to keep proportions.
+  3. Download: The browser resizes each file locally. Download the result when complete.
+- Supported Limits & Constraints:
+  - Maximum input size: 25 MB per image.
+  - Maximum decoded pixels: 25 million.
+  - GIF output is not supported; only the first frame is used.
+  - AVIF output is not supported yet; use WebP or JPEG.
+  - Upscaling cannot add detail that was not in the original.
+  - Downscaling discards information permanently.
+  - PNG output is lossless and may produce larger files than JPEG or WebP.
+- Frequently Asked Questions:
+  - Q: Is my image sent to a server?
+    A: No. The file is read into browser memory and resized by code running locally in your browser. The file is not transmitted to a server for processing.
+  - Q: What file size can I resize?
+    A: Each input image may be up to 25 MB (and up to 25 megapixels decoded), preventing browser memory exhaustion during canvas resampling.
+  - Q: Which image formats are supported?
+    A: The resizer reads JPG, JPEG, PNG, WebP, GIF, and AVIF files and exports resized images as JPEG, WebP, or PNG (GIF exports use the first frame).
+  - Q: Will resizing reduce image quality?
+    A: Downscaling discards information, so the result will have fewer pixels. Upscaling cannot add detail. Choose the exact size you need and keep the original file.
+  - Q: Can I maintain the aspect ratio?
+    A: Yes. When only one dimension is set, the other is calculated from the original aspect ratio. You can also enter both dimensions to stretch the image.
+
+## PDF Compressor
+- URL: https://ahadex.online/pdf-compressor/
+- Primary Topic: pdf compressor
+- Related Capabilities: compress pdf online, reduce pdf file size, compress pdf free, make pdf smaller, optimize pdf in browser, shrink pdf without uploading, private pdf optimizer
+- Summary: PDF Compressor is a free browser-based tool that optimizes PDF documents by re-serializing objects into compressed PDF object streams and optionally removing embedded metadata locally on your device. Files are never sent to a remote server, and text and vector graphics remain crisp.
+- Workflow:
+  1. Select PDF files: Drop one or more PDF files into the upload area or pick them from your device. Files are validated locally for PDF format and size limits.
+  2. Choose optimization options: Keep compressed object streams enabled for compact structure and choose whether to strip optional document metadata like Author and Creator.
+  3. Optimize and download: Click Compress to re-serialize each file in browser memory. Inspect exact before-and-after sizes and download your optimized PDF.
+- Supported Limits & Constraints:
+  - Maximum file size: 50 MB per PDF document (up to 20 files or 200 MB per batch).
+  - Encrypted or password-protected PDFs are rejected rather than modified improperly.
+  - Performs lossless structural and object-stream optimization; does not downscale embedded raster photographs.
+  - Already-optimized single-revision PDFs may show minimal reduction.
+- Frequently Asked Questions:
+  - Q: Are my PDF files uploaded to a server?
+    A: No. Your PDF files are read into local browser memory and optimized on your device. No document contents or file names are transmitted to any server.
+  - Q: Does PDF Compressor reduce text or image quality?
+    A: No. Structural optimization and object-stream compression preserve text sharpness, fonts, vector lines, and embedded images losslessly.
+  - Q: Why did a scanned PDF not shrink much?
+    A: Scanned PDFs usually consist mostly of large embedded raster images. Because this tool preserves images losslessly and focuses on structural cleanup, object streams, and metadata removal, already-compact scans show smaller reductions than multi-revision text PDFs.
+  - Q: What does stripping metadata remove?
+    A: When enabled, it clears optional Info dictionary fields such as Title, Author, Subject, Keywords, Creator, and Producer without touching visible page content.
+  - Q: Can I compress password-protected PDFs?
+    A: No. Encrypted PDFs require decryption before their object streams can be rewritten. Unlock the PDF first if you have permission to edit it.
+
+## Merge PDF
+- URL: https://ahadex.online/merge-pdf/
+- Primary Topic: merge pdf
+- Related Capabilities: combine pdf files, merge pdf online free, join pdf files into one, merge pdf in browser, pdf combiner no watermark, private pdf merger
+- Summary: Merge PDF is a free browser-based utility that joins multiple PDF documents into a single PDF file on your device. You can reorder uploaded documents before combining them, preserve original page vectors and selectable text, and download immediately without uploading files to any server.
+- Workflow:
+  1. Add your PDF documents: Drop two or more PDF files into the workspace or browse from your device. You can add additional files across multiple selections.
+  2. Arrange the file sequence: Use the Move Up, Move Down, and Remove buttons to place each document in the exact order pages should appear.
+  3. Merge and download: Enter an optional output filename, click Merge PDFs, and download your combined document immediately.
+- Supported Limits & Constraints:
+  - Minimum 2 PDFs and maximum 20 PDFs per merge batch.
+  - Maximum 50 MB per individual file and 200 MB total batch size.
+  - Password-protected or encrypted PDFs must be unlocked before merging.
+  - Cryptographic digital signatures cannot survive cross-document re-packaging intact.
+- Frequently Asked Questions:
+  - Q: Are my PDF files uploaded anywhere when merging?
+    A: No. All PDF reading, page copying, and file generation run inside your browser tab on your device. No file leaves your computer.
+  - Q: Can I change the order of PDFs before combining them?
+    A: Yes. Each queued PDF includes Move Up and Move Down controls so you can set the exact order before pressing Merge PDFs.
+  - Q: Does merging PDFs reduce text or image quality?
+    A: No. Pages and resources are copied structurally at full fidelity. Selectable text, fonts, vector lines, and embedded images remain unchanged.
+  - Q: Can I merge PDFs with different page sizes?
+    A: Yes. Mixed page sizes and orientations such as A4 portrait, US Letter, and landscape slides retain their individual dimensions in the output PDF.
+  - Q: How many PDF files can I combine at once?
+    A: You can merge between 2 and 20 PDF files in one batch, up to 50 MB per file and 200 MB combined.
+
+## Split PDF
+- URL: https://ahadex.online/split-pdf/
+- Primary Topic: split pdf
+- Related Capabilities: extract pdf pages, split pdf online free, separate pdf pages, pdf page extractor, split pdf in browser, private pdf splitter
+- Summary: Split PDF is a free browser-based utility that extracts specific page ranges into a standalone PDF or separates every page into individual single-page PDF documents locally on your device without server uploads.
+- Workflow:
+  1. Select a PDF document: Drop a PDF file into the drop zone or choose one from your device. The workspace detects the total page count automatically.
+  2. Pick your split mode: Choose Custom Page Range (for example, 1-3, 5) or Split Every Page into individual single-page PDFs.
+  3. Extract and download: Click Split PDF to generate the extracted document(s) in local memory and download them immediately.
+- Supported Limits & Constraints:
+  - Maximum file size: 50 MB per PDF document.
+  - Password-protected or encrypted PDFs must be unlocked before splitting.
+  - Single-page burst outputs generate one file per page (best suited for documents up to ~50 pages at once).
+  - Cryptographic PDF signatures apply to the original whole file and are not preserved on extracted subsets.
+- Frequently Asked Questions:
+  - Q: Are my PDF files sent to a server when splitting?
+    A: No. Reading the PDF, parsing page trees, and creating the split output files happen entirely inside your browser tab.
+  - Q: How do I format custom page ranges?
+    A: Use commas and hyphens with 1-based page numbers, such as "1-3, 5, 8-10". Duplicates are removed cleanly and every range is checked against the total page count.
+  - Q: Can I split a PDF into individual one-page PDFs?
+    A: Yes. Select the "Split every page" option to turn each page into its own standalone PDF download.
+  - Q: Does splitting affect text clarity or image quality?
+    A: No. Pages and their resources are copied structurally at full original quality, preserving selectable text, fonts, and vectors.
+  - Q: What is the maximum file size I can split?
+    A: Up to 50 MB per PDF document, matching our standard PDF memory-safety policy.
+
+## CV Maker
+- URL: https://ahadex.online/cv-maker/
+- Primary Topic: cv maker
+- Related Capabilities: free cv maker online, resume builder pdf free, cv builder with templates, ats friendly cv maker, browser resume generator, private cv creator no signup
+- Summary: CV Maker is a free browser-based resume builder that offers 30 distinct CV templates, profession-specific starter content, step-by-step section editing with optional portrait photos, and instant client-side PDF export with zero server uploads or account signups.
+- Workflow:
+  1. Choose one of 30 templates: Filter by ATS, sidebar, creative, technical, or minimal styles and pick the visual layout that fits your industry.
+  2. Pick your profession preset: Select your target role to auto-populate a realistic starter summary, work history bullets, education entry, and skill chips.
+  3. Edit each section side by side: Update personal contact info, upload an optional photo, customize summary bullets, and watch your live CV preview update immediately.
+  4. Preview & download PDF: Review the live A4 document preview, set your preferred filename, and download a watermark-free PDF locally.
+- Supported Limits & Constraints:
+  - Drafts stay inside browser memory during your active session and are not synced across devices.
+  - Maximum portrait photo upload size is 10 MB (JPG, PNG, or WebP) to keep PDF exports lightweight.
+  - Standard PDF font subsets normalize specialized emojis or non-Latin symbols so every PDF opens reliably.
+  - Long resumes automatically expand across multiple A4 pages when content exceeds one page height.
+- Frequently Asked Questions:
+  - Q: Is this CV Maker completely free without hidden paywalls?
+    A: Yes. All 30 templates, all profession presets, optional photo embedding, and full A4 PDF downloads are free with zero watermarks and no credit card or signup prompts.
+  - Q: Are my resume details or profile photo uploaded to a server?
+    A: No. Every template preview and PDF file is assembled locally in your browser using JavaScript and pdf-lib. Your personal contact info and career history never leave your device.
+  - Q: What happens when I select a profession in Step 2?
+    A: Choosing a profession automatically populates a tailored professional summary, sample work experience entries, an education degree block, and relevant skills so you can edit or customize faster.
+  - Q: Can I add multiple schools, degrees, and job experiences?
+    A: Yes. Both the Work Experience and Education steps let you add as many jobs, degrees, or schools as needed, edit dates and locations, and delete individual bullets or entries anytime.
+  - Q: Can I switch CV templates after writing my information?
+    A: Yes. All 30 templates share the exact same structured resume data, so you can return to the template step or switch layouts in the final preview without losing any edits.
+
+## Free AI Image Background Remover
+- URL: https://ahadex.online/remove-background/
+- Primary Topic: image background remover
+- Related Capabilities: remove background, background remover, remove background from image, transparent background maker, free background remover online, ai background remover, transparent png maker
+- Summary: Remove image backgrounds directly in your browser using AI. No account, no paid API, and no image uploads to our processing servers.
+- Workflow:
+  1. Choose or drop an image: Select a JPG, JPEG, PNG, or WebP file up to 25 MB. File signatures and dimensions are checked locally in your browser.
+  2. Run local AI segmentation: The browser loads the verified U²-Netp model (cached after first use) and isolates the foreground subject inside a background Web Worker.
+  3. Inspect edges & preview backdrops: Drag the before/after slider, zoom in on details, test white/black/custom backdrops, and fine-tune edge feathering.
+  4. Download transparent PNG: Export a genuine 32-bit RGBA PNG with true alpha transparency ready for ecommerce listings, thumbnails, CVs, or design software.
+- Supported Limits & Constraints:
+  - Accuracy on fine details: Because U²-Netp evaluates images at 320×320 resolution, very fine wispy hair, fur, semi-transparent glass, or subjects matching the background color may not cut out cleanly on every photo.
+  - Single salient subject focus: Crowded group scenes or busy backgrounds with multiple competing focal points can cause partial background retention or missed edge details.
+  - First-run asset download: The ~4.4 MB model weights and ~14 MB WebAssembly binary must download on first use before caching locally; internet access is required until cached.
+  - Memory & format limits: Files above 25 MB, dimensions above 4096×4096 px (16 MP), animated GIFs, and SVG vector graphics are intentionally blocked to protect browser stability.
+- Frequently Asked Questions:
+  - Q: Are my photos uploaded to a server when I remove the background?
+    A: No. Your photo never leaves your device. Image decoding, AI segmentation, and transparent PNG creation run completely inside your browser via WebAssembly and Web Workers.
+  - Q: Is this AI background remover genuinely free with no API key?
+    A: Yes. There are no paid APIs, subscriptions, daily limits, or watermarks. The open-source U²-Netp neural network executes locally on your CPU using ONNX Runtime Web.
+  - Q: Does the downloaded file actually have a transparent background?
+    A: Yes. Unlike tools that fake transparency with a white box, this tool computes a per-pixel alpha channel mask and exports a true 32-bit RGBA PNG file. Opening it in Photoshop, Figma, Canva, or Windows/Mac previewers reveals real transparency.
+  - Q: If I select a White, Black, or Custom preview background, will it change my download?
+    A: No. The background swatches only change the preview stage behind your cutout so you can inspect edges for halos. Your downloaded PNG always preserves a true transparent background.
+  - Q: Why does the first run take a few extra seconds to start?
+    A: On your very first run, the browser downloads the ~4.4 MB U²-Netp AI model and WebAssembly runtime, verifies the SHA-256 checksum, and caches them locally. Future runs skip the network download and start much faster.

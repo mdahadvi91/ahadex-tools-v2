@@ -7,7 +7,8 @@ import type { AppRoute } from '../router/route-types';
 
 export type DisplayToolCategory = 'image' | 'pdf' | 'document' | 'utility';
 
-export type ToolVisualKind = 'compress' | 'resize' | 'merge' | 'split' | 'cv' | 'image' | 'pdf';
+export type ToolVisualKind =
+  'compress' | 'resize' | 'merge' | 'split' | 'cv' | 'remove-bg' | 'image' | 'pdf';
 
 export function getShortToolName(title: string): string {
   const withoutSuffix = title.split(' - ')[0] ?? title;
@@ -34,7 +35,9 @@ export function detectToolCategory(route: AppRoute): DisplayToolCategory {
   }
   if (
     pathLower.includes('image') ||
+    pathLower.includes('background') ||
     titleLower.includes('image') ||
+    titleLower.includes('background') ||
     titleLower.includes('jpg') ||
     titleLower.includes('png')
   ) {
@@ -52,6 +55,7 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
   ) {
     return 'cv';
   }
+  if (combined.includes('remove-background') || combined.includes('background')) return 'remove-bg';
   if (combined.includes('merge')) return 'merge';
   if (combined.includes('split')) return 'split';
   if (combined.includes('resiz')) return 'resize';

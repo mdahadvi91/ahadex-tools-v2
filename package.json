@@ -52,6 +52,7 @@
     "ci": "npm run build"
   },
   "dependencies": {
+    "onnxruntime-web": "^1.31.1",
     "pdf-lib": "^1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

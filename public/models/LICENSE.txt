@@ -1,0 +1,15 @@
+AHADEX Tools - Client-Side AI Model & Runtime Notices
+====================================================
+
+1. U^2-Netp Salient Object Segmentation Model (u2netp.onnx)
+   - Source: xuebinqin/U-2-Net (ONNX export packaged via danielgatis/rembg v0.0.0)
+   - Repository: https://github.com/xuebinqin/U-2-Net
+   - License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   - File: u2netp.onnx (4,574,861 bytes)
+   - SHA-256: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+
+2. ONNX Runtime Web WASM Binary (ort-wasm-simd-threaded.wasm)
+   - Source: microsoft/onnxruntime (npm package onnxruntime-web@1.31.1)
+   - License: MIT License (https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
+   - File: /ort/ort-wasm-simd-threaded.wasm (14,848,852 bytes)
+   - SHA-256: 4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d
