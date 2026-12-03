@@ -5,6 +5,7 @@ import {
   BLANK_PROFESSION_PRESET,
   PROFESSION_PRESETS,
   createCvFormFromPreset,
+  getProfessionPresetById,
 } from '../data/professions';
 import { CV_TEMPLATES, getTemplateById } from '../data/templates';
 import {
@@ -16,6 +17,15 @@ import {
   validateProfilePhotoFile,
   wrapTextLines,
 } from '../engine';
+import {
+  CV_DRAFT_STORAGE_KEY,
+  clearCvDraft,
+  dataUrlToImageBytes,
+  loadCvDraft,
+  parseCvDraft,
+  saveCvDraft,
+  serializeCvDraft,
+} from '../storage';
 
 function createMinimalPngBytes(): Uint8Array {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -51,47 +61,76 @@ function createMinimalPngBytes(): Uint8Array {
   );
 }
 
-describe('cv-maker templates and profession presets', () => {
-  it('provides 30 unique CV templates spanning all 10 layout archetypes', () => {
-    expect(CV_TEMPLATES.length).toBe(30);
+describe('cv-maker templates and 21 profession presets', () => {
+  it('provides 20 unique CV templates spanning all 10 layout archetypes', () => {
+    expect(CV_TEMPLATES.length).toBe(20);
     const ids = new Set(CV_TEMPLATES.map((t) => t.id));
     const names = new Set(CV_TEMPLATES.map((t) => t.name));
     const layouts = new Set(CV_TEMPLATES.map((t) => t.layout));
-    expect(ids.size).toBe(30);
-    expect(names.size).toBe(30);
+    expect(ids.size).toBe(20);
+    expect(names.size).toBe(20);
     expect(layouts.size).toBe(10);
   });
 
-  it('provides 12 curated modern profession presets plus custom starter and populates form cleanly', () => {
-    expect(PROFESSION_PRESETS.length).toBe(12);
+  it('provides all 21 named professions including Painter plus custom blank with full demo data and hobbies', () => {
+    expect(PROFESSION_PRESETS.length).toBe(21);
     expect(BLANK_PROFESSION_PRESET.id).toBe('custom-blank');
 
-    const expectedModernIds = [
+    const requiredProfessionIds = [
+      'labour',
+      'electrician',
+      'painter',
+      'plumber',
+      'welder',
+      'carpenter',
+      'driver',
+      'security-guard',
+      'cleaner',
+      'technician',
+      'mechanic',
+      'photographer',
+      'chef',
+      'nurse',
+      'teacher',
+      'accountant',
+      'sales-manager',
       'software-engineer',
-      'product-designer',
-      'finance-manager',
-      'registered-nurse',
-      'academic-researcher',
+      'designer',
+      'project-manager',
+      'general-worker',
     ];
-    for (const id of expectedModernIds) {
+
+    for (const id of requiredProfessionIds) {
       expect(PROFESSION_PRESETS.some((p) => p.id === id)).toBe(true);
     }
-    for (const removedId of ['labour', 'electrician', 'welder', 'plumber', 'mechanic']) {
-      expect(PROFESSION_PRESETS.some((p) => p.id === removedId)).toBe(false);
-    }
 
+    const templateIds = new Set(CV_TEMPLATES.map((t) => t.id));
     for (const preset of PROFESSION_PRESETS) {
+      expect(templateIds.has(preset.recommendedTemplateId)).toBe(true);
+      expect(preset.recommendedTemplateIds.length).toBeGreaterThanOrEqual(2);
+      for (const recId of preset.recommendedTemplateIds) {
+        expect(templateIds.has(recId)).toBe(true);
+      }
+      expect(preset.demoName.trim().length).toBeGreaterThan(3);
+
       const form = createCvFormFromPreset(preset.id);
       expect(form.professionId).toBe(preset.id);
+      expect(form.templateId).toBe(preset.recommendedTemplateId);
+      expect(form.personal.fullName).toBe(preset.demoName);
       expect(form.summary.length).toBeGreaterThan(50);
       expect(form.experiences.length).toBeGreaterThanOrEqual(1);
       expect(form.educations.length).toBeGreaterThanOrEqual(1);
       expect(form.skills.length).toBeGreaterThanOrEqual(4);
+      expect(form.hobbies.length).toBeGreaterThanOrEqual(2);
     }
+
+    expect(getProfessionPresetById('product-designer').id).toBe('designer');
+    expect(getProfessionPresetById('finance-manager').id).toBe('accountant');
+    expect(getProfessionPresetById('registered-nurse').id).toBe('nurse');
   });
 });
 
-describe('cv-maker validation and text helpers', () => {
+describe('cv-maker validation, localStorage draft persistence, and text helpers', () => {
   it('normalizes WinAnsi punctuation, initials, and safe filenames', () => {
     expect(sanitizePdfText('Senior Lead — Q4 🚀 Summary')).toBe('Senior Lead - Q4 Summary');
     expect(extractInitials('Maria Elena Vance')).toBe('MV');
@@ -123,6 +162,72 @@ describe('cv-maker validation and text helpers', () => {
       validateProfilePhotoFile({ name: 'vector.svg', size: 1024, type: 'image/svg+xml' }).valid,
     ).toBe(false);
   });
+
+  it('serializes, saves, loads, clears, and recovers LocalStorage CV drafts safely', () => {
+    const store = new Map<string, string>();
+    const mockStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    };
+
+    const formData = createCvFormFromPreset('painter');
+    formData.personal.fullName = 'Tariq Ahmed';
+    formData.hobbies = ['Architectural Sketching', 'Furniture Restoration'];
+
+    const ok = saveCvDraft(
+      {
+        view: 'export',
+        templateConfirmed: true,
+        activeSection: 'hobbies',
+        pageSize: 'Letter',
+        hasCustomTemplateChoice: true,
+        customFilename: 'tariq-painter.pdf',
+        formData,
+      },
+      mockStorage,
+    );
+    expect(ok).toBe(true);
+    expect(store.has(CV_DRAFT_STORAGE_KEY)).toBe(true);
+
+    const loaded = loadCvDraft(mockStorage);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.view).toBe('export');
+    expect(loaded?.templateConfirmed).toBe(true);
+    expect(loaded?.activeSection).toBe('hobbies');
+    expect(loaded?.pageSize).toBe('Letter');
+    expect(loaded?.formData.professionId).toBe('painter');
+    expect(loaded?.formData.personal.fullName).toBe('Tariq Ahmed');
+    expect(loaded?.formData.hobbies).toEqual(['Architectural Sketching', 'Furniture Restoration']);
+    expect(loaded?.customFilename).toBe('tariq-painter.pdf');
+
+    expect(parseCvDraft('not valid json')).toBeNull();
+    expect(parseCvDraft(JSON.stringify({ version: 1, formData: {} }))).toBeNull();
+    expect(
+      serializeCvDraft({
+        view: 'gallery',
+        templateConfirmed: false,
+        activeSection: 'personal',
+        pageSize: 'A4',
+        hasCustomTemplateChoice: false,
+        customFilename: '',
+        formData,
+      }),
+    ).toContain('"version":2');
+
+    const pngBase64 = Buffer.from(createMinimalPngBytes()).toString('base64');
+    const recovered = dataUrlToImageBytes(`data:image/png;base64,${pngBase64}`);
+    expect(recovered?.mime).toBe('image/png');
+    expect(recovered?.bytes.byteLength).toBeGreaterThan(20);
+    expect(dataUrlToImageBytes('demo:trades')).toBeNull();
+
+    clearCvDraft(mockStorage);
+    expect(loadCvDraft(mockStorage)).toBeNull();
+  });
 });
 
 describe('cv-maker PDF generation engine', () => {
@@ -132,12 +237,12 @@ describe('cv-maker PDF generation engine', () => {
       'alabaster-margin', // right-sidebar
       'cobalt-banner', // split-banner
       'zurich-timeline', // timeline
-      'swiss-grid', // minimal-swiss
-      'monogram-studio', // monogram-corner
+      'nordic-swiss', // minimal-swiss
+      'monogram-noir', // monogram-corner
       'manhattan-ats', // classic-top
     ];
 
-    const data = createCvFormFromPreset('product-designer');
+    const data = createCvFormFromPreset('painter');
     const pngPhoto = createMinimalPngBytes();
 
     for (const templateId of layoutSampleIds) {
@@ -145,6 +250,7 @@ describe('cv-maker PDF generation engine', () => {
       const result = await generateCvPdf({
         data,
         template,
+        pageSize: 'A4',
         photoBytes: pngPhoto,
         photoMime: 'image/png',
       });
@@ -159,7 +265,22 @@ describe('cv-maker PDF generation engine', () => {
     }
   });
 
-  it('automatically flows long histories onto multiple A4 pages', async () => {
+  it('supports US Letter (612x792 pt) and US Legal (612x1008 pt) page sizes accurately', async () => {
+    const data = createCvFormFromPreset('electrician');
+    const template = getTemplateById('cobalt-banner');
+
+    const letterResult = await generateCvPdf({ data, template, pageSize: 'Letter' });
+    const letterPdf = await PDFDocument.load(letterResult.bytes);
+    expect(Math.round(letterPdf.getPage(0).getSize().width)).toBe(612);
+    expect(Math.round(letterPdf.getPage(0).getSize().height)).toBe(792);
+
+    const legalResult = await generateCvPdf({ data, template, pageSize: 'Legal' });
+    const legalPdf = await PDFDocument.load(legalResult.bytes);
+    expect(Math.round(legalPdf.getPage(0).getSize().width)).toBe(612);
+    expect(Math.round(legalPdf.getPage(0).getSize().height)).toBe(1008);
+  });
+
+  it('automatically flows long histories onto multiple pages', async () => {
     const base = createCvFormFromPreset('software-engineer');
     const longData = {
       ...base,

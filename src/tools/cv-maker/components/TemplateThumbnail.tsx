@@ -1,13 +1,31 @@
 /**
- * Miniature architectural preview card for each of the 30 CV templates.
- * Shows realistic miniature demo CV data (avatar, name, role, summary, work history,
- * education, and skills) styled uniquely to each template's layout and palette.
+ * Miniature architectural preview card for each of the 20 CV templates.
+ * Renders complete realistic demo CV data (bundled studio portrait, name, role,
+ * contact details, summary, work experience, education, skills, and hobbies)
+ * inside every template with zero empty gaps.
  */
 
-import type { CvTemplate } from '../types';
+import { useState } from 'react';
+import type { CvDemoPortraitKey, CvTemplate } from '../types';
+import { DEMO_PORTRAITS } from './demo-portraits';
+
+export interface TemplateThumbnailDemoPerson {
+  readonly name: string;
+  readonly role: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly location: string;
+  readonly summary: string;
+  readonly work: string;
+  readonly school: string;
+  readonly skills: readonly string[];
+  readonly hobbies: readonly string[];
+  readonly portraitKey: CvDemoPortraitKey;
+}
 
 interface TemplateThumbnailProps {
   readonly template: CvTemplate;
+  readonly demoPerson?: TemplateThumbnailDemoPerson;
 }
 
 function parseHexRgb(hex: string): [number, number, number] {
@@ -40,10 +58,6 @@ function contrastRatio(a: [number, number, number], b: [number, number, number])
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/**
- * Guarantees WCAG 2.2 AA (>= 5.0:1) contrast for miniature CV thumbnail ink
- * while preserving the hue character of each template's signature color.
- */
 function ensureAccessibleColor(fgHex: string, bgHex = '#ffffff', minRatio = 5.0): string {
   const fg = parseHexRgb(fgHex);
   const bg = parseHexRgb(bgHex);
@@ -68,13 +82,16 @@ function ensureAccessibleColor(fgHex: string, bgHex = '#ffffff', minRatio = 5.0)
 
 function DemoPortrait({
   template,
+  portraitKey = 'trades',
   darkBg = false,
   size = 'md',
 }: {
   template: CvTemplate;
+  portraitKey?: CvDemoPortraitKey;
   darkBg?: boolean;
   size?: 'sm' | 'md';
 }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const radius =
     template.photoShape === 'circle'
       ? 'rounded-full'
@@ -83,57 +100,85 @@ function DemoPortrait({
         : 'rounded-xs';
   const dim = size === 'sm' ? 'h-6 w-6' : 'h-7 w-7';
   const readableInk = ensureAccessibleColor(template.primaryColor, template.surfaceColor);
+  const src = DEMO_PORTRAITS[portraitKey] ?? DEMO_PORTRAITS.trades;
 
   return (
     <div
       className={`flex ${dim} shrink-0 items-center justify-center overflow-hidden border ${radius}`}
       style={{
-        borderColor: darkBg ? 'rgba(255,255,255,0.55)' : template.accentColor,
+        borderColor: darkBg ? 'rgba(255,255,255,0.65)' : template.accentColor,
         backgroundColor: darkBg ? 'rgba(255,255,255,0.16)' : `${template.accentColor}1c`,
         color: darkBg ? '#ffffff' : readableInk,
       }}
       aria-hidden="true"
     >
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-        <circle cx="12" cy="8.5" r="3.6" />
-        <path d="M5.5 19.2c.6-3.3 3.3-5.2 6.5-5.2s5.9 1.9 6.5 5.2H5.5z" />
-      </svg>
+      {!imgFailed ? (
+        <img
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="8.5" r="3.6" />
+          <path d="M5.5 19.2c.6-3.3 3.3-5.2 6.5-5.2s5.9 1.9 6.5 5.2H5.5z" />
+        </svg>
+      )}
     </div>
   );
 }
 
-function MiniSkillChips({
+function MiniChipRow({
   template,
   inverted = false,
-  skills = ['TypeScript', 'React', 'SQL'],
+  items,
+  label,
 }: {
   template: CvTemplate;
   inverted?: boolean;
-  skills?: readonly string[];
+  items: readonly string[];
+  label?: string;
 }) {
   const chipInk = inverted
     ? '#ffffff'
     : ensureAccessibleColor(template.primaryColor, template.surfaceColor);
 
   return (
-    <div className="flex flex-wrap gap-0.5">
-      {skills.map((skill) => (
-        <span
-          key={skill}
-          className="rounded-xs px-1 py-px text-[5.5px] font-semibold leading-tight"
+    <div className="space-y-0.5">
+      {label && (
+        <p
+          className="text-[4.8px] font-bold uppercase tracking-wider"
           style={{
-            backgroundColor: inverted ? 'rgba(255,255,255,0.18)' : `${template.accentColor}16`,
-            color: chipInk,
+            color: inverted
+              ? ensureAccessibleColor(template.accentColor, template.sidebarColor)
+              : ensureAccessibleColor(template.primaryColor, template.surfaceColor),
           }}
         >
-          {skill}
-        </span>
-      ))}
+          {label}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-0.5">
+        {items.slice(0, 2).map((item) => (
+          <span
+            key={item}
+            className="max-w-full truncate rounded-xs px-1 py-px text-[5px] font-semibold leading-tight"
+            style={{
+              backgroundColor: inverted ? 'rgba(255,255,255,0.18)' : `${template.accentColor}16`,
+              color: chipInk,
+            }}
+          >
+            {item}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-export default function TemplateThumbnail({ template }: TemplateThumbnailProps) {
+export default function TemplateThumbnail({ template, demoPerson }: TemplateThumbnailProps) {
   const isSerif = template.fontStyle === 'serif';
   const headingFont = isSerif ? 'font-serif' : 'font-sans';
   const sidebarIsDark =
@@ -148,6 +193,25 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
     template.sidebarColor,
   );
 
+  const personName = demoPerson?.name ?? 'Sarah Jenkins';
+  const personRole = demoPerson?.role ?? 'Licensed Electrician';
+  const personEmail = demoPerson?.email ?? 'sarah.jenkins@example.com';
+  const personPhone = demoPerson?.phone ?? '+1 (555) 402-7719';
+  const personLocation = demoPerson?.location ?? 'Manchester, UK';
+  const personSummary =
+    demoPerson?.summary ??
+    '7+ yrs installing 3-phase distribution panels, EV chargers & fault diagnostics.';
+  const personWork = demoPerson?.work ?? 'VoltCore Electrical · Jan 2021';
+  const personSchool = demoPerson?.school ?? 'Level 3 Electrotechnical (AM2)';
+  const personSkills = demoPerson?.skills ?? [
+    'Three-Phase Wiring',
+    'Panel Upgrades',
+    'Circuit Diagnostics',
+  ];
+  const personHobbies = demoPerson?.hobbies ?? ['Smart Home DIY', 'Cycling', 'Woodworking'];
+  const portraitKey: CvDemoPortraitKey = demoPerson?.portraitKey ?? 'trades';
+  const contactCompact = `${personEmail} · ${personPhone}`;
+
   return (
     <div
       className="cv-maker-thumb-paper relative w-full overflow-hidden rounded-lg border border-slate-200 shadow-xs transition-transform duration-200 group-hover:scale-[1.015]"
@@ -155,139 +219,140 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
       aria-hidden="true"
     >
       {template.layout === 'left-sidebar' && (
-        <div className="grid h-full grid-cols-[36%_64%] text-[6px] leading-tight">
+        <div className="grid h-full grid-cols-[37%_63%] text-[5.6px] leading-tight">
           <div
-            className="flex flex-col gap-1.5 p-2"
+            className="flex flex-col gap-1 p-1.5"
             style={{ backgroundColor: template.sidebarColor, color: template.sidebarTextColor }}
           >
-            <DemoPortrait template={template} darkBg={sidebarIsDark} />
+            <DemoPortrait template={template} portraitKey={portraitKey} darkBg={sidebarIsDark} />
             <div>
-              <p className={`text-[7px] font-extrabold leading-tight ${headingFont}`}>
-                Alex Morgan
+              <p className={`truncate text-[6.8px] font-extrabold leading-tight ${headingFont}`}>
+                {personName}
               </p>
-              <p className="mt-0.5 text-[5.5px] opacity-95">Lead Engineer</p>
+              <p className="mt-0.5 truncate text-[5px] opacity-95">{personRole}</p>
             </div>
-            <div className="space-y-0.5 text-[5px] opacity-95">
+            <div className="space-y-0.5 text-[4.6px] opacity-95">
               <p
                 className="font-bold uppercase tracking-wider"
                 style={{ color: readableSidebarAccent }}
               >
                 Contact
               </p>
-              <p className="truncate">alex@mail.com</p>
-              <p>London, UK</p>
+              <p className="truncate">{personEmail}</p>
+              <p className="truncate">{personPhone}</p>
+              <p className="truncate">{personLocation}</p>
             </div>
-            <div className="mt-auto space-y-1">
-              <p
-                className="text-[5px] font-bold uppercase tracking-wider"
-                style={{ color: readableSidebarAccent }}
-              >
-                Skills
-              </p>
-              <MiniSkillChips template={template} inverted={sidebarIsDark} />
+            <MiniChipRow
+              template={template}
+              inverted={sidebarIsDark}
+              items={personSkills}
+              label="Skills"
+            />
+            <div className="mt-auto">
+              <MiniChipRow
+                template={template}
+                inverted={sidebarIsDark}
+                items={personHobbies}
+                label="Hobbies"
+              />
             </div>
           </div>
-          <div className="flex flex-col gap-1.5 p-2 text-slate-700">
+          <div className="flex flex-col gap-1 p-1.5 text-slate-700">
             <div>
               <p
-                className="text-[6px] font-bold uppercase tracking-wider"
+                className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
                 Summary
               </p>
-              <p className="mt-0.5 line-clamp-2 text-[5.5px]">
-                5+ yrs building fast web apps, scalable APIs &amp; reliable cloud systems.
-              </p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
             </div>
             <div>
               <p
-                className="text-[6px] font-bold uppercase tracking-wider"
+                className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
                 Experience
               </p>
-              <p className="mt-0.5 font-bold text-slate-900">Senior Engineer · Northstar</p>
-              <p className="text-[5px] text-slate-600">2023 – Present · London</p>
-              <p className="mt-0.5 line-clamp-2 text-[5.5px]">
-                • Scaled core apps to 1.4M monthly visits.
+              <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">
+                • 100% NEC &amp; BS 7671 inspection pass rate.
               </p>
             </div>
             <div className="mt-auto">
               <p
-                className="text-[6px] font-bold uppercase tracking-wider"
+                className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
                 Education
               </p>
-              <p className="mt-0.5 font-bold text-slate-900">B.Sc. Computer Science</p>
-              <p className="text-[5px] text-slate-600">Univ. of Leeds · 2020</p>
+              <p className="mt-0.5 truncate font-bold text-slate-900">{personSchool}</p>
             </div>
           </div>
         </div>
       )}
 
       {template.layout === 'right-sidebar' && (
-        <div className="grid h-full grid-cols-[64%_36%] text-[6px] leading-tight">
-          <div className="flex flex-col gap-1.5 p-2 text-slate-700">
+        <div className="grid h-full grid-cols-[63%_37%] text-[5.6px] leading-tight">
+          <div className="flex flex-col gap-1 p-1.5 text-slate-700">
             <div>
               <p
-                className={`text-[8px] font-extrabold ${headingFont}`}
+                className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
                 style={{ color: readablePrimary }}
               >
-                Claire Vance
+                {personName}
               </p>
-              <p className="text-[5.5px] font-semibold" style={{ color: readableAccent }}>
-                Product &amp; UI Designer
-              </p>
-            </div>
-            <div>
-              <p className="text-[6px] font-bold uppercase" style={{ color: readablePrimary }}>
-                Profile
-              </p>
-              <p className="mt-0.5 line-clamp-2 text-[5.5px]">
-                Human-centered designer crafting clean systems &amp; WCAG workflows.
+              <p className="truncate text-[5.2px] font-semibold" style={{ color: readableAccent }}>
+                {personRole}
               </p>
             </div>
             <div>
-              <p className="text-[6px] font-bold uppercase" style={{ color: readablePrimary }}>
+              <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
+                Summary
+              </p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
+            </div>
+            <div>
+              <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
                 Experience
               </p>
-              <p className="mt-0.5 font-bold text-slate-900">Lead Designer · HarborPay</p>
-              <p className="text-[5px] text-slate-600">2022 – Present</p>
-              <p className="mt-0.5 line-clamp-2 text-[5.5px]">
-                • Lifted onboarding completion by 27%.
+              <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">
+                • Delivered diagnostics &amp; scheduled upgrades on time.
               </p>
             </div>
             <div className="mt-auto">
-              <p className="text-[6px] font-bold uppercase" style={{ color: readablePrimary }}>
+              <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
                 Education
               </p>
-              <p className="font-bold text-slate-900">B.Des. Interaction Design</p>
+              <p className="truncate font-bold text-slate-900">{personSchool}</p>
             </div>
           </div>
           <div
-            className="flex flex-col gap-1.5 p-2"
+            className="flex flex-col gap-1 p-1.5"
             style={{ backgroundColor: template.sidebarColor, color: template.sidebarTextColor }}
           >
-            <DemoPortrait template={template} darkBg={sidebarIsDark} />
-            <div className="space-y-0.5 text-[5px]">
+            <DemoPortrait template={template} portraitKey={portraitKey} darkBg={sidebarIsDark} />
+            <div className="space-y-0.5 text-[4.6px]">
               <p className="font-bold uppercase" style={{ color: readableSidebarAccent }}>
                 Contact
               </p>
-              <p className="truncate">claire@mail.com</p>
-              <p>Toronto, CA</p>
+              <p className="truncate">{personEmail}</p>
+              <p className="truncate">{personPhone}</p>
+              <p className="truncate">{personLocation}</p>
             </div>
-            <div className="mt-auto space-y-1">
-              <p
-                className="text-[5px] font-bold uppercase"
-                style={{ color: readableSidebarAccent }}
-              >
-                Skills
-              </p>
-              <MiniSkillChips
+            <MiniChipRow
+              template={template}
+              inverted={sidebarIsDark}
+              items={personSkills}
+              label="Skills"
+            />
+            <div className="mt-auto">
+              <MiniChipRow
                 template={template}
                 inverted={sidebarIsDark}
-                skills={['Figma', 'UX', 'CSS']}
+                items={personHobbies}
+                label="Hobbies"
               />
             </div>
           </div>
@@ -295,341 +360,372 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
       )}
 
       {template.layout === 'split-banner' && (
-        <div className="flex h-full flex-col text-[6px] leading-tight">
+        <div className="flex h-full flex-col text-[5.6px] leading-tight">
           <div
-            className="flex items-center justify-between gap-1.5 px-2.5 py-2 text-white"
+            className="flex items-center justify-between gap-1.5 px-2 py-1.5 text-white"
             style={{ backgroundColor: template.primaryColor }}
           >
             <div className="min-w-0">
-              <p className={`truncate text-[8px] font-extrabold ${headingFont}`}>Jordan Reid</p>
-              <p className="truncate text-[5.5px] opacity-95">Operations Manager</p>
-              <p className="mt-0.5 truncate text-[5px] opacity-95">Seattle · +1 555 234 89</p>
+              <p className={`truncate text-[7.5px] font-extrabold ${headingFont}`}>{personName}</p>
+              <p className="truncate text-[5.2px] opacity-95">{personRole}</p>
+              <p className="mt-0.5 truncate text-[4.6px] opacity-95">{contactCompact}</p>
             </div>
-            <DemoPortrait template={template} darkBg size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} darkBg size="sm" />
           </div>
-          <div className="flex flex-1 flex-col gap-1.5 p-2 text-slate-700">
+          <div className="flex flex-1 flex-col gap-1 p-1.5 text-slate-700">
             <div>
               <p className="font-bold uppercase" style={{ color: readablePrimary }}>
                 Summary
               </p>
-              <p className="mt-0.5 line-clamp-2 text-[5.5px]">
-                Delivered 14 enterprise rollouts on budget with 96% SLA adherence.
-              </p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <div>
+            <div className="grid grid-cols-2 gap-1">
+              <div className="min-w-0">
                 <p className="font-bold uppercase" style={{ color: readableAccent }}>
                   Experience
                 </p>
-                <p className="mt-0.5 font-bold text-slate-900">Vertex Cloud</p>
-                <p className="text-[5px] text-slate-600">2021 – Present</p>
+                <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-bold uppercase" style={{ color: readableAccent }}>
                   Education
                 </p>
-                <p className="mt-0.5 font-bold text-slate-900">B.A. Business</p>
-                <p className="text-[5px] text-slate-600">Univ. Washington</p>
+                <p className="mt-0.5 truncate font-bold text-slate-900">{personSchool}</p>
               </div>
             </div>
-            <div className="mt-auto">
-              <MiniSkillChips template={template} skills={['Agile', 'PMP', 'Budgets']} />
+            <div className="mt-auto space-y-1">
+              <MiniChipRow template={template} items={personSkills} />
+              <p className="truncate text-[4.8px] text-slate-600">
+                <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+                {personHobbies.slice(0, 2).join(', ')}
+              </p>
             </div>
           </div>
         </div>
       )}
 
       {template.layout === 'timeline' && (
-        <div className="flex h-full flex-col gap-1.5 p-2 text-[6px] leading-tight text-slate-700">
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.5px] leading-tight text-slate-700">
           <div
-            className="flex items-center justify-between border-b pb-1.5"
+            className="flex items-center justify-between border-b pb-1"
             style={{ borderColor: `${template.accentColor}44` }}
           >
-            <div>
+            <div className="min-w-0 pr-1">
               <p
-                className={`text-[8px] font-extrabold ${headingFont}`}
+                className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
                 style={{ color: readablePrimary }}
               >
-                Samir Hasan
+                {personName}
               </p>
-              <p className="text-[5.5px] font-semibold" style={{ color: readableAccent }}>
-                Data &amp; BI Analyst · Chicago
+              <p className="truncate text-[5.2px] font-semibold" style={{ color: readableAccent }}>
+                {personRole}
               </p>
-              <p className="text-[4.8px] text-slate-600">samir@mail.com</p>
+              <p className="truncate text-[4.6px] text-slate-600">
+                {personEmail} · {personLocation}
+              </p>
             </div>
-            <DemoPortrait template={template} size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
-          <div className="relative flex-1 space-y-1.5 pl-2.5">
+          <div className="relative flex-1 space-y-1 pl-2.5">
             <div
               className="absolute bottom-1 left-0.5 top-1 w-0.5 rounded-full"
               style={{ backgroundColor: `${template.accentColor}55` }}
             />
             {[
-              { title: 'Data Analyst · Clearview', sub: 'SQL & Power BI forecasting' },
-              { title: 'B.S. Statistics · UIUC', sub: 'GPA 3.8 · Econometrics' },
+              { title: personWork, sub: personSummary },
+              { title: personSchool, sub: `${personPhone} · Verified Trade Qualification` },
             ].map((node) => (
               <div key={node.title} className="relative">
                 <span
                   className="absolute -left-[9px] top-0.5 h-1.5 w-1.5 rounded-full border border-white"
                   style={{ backgroundColor: template.accentColor }}
                 />
-                <p className="font-bold text-slate-900">{node.title}</p>
-                <p className="text-[5.2px] text-slate-600">{node.sub}</p>
+                <p className="truncate font-bold text-slate-900">{node.title}</p>
+                <p className="line-clamp-1 text-[4.9px] text-slate-600">{node.sub}</p>
               </div>
             ))}
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['SQL', 'Python', 'Power BI']} />
+          <div className="mt-auto space-y-0.5">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.8px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(' · ')}
+            </p>
           </div>
         </div>
       )}
 
       {template.layout === 'minimal-swiss' && (
-        <div className="flex h-full flex-col gap-1.5 p-2 text-[6px] leading-tight text-slate-700">
-          <div className="border-t-4 pt-1.5" style={{ borderColor: template.primaryColor }}>
-            <div className="flex items-center justify-between">
-              <div>
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.4px] leading-tight text-slate-700">
+          <div className="border-t-4 pt-1" style={{ borderColor: template.primaryColor }}>
+            <div className="flex items-center justify-between gap-1">
+              <div className="min-w-0">
                 <p
-                  className={`text-[8px] font-extrabold tracking-tight ${headingFont}`}
+                  className={`truncate text-[7.5px] font-extrabold tracking-tight ${headingFont}`}
                   style={{ color: readablePrimary }}
                 >
-                  Daniel Kim
+                  {personName}
                 </p>
-                <p className="text-[5.5px] font-semibold" style={{ color: readableAccent }}>
-                  Civil Engineer · Malaysia
+                <p
+                  className="truncate text-[5.1px] font-semibold"
+                  style={{ color: readableAccent }}
+                >
+                  {personRole}
                 </p>
+                <p className="truncate text-[4.5px] text-slate-600">{contactCompact}</p>
               </div>
-              <DemoPortrait template={template} size="sm" />
+              <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
             </div>
           </div>
-          <div className="grid grid-cols-[32%_68%] gap-1.5">
+          <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readableAccent }}>
-              Profile
+              Summary
             </p>
-            <p className="line-clamp-2 text-[5.5px]">
-              Structural analysis, site QA/QC &amp; BOQ estimation.
-            </p>
+            <p className="line-clamp-2 text-[5px]">{personSummary}</p>
           </div>
-          <div className="grid grid-cols-[32%_68%] gap-1.5">
+          <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
               Work
             </p>
-            <div>
-              <p className="font-bold text-slate-900">Bridgeway Ltd.</p>
-              <p className="text-[5.2px] text-slate-600">2022 – Present</p>
-            </div>
+            <p className="truncate font-bold text-slate-900">{personWork}</p>
           </div>
-          <div className="grid grid-cols-[32%_68%] gap-1.5">
+          <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Degree
+              Education
             </p>
-            <p className="font-bold text-slate-900">B.Eng. Civil Eng.</p>
+            <p className="truncate font-bold text-slate-900">{personSchool}</p>
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['AutoCAD', 'ETABS', 'BOQ']} />
+          <div className="mt-auto space-y-0.5">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.7px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(', ')}
+            </p>
           </div>
         </div>
       )}
 
       {template.layout === 'boxed-grid' && (
-        <div className="flex h-full flex-col gap-1.5 p-2 text-[6px] leading-tight text-slate-700">
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.4px] leading-tight text-slate-700">
           <div
-            className="flex items-center justify-between rounded-md p-1.5"
+            className="flex items-center justify-between rounded-md p-1"
             style={{ backgroundColor: template.sidebarColor }}
           >
-            <div>
+            <div className="min-w-0 pr-1">
               <p
-                className={`text-[7.5px] font-extrabold ${headingFont}`}
+                className={`truncate text-[7.2px] font-extrabold ${headingFont}`}
                 style={{ color: readableSidebarPrimary }}
               >
-                Maya Lin
+                {personName}
               </p>
-              <p className="text-[5.2px] font-semibold" style={{ color: readableSidebarAccent }}>
-                Brand Designer
+              <p
+                className="truncate text-[5px] font-semibold"
+                style={{ color: readableSidebarAccent }}
+              >
+                {personRole}
               </p>
+              <p className="truncate text-[4.5px] text-slate-600">{contactCompact}</p>
             </div>
-            <DemoPortrait template={template} size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
           <div className="grid flex-1 grid-cols-2 gap-1">
-            <div className="rounded-sm border border-slate-200 bg-white p-1">
+            <div className="col-span-2 rounded-sm border border-slate-200 bg-white p-1">
               <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-                Work
+                Summary
               </p>
-              <p className="mt-0.5 font-semibold text-slate-900">Atelier Nine</p>
-              <p className="text-[5px] text-slate-600">2021 – Now</p>
+              <p className="line-clamp-1 text-[4.9px]">{personSummary}</p>
             </div>
-            <div className="rounded-sm border border-slate-200 bg-white p-1">
-              <p className="font-bold uppercase" style={{ color: readableAccent }}>
-                School
+            <div className="min-w-0 rounded-sm border border-slate-200 bg-white p-1">
+              <p className="font-bold uppercase" style={{ color: readablePrimary }}>
+                Experience
               </p>
-              <p className="mt-0.5 font-semibold text-slate-900">B.A. Design</p>
-              <p className="text-[5px] text-slate-600">RMIT Univ.</p>
+              <p className="mt-0.5 truncate font-semibold text-slate-900">{personWork}</p>
+            </div>
+            <div className="min-w-0 rounded-sm border border-slate-200 bg-white p-1">
+              <p className="font-bold uppercase" style={{ color: readableAccent }}>
+                Education
+              </p>
+              <p className="mt-0.5 truncate font-semibold text-slate-900">{personSchool}</p>
             </div>
             <div className="col-span-2 rounded-sm border border-slate-200 bg-white p-1">
-              <p className="mb-0.5 font-bold uppercase" style={{ color: readablePrimary }}>
-                Skills
+              <MiniChipRow template={template} items={personSkills} />
+              <p className="mt-0.5 truncate text-[4.6px] text-slate-600">
+                <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+                {personHobbies.slice(0, 2).join(', ')}
               </p>
-              <MiniSkillChips template={template} skills={['Illustrator', 'Identity', 'Print']} />
             </div>
           </div>
         </div>
       )}
 
       {template.layout === 'editorial-serif' && (
-        <div className="flex h-full flex-col gap-1 p-2 text-center text-[6px] leading-tight text-slate-700">
+        <div className="flex h-full flex-col gap-1 p-1.5 text-center text-[5.4px] leading-tight text-slate-700">
           <div className="mx-auto flex flex-col items-center">
-            <DemoPortrait template={template} size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
             <p
-              className={`mt-1 font-serif text-[8px] font-bold ${headingFont}`}
+              className={`mt-0.5 truncate font-serif text-[7.5px] font-bold ${headingFont}`}
               style={{ color: readablePrimary }}
             >
-              Dr. Elena Rostova
+              {personName}
             </p>
-            <p className="text-[5.2px] font-semibold" style={{ color: readableAccent }}>
-              Academic Lecturer · UK · elena@mail.com
+            <p className="truncate text-[5px] font-semibold" style={{ color: readableAccent }}>
+              {personRole}
             </p>
+            <p className="truncate text-[4.4px] text-slate-600">{contactCompact}</p>
           </div>
-          <div className="space-y-1 text-left">
+          <div className="space-y-0.5 text-left">
             <p
-              className="border-b pb-0.5 text-[5.5px] font-bold uppercase tracking-wider"
+              className="border-b pb-0.5 text-[5px] font-bold uppercase tracking-wider"
               style={{ borderColor: template.primaryColor, color: readablePrimary }}
             >
               Summary
             </p>
-            <p className="line-clamp-2 text-[5.2px]">
-              6+ yrs teaching STEM seminars &amp; peer-reviewed research.
-            </p>
+            <p className="line-clamp-2 text-[4.9px]">{personSummary}</p>
             <p
-              className="border-b pb-0.5 text-[5.5px] font-bold uppercase tracking-wider"
+              className="border-b pb-0.5 text-[5px] font-bold uppercase tracking-wider"
               style={{ borderColor: template.primaryColor, color: readablePrimary }}
             >
-              Experience
+              Experience &amp; Education
             </p>
-            <p className="font-bold text-slate-900">Midlands Institute · 2021–Now</p>
-            <p
-              className="border-b pb-0.5 text-[5.5px] font-bold uppercase tracking-wider"
-              style={{ borderColor: template.primaryColor, color: readablePrimary }}
-            >
-              Education
-            </p>
-            <p className="font-bold text-slate-900">M.Phil. Applied Sciences · Sheffield</p>
+            <p className="truncate font-bold text-slate-900">{personWork}</p>
+            <p className="truncate text-[4.8px] text-slate-700">{personSchool}</p>
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['Curriculum', 'Research', 'LaTeX']} />
+          <div className="mt-auto space-y-0.5 text-left">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.6px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(', ')}
+            </p>
           </div>
         </div>
       )}
 
       {template.layout === 'monogram-corner' && (
-        <div className="flex h-full flex-col gap-1.5 p-2 text-[6px] leading-tight text-slate-700">
-          <div className="flex items-center gap-1.5">
-            <div
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-display text-[8px] font-extrabold text-white"
-              style={{ backgroundColor: template.primaryColor }}
-            >
-              AM
-            </div>
-            <div className="min-w-0">
-              <p
-                className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
-                style={{ color: readablePrimary }}
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.5px] leading-tight text-slate-700">
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex min-w-0 items-center gap-1">
+              <div
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm font-display text-[6.5px] font-extrabold text-white"
+                style={{ backgroundColor: template.primaryColor }}
               >
-                Alex Morgan
-              </p>
-              <p className="truncate text-[5.2px] font-semibold" style={{ color: readableAccent }}>
-                Senior Product Manager
-              </p>
+                {personName
+                  .split(' ')
+                  .map((p) => p[0] ?? '')
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p
+                  className={`truncate text-[7.2px] font-extrabold ${headingFont}`}
+                  style={{ color: readablePrimary }}
+                >
+                  {personName}
+                </p>
+                <p className="truncate text-[5px] font-semibold" style={{ color: readableAccent }}>
+                  {personRole}
+                </p>
+                <p className="truncate text-[4.4px] text-slate-600">{contactCompact}</p>
+              </div>
             </div>
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
           <div className="h-0.5 w-full" style={{ backgroundColor: `${template.accentColor}44` }} />
-          <p className="line-clamp-2 text-[5.5px]">
-            Product strategy, agile delivery &amp; high-growth SaaS roadmaps.
-          </p>
+          <p className="line-clamp-2 text-[5px]">{personSummary}</p>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
               Work &amp; Education
             </p>
-            <p className="mt-0.5 font-bold text-slate-900">HarborPay Financial · 2021–Now</p>
-            <p className="text-[5.2px] text-slate-600">B.Sc. Computer Science · Leeds</p>
+            <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
+            <p className="truncate text-[4.9px] text-slate-600">{personSchool}</p>
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['Strategy', 'Agile', 'Analytics']} />
+          <div className="mt-auto space-y-0.5">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.7px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(', ')}
+            </p>
           </div>
         </div>
       )}
 
       {template.layout === 'compact-dense' && (
-        <div className="flex h-full flex-col gap-1 p-2 text-[6px] leading-tight text-slate-700">
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.5px] leading-tight text-slate-700">
           <div
             className="flex items-center justify-between border-b-2 pb-1"
             style={{ borderColor: template.primaryColor }}
           >
-            <div>
-              <p className="text-[7.5px] font-bold" style={{ color: readablePrimary }}>
-                Noah Patel
+            <div className="min-w-0 pr-1">
+              <p className="truncate text-[7.2px] font-bold" style={{ color: readablePrimary }}>
+                {personName}
               </p>
-              <p className="text-[5px] text-slate-600">Accountant · ACCA · Dubai</p>
+              <p className="truncate text-[4.9px] text-slate-700">{personRole}</p>
+              <p className="truncate text-[4.5px] text-slate-600">{contactCompact}</p>
             </div>
-            <DemoPortrait template={template} size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
-          <p className="line-clamp-2 text-[5.3px]">
-            IFRS reporting, cash flow forecasting &amp; clean external audit readiness.
-          </p>
+          <p className="line-clamp-2 text-[5px]">{personSummary}</p>
           <div className="grid grid-cols-2 gap-1">
-            <div>
-              <p className="font-bold" style={{ color: readablePrimary }}>
-                Sterling Group
+            <div className="min-w-0">
+              <p className="truncate font-bold" style={{ color: readablePrimary }}>
+                {personWork}
               </p>
-              <p className="text-[5px] text-slate-600">2021 – Present</p>
+              <p className="text-[4.6px] text-slate-600">Work Experience</p>
             </div>
-            <div>
-              <p className="font-bold" style={{ color: readableAccent }}>
-                M.Sc. Finance
+            <div className="min-w-0">
+              <p className="truncate font-bold" style={{ color: readableAccent }}>
+                {personSchool}
               </p>
-              <p className="text-[5px] text-slate-600">Manchester Univ.</p>
+              <p className="text-[4.6px] text-slate-600">Education</p>
             </div>
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['IFRS', 'FP&A', 'SAP']} />
+          <div className="mt-auto space-y-0.5">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.7px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(', ')}
+            </p>
           </div>
         </div>
       )}
 
       {template.layout === 'classic-top' && (
-        <div className="flex h-full flex-col gap-1 p-2 text-[6px] leading-tight text-slate-700">
+        <div className="flex h-full flex-col gap-1 p-1.5 text-[5.5px] leading-tight text-slate-700">
           <div
             className="flex items-center justify-between border-b pb-1"
             style={{ borderColor: template.primaryColor }}
           >
-            <div>
+            <div className="min-w-0 pr-1">
               <p
-                className={`text-[8px] font-extrabold ${headingFont}`}
+                className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
                 style={{ color: readablePrimary }}
               >
-                Alex Morgan
+                {personName}
               </p>
-              <p className="text-[5.2px] text-slate-600">Senior Engineer · London</p>
-              <p className="text-[5px] text-slate-600">alex@mail.com · +1 555 234</p>
+              <p className="truncate text-[5px] text-slate-700">{personRole}</p>
+              <p className="truncate text-[4.5px] text-slate-600">{contactCompact}</p>
             </div>
-            <DemoPortrait template={template} size="sm" />
+            <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
               Summary
             </p>
-            <p className="mt-0.5 line-clamp-2 text-[5.3px]">
-              Delivering measurable web performance, testing &amp; team leadership.
-            </p>
+            <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
           </div>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
               Experience &amp; Education
             </p>
-            <p className="font-bold text-slate-900">Northstar Digital · 2023–Now</p>
-            <p className="text-[5px] text-slate-600">B.Sc. Computer Science · Univ. of Leeds</p>
+            <p className="truncate font-bold text-slate-900">{personWork}</p>
+            <p className="truncate text-[4.8px] text-slate-600">{personSchool}</p>
           </div>
-          <div className="mt-auto">
-            <MiniSkillChips template={template} skills={['TypeScript', 'Node.js', 'SQL']} />
+          <div className="mt-auto space-y-0.5">
+            <MiniChipRow template={template} items={personSkills} />
+            <p className="truncate text-[4.7px] text-slate-600">
+              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              {personHobbies.slice(0, 2).join(', ')}
+            </p>
           </div>
         </div>
       )}

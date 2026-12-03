@@ -1,0 +1,21 @@
+/**
+ * Scoped styles for the AHADEX Image to PDF Converter workspace.
+ */
+
+.img-to-pdf-card-dragging {
+  opacity: 0.55;
+  border-color: #2563eb;
+}
+
+.img-to-pdf-card-drop-target {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.img-to-pdf-preview-frame {
+  width: 100%;
+  height: 460px;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+}

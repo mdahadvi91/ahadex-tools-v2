@@ -1,5 +1,5 @@
 /**
- * Domain types for the privacy-first AHADEX CV Maker tool.
+ * Domain types for the privacy-first AHADEX Free CV Builder & CV Maker tool.
  */
 
 export type CvTemplateLayout =
@@ -21,6 +21,15 @@ export type CvFontStyle = 'sans' | 'serif' | 'mono-accent';
 export type CvPhotoShape = 'circle' | 'rounded' | 'square';
 
 export type CvSectionStyle = 'rule' | 'pill' | 'bar' | 'dot';
+
+export type CvDemoPortraitKey = 'trades' | 'creative' | 'healthcare' | 'executive';
+
+export type CvWorkspaceView = 'gallery' | 'template-preview' | 'editor' | 'export';
+
+export type CvEditorSectionId =
+  'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'hobbies';
+
+export type CvPageSize = 'A4' | 'Letter' | 'Legal';
 
 export interface CvTemplate {
   readonly id: string;
@@ -76,6 +85,7 @@ export interface CvFormData {
   experiences: CvExperienceItem[];
   educations: CvEducationItem[];
   skills: string[];
+  hobbies: string[];
   languages: string[];
   certifications: string[];
 }
@@ -85,25 +95,24 @@ export interface ProfessionPreset {
   readonly title: string;
   readonly categoryLabel: string;
   readonly shortHint: string;
+  readonly recommendedTemplateId: string;
+  readonly recommendedTemplateIds: readonly string[];
+  readonly demoPortraitKey: CvDemoPortraitKey;
+  readonly demoName: string;
+  readonly demoEmail: string;
+  readonly demoPhone: string;
+  readonly demoLocation: string;
+  readonly demoWebsite: string;
   readonly headline: string;
   readonly summary: string;
   readonly summarySnippets: readonly string[];
   readonly experiences: readonly Omit<CvExperienceItem, 'id'>[];
   readonly educations: readonly Omit<CvEducationItem, 'id'>[];
   readonly skills: readonly string[];
+  readonly hobbies: readonly string[];
   readonly languages: readonly string[];
   readonly certifications: readonly string[];
 }
-
-export type CvWizardStepId =
-  | 'template'
-  | 'profession'
-  | 'personal'
-  | 'summary'
-  | 'experience'
-  | 'education'
-  | 'skills'
-  | 'preview';
 
 export interface CvValidationResult {
   readonly valid: boolean;
@@ -113,6 +122,7 @@ export interface CvValidationResult {
 export interface CvPdfBuildInput {
   readonly data: CvFormData;
   readonly template: CvTemplate;
+  readonly pageSize?: CvPageSize;
   readonly photoBytes?: Uint8Array;
   readonly photoMime?: 'image/jpeg' | 'image/png';
 }

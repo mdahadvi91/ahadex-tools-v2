@@ -1,6 +1,6 @@
 /**
  * Security tests for CV Maker. Verifies photo validation, item caps,
- * WinAnsi text sanitization against control characters/emojis, and safe filenames.
+ * WinAnsi text sanitization, LocalStorage draft sanitization, and safe filenames.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -17,6 +17,7 @@ import {
   validateCvFormData,
   validateProfilePhotoFile,
 } from '../engine';
+import { parseCvDraft } from '../storage';
 
 describe('cv-maker security & boundary enforcement', () => {
   it('rejects non-image, empty, and oversized photo uploads', () => {
@@ -66,13 +67,48 @@ describe('cv-maker security & boundary enforcement', () => {
     expect(validateCvFormData(tooManySkills).valid).toBe(false);
   });
 
+  it('strips untrusted svg/http photo URLs and invalid view/section values from LocalStorage drafts', () => {
+    const maliciousDraft = JSON.stringify({
+      version: 2,
+      view: 'admin-override',
+      activeSection: '<script>alert(1)</script>',
+      hasCustomTemplateChoice: true,
+      customFilename: 'cv.pdf',
+      formData: {
+        templateId: 'obsidian-rail',
+        professionId: 'labour',
+        personal: {
+          fullName: 'Marcus Bennett',
+          headline: 'Site Labourer',
+          email: 'marcus@example.com',
+          phone: '123456',
+          location: 'Birmingham',
+          website: '',
+          photoDataUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+        },
+        summary: 'Safe summary',
+        experiences: [],
+        educations: [],
+        skills: ['Safety'],
+        languages: ['English'],
+        certifications: ['CSCS'],
+      },
+    });
+
+    const parsed = parseCvDraft(maliciousDraft);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.view).toBe('gallery');
+    expect(parsed?.activeSection).toBe('personal');
+    expect(parsed?.formData.personal.photoDataUrl).toBeNull();
+  });
+
   it('sanitizes path traversal filenames and WinAnsi-incompatible characters cleanly', async () => {
     expect(buildSafePdfFilename('../../etc/passwd')).toBe('etc-passwd-cv.pdf');
     expect(sanitizePdfText('Test\u0000\u0007 — Bold 🏆 Resume')).toBe('Test - Bold Resume');
 
-    const data = createCvFormFromPreset('marketing-manager');
+    const data = createCvFormFromPreset('sales-manager');
     data.personal.fullName = 'Elena 🚀 Vance\n<script>';
-    data.summary = 'Lead marketer — built €2M pipeline 🎯 across EMEA.';
+    data.summary = 'Lead sales executive — built €2M pipeline 🎯 across EMEA.';
     const result = await generateCvPdf({
       data,
       template: getTemplateById('obsidian-rail'),

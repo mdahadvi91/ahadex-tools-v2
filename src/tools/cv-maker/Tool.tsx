@@ -1,16 +1,24 @@
 /**
- * Interactive step-by-step CV Maker workspace.
- * Supports 30 distinct templates, 12 profession starters, optional portrait photos,
- * full section editing (summary, jobs, multiple schools/degrees, skills),
- * live A4 preview, and local client-side vector PDF export.
+ * Interactive 4-Stage Free CV Builder Studio.
+ * - Page 1 (gallery): 20-template grid displaying full Electrician demo CVs (no profession dropdown)
+ * - Page 2 (template-preview): Enlarged selected template + "Use This Template" + Profession dropdown
+ * - Page 3 (editor): Top live CV preview + bottom structured Edit Panel ending with "Explore CV"
+ * - Page 4 (export): Distraction-free final CV preview + A4/Letter/Legal selector + "Download PDF"
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateSingleFile } from '../../platform/security/file-policy';
+import CvEditorPanel from './components/CvEditorPanel';
 import CvLivePreview from './components/CvLivePreview';
-import TemplateThumbnail from './components/TemplateThumbnail';
+import TemplateThumbnail, {
+  type TemplateThumbnailDemoPerson,
+} from './components/TemplateThumbnail';
+import {
+  renderLocalAssetUrlToJpegBytes,
+  resolvePortraitDisplaySrc,
+} from './components/demo-portraits';
 import {
   BLANK_PROFESSION_PRESET,
   PROFESSION_PRESETS,
@@ -21,44 +29,36 @@ import { CV_TEMPLATES, getTemplateById } from './data/templates';
 import {
   MAX_EDUCATION_ITEMS,
   MAX_EXPERIENCE_ITEMS,
+  MAX_HOBBIES_COUNT,
   MAX_SKILLS_COUNT,
   buildSafePdfFilename,
-  generateCvPdf,
   validateCvFormData,
   validateProfilePhotoFile,
-} from './engine';
+} from './engine/validation';
+import { clearCvDraft, dataUrlToImageBytes, loadCvDraft, saveCvDraft } from './storage';
 import type {
+  CvEditorSectionId,
   CvEducationItem,
   CvExperienceItem,
   CvFormData,
+  CvPageSize,
   CvTemplateCategory,
-  CvWizardStepId,
+  CvWorkspaceView,
 } from './types';
 
-interface StepDefinition {
-  readonly id: CvWizardStepId;
-  readonly number: number;
-  readonly label: string;
-}
-
-const STEPS: readonly StepDefinition[] = [
-  { id: 'template', number: 1, label: 'Template' },
-  { id: 'profession', number: 2, label: 'Profession' },
-  { id: 'personal', number: 3, label: 'Personal & Photo' },
-  { id: 'summary', number: 4, label: 'Summary' },
-  { id: 'experience', number: 5, label: 'Experience' },
-  { id: 'education', number: 6, label: 'Education' },
-  { id: 'skills', number: 7, label: 'Skills' },
-  { id: 'preview', number: 8, label: 'Preview & PDF' },
-];
-
 const TEMPLATE_CATEGORIES: readonly { id: CvTemplateCategory; label: string }[] = [
-  { id: 'all', label: 'All (30)' },
-  { id: 'ats', label: 'ATS & Corporate' },
+  { id: 'all', label: 'All (20)' },
+  { id: 'ats', label: 'ATS & Classic' },
   { id: 'sidebar', label: 'Sidebar' },
   { id: 'creative', label: 'Creative' },
-  { id: 'technical', label: 'Technical' },
+  { id: 'technical', label: 'Trades & Tech' },
   { id: 'minimal', label: 'Minimal' },
+];
+
+const PAGE_SIZE_OPTIONS: readonly { id: CvPageSize; label: string; dimensions: string }[] = [
+  { id: 'A4', label: 'A4', dimensions: '210 × 297 mm' },
+  { id: 'Letter', label: 'Letter', dimensions: '8.5 × 11 in' },
+  { id: 'Legal', label: 'Legal', dimensions: '8.5 × 14 in' },
 ];
 
 async function normalizePhotoToJpeg(file: File): Promise<{
@@ -86,12 +86,12 @@ async function normalizePhotoToJpeg(file: File): Promise<{
       canvas.toBlob(
         (b) => (b ? resolve(b) : reject(new Error('Could not encode portrait photo.'))),
         'image/jpeg',
-        0.9,
+        0.88,
       );
     });
     const buffer = await blob.arrayBuffer();
     const bytes = new Uint8Array(buffer);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
     return { bytes, dataUrl };
   } finally {
     bitmap.close();
@@ -99,21 +99,31 @@ async function normalizePhotoToJpeg(file: File): Promise<{
 }
 
 export default function Tool() {
-  const [activeStep, setActiveStep] = useState<CvWizardStepId>('template');
+  const [view, setView] = useState<CvWorkspaceView>('gallery');
+  const [templateConfirmed, setTemplateConfirmed] = useState(false);
+  const [activeSection, setActiveSection] = useState<CvEditorSectionId>('personal');
   const [templateCategory, setTemplateCategory] = useState<CvTemplateCategory>('all');
+  const [pageSize, setPageSize] = useState<CvPageSize>('A4');
+  const [hasCustomTemplateChoice, setHasCustomTemplateChoice] = useState(false);
   const [formData, setFormData] = useState<CvFormData>(() =>
-    createCvFormFromPreset('software-engineer', 'obsidian-rail'),
+    createCvFormFromPreset('electrician', 'obsidian-rail'),
   );
   const [photoBytes, setPhotoBytes] = useState<Uint8Array | undefined>(undefined);
   const [customFilename, setCustomFilename] = useState<string>('');
   const [newSkill, setNewSkill] = useState('');
+  const [newHobby, setNewHobby] = useState('');
   const [newLanguage, setNewLanguage] = useState('');
   const [newCertification, setNewCertification] = useState('');
+  const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const [saveNotice, setSaveNotice] = useState('Auto-saves locally in browser');
   const [isExporting, setIsExporting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<{
     fileName: string;
     pageCount: number;
+    pageSize: CvPageSize;
     outputSize: number;
     durationMs: number;
   } | null>(null);
@@ -121,18 +131,109 @@ export default function Tool() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
 
+  // Restore saved LocalStorage draft after mount without hydration mismatch.
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const saved = loadCvDraft();
+      if (saved) {
+        setFormData(saved.formData);
+        setView(saved.view);
+        setTemplateConfirmed(saved.templateConfirmed);
+        setActiveSection(saved.activeSection);
+        setPageSize(saved.pageSize);
+        setHasCustomTemplateChoice(saved.hasCustomTemplateChoice);
+        setCustomFilename(saved.customFilename);
+        const recoveredPhoto = dataUrlToImageBytes(saved.formData.personal.photoDataUrl);
+        if (recoveredPhoto) {
+          setPhotoBytes(recoveredPhoto.bytes);
+        }
+        setSaveNotice('Restored saved draft');
+      }
+
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('autostart') === '1') {
+          setView('editor');
+          setTemplateConfirmed(true);
+        }
+      }
+
+      setDraftHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persist every edit smoothly to LocalStorage after initial hydration.
+  useEffect(() => {
+    if (!draftHydrated) return;
+    const savedOk = saveCvDraft({
+      view,
+      templateConfirmed,
+      activeSection,
+      pageSize,
+      hasCustomTemplateChoice,
+      customFilename,
+      formData,
+    });
+    if (!savedOk) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) {
+        setSaveNotice('Saved locally');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeSection,
+    customFilename,
+    draftHydrated,
+    formData,
+    hasCustomTemplateChoice,
+    pageSize,
+    templateConfirmed,
+    view,
+  ]);
+
   const activeTemplate = useMemo(() => getTemplateById(formData.templateId), [formData.templateId]);
   const activePreset = useMemo(
     () => getProfessionPresetById(formData.professionId),
     [formData.professionId],
   );
 
+  // Page 1 gallery always renders complete Electrician demo CV inside all 20 templates.
+  const galleryElectricianDemo = useMemo<TemplateThumbnailDemoPerson>(() => {
+    const elec = getProfessionPresetById('electrician');
+    return {
+      name: elec.demoName,
+      role: elec.headline,
+      email: elec.demoEmail,
+      phone: elec.demoPhone,
+      location: elec.demoLocation,
+      summary: elec.summary,
+      work: `${elec.experiences[0]?.company ?? 'VoltCore Electrical'} · ${elec.experiences[0]?.startDate ?? 'Jan 2021'}`,
+      school: elec.educations[0]?.degree ?? 'Level 3 Electrotechnical',
+      skills: elec.skills.slice(0, 3),
+      hobbies: elec.hobbies.slice(0, 3),
+      portraitKey: elec.demoPortraitKey,
+    };
+  }, []);
+
   const filteredTemplates = useMemo(() => {
-    if (templateCategory === 'all') return CV_TEMPLATES;
-    return CV_TEMPLATES.filter((t) => t.category === templateCategory);
+    return templateCategory === 'all'
+      ? CV_TEMPLATES
+      : CV_TEMPLATES.filter((t) => t.category === templateCategory);
   }, [templateCategory]);
 
-  const currentStepIndex = STEPS.findIndex((s) => s.id === activeStep);
+  const currentPortraitSrc = resolvePortraitDisplaySrc(
+    formData.personal.photoDataUrl,
+    activePreset.demoPortraitKey,
+  );
 
   const scrollToWorkspaceTop = useCallback(() => {
     if (typeof window !== 'undefined' && workspaceRef.current) {
@@ -140,58 +241,92 @@ export default function Tool() {
     }
   }, []);
 
-  const goToNextStep = useCallback(() => {
-    setErrorMessage(null);
-    const next = STEPS[currentStepIndex + 1];
-    if (next) {
-      setActiveStep(next.id);
+  const handleGalleryCardSelect = useCallback(
+    (templateId: string) => {
+      setFormData((prev) => ({ ...prev, templateId }));
+      setHasCustomTemplateChoice(true);
+      setTemplateConfirmed(false);
+      setExportStatus(null);
+      setErrorMessage(null);
+      setView('template-preview');
       scrollToWorkspaceTop();
-    }
-  }, [currentStepIndex, scrollToWorkspaceTop]);
+    },
+    [scrollToWorkspaceTop],
+  );
 
-  const goToPrevStep = useCallback(() => {
-    setErrorMessage(null);
-    const prev = STEPS[currentStepIndex - 1];
-    if (prev) {
-      setActiveStep(prev.id);
+  const openEditorView = useCallback(
+    (section?: CvEditorSectionId) => {
+      setErrorMessage(null);
+      setTemplateConfirmed(true);
+      if (section) {
+        setActiveSection(section);
+      }
+      setView('editor');
       scrollToWorkspaceTop();
-    }
-  }, [currentStepIndex, scrollToWorkspaceTop]);
+    },
+    [scrollToWorkspaceTop],
+  );
+
+  const openExportView = useCallback(() => {
+    setErrorMessage(null);
+    setView('export');
+    scrollToWorkspaceTop();
+  }, [scrollToWorkspaceTop]);
 
   const selectTemplate = useCallback((templateId: string) => {
     setFormData((prev) => ({ ...prev, templateId }));
+    setHasCustomTemplateChoice(true);
     setExportStatus(null);
+    setErrorMessage(null);
   }, []);
 
-  const selectProfession = useCallback((professionId: string) => {
-    const fresh = createCvFormFromPreset(professionId);
+  const selectProfession = useCallback((professionId: string, replaceAllDemo = false) => {
     setFormData((prev) => {
-      const hasCustomName =
-        prev.personal.fullName.trim().length > 0 && prev.personal.fullName !== 'Alex Morgan';
-      const hasCustomEmail =
-        prev.personal.email.trim().length > 0 && prev.personal.email !== 'alex.morgan@example.com';
+      const fresh = createCvFormFromPreset(professionId, prev.templateId);
+      if (replaceAllDemo) {
+        return {
+          ...fresh,
+          templateId: prev.templateId,
+        };
+      }
+      const currentPreset = getProfessionPresetById(prev.professionId);
+      const isDefaultName =
+        !prev.personal.fullName.trim() || prev.personal.fullName === currentPreset.demoName;
+      const isDefaultEmail =
+        !prev.personal.email.trim() || prev.personal.email === currentPreset.demoEmail;
+      const isDefaultPhone =
+        !prev.personal.phone.trim() || prev.personal.phone === currentPreset.demoPhone;
+      const isDefaultWebsite =
+        !prev.personal.website.trim() || prev.personal.website === currentPreset.demoWebsite;
+      const isUploadedPhoto = Boolean(prev.personal.photoDataUrl?.startsWith('data:image/'));
 
       return {
         ...fresh,
         templateId: prev.templateId,
         personal: {
           ...fresh.personal,
-          fullName: hasCustomName ? prev.personal.fullName : fresh.personal.fullName,
-          email: hasCustomEmail ? prev.personal.email : fresh.personal.email,
-          phone:
-            prev.personal.phone !== '+1 (555) 234-8910'
-              ? prev.personal.phone
-              : fresh.personal.phone,
-          website:
-            prev.personal.website !== 'linkedin.com/in/alex-morgan'
-              ? prev.personal.website
-              : fresh.personal.website,
-          photoDataUrl: prev.personal.photoDataUrl,
+          fullName: isDefaultName ? fresh.personal.fullName : prev.personal.fullName,
+          email: isDefaultEmail ? fresh.personal.email : prev.personal.email,
+          phone: isDefaultPhone ? fresh.personal.phone : prev.personal.phone,
+          website: isDefaultWebsite ? fresh.personal.website : prev.personal.website,
+          photoDataUrl: isUploadedPhoto ? prev.personal.photoDataUrl : fresh.personal.photoDataUrl,
         },
       };
     });
     setExportStatus(null);
     setErrorMessage(null);
+  }, []);
+
+  const handleResetDraft = useCallback(() => {
+    clearCvDraft();
+    setPhotoBytes(undefined);
+    setHasCustomTemplateChoice(false);
+    setCustomFilename('');
+    setExportStatus(null);
+    setErrorMessage(null);
+    setConfirmReset(false);
+    setFormData((prev) => createCvFormFromPreset(prev.professionId, prev.templateId));
+    setSaveNotice('Draft reset to role sample');
   }, []);
 
   const handlePhotoUpload = useCallback(async (files: FileList | null) => {
@@ -229,6 +364,31 @@ export default function Tool() {
     if (photoInputRef.current) {
       photoInputRef.current.value = '';
     }
+  }, []);
+
+  const restoreDemoPhoto = useCallback(() => {
+    setPhotoBytes(undefined);
+    setFormData((prev) => ({
+      ...prev,
+      personal: { ...prev.personal, photoDataUrl: `demo:${activePreset.demoPortraitKey}` },
+    }));
+  }, [activePreset.demoPortraitKey]);
+
+  const handlePersonalFieldChange = useCallback(
+    (
+      field: 'fullName' | 'headline' | 'email' | 'phone' | 'location' | 'website',
+      value: string,
+    ) => {
+      setFormData((prev) => ({
+        ...prev,
+        personal: { ...prev.personal, [field]: value },
+      }));
+    },
+    [],
+  );
+
+  const handleSummaryChange = useCallback((summary: string) => {
+    setFormData((prev) => ({ ...prev, summary }));
   }, []);
 
   const updateExperience = useCallback((id: string, patch: Partial<CvExperienceItem>) => {
@@ -340,6 +500,29 @@ export default function Tool() {
     }));
   }, []);
 
+  const handleAddHobby = useCallback(
+    (customHobby?: string) => {
+      const clean = (customHobby ?? newHobby).trim();
+      if (!clean) return;
+      setFormData((prev) => {
+        if (prev.hobbies.length >= MAX_HOBBIES_COUNT) return prev;
+        if (prev.hobbies.some((h) => h.toLowerCase() === clean.toLowerCase())) return prev;
+        return { ...prev, hobbies: [...prev.hobbies, clean] };
+      });
+      if (!customHobby) {
+        setNewHobby('');
+      }
+    },
+    [newHobby],
+  );
+
+  const handleRemoveHobby = useCallback((hobby: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      hobbies: prev.hobbies.filter((h) => h !== hobby),
+    }));
+  }, []);
+
   const handleAddLanguage = useCallback(() => {
     const clean = newLanguage.trim();
     if (!clean) return;
@@ -385,11 +568,39 @@ export default function Tool() {
     setErrorMessage(null);
 
     try {
+      const { generateCvPdf } = await import('./engine/pdf-generator');
+
+      let resolvedPhotoBytes = photoBytes;
+      let resolvedPhotoMime: 'image/jpeg' | 'image/png' | undefined = photoBytes
+        ? 'image/jpeg'
+        : undefined;
+
+      if (!resolvedPhotoBytes && formData.personal.photoDataUrl) {
+        const fromDataUrl = dataUrlToImageBytes(formData.personal.photoDataUrl);
+        if (fromDataUrl) {
+          resolvedPhotoBytes = fromDataUrl.bytes;
+          resolvedPhotoMime = fromDataUrl.mime;
+        } else if (formData.personal.photoDataUrl.startsWith('demo:')) {
+          const demoSrc = resolvePortraitDisplaySrc(
+            formData.personal.photoDataUrl,
+            activePreset.demoPortraitKey,
+          );
+          if (demoSrc) {
+            const converted = await renderLocalAssetUrlToJpegBytes(demoSrc);
+            if (converted) {
+              resolvedPhotoBytes = converted.bytes;
+              resolvedPhotoMime = converted.mime;
+            }
+          }
+        }
+      }
+
       const result = await generateCvPdf({
         data: formData,
         template: activeTemplate,
-        photoBytes,
-        photoMime: photoBytes ? 'image/jpeg' : undefined,
+        pageSize,
+        photoBytes: resolvedPhotoBytes,
+        photoMime: resolvedPhotoMime,
       });
 
       const resolvedName = customFilename.trim()
@@ -403,6 +614,7 @@ export default function Tool() {
       setExportStatus({
         fileName: resolvedName,
         pageCount: result.pageCount,
+        pageSize,
         outputSize: result.outputSize,
         durationMs: result.durationMs,
       });
@@ -411,164 +623,158 @@ export default function Tool() {
     } finally {
       setIsExporting(false);
     }
-  }, [activeTemplate, customFilename, formData, photoBytes]);
-
-  const isSplitEditor = activeStep !== 'template' && activeStep !== 'preview';
+  }, [
+    activePreset.demoPortraitKey,
+    activeTemplate,
+    customFilename,
+    formData,
+    pageSize,
+    photoBytes,
+  ]);
 
   return (
-    <div ref={workspaceRef} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-8 sm:px-6">
-      {/* Guided Stepper Bar */}
-      <nav aria-label="CV builder steps" className="mb-6 overflow-x-auto pb-2">
-        <ol className="flex min-w-max items-center gap-2">
-          {STEPS.map((step) => {
-            const isCurrent = step.id === activeStep;
-            const isVisited = step.number < currentStepIndex + 1;
-            return (
-              <li key={step.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMessage(null);
-                    setActiveStep(step.id);
-                    scrollToWorkspaceTop();
-                  }}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-                    isCurrent
-                      ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
-                      : isVisited
-                        ? 'border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100'
-                        : 'border-[#e6e2d8] bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="font-mono tabular-nums">{step.number}.</span>
-                  <span>{step.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
+    <div ref={workspaceRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6 lg:py-8">
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
           {errorMessage}
         </div>
       )}
 
-      {/* Main Step Workspace Card */}
-      <div className="rounded-2xl border border-[#e6e2d8] bg-[#faf8f5] p-5 shadow-xs sm:p-7">
-        {/* STEP 1: 30 TEMPLATES */}
-        {activeStep === 'template' && (
-          <div>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                  1. Choose a CV Template (30 Unique Designs)
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Selected: <strong className="text-slate-900">{activeTemplate.name}</strong> —{' '}
-                  {activeTemplate.tagline}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={goToNextStep}
-                className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                Next: Choose Profession →
-              </button>
+      {/* PAGE 1: 20-TEMPLATE GALLERY WITH FULL ELECTRICIAN DEMO DATA (NO PROFESSION DROPDOWN) */}
+      {view === 'gallery' && (
+        <div className="cv-maker-panel-enter space-y-6 rounded-2xl border border-[#e6e2d8] bg-gradient-to-b from-[#fbfaf7] to-[#f4f1ea] p-4 shadow-sm sm:p-6 lg:p-7">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
+                1. Browse 20 Ready-Made CV Templates
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Every template previews a complete Electrician demo CV with photo, contact info,
+                summary, work experience, education, skills, and hobbies. Tap any template to view
+                and customize.
+              </p>
             </div>
+            <span className="shrink-0 text-xs font-medium text-slate-600">{saveNotice}</span>
+          </div>
 
-            <div
-              className="mt-5 flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Template categories"
-            >
-              {TEMPLATE_CATEGORIES.map((cat) => {
-                const isActive = templateCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setTemplateCategory(cat.id)}
-                    className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      isActive
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-[#e6e2d8] bg-white text-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div
+            className="flex gap-1.5 overflow-x-auto pb-1"
+            role="tablist"
+            aria-label="Template style categories"
+          >
+            {TEMPLATE_CATEGORIES.map((cat) => {
+              const isActive = templateCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setTemplateCategory(cat.id)}
+                  className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-[#e6e2d8] bg-white text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-              {filteredTemplates.map((template) => {
-                const isSelected = template.id === formData.templateId;
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    data-testid="cv-template-card"
-                    aria-pressed={isSelected}
-                    onClick={() => selectTemplate(template.id)}
-                    className={`group flex flex-col rounded-xl border bg-white p-3 text-left transition-all ${
-                      isSelected
-                        ? 'border-brand-600 ring-2 ring-brand-600/25 shadow-sm'
-                        : 'border-[#e6e2d8] hover:border-slate-300 hover:shadow-xs'
-                    }`}
-                  >
-                    <TemplateThumbnail template={template} />
-                    <div className="mt-2.5 flex items-start justify-between gap-1.5">
-                      <span className="text-sm font-bold text-slate-900">{template.name}</span>
-                      <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                        {template.badge}
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-4">
+            {filteredTemplates.map((template) => {
+              const isSelected = template.id === formData.templateId;
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  data-testid="cv-template-card"
+                  aria-pressed={isSelected}
+                  onClick={() => handleGalleryCardSelect(template.id)}
+                  className={`cv-maker-template-card group flex flex-col rounded-xl border bg-white p-2.5 text-left sm:p-3 ${
+                    isSelected
+                      ? 'border-brand-600 ring-2 ring-brand-600/20 shadow-sm'
+                      : 'border-[#e6e2d8] hover:border-slate-300'
+                  }`}
+                >
+                  <TemplateThumbnail template={template} demoPerson={galleryElectricianDemo} />
+                  <div className="mt-2.5 w-full min-w-0">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                        {template.name}
+                      </span>
+                      <span className="shrink-0 text-[11px] font-semibold text-brand-700">
+                        Preview →
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-xs leading-snug text-slate-600">
-                      {template.tagline}
+                    <p className="mt-0.5 truncate text-[11px] text-slate-600">
+                      {template.badge} <span aria-hidden="true">·</span> {template.tagline}
                     </p>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* STEPS 2-7: SIDE-BY-SIDE LIVE EDITOR + REAL-TIME CV PREVIEW */}
-        {isSplitEditor && (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_470px]">
-            <div className="min-w-0">
-              {/* STEP 2: PROFESSION PRESETS + DROPDOWN */}
-              {activeStep === 'profession' && (
+      {/* PAGE 2: ENLARGED TEMPLATE PREVIEW + "USE THIS TEMPLATE" + DYNAMIC PROFESSION DROPDOWN */}
+      {view === 'template-preview' && (
+        <div
+          data-testid="cv-template-preview-stage"
+          className="cv-maker-panel-enter scroll-mt-24 space-y-6 rounded-2xl border border-[#e6e2d8] bg-gradient-to-b from-[#fbfaf7] to-[#f4f1ea] p-4 shadow-sm sm:p-6"
+        >
+          <div className="cv-maker-glass rounded-2xl border border-[#e6e2d8] p-4 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('gallery');
+                    scrollToWorkspaceTop();
+                  }}
+                  className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap"
+                >
+                  ← Back to 20 Templates
+                </button>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                    2. Choose Your Target Profession
+                  <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+                    {activeTemplate.name}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Pick from the dropdown or cards below to pre-fill tailored summary bullets, work
-                    history, education, and skills. Watch the live CV preview update immediately.
+                  <p className="text-xs text-slate-600">
+                    {activeTemplate.badge} <span aria-hidden="true">·</span>{' '}
+                    {activeTemplate.tagline}
                   </p>
+                </div>
+              </div>
 
-                  <div className="mt-4 rounded-xl border border-[#e6e2d8] bg-white p-4">
+              {!templateConfirmed ? (
+                <button
+                  type="button"
+                  onClick={() => setTemplateConfirmed(true)}
+                  className="min-h-[48px] rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
+                >
+                  Use This Template
+                </button>
+              ) : (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <div className="min-w-0 sm:min-w-[260px]">
                     <label
                       htmlFor="cv-profession-select"
-                      className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                      className="block text-xs font-bold uppercase tracking-wider text-slate-700"
                     >
-                      Select Profession from Dropdown (12 modern roles + blank)
+                      Profession
                     </label>
                     <select
                       id="cv-profession-select"
                       value={formData.professionId}
-                      onChange={(e) => selectProfession(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none"
+                      onChange={(e) => selectProfession(e.target.value, true)}
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-brand-500 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-brand-700 focus:outline-none"
                     >
                       {[...PROFESSION_PRESETS, BLANK_PROFESSION_PRESET].map((preset) => (
                         <option key={preset.id} value={preset.id}>
@@ -578,971 +784,309 @@ export default function Tool() {
                     </select>
                   </div>
 
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {[...PROFESSION_PRESETS, BLANK_PROFESSION_PRESET].map((preset) => {
-                      const isSelected = formData.professionId === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          data-testid="cv-profession-card"
-                          aria-pressed={isSelected}
-                          onClick={() => selectProfession(preset.id)}
-                          className={`rounded-xl border bg-white p-4 text-left transition-all ${
-                            isSelected
-                              ? 'border-brand-600 ring-2 ring-brand-600/25 shadow-sm'
-                              : 'border-[#e6e2d8] hover:border-slate-300'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                              {preset.categoryLabel}
-                            </span>
-                            {isSelected && (
-                              <span className="text-xs font-bold text-brand-700">✓ Selected</span>
-                            )}
-                          </div>
-                          <p className="mt-1.5 text-base font-bold text-slate-900">
-                            {preset.title}
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                            {preset.shortHint}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 3: PERSONAL DETAILS & OPTIONAL PHOTO */}
-              {activeStep === 'personal' && (
-                <div className="space-y-5">
-                  <div className="space-y-4">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                        3. Personal Details & Portrait Photo
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-600">
-                        Enter your contact details and optionally attach a local portrait photo.
-                      </p>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="cv-full-name"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          Full Name
-                        </label>
-                        <input
-                          id="cv-full-name"
-                          type="text"
-                          value={formData.personal.fullName}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, fullName: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                          placeholder="Alex Morgan"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="cv-headline"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          Professional Headline
-                        </label>
-                        <input
-                          id="cv-headline"
-                          type="text"
-                          value={formData.personal.headline}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, headline: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                          placeholder="Senior Software Engineer"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="cv-email"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          Email Address
-                        </label>
-                        <input
-                          id="cv-email"
-                          type="email"
-                          value={formData.personal.email}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, email: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="cv-phone"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          Phone Number
-                        </label>
-                        <input
-                          id="cv-phone"
-                          type="tel"
-                          value={formData.personal.phone}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, phone: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="cv-location"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          City & Country
-                        </label>
-                        <input
-                          id="cv-location"
-                          type="text"
-                          value={formData.personal.location}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, location: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="cv-website"
-                          className="block text-sm font-semibold text-slate-800"
-                        >
-                          LinkedIn or Portfolio URL
-                        </label>
-                        <input
-                          id="cv-website"
-                          type="text"
-                          value={formData.personal.website}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              personal: { ...prev.personal, website: e.target.value },
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-[#e6e2d8] bg-white p-5">
-                    <p className="text-sm font-bold text-slate-900">Portrait Photo (Optional)</p>
-                    <p className="mt-1 text-xs text-slate-600">
-                      Processed locally in your browser (JPG, PNG, or WebP up to 10 MB).
-                    </p>
-                    <div className="mt-4 flex flex-col items-center gap-3">
-                      {formData.personal.photoDataUrl ? (
-                        <img
-                          src={formData.personal.photoDataUrl}
-                          alt="Uploaded portrait preview"
-                          className="h-28 w-28 rounded-full border-2 border-brand-600 object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-28 w-28 items-center justify-center rounded-full border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-medium text-slate-600">
-                          No photo
-                        </div>
-                      )}
-
-                      <label
-                        htmlFor="cv-photo-input"
-                        className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                      >
-                        Choose Portrait Photo
-                      </label>
-                      <input
-                        id="cv-photo-input"
-                        ref={photoInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) => handlePhotoUpload(e.target.files)}
-                        className="sr-only"
-                      />
-
-                      {formData.personal.photoDataUrl && (
-                        <button
-                          type="button"
-                          onClick={removePhoto}
-                          className="text-xs font-semibold text-red-700 hover:underline"
-                        >
-                          Remove photo
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 4: SUMMARY */}
-              {activeStep === 'summary' && (
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                        4. Professional Summary
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-600">
-                        Pre-filled for <strong>{activePreset.title}</strong>. Edit freely, append an
-                        achievement idea below, or clear and write from scratch.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({ ...prev, summary: activePreset.summary }))
-                      }
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Reset to {activePreset.title} starter
-                    </button>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="cv-summary-textarea"
-                      className="block text-sm font-semibold text-slate-800"
-                    >
-                      Summary Statement
-                    </label>
-                    <textarea
-                      id="cv-summary-textarea"
-                      rows={5}
-                      value={formData.summary}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, summary: e.target.value }))
-                      }
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm leading-relaxed text-slate-900"
-                      placeholder="Summarize your core experience, domain focus, and key results..."
-                    />
-                  </div>
-
-                  {activePreset.summarySnippets.length > 0 && (
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                        Quick achievement snippets (click to append)
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {activePreset.summarySnippets.map((snippet) => (
-                          <button
-                            key={snippet}
-                            type="button"
-                            onClick={() =>
-                              setFormData((prev) => ({
-                                ...prev,
-                                summary: prev.summary.trim()
-                                  ? `${prev.summary.trim()} ${snippet}`
-                                  : snippet,
-                              }))
-                            }
-                            className="rounded-lg border border-[#e6e2d8] bg-white px-3 py-1.5 text-left text-xs text-slate-700 hover:border-brand-600 hover:text-brand-700"
-                          >
-                            + {snippet}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* STEP 5: WORK EXPERIENCE */}
-              {activeStep === 'experience' && (
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                        5. Work Experience
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-600">
-                        Update demo positions, add new roles, or delete entries and individual
-                        bullets.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={addExperience}
-                      disabled={formData.experiences.length >= MAX_EXPERIENCE_ITEMS}
-                      className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-                    >
-                      + Add Work Experience
-                    </button>
-                  </div>
-
-                  {formData.experiences.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-                      No work experience added yet. Click &ldquo;+ Add Work Experience&rdquo; above
-                      if applicable.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {formData.experiences.map((exp, index) => (
-                        <div
-                          key={exp.id}
-                          className="rounded-xl border border-[#e6e2d8] bg-white p-5 shadow-xs"
-                        >
-                          <div className="mb-3 flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                              Role #{index + 1}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeExperience(exp.id)}
-                              className="text-xs font-semibold text-red-700 hover:underline"
-                            >
-                              Delete role
-                            </button>
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <div>
-                              <label
-                                htmlFor={`exp-role-${exp.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Job Title
-                              </label>
-                              <input
-                                id={`exp-role-${exp.id}`}
-                                type="text"
-                                value={exp.role}
-                                onChange={(e) => updateExperience(exp.id, { role: e.target.value })}
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`exp-company-${exp.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Company / Organization
-                              </label>
-                              <input
-                                id={`exp-company-${exp.id}`}
-                                type="text"
-                                value={exp.company}
-                                onChange={(e) =>
-                                  updateExperience(exp.id, { company: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`exp-location-${exp.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Location
-                              </label>
-                              <input
-                                id={`exp-location-${exp.id}`}
-                                type="text"
-                                value={exp.location}
-                                onChange={(e) =>
-                                  updateExperience(exp.id, { location: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`exp-start-${exp.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Start Date
-                              </label>
-                              <input
-                                id={`exp-start-${exp.id}`}
-                                type="text"
-                                value={exp.startDate}
-                                onChange={(e) =>
-                                  updateExperience(exp.id, { startDate: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                placeholder="Jan 2022"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`exp-end-${exp.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                End Date
-                              </label>
-                              <input
-                                id={`exp-end-${exp.id}`}
-                                type="text"
-                                value={exp.endDate}
-                                onChange={(e) =>
-                                  updateExperience(exp.id, { endDate: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                placeholder="Present"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="mt-4 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-slate-700">
-                                Key Achievements & Responsibilities
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => addExperienceBullet(exp.id)}
-                                className="text-xs font-semibold text-brand-700 hover:underline"
-                              >
-                                + Add bullet
-                              </button>
-                            </div>
-                            {exp.highlights.map((bullet, bIdx) => (
-                              <div
-                                key={`${exp.id}-bullet-${bIdx}`}
-                                className="flex items-center gap-2"
-                              >
-                                <label htmlFor={`exp-b-${exp.id}-${bIdx}`} className="sr-only">
-                                  Achievement bullet {bIdx + 1}
-                                </label>
-                                <input
-                                  id={`exp-b-${exp.id}-${bIdx}`}
-                                  type="text"
-                                  value={bullet}
-                                  onChange={(e) =>
-                                    updateExperienceBullet(exp.id, bIdx, e.target.value)
-                                  }
-                                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                  placeholder="Quantify impact or project outcome..."
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => removeExperienceBullet(exp.id, bIdx)}
-                                  aria-label={`Remove bullet ${bIdx + 1}`}
-                                  className="rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700"
-                                >
-                                  Remove
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* STEP 6: EDUCATION & SCHOOLS */}
-              {activeStep === 'education' && (
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                        6. Education, Schools & Degrees
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-600">
-                        Add one or multiple universities, colleges, high schools, or diploma
-                        programs.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={addEducation}
-                      disabled={formData.educations.length >= MAX_EDUCATION_ITEMS}
-                      className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-                    >
-                      + Add School / Degree
-                    </button>
-                  </div>
-
-                  {formData.educations.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-                      No schools added yet. Click &ldquo;+ Add School / Degree&rdquo; above to add
-                      an education entry.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {formData.educations.map((edu, index) => (
-                        <div
-                          key={edu.id}
-                          data-testid="cv-education-card"
-                          className="rounded-xl border border-[#e6e2d8] bg-white p-5 shadow-xs"
-                        >
-                          <div className="mb-3 flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                              School / Degree #{index + 1}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeEducation(edu.id)}
-                              className="text-xs font-semibold text-red-700 hover:underline"
-                            >
-                              Delete school
-                            </button>
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                              <label
-                                htmlFor={`edu-degree-${edu.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Degree / Diploma / Certificate
-                              </label>
-                              <input
-                                id={`edu-degree-${edu.id}`}
-                                type="text"
-                                value={edu.degree}
-                                onChange={(e) =>
-                                  updateEducation(edu.id, { degree: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                placeholder="B.Sc. in Computer Science"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`edu-school-${edu.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                School / University Name
-                              </label>
-                              <input
-                                id={`edu-school-${edu.id}`}
-                                type="text"
-                                value={edu.school}
-                                onChange={(e) =>
-                                  updateEducation(edu.id, { school: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                placeholder="University of Leeds"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`edu-location-${edu.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Location
-                              </label>
-                              <input
-                                id={`edu-location-${edu.id}`}
-                                type="text"
-                                value={edu.location}
-                                onChange={(e) =>
-                                  updateEducation(edu.id, { location: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`edu-year-${edu.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Graduation Year
-                              </label>
-                              <input
-                                id={`edu-year-${edu.id}`}
-                                type="text"
-                                value={edu.graduationYear}
-                                onChange={(e) =>
-                                  updateEducation(edu.id, { graduationYear: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                                placeholder="2024"
-                              />
-                            </div>
-                            <div className="sm:col-span-2">
-                              <label
-                                htmlFor={`edu-details-${edu.id}`}
-                                className="block text-xs font-semibold text-slate-700"
-                              >
-                                Honors, Major, or Coursework (Optional)
-                              </label>
-                              <input
-                                id={`edu-details-${edu.id}`}
-                                type="text"
-                                value={edu.details}
-                                onChange={(e) =>
-                                  updateEducation(edu.id, { details: e.target.value })
-                                }
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* STEP 7: SKILLS, LANGUAGES & CERTIFICATIONS */}
-              {activeStep === 'skills' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                      7. Skills, Languages & Certifications
-                    </h2>
-                    <p className="mt-1 text-sm text-slate-600">
-                      Keep skills focused and relevant to your target role.
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#e6e2d8] bg-white p-5">
-                    <label
-                      htmlFor="cv-new-skill"
-                      className="block text-sm font-semibold text-slate-900"
-                    >
-                      Core Skills ({formData.skills.length}/{MAX_SKILLS_COUNT})
-                    </label>
-                    <div className="mt-2 flex gap-2">
-                      <input
-                        id="cv-new-skill"
-                        type="text"
-                        value={newSkill}
-                        onChange={(e) => setNewSkill(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleAddSkill();
-                          }
-                        }}
-                        placeholder="e.g., Data Modeling, Public Speaking, TypeScript"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleAddSkill}
-                        className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
-                      >
-                        Add Skill
-                      </button>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {formData.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800"
-                        >
-                          <span>{skill}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveSkill(skill)}
-                            aria-label={`Remove ${skill}`}
-                            className="font-bold text-slate-600 hover:text-red-700"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-[#e6e2d8] bg-white p-5">
-                      <label
-                        htmlFor="cv-new-language"
-                        className="block text-sm font-semibold text-slate-900"
-                      >
-                        Languages
-                      </label>
-                      <div className="mt-2 flex gap-2">
-                        <input
-                          id="cv-new-language"
-                          type="text"
-                          value={newLanguage}
-                          onChange={(e) => setNewLanguage(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddLanguage();
-                            }
-                          }}
-                          placeholder="e.g., English (Fluent)"
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleAddLanguage}
-                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                        >
-                          Add
-                        </button>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {formData.languages.map((lang) => (
-                          <span
-                            key={lang}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800"
-                          >
-                            <span>{lang}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveLanguage(lang)}
-                              aria-label={`Remove ${lang}`}
-                              className="font-bold text-slate-600 hover:text-red-700"
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-[#e6e2d8] bg-white p-5">
-                      <label
-                        htmlFor="cv-new-cert"
-                        className="block text-sm font-semibold text-slate-900"
-                      >
-                        Certifications & Licenses
-                      </label>
-                      <div className="mt-2 flex gap-2">
-                        <input
-                          id="cv-new-cert"
-                          type="text"
-                          value={newCertification}
-                          onChange={(e) => setNewCertification(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddCertification();
-                            }
-                          }}
-                          placeholder="e.g., PMP, AWS Certified Solutions Architect"
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleAddCertification}
-                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                        >
-                          Add
-                        </button>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {formData.certifications.map((cert) => (
-                          <span
-                            key={cert}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800"
-                          >
-                            <span>{cert}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveCertification(cert)}
-                              aria-label={`Remove ${cert}`}
-                              className="font-bold text-slate-600 hover:text-red-700"
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 7 closure & Sticky Side-by-Side Live Preview */}
-            </div>
-
-            <aside
-              aria-label="Live CV Preview"
-              className="space-y-3 rounded-xl border border-[#e6e2d8] bg-white p-3.5 shadow-xs lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <div>
-                  <p className="font-display text-sm font-bold text-slate-900">Live CV Preview</p>
-                  <p className="text-[11px] text-slate-600">Updates instantly as you type</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div>
-                    <label htmlFor="cv-live-template-select" className="sr-only">
-                      Switch template
-                    </label>
-                    <select
-                      id="cv-live-template-select"
-                      value={formData.templateId}
-                      onChange={(e) => selectTemplate(e.target.value)}
-                      className="rounded-md border border-slate-300 bg-[#faf8f5] px-2 py-1 text-xs font-medium text-slate-800 focus:border-brand-600 focus:outline-none"
-                    >
-                      {CV_TEMPLATES.map((tpl) => (
-                        <option key={tpl.id} value={tpl.id}>
-                          {tpl.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="cv-live-profession-select" className="sr-only">
-                      Switch profession preset
-                    </label>
-                    <select
-                      id="cv-live-profession-select"
-                      value={formData.professionId}
-                      onChange={(e) => selectProfession(e.target.value)}
-                      className="rounded-md border border-slate-300 bg-[#faf8f5] px-2 py-1 text-xs font-medium text-slate-800 focus:border-brand-600 focus:outline-none"
-                    >
-                      {[...PROFESSION_PRESETS, BLANK_PROFESSION_PRESET].map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <CvLivePreview data={formData} template={activeTemplate} />
-            </aside>
-          </div>
-        )}
-
-        {/* STEP 8: LIVE PREVIEW & PDF DOWNLOAD */}
-        {activeStep === 'preview' && (
-          <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-            <div className="space-y-4">
-              <div>
-                <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                  8. Preview & Download PDF
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Switch templates anytime without losing your edits, then export a vector A4 PDF
-                  directly in your browser.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 space-y-3">
-                <div>
-                  <label
-                    htmlFor="cv-quick-template"
-                    className="block text-xs font-semibold text-slate-700"
+                  <button
+                    type="button"
+                    onClick={() => openEditorView('personal')}
+                    className="min-h-[48px] rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
                   >
-                    Active CV Template (30 styles)
+                    Start Editing CV →
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-4xl">
+            <CvLivePreview
+              data={formData}
+              template={activeTemplate}
+              pageSize={pageSize}
+              maxWidthClass="max-w-[740px]"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* PAGE 3: LIVE EDITOR (TOP = LIVE CV PREVIEW, BOTTOM = STRUCTURED EDIT PANEL + "EXPLORE CV") */}
+      {view === 'editor' && (
+        <div className="cv-maker-panel-enter space-y-6">
+          {/* Compact Top Studio Controls */}
+          <div className="cv-maker-glass rounded-2xl border border-[#e6e2d8] p-3.5 sm:p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('template-preview');
+                    scrollToWorkspaceTop();
+                  }}
+                  className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap"
+                >
+                  ← Change Template / Role
+                </button>
+                <span className="text-xs font-medium text-slate-600">{saveNotice}</span>
+              </div>
+
+              <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+                <div className="min-w-0">
+                  <label htmlFor="cv-editor-profession-select" className="sr-only">
+                    Profession
                   </label>
                   <select
-                    id="cv-quick-template"
-                    value={formData.templateId}
-                    onChange={(e) => selectTemplate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                    id="cv-editor-profession-select"
+                    value={formData.professionId}
+                    onChange={(e) => selectProfession(e.target.value, false)}
+                    className="min-h-[44px] w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none lg:w-auto"
                   >
-                    {CV_TEMPLATES.map((tpl) => (
-                      <option key={tpl.id} value={tpl.id}>
-                        {tpl.name} ({tpl.badge})
+                    {[...PROFESSION_PRESETS, BLANK_PROFESSION_PRESET].map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        Profession: {preset.title}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="cv-output-filename"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    Output PDF Filename (Optional)
+                <div className="min-w-0">
+                  <label htmlFor="cv-editor-template-select" className="sr-only">
+                    Active CV Template
                   </label>
-                  <input
-                    id="cv-output-filename"
-                    type="text"
-                    value={customFilename}
-                    onChange={(e) => setCustomFilename(e.target.value)}
-                    placeholder={buildSafePdfFilename(formData.personal.fullName)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                  />
+                  <select
+                    id="cv-editor-template-select"
+                    value={formData.templateId}
+                    onChange={(e) => selectTemplate(e.target.value)}
+                    className="min-h-[44px] w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none lg:w-auto"
+                  >
+                    {CV_TEMPLATES.map((tpl) => (
+                      <option key={tpl.id} value={tpl.id}>
+                        Template: {tpl.name} ({tpl.badge})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadPdf}
-                  disabled={isExporting}
-                  className="w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-700 disabled:opacity-60"
-                >
-                  {isExporting ? 'Generating Vector PDF...' : 'Download CV as PDF'}
-                </button>
-
-                {exportStatus && (
-                  <div
-                    role="status"
-                    className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-xs text-teal-900"
+                {!confirmReset ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
                   >
-                    <p className="font-bold">PDF ready: {exportStatus.fileName}</p>
-                    <p className="mt-0.5">
-                      {exportStatus.pageCount} {exportStatus.pageCount === 1 ? 'page' : 'pages'} ·{' '}
-                      {formatBytes(exportStatus.outputSize)} · built locally in{' '}
-                      {exportStatus.durationMs} ms
-                    </p>
+                    Reset Draft
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleResetDraft}
+                      className="min-h-[44px] rounded-xl bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 whitespace-nowrap"
+                    >
+                      Confirm Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 )}
               </div>
             </div>
-
-            <div>
-              <CvLivePreview data={formData} template={activeTemplate} />
-            </div>
           </div>
-        )}
 
-        {/* Bottom Step Navigation Footer */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e2d8] pt-5">
-          <button
-            type="button"
-            onClick={goToPrevStep}
-            disabled={currentStepIndex <= 0}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
+          {/* TOP: LIVE CV PREVIEW (updates live with every edit) */}
+          <section
+            data-testid="cv-preview-pane"
+            aria-label="Live CV Preview"
+            className="min-w-0 max-w-full scroll-mt-24 rounded-2xl border border-[#e6e2d8] bg-white p-3.5 shadow-sm sm:p-5"
           >
-            ← Back
-          </button>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <h2 className="font-display text-sm font-bold text-slate-900 sm:text-base">
+                  Live CV Preview
+                </h2>
+                <p className="text-xs text-slate-600">
+                  {activeTemplate.name} <span aria-hidden="true">·</span> {activePreset.title}{' '}
+                  <span aria-hidden="true">·</span> Real-time sync
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewExpanded((prev) => !prev)}
+                className="min-h-[44px] rounded-xl border border-slate-200 bg-[#faf8f5] px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-300"
+              >
+                {previewExpanded ? 'Compact Preview Height' : 'Expand Full Sheet'}
+              </button>
+            </div>
 
-          <span className="text-xs font-medium text-slate-600 tabular-nums">
-            Step {currentStepIndex + 1} of {STEPS.length} · Template: {activeTemplate.name}
-          </span>
+            <div
+              className={
+                previewExpanded
+                  ? 'mx-auto max-w-3xl'
+                  : 'mx-auto max-h-[380px] max-w-3xl overflow-y-auto sm:max-h-[480px]'
+              }
+            >
+              <CvLivePreview data={formData} template={activeTemplate} pageSize={pageSize} />
+            </div>
+          </section>
 
-          {currentStepIndex < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={goToNextStep}
-              className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-            >
-              Next: {STEPS[currentStepIndex + 1].label} →
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={isExporting}
-              className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-            >
-              {isExporting ? 'Generating...' : 'Download PDF'}
-            </button>
-          )}
+          {/* BOTTOM: EDIT PANEL (Name, Photo, Summary, Experience, Education, Skills, Hobby + Explore CV) */}
+          <CvEditorPanel
+            activeSection={activeSection}
+            onSelectSection={setActiveSection}
+            formData={formData}
+            activePreset={activePreset}
+            currentPortraitSrc={currentPortraitSrc}
+            photoInputRef={photoInputRef}
+            newSkill={newSkill}
+            onNewSkillChange={setNewSkill}
+            onAddSkill={handleAddSkill}
+            onRemoveSkill={handleRemoveSkill}
+            newHobby={newHobby}
+            onNewHobbyChange={setNewHobby}
+            onAddHobby={handleAddHobby}
+            onRemoveHobby={handleRemoveHobby}
+            newLanguage={newLanguage}
+            onNewLanguageChange={setNewLanguage}
+            onAddLanguage={handleAddLanguage}
+            onRemoveLanguage={handleRemoveLanguage}
+            newCertification={newCertification}
+            onNewCertificationChange={setNewCertification}
+            onAddCertification={handleAddCertification}
+            onRemoveCertification={handleRemoveCertification}
+            onPersonalFieldChange={handlePersonalFieldChange}
+            onSummaryChange={handleSummaryChange}
+            onPhotoUpload={handlePhotoUpload}
+            onRemovePhoto={removePhoto}
+            onRestoreDemoPhoto={restoreDemoPhoto}
+            onAddExperience={addExperience}
+            onUpdateExperience={updateExperience}
+            onRemoveExperience={removeExperience}
+            onAddExperienceBullet={addExperienceBullet}
+            onUpdateExperienceBullet={updateExperienceBullet}
+            onRemoveExperienceBullet={removeExperienceBullet}
+            onAddEducation={addEducation}
+            onUpdateEducation={updateEducation}
+            onRemoveEducation={removeEducation}
+            onExploreCv={openExportView}
+          />
         </div>
-      </div>
+      )}
+
+      {/* PAGE 4: DISTRACTION-FREE FINAL CV PREVIEW + PAGE SIZE SELECTOR (A4, LETTER, LEGAL) + DOWNLOAD PDF */}
+      {view === 'export' && (
+        <div data-testid="cv-export-stage" className="cv-maker-panel-enter scroll-mt-24 space-y-5">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => openEditorView(activeSection)}
+              className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50"
+            >
+              ← Back to Editor
+            </button>
+            <span className="text-xs font-medium text-slate-600">{saveNotice}</span>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            {/* Completed CV Preview Canvas */}
+            <div className="min-w-0 rounded-2xl border border-[#e6e2d8] bg-[#f4f1ea] p-4 shadow-inner sm:p-8">
+              <CvLivePreview
+                data={formData}
+                template={activeTemplate}
+                pageSize={pageSize}
+                maxWidthClass="max-w-[700px]"
+              />
+            </div>
+
+            {/* Clean Export Dock (Page Size + Download PDF) */}
+            <aside className="cv-maker-glass min-w-0 rounded-2xl border border-[#e6e2d8] p-5 lg:sticky lg:top-20">
+              <h2 className="font-display text-lg font-bold text-slate-900">Ready to Download</h2>
+              <p className="mt-1 text-xs text-slate-600">
+                Select paper size and export your finished CV as a text-selectable PDF locally.
+              </p>
+
+              <div className="mt-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Page Size
+                </p>
+                <div
+                  role="group"
+                  aria-label="PDF page size"
+                  className="mt-2 grid grid-cols-3 gap-2"
+                >
+                  {PAGE_SIZE_OPTIONS.map((opt) => {
+                    const isSelected = pageSize === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid="cv-page-size-option"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setPageSize(opt.id);
+                          setExportStatus(null);
+                        }}
+                        className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center ${
+                          isSelected
+                            ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-brand-500'
+                        }`}
+                      >
+                        <span className="text-xs font-bold">{opt.label}</span>
+                        <span
+                          className={`text-[10px] tabular-nums ${isSelected ? 'text-white/90' : 'text-slate-600'}`}
+                        >
+                          {opt.dimensions}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="cv-output-filename"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  PDF Filename (Optional)
+                </label>
+                <input
+                  id="cv-output-filename"
+                  type="text"
+                  value={customFilename}
+                  onChange={(e) => setCustomFilename(e.target.value)}
+                  placeholder={buildSafePdfFilename(formData.personal.fullName)}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={isExporting}
+                className="mt-5 min-h-[48px] w-full rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60"
+              >
+                {isExporting ? 'Generating PDF...' : 'Download PDF'}
+              </button>
+
+              {exportStatus && (
+                <div
+                  role="status"
+                  className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-3.5 text-xs text-teal-900"
+                >
+                  <p className="font-bold">Downloaded: {exportStatus.fileName}</p>
+                  <p className="mt-0.5 tabular-nums">
+                    {exportStatus.pageSize} <span aria-hidden="true">·</span>{' '}
+                    {exportStatus.pageCount} {exportStatus.pageCount === 1 ? 'page' : 'pages'}{' '}
+                    <span aria-hidden="true">·</span> {formatBytes(exportStatus.outputSize)}
+                  </p>
+                </div>
+              )}
+            </aside>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

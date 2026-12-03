@@ -1,5 +1,5 @@
 /**
- * Hero section for the CV Maker page.
+ * Hero section for the Free CV Builder & CV Maker page.
  */
 
 import ToolVectorIcon from '../../components/tools/ToolVectorIcon';
@@ -7,14 +7,15 @@ import { DIRECT_ANSWER, HERO } from './content';
 
 export default function Hero() {
   return (
-    <section className="border-b border-[#e6e2d8] bg-gradient-to-b from-[#f4f1ea] via-[#f8f6f0] to-[#faf8f5] py-9 sm:py-12">
+    <section className="border-b border-[#e6e2d8] bg-gradient-to-b from-[#f4f1ea] via-[#f8f6f0] to-[#faf8f5] py-8 sm:py-11">
       <div className="ahadex-enter mx-auto max-w-4xl px-4 text-center sm:px-6">
         <div className="flex justify-center">
           <ToolVectorIcon kind="cv" size="lg" />
         </div>
         <p className="mt-4 text-xs font-semibold tracking-wide text-brand-700">
-          Browser-Based Resume Studio <span aria-hidden="true">·</span> 30 Unique Templates{' '}
-          <span aria-hidden="true">·</span> Local PDF Export
+          Mobile-First Resume Studio <span aria-hidden="true">·</span> 20 Ready-Made Templates{' '}
+          <span aria-hidden="true">·</span> 21 Professions <span aria-hidden="true">·</span> Local
+          Auto-Save
         </p>
         <h1 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           {HERO.h1}

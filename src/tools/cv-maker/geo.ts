@@ -1,5 +1,5 @@
 /**
- * GEO / AEO structured facts for CV Maker.
+ * GEO / AEO structured facts for Free CV Builder & CV Maker Online.
  */
 
 export interface GeoFact {
@@ -14,22 +14,34 @@ export interface GeoEntity {
 }
 
 export const DIRECT_ANSWER =
-  'CV Maker is a free browser-based resume builder that offers 30 distinct CV templates, profession-specific starter content, step-by-step section editing with optional portrait photos, and instant client-side PDF export with zero server uploads or account signups.';
+  'AHADEX Free CV Builder is a mobile-first CV Maker Online and Resume Maker featuring a 20-template gallery with full Electrician demo previews, dynamic 21-profession demo switching, a live top-preview editor with hobbies, and instant local A4, Letter, or Legal PDF download.';
 
 export const SUPPORTED_INPUT_FORMATS = [
-  'Interactive step-by-step form & profession presets',
-  'JPG, PNG, WebP profile photo upload',
+  '4-stage interactive CV workflow & 21 profession presets',
+  'JPG, PNG, WebP profile photo upload (optional)',
 ] as const;
 
-export const SUPPORTED_OUTPUT_FORMATS = ['A4 Vector PDF (application/pdf)'] as const;
+export const SUPPORTED_OUTPUT_FORMATS = [
+  'Vector PDF in A4, US Letter, or US Legal (application/pdf)',
+] as const;
 
 export const FACTS: readonly GeoFact[] = [
-  { label: 'Runs in', value: 'Web browser (Chrome, Firefox, Safari, Edge)' },
-  { label: 'Design templates', value: '30 distinct layout, color, and typography templates' },
-  { label: 'Profession starters', value: '12 modern role presets plus blank custom CV builder' },
-  { label: 'File processing', value: 'Local PDF synthesis via pdf-lib, zero upload' },
-  { label: 'Output format', value: 'Multi-page A4 vector PDF with selectable text' },
-  { label: 'Cost', value: 'Free, no watermark, no account required' },
+  { label: 'Runs in', value: 'Mobile & desktop browsers (Chrome, Safari, Firefox, Edge)' },
+  { label: 'Design templates', value: '20 distinct templates across 10 layout architectures' },
+  {
+    label: 'Profession starters',
+    value: '21 trade, finishing, healthcare, and corporate professions plus Custom Blank',
+  },
+  {
+    label: 'Editing workflow',
+    value:
+      '4-stage studio: 20-card gallery, preview + profession swap, live top-preview editor, clean export',
+  },
+  {
+    label: 'Output formats',
+    value: 'A4 (210x297 mm), Letter (8.5x11 in), or Legal (8.5x14 in) vector PDF',
+  },
+  { label: 'Cost', value: 'Create CV for free with zero watermark or account signup' },
 ];
 
 export const ENTITIES: readonly GeoEntity[] = [
@@ -42,9 +54,9 @@ export const ENTITIES: readonly GeoEntity[] = [
     name: 'CV Maker',
     type: 'WebApplication',
     description:
-      'Step-by-step browser CV and resume generator with 30 templates and local PDF export.',
+      'Mobile-first Free CV Builder and Resume Maker with 20 templates, 21 professions, hobbies, auto-save, and A4/Letter/Legal PDF export.',
   },
 ];
 
 export const GEO_INTRO =
-  'Design, customize, and export a polished curriculum vitae directly in your browser using tailored profession starters and 30 unique layouts—without creating an account or uploading private career history.';
+  'Create CV for free directly in your mobile or desktop browser using 20 ready-made templates, 21 dynamic profession presets, automatic browser draft saving, and instant local PDF export.';

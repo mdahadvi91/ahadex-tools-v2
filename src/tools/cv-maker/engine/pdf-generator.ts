@@ -1,7 +1,7 @@
 /**
- * Pure browser-side A4 vector PDF synthesis engine for CV Maker built on pdf-lib.
- * Supports all 10 template structural archetypes, multi-page automatic continuation,
- * optional PNG/JPEG portrait embedding, and crisp vector typography.
+ * Pure browser-side vector PDF synthesis engine for CV Maker built on pdf-lib.
+ * Supports A4, US Letter, and Legal page geometries across all 10 template structural
+ * archetypes, multi-page automatic continuation, hobbies, and optional portraits.
  */
 
 import {
@@ -12,14 +12,22 @@ import {
   type PDFImage,
   type PDFPage,
 } from 'pdf-lib';
-import type { CvPdfBuildInput, CvPdfBuildResult, CvTemplate } from '../types';
+import type { CvPageSize, CvPdfBuildInput, CvPdfBuildResult, CvTemplate } from '../types';
 import { extractInitials, sanitizePdfText, validateCvFormData, wrapTextLines } from './validation';
 
-const A4_WIDTH = 595.28;
-const A4_HEIGHT = 841.89;
+const PAGE_DIMENSIONS: Record<CvPageSize, readonly [number, number]> = {
+  A4: [595.28, 841.89],
+  Letter: [612, 792],
+  Legal: [612, 1008],
+};
+
 const PAGE_MARGIN_X = 40;
 const PAGE_MARGIN_TOP = 42;
 const PAGE_MARGIN_BOTTOM = 42;
+
+export function getPdfPageDimensions(pageSize: CvPageSize = 'A4'): readonly [number, number] {
+  return PAGE_DIMENSIONS[pageSize] ?? PAGE_DIMENSIONS.A4;
+}
 
 interface FontPack {
   regular: PDFFont;
@@ -58,26 +66,37 @@ class PdfFlowCursor {
   readonly doc: PDFDocument;
   readonly fonts: FontPack;
   readonly template: CvTemplate;
+  readonly pageWidth: number;
+  readonly pageHeight: number;
   page: PDFPage;
   y: number;
   pageCount = 1;
 
-  constructor(doc: PDFDocument, fonts: FontPack, template: CvTemplate, firstPage: PDFPage) {
+  constructor(
+    doc: PDFDocument,
+    fonts: FontPack,
+    template: CvTemplate,
+    firstPage: PDFPage,
+    pageWidth: number,
+    pageHeight: number,
+  ) {
     this.doc = doc;
     this.fonts = fonts;
     this.template = template;
     this.page = firstPage;
-    this.y = A4_HEIGHT - PAGE_MARGIN_TOP;
+    this.pageWidth = pageWidth;
+    this.pageHeight = pageHeight;
+    this.y = pageHeight - PAGE_MARGIN_TOP;
   }
 
   ensureSpace(neededHeight: number, onNewPage?: (page: PDFPage) => void): void {
     if (this.y - neededHeight >= PAGE_MARGIN_BOTTOM) {
       return;
     }
-    const nextPage = this.doc.addPage([A4_WIDTH, A4_HEIGHT]);
+    const nextPage = this.doc.addPage([this.pageWidth, this.pageHeight]);
     this.page = nextPage;
     this.pageCount++;
-    this.y = A4_HEIGHT - PAGE_MARGIN_TOP;
+    this.y = this.pageHeight - PAGE_MARGIN_TOP;
     if (onNewPage) {
       onNewPage(nextPage);
     }
@@ -180,7 +199,7 @@ function drawSidebarColumnContent(
   if (data.skills.length > 0) {
     y -= 10;
     drawSidebarHeading('Core Skills');
-    for (const skill of data.skills.slice(0, 18)) {
+    for (const skill of data.skills.slice(0, 14)) {
       const clean = sanitizePdfText(skill);
       if (!clean || y < 44) continue;
       const lines = wrapTextLines(`* ${clean}`, width, (c) =>
@@ -193,7 +212,23 @@ function drawSidebarColumnContent(
     }
   }
 
-  if (data.languages.length > 0 && y > 80) {
+  if (data.hobbies.length > 0 && y > 78) {
+    y -= 10;
+    drawSidebarHeading('Hobbies & Interests');
+    for (const hobby of data.hobbies.slice(0, 6)) {
+      const clean = sanitizePdfText(hobby);
+      if (!clean || y < 44) continue;
+      const lines = wrapTextLines(`* ${clean}`, width, (c) =>
+        fonts.regular.widthOfTextAtSize(c, 8.4),
+      );
+      for (const line of lines) {
+        page.drawText(line, { x, y, size: 8.4, font: fonts.regular, color: mutedColor });
+        y -= 11;
+      }
+    }
+  }
+
+  if (data.languages.length > 0 && y > 72) {
     y -= 10;
     drawSidebarHeading('Languages');
     for (const lang of data.languages.slice(0, 6)) {
@@ -204,7 +239,7 @@ function drawSidebarColumnContent(
     }
   }
 
-  if (data.certifications.length > 0 && y > 80) {
+  if (data.certifications.length > 0 && y > 72) {
     y -= 10;
     drawSidebarHeading('Certifications');
     for (const cert of data.certifications.slice(0, 5)) {
@@ -477,6 +512,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
     throw new Error(validation.reason ?? 'Invalid CV data.');
   }
 
+  const [pageWidth, pageHeight] = getPdfPageDimensions(input.pageSize);
   const doc = await PDFDocument.create();
   doc.setTitle(`${sanitizePdfText(input.data.personal.fullName)} - Curriculum Vitae`);
   doc.setCreator('AHADEX CV Maker (ahadex.online)');
@@ -499,15 +535,15 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
         : await doc.embedJpg(input.photoBytes);
   }
 
-  const firstPage = doc.addPage([A4_WIDTH, A4_HEIGHT]);
+  const firstPage = doc.addPage([pageWidth, pageHeight]);
   const { template, data } = input;
   const surfaceRgb = hexToRgb(template.surfaceColor);
   if (template.surfaceColor.toLowerCase() !== '#ffffff') {
     firstPage.drawRectangle({
       x: 0,
       y: 0,
-      width: A4_WIDTH,
-      height: A4_HEIGHT,
+      width: pageWidth,
+      height: pageHeight,
       color: surfaceRgb,
     });
   }
@@ -519,21 +555,21 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
   const fullName = sanitizePdfText(data.personal.fullName);
   const headline = sanitizePdfText(data.personal.headline);
 
-  const cursor = new PdfFlowCursor(doc, fonts, template, firstPage);
+  const cursor = new PdfFlowCursor(doc, fonts, template, firstPage, pageWidth, pageHeight);
 
   if (template.layout === 'left-sidebar' || template.layout === 'right-sidebar') {
     const isLeft = template.layout === 'left-sidebar';
     const sideWidth = 178;
-    const sideX = isLeft ? 0 : A4_WIDTH - sideWidth;
+    const sideX = isLeft ? 0 : pageWidth - sideWidth;
     const mainX = isLeft ? sideWidth + 24 : 34;
-    const mainWidth = A4_WIDTH - sideWidth - 58;
+    const mainWidth = pageWidth - sideWidth - 58;
 
     const paintSidebarBackground = (targetPage: PDFPage) => {
       targetPage.drawRectangle({
         x: sideX,
         y: 0,
         width: sideWidth,
-        height: A4_HEIGHT,
+        height: pageHeight,
         color: hexToRgb(template.sidebarColor),
       });
     };
@@ -543,14 +579,14 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       firstPage,
       sideX + 18,
       sideWidth - 36,
-      A4_HEIGHT - 44,
+      pageHeight - 44,
       fonts,
       template,
       input,
       photoImage,
     );
 
-    cursor.y = A4_HEIGHT - 46;
+    cursor.y = pageHeight - 46;
     cursor.drawWrapped(fullName, mainX, mainWidth, 21, bold, primary, 24, paintSidebarBackground);
     if (headline) {
       cursor.drawWrapped(
@@ -578,16 +614,16 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
     const bannerHeight = 114;
     firstPage.drawRectangle({
       x: 0,
-      y: A4_HEIGHT - bannerHeight,
-      width: A4_WIDTH,
+      y: pageHeight - bannerHeight,
+      width: pageWidth,
       height: bannerHeight,
       color: hexToRgb(template.sidebarColor),
     });
 
-    const headerTextWidth = photoImage ? A4_WIDTH - 160 : A4_WIDTH - 80;
+    const headerTextWidth = photoImage ? pageWidth - 160 : pageWidth - 80;
     firstPage.drawText(fullName, {
       x: PAGE_MARGIN_X,
-      y: A4_HEIGHT - 44,
+      y: pageHeight - 44,
       size: 22,
       font: bold,
       color: hexToRgb(template.sidebarTextColor),
@@ -595,7 +631,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
     if (headline) {
       firstPage.drawText(headline.slice(0, 72), {
         x: PAGE_MARGIN_X,
-        y: A4_HEIGHT - 64,
+        y: pageHeight - 64,
         size: 11,
         font: regular,
         color: hexToRgb(template.sidebarTextColor),
@@ -615,7 +651,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       const lines = wrapTextLines(contactBar, headerTextWidth, (c) =>
         regular.widthOfTextAtSize(c, 8.5),
       );
-      let cy = A4_HEIGHT - 84;
+      let cy = pageHeight - 84;
       for (const line of lines.slice(0, 2)) {
         firstPage.drawText(line, {
           x: PAGE_MARGIN_X,
@@ -630,15 +666,15 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
     }
     if (photoImage) {
       firstPage.drawImage(photoImage, {
-        x: A4_WIDTH - 98,
-        y: A4_HEIGHT - 92,
+        x: pageWidth - 98,
+        y: pageHeight - 92,
         width: 64,
         height: 64,
       });
     }
 
-    cursor.y = A4_HEIGHT - bannerHeight - 28;
-    const bodyWidth = A4_WIDTH - PAGE_MARGIN_X * 2;
+    cursor.y = pageHeight - bannerHeight - 28;
+    const bodyWidth = pageWidth - PAGE_MARGIN_X * 2;
     drawExperienceAndEducationBlocks(cursor, PAGE_MARGIN_X, bodyWidth, input, false);
     if (data.skills.length > 0) {
       drawSectionHeading(cursor, 'Skills & Qualifications', PAGE_MARGIN_X, bodyWidth);
@@ -651,15 +687,28 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
         ink,
         13.5,
       );
-      if (data.languages.length > 0 || data.certifications.length > 0) {
-        cursor.y -= 6;
-        const extras = [...data.languages, ...data.certifications]
-          .map(sanitizePdfText)
-          .filter(Boolean)
-          .join('  |  ');
-        if (extras) {
-          cursor.drawWrapped(extras, PAGE_MARGIN_X, bodyWidth, 9, regular, slate, 13);
-        }
+      cursor.y -= 8;
+    }
+    if (data.hobbies.length > 0) {
+      drawSectionHeading(cursor, 'Hobbies & Interests', PAGE_MARGIN_X, bodyWidth);
+      cursor.drawWrapped(
+        data.hobbies.join('  |  '),
+        PAGE_MARGIN_X,
+        bodyWidth,
+        9.1,
+        regular,
+        ink,
+        13,
+      );
+      cursor.y -= 8;
+    }
+    if (data.languages.length > 0 || data.certifications.length > 0) {
+      const extras = [...data.languages, ...data.certifications]
+        .map(sanitizePdfText)
+        .filter(Boolean)
+        .join('  |  ');
+      if (extras) {
+        cursor.drawWrapped(extras, PAGE_MARGIN_X, bodyWidth, 9, regular, slate, 13);
       }
     }
   } else {
@@ -667,15 +716,15 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
     const isMonogram = template.layout === 'monogram-corner';
     const isTimeline = template.layout === 'timeline';
     const marginX = isMonogram ? 52 : PAGE_MARGIN_X;
-    const bodyWidth = A4_WIDTH - marginX - PAGE_MARGIN_X;
+    const bodyWidth = pageWidth - marginX - PAGE_MARGIN_X;
 
     const decoratePage = (targetPage: PDFPage) => {
       if (template.surfaceColor.toLowerCase() !== '#ffffff') {
         targetPage.drawRectangle({
           x: 0,
           y: 0,
-          width: A4_WIDTH,
-          height: A4_HEIGHT,
+          width: pageWidth,
+          height: pageHeight,
           color: surfaceRgb,
         });
       }
@@ -684,7 +733,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
           x: 0,
           y: 0,
           width: 16,
-          height: A4_HEIGHT,
+          height: pageHeight,
           color: accent,
         });
       }
@@ -697,7 +746,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       const initials = extractInitials(fullName);
       firstPage.drawRectangle({
         x: marginX,
-        y: A4_HEIGHT - 84,
+        y: pageHeight - 84,
         width: 44,
         height: 44,
         color: primary,
@@ -705,7 +754,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       const initW = bold.widthOfTextAtSize(initials, 16);
       firstPage.drawText(initials, {
         x: marginX + (44 - initW) / 2,
-        y: A4_HEIGHT - 68,
+        y: pageHeight - 68,
         size: 16,
         font: bold,
         color: rgb(1, 1, 1),
@@ -715,15 +764,15 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
 
     if (photoImage) {
       firstPage.drawImage(photoImage, {
-        x: A4_WIDTH - PAGE_MARGIN_X - 58,
-        y: A4_HEIGHT - 94,
+        x: pageWidth - PAGE_MARGIN_X - 58,
+        y: pageHeight - 94,
         width: 58,
         height: 58,
       });
     }
 
-    const nameMaxW = photoImage ? A4_WIDTH - titleX - 110 : A4_WIDTH - titleX - PAGE_MARGIN_X;
-    cursor.y = A4_HEIGHT - 46;
+    const nameMaxW = photoImage ? pageWidth - titleX - 110 : pageWidth - titleX - PAGE_MARGIN_X;
+    cursor.y = pageHeight - 46;
     cursor.drawWrapped(fullName, titleX, nameMaxW, 21, bold, primary, 24, decoratePage);
     if (headline) {
       cursor.drawWrapped(headline, titleX, nameMaxW, 11, regular, accent, 14.5, decoratePage);
@@ -742,10 +791,10 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       cursor.drawWrapped(contactLine, titleX, nameMaxW, 8.7, regular, slate, 12, decoratePage);
     }
 
-    cursor.y = Math.min(cursor.y, isMonogram || photoImage ? A4_HEIGHT - 102 : cursor.y) - 6;
+    cursor.y = Math.min(cursor.y, isMonogram || photoImage ? pageHeight - 102 : cursor.y) - 6;
     firstPage.drawLine({
       start: { x: marginX, y: cursor.y },
-      end: { x: A4_WIDTH - PAGE_MARGIN_X, y: cursor.y },
+      end: { x: pageWidth - PAGE_MARGIN_X, y: cursor.y },
       thickness: 1.2,
       color: primary,
       opacity: 0.25,
@@ -764,6 +813,21 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
         regular,
         ink,
         13.5,
+        decoratePage,
+      );
+      cursor.y -= 8;
+    }
+
+    if (data.hobbies.length > 0) {
+      drawSectionHeading(cursor, 'Hobbies & Interests', marginX, bodyWidth, decoratePage);
+      cursor.drawWrapped(
+        data.hobbies.join('  |  '),
+        marginX,
+        bodyWidth,
+        9.1,
+        regular,
+        ink,
+        13,
         decoratePage,
       );
       cursor.y -= 8;

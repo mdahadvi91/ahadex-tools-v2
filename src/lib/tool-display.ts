@@ -8,7 +8,7 @@ import type { AppRoute } from '../router/route-types';
 export type DisplayToolCategory = 'image' | 'pdf' | 'document' | 'utility';
 
 export type ToolVisualKind =
-  'compress' | 'resize' | 'merge' | 'split' | 'cv' | 'remove-bg' | 'image' | 'pdf';
+  'compress' | 'resize' | 'merge' | 'split' | 'cv' | 'remove-bg' | 'image-to-pdf' | 'image' | 'pdf';
 
 export function getShortToolName(title: string): string {
   const withoutSuffix = title.split(' - ')[0] ?? title;
@@ -54,6 +54,9 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
     combined.includes('resume')
   ) {
     return 'cv';
+  }
+  if (combined.includes('image-to-pdf') || combined.includes('image to pdf')) {
+    return 'image-to-pdf';
   }
   if (combined.includes('remove-background') || combined.includes('background')) return 'remove-bg';
   if (combined.includes('merge')) return 'merge';

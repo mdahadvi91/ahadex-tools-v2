@@ -1,13 +1,13 @@
 /**
- * 30 distinct, uncommon CV template architectures for AHADEX CV Maker.
- * Each template combines one of 10 structural layouts with unique color harmony,
+ * 20 distinct, uncommon CV template architectures for AHADEX CV Maker (2 per each
+ * of the 10 layout archetypes). Every template combines unique color harmony,
  * typography pairing, photo framing, and section divider treatments.
  */
 
 import type { CvTemplate } from '../types';
 
 export const CV_TEMPLATES: readonly CvTemplate[] = [
-  // 1-6: Sidebar Architectures (Left & Right Rails)
+  // 1-2: Left Sidebar Architectures
   {
     id: 'obsidian-rail',
     name: 'Obsidian Rail',
@@ -27,7 +27,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
   {
     id: 'fjord-slate',
     name: 'Fjord Slate',
-    tagline: 'Nordic deep-teal sidebar balanced with airy scandinavian whitespace.',
+    tagline: 'Nordic deep-teal sidebar balanced with airy Scandinavian whitespace.',
     category: 'sidebar',
     layout: 'left-sidebar',
     primaryColor: '#0f766e',
@@ -40,22 +40,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'pill',
     badge: 'Nordic Rail',
   },
-  {
-    id: 'espresso-column',
-    name: 'Espresso Column',
-    tagline: 'Warm roast left column paired with classic executive typography.',
-    category: 'sidebar',
-    layout: 'left-sidebar',
-    primaryColor: '#44403c',
-    accentColor: '#b45309',
-    surfaceColor: '#fffdf9',
-    sidebarColor: '#292524',
-    sidebarTextColor: '#fafaf9',
-    fontStyle: 'serif',
-    photoShape: 'rounded',
-    sectionStyle: 'rule',
-    badge: 'Warm Serif',
-  },
+
+  // 3-4: Right Sidebar Architectures
   {
     id: 'alabaster-margin',
     name: 'Alabaster Margin',
@@ -71,22 +57,6 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'circle',
     sectionStyle: 'rule',
     badge: 'Right Rail',
-  },
-  {
-    id: 'velvet-indigo',
-    name: 'Velvet Indigo',
-    tagline: 'Midnight indigo right sidebar engineered for product and strategy leads.',
-    category: 'sidebar',
-    layout: 'right-sidebar',
-    primaryColor: '#312e81',
-    accentColor: '#6366f1',
-    surfaceColor: '#ffffff',
-    sidebarColor: '#1e1b4b',
-    sidebarTextColor: '#eef2ff',
-    fontStyle: 'sans',
-    photoShape: 'square',
-    sectionStyle: 'bar',
-    badge: 'Indigo Rail',
   },
   {
     id: 'sage-atelier',
@@ -105,7 +75,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     badge: 'Botanical',
   },
 
-  // 7-12: Timeline & Milestone Architectures
+  // 5-6: Timeline & Milestone Architectures
   {
     id: 'zurich-timeline',
     name: 'Zurich Timeline',
@@ -138,24 +108,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'dot',
     badge: 'Milestone',
   },
-  {
-    id: 'copper-chronicle',
-    name: 'Copper Chronicle',
-    tagline: 'Editorial timeline paired with serif headings for seasoned specialists.',
-    category: 'creative',
-    layout: 'timeline',
-    primaryColor: '#7c2d12',
-    accentColor: '#ea580c',
-    surfaceColor: '#fffcf7',
-    sidebarColor: '#ffedd5',
-    sidebarTextColor: '#431407',
-    fontStyle: 'serif',
-    photoShape: 'circle',
-    sectionStyle: 'bar',
-    badge: 'Chronicle',
-  },
 
-  // 10-15: Split-Banner Headers
+  // 7-8: Split-Banner Headers
   {
     id: 'cobalt-banner',
     name: 'Cobalt Banner',
@@ -171,22 +125,6 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'circle',
     sectionStyle: 'pill',
     badge: 'Hero Header',
-  },
-  {
-    id: 'terracotta-crest',
-    name: 'Terracotta Crest',
-    tagline: 'Warm clay banner with clean sand accents tailored for creative directors.',
-    category: 'creative',
-    layout: 'split-banner',
-    primaryColor: '#9a3412',
-    accentColor: '#c2410c',
-    surfaceColor: '#fffdf9',
-    sidebarColor: '#9a3412',
-    sidebarTextColor: '#fff7ed',
-    fontStyle: 'sans',
-    photoShape: 'rounded',
-    sectionStyle: 'bar',
-    badge: 'Warm Crest',
   },
   {
     id: 'emerald-summit',
@@ -205,7 +143,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     badge: 'Executive',
   },
 
-  // 13-18: Minimal Swiss Grids
+  // 9-10: Minimal Swiss Grids
   {
     id: 'nordic-swiss',
     name: 'Nordic Swiss',
@@ -238,24 +176,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'bar',
     badge: 'Modernist',
   },
-  {
-    id: 'chalk-grid',
-    name: 'Chalk Grid',
-    tagline: 'Ultra-clean alabaster sheet with generous margins for clarity-first hiring.',
-    category: 'minimal',
-    layout: 'minimal-swiss',
-    primaryColor: '#334155',
-    accentColor: '#0f766e',
-    surfaceColor: '#fdfcfb',
-    sidebarColor: '#f1f5f9',
-    sidebarTextColor: '#334155',
-    fontStyle: 'sans',
-    photoShape: 'rounded',
-    sectionStyle: 'rule',
-    badge: 'Clean Grid',
-  },
 
-  // 16-20: Bento / Boxed Card Layouts
+  // 11-12: Bento / Boxed Card Layouts
   {
     id: 'bento-slate',
     name: 'Bento Slate',
@@ -288,24 +210,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'pill',
     badge: 'Warm Bento',
   },
-  {
-    id: 'mint-cards',
-    name: 'Mint Panels',
-    tagline: 'Soft mint-accented cards designed for product and digital marketing profiles.',
-    category: 'creative',
-    layout: 'boxed-grid',
-    primaryColor: '#134e4a',
-    accentColor: '#0d9488',
-    surfaceColor: '#f0fdfa',
-    sidebarColor: '#ffffff',
-    sidebarTextColor: '#134e4a',
-    fontStyle: 'sans',
-    photoShape: 'circle',
-    sectionStyle: 'bar',
-    badge: 'Card Grid',
-  },
 
-  // 19-22: Editorial Serif Mastheads
+  // 13-14: Editorial Serif Mastheads
   {
     id: 'kyoto-serif',
     name: 'Kyoto Serif',
@@ -338,24 +244,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'rule',
     badge: 'Academic',
   },
-  {
-    id: 'verona-press',
-    name: 'Verona Press',
-    tagline: 'Magazine-grade serif headers with burgundy hairline rules.',
-    category: 'creative',
-    layout: 'editorial-serif',
-    primaryColor: '#7f1d1d',
-    accentColor: '#b91c1c',
-    surfaceColor: '#fffdfb',
-    sidebarColor: '#fef2f2',
-    sidebarTextColor: '#450a0a',
-    fontStyle: 'serif',
-    photoShape: 'circle',
-    sectionStyle: 'bar',
-    badge: 'Magazine',
-  },
 
-  // 22-25: Monogram Corner & Vertical Ribbon
+  // 15-16: Monogram Corner & Vertical Ribbon
   {
     id: 'monogram-noir',
     name: 'Monogram Noir',
@@ -388,24 +278,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'dot',
     badge: 'Edge Ribbon',
   },
-  {
-    id: 'azure-crest',
-    name: 'Azure Crest',
-    tagline: 'Sky-blue corner monogram with structured two-zone career blocks.',
-    category: 'sidebar',
-    layout: 'monogram-corner',
-    primaryColor: '#0369a1',
-    accentColor: '#0284c7',
-    surfaceColor: '#ffffff',
-    sidebarColor: '#0369a1',
-    sidebarTextColor: '#f0f9ff',
-    fontStyle: 'sans',
-    photoShape: 'rounded',
-    sectionStyle: 'pill',
-    badge: 'Crest Badge',
-  },
 
-  // 25-27: Compact Dense Technical Sheets
+  // 17-18: Compact Dense Technical Sheets
   {
     id: 'vanguard-mono',
     name: 'Vanguard Mono',
@@ -438,24 +312,8 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     sectionStyle: 'pill',
     badge: 'Tech Spec',
   },
-  {
-    id: 'silicon-compact',
-    name: 'Silicon Compact',
-    tagline: 'Ultra-scannable two-column skills and dense achievement chronology.',
-    category: 'technical',
-    layout: 'compact-dense',
-    primaryColor: '#111827',
-    accentColor: '#0891b2',
-    surfaceColor: '#ffffff',
-    sidebarColor: '#ecfeff',
-    sidebarTextColor: '#164e63',
-    fontStyle: 'sans',
-    photoShape: 'circle',
-    sectionStyle: 'rule',
-    badge: 'Compact',
-  },
 
-  // 28-30: Classic Top ATS Standards
+  // 19-20: Classic Top ATS Standards
   {
     id: 'manhattan-ats',
     name: 'Manhattan ATS',
@@ -471,22 +329,6 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'rounded',
     sectionStyle: 'rule',
     badge: 'ATS Standard',
-  },
-  {
-    id: 'geneva-classic',
-    name: 'Geneva Classic',
-    tagline: 'Centered nameplate with crisp section rules for banking and legal roles.',
-    category: 'ats',
-    layout: 'classic-top',
-    primaryColor: '#1e293b',
-    accentColor: '#334155',
-    surfaceColor: '#ffffff',
-    sidebarColor: '#f1f5f9',
-    sidebarTextColor: '#1e293b',
-    fontStyle: 'serif',
-    photoShape: 'square',
-    sectionStyle: 'rule',
-    badge: 'Classic Legal',
   },
   {
     id: 'diplomat-clean',

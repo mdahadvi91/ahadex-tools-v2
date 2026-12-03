@@ -1,5 +1,5 @@
 /**
- * JSON-LD structured data for the CV Maker tool page.
+ * JSON-LD structured data for the Free CV Builder & CV Maker Online page.
  */
 
 import { FAQ } from './content';
@@ -15,14 +15,16 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
 
   const webApp = {
     '@type': 'WebApplication',
+    additionalType: 'https://schema.org/SoftwareApplication',
     '@id': `${pageUrl}#app`,
-    name: 'CV Maker',
+    name: 'Free CV Builder & CV Maker Online',
     description:
-      'Free browser-based CV and resume builder featuring 30 unique design templates, profession-specific starter content, step-by-step editing, and instant local PDF export.',
+      'Mobile-first Free CV Builder and Resume Maker featuring 20 ready-made templates, 21 profession presets, live top-preview editing with hobbies, automatic browser draft saving, and A4, Letter, or Legal PDF export.',
     url: pageUrl,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern browser with JavaScript and Blob download support.',
+    browserRequirements:
+      'Requires a modern mobile or desktop browser with JavaScript and Blob download support.',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -30,10 +32,11 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       availability: 'https://schema.org/InStock',
     },
     featureList: [
-      '30 unique visual CV templates across 10 layout archetypes',
-      '12 curated profession presets with editable summary, experience, and education',
-      'Step-by-step interactive editor with optional portrait photo support',
-      'Real vector A4 PDF export locally in browser via pdf-lib',
+      '20 distinct CV templates across 10 layout architectures pre-filled with complete Electrician demo data',
+      '21 trade, finishing, service, healthcare, and corporate professions (including Painter, Labour, Electrician, Plumber, Driver, Software Engineer) plus Custom Blank',
+      'Live top-preview editor with structured Name, Photo, Summary, Experience, Education, Skills, and Hobby sections',
+      'Automatic localStorage draft saving with one-tap Reset Draft control',
+      'Distraction-free final preview with A4, Letter, and Legal vector PDF export via pdf-lib',
       'Zero server uploads, zero watermarks, no signup required',
     ],
   };

@@ -8,6 +8,7 @@ export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_EXPERIENCE_ITEMS = 15;
 export const MAX_EDUCATION_ITEMS = 15;
 export const MAX_SKILLS_COUNT = 40;
+export const MAX_HOBBIES_COUNT = 20;
 export const ALLOWED_PHOTO_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 /**

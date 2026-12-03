@@ -1,5 +1,5 @@
 /**
- * CV Maker tool manifest.
+ * Free CV Builder & CV Maker Online tool manifest.
  */
 
 import type { ToolManifest } from '../../config/tools';
@@ -7,9 +7,9 @@ import type { ToolManifest } from '../../config/tools';
 export const manifest: ToolManifest = {
   slug: 'cv-maker',
   path: '/cv-maker/',
-  title: 'Free CV Maker - Build & Export Custom PDF Resumes in Browser',
+  title: 'Free CV Builder & CV Maker Online - Create Resume PDF Free',
   description:
-    'Build a tailored resume from 30 unique templates and profession presets in your browser. Edit step by step and download PDF locally with zero upload.',
+    'Free CV Builder and Resume Maker with 20 ready-made templates, 21 professions, hobbies, auto-save, live preview, and local A4, Letter, or Legal PDF.',
   indexable: true,
   sitemap: true,
   status: 'live',

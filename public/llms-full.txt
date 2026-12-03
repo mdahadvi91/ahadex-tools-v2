@@ -194,3 +194,23 @@
     A: No. The background swatches only change the preview stage behind your cutout so you can inspect edges for halos. Your downloaded PNG always preserves a true transparent background.
   - Q: Why does the first run take a few extra seconds to start?
     A: On your very first run, the browser downloads the ~4.4 MB U²-Netp AI model and WebAssembly runtime, verifies the SHA-256 checksum, and caches them locally. Future runs skip the network download and start much faster.
+
+## Free Image to PDF Converter
+- URL: https://ahadex.online/image-to-pdf/
+- Primary Topic: image to pdf converter
+- Related Capabilities: convert image to pdf, jpg to pdf converter, png to pdf converter, webp to pdf, combine images into pdf, photos to pdf online, free image to pdf
+- Summary: Combine one or more JPG, JPEG, PNG, or WebP images into a single downloadable PDF directly in your browser without uploading photos to a remote server.
+- Workflow:
+  1. Upload JPG, PNG, or WebP images: Drag and drop files or browse from your device; file signatures and dimensions are verified locally.
+  2. Arrange page order: Drag thumbnails or use Up/Down buttons to set exact PDF page order.
+  3. Configure PDF layout settings: Choose A4, Letter, Legal, or Fit to Image, Portrait/Landscape/Auto orientation, margins, Fit/Fill scaling, background color, and filename.
+  4. Generate, preview & download PDF: Assemble a real multi-page PDF with pdf-lib and download locally.
+- Supported Limits & Constraints:
+  - Up to 50 images per batch, 20 MB per image, and 200 MB combined batch size.
+  - Maximum image resolution 8192 px per side and 25 MP per image.
+  - Transparent PNG and WebP regions are composited onto the selected background color inside the PDF.
+- Frequently Asked Questions:
+  - Q: Are my images uploaded to a server when converting to PDF?
+    A: No. All image validation, decoding, layout calculation, and PDF assembly run completely inside your browser using JavaScript, Canvas, and pdf-lib.
+  - Q: Which image formats can I convert to PDF?
+    A: You can convert authentic JPG, JPEG, PNG, and WebP images verified by magic-byte inspection and native browser decoding.

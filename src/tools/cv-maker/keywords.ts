@@ -1,6 +1,6 @@
 /**
- * Keyword map for the CV Maker tool. Targets real organic resume/CV creation
- * queries without overlapping existing image or PDF utility keyword maps.
+ * Keyword map for the Free CV Builder / CV Maker tool.
+ * Targets high-intent resume/CV queries without cannibalizing other tools.
  */
 
 export interface KeywordMap {
@@ -11,22 +11,22 @@ export interface KeywordMap {
 }
 
 export const keywords: KeywordMap = {
-  primary: 'cv maker',
+  primary: 'free cv builder',
   secondary: [
-    'free cv maker online',
-    'resume builder pdf free',
-    'cv builder with templates',
-    'ats friendly cv maker',
-    'browser resume generator',
-    'private cv creator no signup',
+    'resume maker',
+    'cv maker online',
+    'create cv for free',
+    'ats friendly resume maker',
+    'mobile cv builder pdf',
+    'browser cv maker no signup',
   ],
   longTail: [
-    'create cv online free and download pdf',
-    'step by step resume builder by profession',
-    'cv maker without account or watermark',
-    'make professional resume locally in browser',
-    'multi template curriculum vitae maker pdf',
-    'editable cv templates for job applications',
+    'create cv for free online and download pdf',
+    'mobile friendly cv builder for all professions',
+    'free resume maker with 20 templates and autosave',
+    'make professional cv in browser without account',
+    'live preview resume builder with a4 letter legal pdf',
+    'editable cv templates for trades painter electrician and office jobs',
   ],
   intents: ['transactional', 'informational'],
 };
