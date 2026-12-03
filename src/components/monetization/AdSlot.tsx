@@ -4,31 +4,37 @@ import {
   readConsentState,
   subscribeConsent,
 } from '../../platform/consent';
-import { getAdSlotEligibility } from '../../platform/monetization';
+import { getAdSlotEligibility, type AdSlotPosition } from '../../platform/monetization';
 import {
   ensureAdSenseScriptLoaded,
   pushAdSenseSlot,
 } from '../../platform/monetization/adsense-loader';
 
 interface AdSlotProps {
-  readonly slot: 'home-mid' | 'tool-below-workspace';
+  readonly slot: AdSlotPosition;
+  readonly adUnitId?: string;
 }
 
 /**
- * Policy-compliant, zero-CLS responsive AdSense slot.
- * Renders nothing when AdSense is not configured or advertising consent is not granted,
- * preventing empty placeholder boxes or deceptive layout gaps.
+ * Policy-compliant, zero-CLS responsive manual AdSense slot.
+ * Renders nothing unless AdSense publisher ID, user ad consent, and a valid
+ * numeric manual Ad Unit ID (`data-ad-slot`) are all active. Auto Ads works
+ * via `AdSenseManager` alone without emitting incomplete `<ins>` tags.
  */
-export default function AdSlot({ slot }: AdSlotProps) {
+export default function AdSlot({ slot, adUnitId }: AdSlotProps) {
   const consent = useSyncExternalStore(
     subscribeConsent,
     readConsentState,
     getServerConsentSnapshot,
   );
   const initializedRef = useRef(false);
-  const eligibility = getAdSlotEligibility();
+  const eligibility = getAdSlotEligibility({ slot, adUnitId });
 
-  const shouldRender = eligibility.enabled && Boolean(eligibility.publisherId) && consent.ads;
+  const shouldRender =
+    eligibility.enabled &&
+    Boolean(eligibility.publisherId) &&
+    Boolean(eligibility.adUnitId) &&
+    consent.ads;
 
   useEffect(() => {
     if (!shouldRender || initializedRef.current) return;
@@ -37,7 +43,7 @@ export default function AdSlot({ slot }: AdSlotProps) {
     pushAdSenseSlot();
   }, [shouldRender]);
 
-  if (!shouldRender || !eligibility.publisherId) {
+  if (!shouldRender || !eligibility.publisherId || !eligibility.adUnitId) {
     return null;
   }
 
@@ -52,6 +58,7 @@ export default function AdSlot({ slot }: AdSlotProps) {
         <ins
           className="adsbygoogle block min-h-[90px] w-full"
           data-ad-client={eligibility.publisherId}
+          data-ad-slot={eligibility.adUnitId}
           data-ad-format="auto"
           data-full-width-responsive="true"
         />

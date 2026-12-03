@@ -1,9 +1,15 @@
+export interface AdSenseSlotEnv {
+  readonly homeMid: string | null;
+  readonly toolBelowWorkspace: string | null;
+}
+
 export interface Environment {
   readonly siteUrl: string;
   readonly isProduction: boolean;
   readonly isDevelopment: boolean;
   readonly gaMeasurementId: string | null;
   readonly adsensePublisherId: string | null;
+  readonly adsenseSlots: AdSenseSlotEnv;
   readonly clarityProjectId: string | null;
 }
 
@@ -11,6 +17,7 @@ const PROD_FALLBACK_SITE_URL = 'https://ahadex.online';
 const DEV_FALLBACK_SITE_URL = 'http://localhost:3000';
 const DEFAULT_CLARITY_PROJECT_ID = 'zkc26mkuvb';
 const ADSENSE_ID_PATTERN = /^ca-pub-\d{16}$/;
+const ADSENSE_SLOT_PATTERN = /^\d{6,16}$/;
 const GA_ID_PATTERN = /^G-[A-Z0-9]{6,}$/;
 const CLARITY_ID_PATTERN = /^[a-z0-9]{6,24}$/i;
 
@@ -73,11 +80,19 @@ function buildEnvironment(): Environment {
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_GA_MEASUREMENT_ID : undefined;
   const viteAdsenseId =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_PUBLISHER_ID : undefined;
+  const viteSlotHomeMid =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_HOME_MID : undefined;
+  const viteSlotToolBelow =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_TOOL_BELOW : undefined;
   const viteClarityId =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_CLARITY_PROJECT_ID : undefined;
 
   const gaMeasurementId = readOptionalId(viteGaId ?? nodeEnv.VITE_GA_MEASUREMENT_ID);
   const adsensePublisherId = readOptionalId(viteAdsenseId ?? nodeEnv.VITE_ADSENSE_PUBLISHER_ID);
+  const adsenseSlots = Object.freeze({
+    homeMid: readOptionalId(viteSlotHomeMid ?? nodeEnv.VITE_ADSENSE_SLOT_HOME_MID),
+    toolBelowWorkspace: readOptionalId(viteSlotToolBelow ?? nodeEnv.VITE_ADSENSE_SLOT_TOOL_BELOW),
+  });
   const clarityProjectId = resolveClarityId(viteClarityId ?? nodeEnv.VITE_CLARITY_PROJECT_ID);
 
   return Object.freeze({
@@ -86,11 +101,16 @@ function buildEnvironment(): Environment {
     isDevelopment,
     gaMeasurementId,
     adsensePublisherId,
+    adsenseSlots,
     clarityProjectId,
   });
 }
 
 let cached: Environment | null = null;
+
+export function resetEnvironmentCacheForTesting(): void {
+  cached = null;
+}
 
 export function getEnvironment(): Environment {
   if (cached === null) {
@@ -117,6 +137,17 @@ export function assertValidEnvironment(): void {
   }
   if (env.adsensePublisherId !== null && !ADSENSE_ID_PATTERN.test(env.adsensePublisherId)) {
     throw new Error(`VITE_ADSENSE_PUBLISHER_ID is malformed: "${env.adsensePublisherId}".`);
+  }
+  if (env.adsenseSlots.homeMid !== null && !ADSENSE_SLOT_PATTERN.test(env.adsenseSlots.homeMid)) {
+    throw new Error(`VITE_ADSENSE_SLOT_HOME_MID is malformed: "${env.adsenseSlots.homeMid}".`);
+  }
+  if (
+    env.adsenseSlots.toolBelowWorkspace !== null &&
+    !ADSENSE_SLOT_PATTERN.test(env.adsenseSlots.toolBelowWorkspace)
+  ) {
+    throw new Error(
+      `VITE_ADSENSE_SLOT_TOOL_BELOW is malformed: "${env.adsenseSlots.toolBelowWorkspace}".`,
+    );
   }
   if (env.clarityProjectId !== null && !CLARITY_ID_PATTERN.test(env.clarityProjectId)) {
     throw new Error(`VITE_CLARITY_PROJECT_ID is malformed: "${env.clarityProjectId}".`);
