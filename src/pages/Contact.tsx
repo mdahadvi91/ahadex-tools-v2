@@ -167,12 +167,18 @@ export default function Contact() {
         </form>
 
         <div className="mt-10 space-y-4 text-sm leading-relaxed text-slate-700">
-          <h2 className="font-display text-xl font-semibold text-slate-900">Direct Email</h2>
+          <h2 className="font-display text-xl font-semibold text-slate-900">
+            Operator &amp; Direct Email
+          </h2>
+          <p>
+            AHADEX Tools (<span className="font-medium text-slate-900">https://ahadex.online</span>)
+            is maintained independently with direct support channels:
+          </p>
           <p>
             General inquiries, feedback, or bug reports:{' '}
             <a
               href="mailto:contact@ahadex.online"
-              className="font-medium text-brand-600 underline hover:text-brand-700"
+              className="font-medium text-brand-700 underline hover:text-brand-800"
             >
               contact@ahadex.online
             </a>
@@ -181,7 +187,7 @@ export default function Contact() {
             Business inquiries, advertising, or press:{' '}
             <a
               href="mailto:business@ahadex.online"
-              className="font-medium text-brand-600 underline hover:text-brand-700"
+              className="font-medium text-brand-700 underline hover:text-brand-800"
             >
               business@ahadex.online
             </a>
@@ -192,25 +198,41 @@ export default function Contact() {
           </h2>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
-              <strong>Bug Reports:</strong> Mention the tool path (for example{' '}
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/image-compressor/</code>),
-              your browser name/version, and input file format.
+              <strong>Bug Reports &amp; Feature Requests:</strong> Email{' '}
+              <a
+                href="mailto:contact@ahadex.online"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                contact@ahadex.online
+              </a>{' '}
+              with the tool path (for example{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/cv-maker/</code>), browser
+              version, and file format, or open an issue directly on{' '}
+              <a
+                href="https://github.com/mdahadvi91/ahadex-tools-v2/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                GitHub Issues
+              </a>
+              .
             </li>
             <li>
               <strong>Privacy &amp; Consent Inquiries:</strong> Email{' '}
               <a
                 href="mailto:privacy@ahadex.online"
-                className="font-medium text-brand-600 underline hover:text-brand-700"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
               >
                 privacy@ahadex.online
               </a>{' '}
-              for privacy questions, cookie preferences, or compliance feedback.
+              for privacy questions, CV Maker local storage details, or cookie preference support.
             </li>
             <li>
               <strong>Legal &amp; Copyright Notices:</strong> Email{' '}
               <a
                 href="mailto:legal@ahadex.online"
-                className="font-medium text-brand-600 underline hover:text-brand-700"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
               >
                 legal@ahadex.online
               </a>{' '}

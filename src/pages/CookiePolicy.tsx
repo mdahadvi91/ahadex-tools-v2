@@ -10,19 +10,22 @@ export default function CookiePolicy() {
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Cookie &amp; Storage Policy
         </h1>
-        <p className="mt-2 text-xs text-slate-600">Last updated: November 2026</p>
+        <p className="mt-2 text-xs text-slate-600">Last updated: December 2026</p>
 
         <div className="mt-8 space-y-4 text-sm leading-relaxed text-slate-700">
           <p>
-            This policy explains how AHADEX Tools uses browser storage and optional cookies, and how
-            you can review or change your privacy preferences at any time.
+            This policy explains how AHADEX Tools (
+            <span className="font-medium text-slate-900">https://ahadex.online</span>) uses browser
+            storage (<code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code>)
+            and optional third-party cookies, and how your privacy choices control analytics and
+            advertising scripts.
           </p>
 
           <div className="rounded-lg border border-[#e6e2d8] bg-white p-4">
             <p className="text-sm font-semibold text-slate-900">Manage Your Preferences</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-700">
               Essential consent storage stays active so your choices are remembered. Optional
-              analytics and advertising start disabled until you choose to allow them.
+              analytics and advertising default to disabled until you explicitly allow them.
             </p>
             <button
               type="button"
@@ -37,11 +40,10 @@ export default function CookiePolicy() {
             Cookies &amp; Local Storage Explained
           </h2>
           <p>
-            Cookies are small text files stored by your browser for websites or embedded third-party
-            services. Browser{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> stores
-            key-value preferences locally on your device without sending them in every HTTP request
-            header.
+            Cookies are small text files stored by your browser for websites or third-party scripts.
+            Browser <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code>{' '}
+            stores key-value state strictly on your device without sending it in HTTP request
+            headers.
           </p>
 
           <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
@@ -49,54 +51,102 @@ export default function CookiePolicy() {
           </h2>
 
           <h3 className="mt-4 font-display text-base font-semibold text-slate-900">
-            1. Essential Browser Storage (Active)
+            1. Essential &amp; Functional Browser Storage (Local Only)
           </h3>
           <p>
-            AHADEX Tools stores a single local preference record in{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> under{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">ahadex_consent_v1</code> to
-            remember your privacy choices. We do not set authentication, session, or tracking
-            cookies for file processing.
+            AHADEX Tools uses browser{' '}
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> strictly
+            on your device for three client-side functions (never transmitted to our servers):
           </p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>
+                Consent Preferences (
+                <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">ahadex_consent_v1</code>
+                ):
+              </strong>{' '}
+              Remembers whether you allowed or declined optional analytics and advertising.
+            </li>
+            <li>
+              <strong>
+                CV Maker Draft &amp; Optional Photo (
+                <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+                  ahadex.cv-maker.draft.v2
+                </code>
+                ):
+              </strong>{' '}
+              Automatically saves your in-progress CV text, template/role selection, and any
+              uploaded portrait photo (as a local JPEG/PNG data URL) inside your browser until you
+              click <strong>Reset Draft</strong> or clear browser storage. Avoid leaving sensitive
+              drafts on shared devices.
+            </li>
+            <li>
+              <strong>
+                Pinned Favorite Tools (
+                <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+                  ahadex_favorite_tools_v1
+                </code>
+                ):
+              </strong>{' '}
+              Remembers tools you star so they appear first in your tool directory.
+            </li>
+          </ul>
 
           <h3 className="mt-4 font-display text-base font-semibold text-slate-900">
             2. Optional Analytics Cookies (Disabled by Default)
           </h3>
           <p>
-            Microsoft Clarity and optional Google Analytics remain disabled until you grant
-            analytics consent. When you opt in, Microsoft Clarity may set first-party analytical
-            cookies (such as <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">_clck</code>{' '}
-            and <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">_clsk</code>) to measure
-            aggregate navigation and interface usability without reading file contents or filenames.
-            When Google Analytics is also configured, it records aggregate tool interaction counts.
-            You can revoke consent anytime via our preference panel, review the{' '}
-            <a
-              href="https://privacy.microsoft.com/privacystatement"
-              className="text-slate-900 underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Microsoft Privacy Statement
-            </a>
-            , or use the{' '}
-            <a
-              href="https://tools.google.com/dlpage/gaoptout"
-              className="text-slate-900 underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Google Analytics Opt-out
-            </a>
-            .
+            Microsoft Clarity and optional Google Analytics remain disabled (zero tracking requests)
+            until you grant analytics consent via the consent banner or preference panel. When
+            analytics consent is granted:
           </p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>Microsoft Clarity:</strong> Loads the Clarity script and sets analytical
+              cookies (such as{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">_clck</code> and{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">_clsk</code>) to measure
+              aggregate navigation and UX heatmaps without inspecting local files or CV contents.
+              Revoking analytics consent immediately triggers{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+                clarity(&apos;consent&apos;, false)
+              </code>{' '}
+              (see the{' '}
+              <a
+                href="https://privacy.microsoft.com/privacystatement"
+                className="text-slate-900 underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Microsoft Privacy Statement
+              </a>
+              ).
+            </li>
+            <li>
+              <strong>Google Analytics (when configured):</strong> Sends aggregate tool-usage counts
+              without filenames or file contents via{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">gtag</code> (opt out via{' '}
+              <a
+                href="https://tools.google.com/dlpage/gaoptout"
+                className="text-slate-900 underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Google Analytics Opt-out
+              </a>
+              ).
+            </li>
+          </ul>
 
           <h3 className="mt-4 font-display text-base font-semibold text-slate-900">
             3. Optional Advertising Cookies (Disabled by Default)
           </h3>
           <p>
-            Google AdSense is only active once approved, configured with a verified publisher ID,
-            and explicitly permitted by your advertising consent choice. When active, Google may use
-            cookies to serve and measure ads. You can control ad personalization via{' '}
+            Google AdSense (
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">adsbygoogle.js</code>) never
+            loads unless BOTH a verified publisher ID is configured for the deployment AND you
+            explicitly enable optional advertising consent. When active, Google and its partners may
+            use cookies to serve and measure ads. Manage personalization via{' '}
             <a
               href="https://adssettings.google.com/"
               className="text-slate-900 underline"
@@ -137,8 +187,10 @@ export default function CookiePolicy() {
             </li>
           </ul>
           <p className="mt-2">
-            Blocking optional storage or third-party cookies does not restrict core functionality;
-            every image and PDF tool continues to work locally in your browser.
+            Blocking optional cookies or declining analytics/advertising never restricts any tool;
+            every image, PDF, and CV tool continues to operate locally in your browser. Clearing{' '}
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> clears
+            your saved consent choice, pinned tools, and any unsaved CV Maker draft.
           </p>
 
           <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">Contact</h2>
@@ -150,7 +202,14 @@ export default function CookiePolicy() {
             >
               privacy@ahadex.online
             </a>{' '}
-            or read our{' '}
+            or{' '}
+            <a
+              href="mailto:contact@ahadex.online"
+              className="text-slate-900 underline hover:text-slate-700"
+            >
+              contact@ahadex.online
+            </a>
+            , or read our{' '}
             <Link
               to="/privacy-policy/"
               className="font-medium text-brand-700 underline hover:text-brand-800"
