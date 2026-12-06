@@ -2,8 +2,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../../i18n/context';
 import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+import { getEnvironment } from '../../config/environment';
 import {
+  ensureGoogleConsentDefaultInitialized,
   getServerConsentSnapshot,
+  hasExternalTcfCmp,
   OPEN_CONSENT_EVENT,
   readConsentState,
   subscribeConsent,
@@ -33,6 +36,8 @@ export default function CookieConsentBanner() {
   const [draftAds, setDraftAds] = useState(false);
 
   useEffect(() => {
+    ensureGoogleConsentDefaultInitialized();
+
     const handleOpenPreferences = () => {
       const current = readConsentState();
       setDraftAnalytics(current.analytics);
@@ -47,8 +52,10 @@ export default function CookieConsentBanner() {
     };
   }, []);
 
+  const env = getEnvironment();
+  const cmpManagedExternally = isHydrated && (env.adsenseCmpManaged || hasExternalTcfCmp());
   const hasSavedChoice = consent.updatedAt !== null;
-  const visible = isHydrated && (!hasSavedChoice || manualOpen);
+  const visible = isHydrated && ((!cmpManagedExternally && !hasSavedChoice) || manualOpen);
 
   const saveAndClose = (next: { analytics: boolean; ads: boolean }) => {
     writeConsentState(next);

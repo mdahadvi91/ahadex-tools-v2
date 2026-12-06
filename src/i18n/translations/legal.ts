@@ -640,7 +640,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c1Item3Desc: '): Remembers tools you star so they appear first in your tool directory.',
       c2Heading: '2. Optional Analytics Cookies (Disabled by Default)',
       c2Intro:
-        'Microsoft Clarity and optional Google Analytics remain disabled (zero tracking requests) until you grant analytics consent via the consent banner or preference panel. When analytics consent is granted:',
+        'Microsoft Clarity and optional Google Analytics remain disabled (no analytics requests are sent) until you grant analytics consent via the consent banner or preference panel. When analytics consent is granted:',
       c2ClarityTitle: 'Microsoft Clarity:',
       c2ClarityBeforeCode1: 'Loads the Clarity script and sets analytical cookies (such as ',
       c2ClarityBetweenCodes: ' and ',
@@ -657,7 +657,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. Optional Advertising Cookies (Disabled by Default)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND you explicitly enable optional advertising consent. When active, Google and its partners may use cookies to serve and measure ads. Manage personalization via ',
+        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND you explicitly enable optional advertising consent (or an external Google-certified IAB TCF v2.2 CMP is active via AdSense Privacy & Messaging). Note that our built-in preference banner emits Google Consent Mode v2 signals and controls local script loading, and is not itself a Google-certified IAB TCF CMP—serving personalized ads to users in the EEA, UK, or Switzerland requires enabling a Google-certified CMP. Manage personalization via ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' or ',
       c3Link2Label: 'aboutads.info',
@@ -1019,7 +1019,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c1Item3Desc: '): আপনি যে টুলগুলোতে স্টার দিয়েছেন সেগুলো তালিকার শুরুতে দেখাতে মনে রাখে।',
       c2Heading: '২. ঐচ্ছিক অ্যানালিটিক্স কুকি (ডিফল্টভাবে বন্ধ)',
       c2Intro:
-        'আপনি সম্মতি ব্যানার বা সেটিংস থেকে অনুমতি না দেওয়া পর্যন্ত Microsoft Clarity এবং ঐচ্ছিক Google Analytics সম্পূর্ণ বন্ধ থাকে (শূন্য ট্র্যাকিং রিকোয়েস্ট)। অনুমতি দিলে:',
+        'আপনি সম্মতি ব্যানার বা সেটিংস থেকে অনুমতি না দেওয়া পর্যন্ত Microsoft Clarity এবং ঐচ্ছিক Google Analytics সম্পূর্ণ বন্ধ থাকে (সম্মতি ছাড়া কোনো অ্যানালিটিক্স রিকোয়েস্ট পাঠানো হয় না)। অনুমতি দিলে:',
       c2ClarityTitle: 'Microsoft Clarity:',
       c2ClarityBeforeCode1: 'Clarity স্ক্রিপ্ট লোড হয়ে অ্যানালিটিক্যাল কুকি (যেমন ',
       c2ClarityBetweenCodes: ' ও ',
@@ -1036,7 +1036,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '৩. ঐচ্ছিক বিজ্ঞাপন কুকি (ডিফল্টভাবে বন্ধ)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং আপনি ঐচ্ছিক বিজ্ঞাপনে সম্মতি দেন। সক্রিয় হলে বিজ্ঞাপন দেখাতে কুকি ব্যবহৃত হতে পারে। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
+        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং আপনি ঐচ্ছিক বিজ্ঞাপনে সম্মতি দেন (অথবা Google-certified IAB TCF v2.2 CMP সক্রিয় থাকে)। আমাদের বিল্ট-ইন সম্মতি ব্যানারটি Google Consent Mode v2 সিগন্যাল ও লোকাল স্ক্রিপ্ট নিয়ন্ত্রণ করে, তবে এটি নিজে Google-certified IAB TCF CMP নয়—EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে পার্সোনালাইজড বিজ্ঞাপনের জন্য Google-certified CMP সক্রিয় করা আবশ্যক। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' অথবা ',
       c3Link2Label: 'aboutads.info',
@@ -1392,7 +1392,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c1Item3Desc: '): تحفظ الأدوات المميزة بنجمة لتظهر أولاً في دليلك.',
       c2Heading: '2. ملفات ارتباط التحليلات الاختيارية (معطلة افتراضياً)',
       c2Intro:
-        'يبقى Microsoft Clarity و Google Analytics معطلين تماماً حتى تمنح موافقة التحليلات عبر الشريط أو لوحة التفضيلات:',
+        'يبقى Microsoft Clarity و Google Analytics الاختياري معطلين تماماً (لا تُرسل أي طلبات تحليلات دون موافقتك) حتى تمنح موافقة التحليلات عبر الشريط أو لوحة التفضيلات:',
       c2ClarityTitle: 'Microsoft Clarity:',
       c2ClarityBeforeCode1: 'يحمل السكربت ويضبط ملفات تحليلية (مثل ',
       c2ClarityBetweenCodes: ' و ',
@@ -1409,7 +1409,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. ملفات ارتباط الإعلانات الاختيارية (معطلة افتراضياً)',
       c3BeforeCode: 'لا يتم تحميل Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') إلا إذا توفر معرف ناشر موثق ووافقت على الإعلانات الاختيارية. تحكم بالتخصيص عبر ',
+        ') إلا إذا توفر معرف ناشر موثق ووافقت على الإعلانات الاختيارية (أو كانت هناك منصة CMP معتمدة من Google متوافقة مع IAB TCF v2.2). يرسل شريط التفضيلات المدمج إشارات Google Consent Mode v2 ويتحكم في تحميل النصوص البرمجية محلياً، لكنه ليس منصة IAB TCF CMP معتمدة من Google؛ لذا يتطلب عرض الإعلانات المخصصة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تفعيل منصة CMP معتمدة. تحكم بالتخصيص عبر ',
       c3Link1Label: 'إعدادات إعلانات Google',
       c3BetweenLinks: ' أو ',
       c3Link2Label: 'aboutads.info',

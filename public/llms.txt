@@ -1,30 +1,42 @@
 # AHADEX Tools
 
-> Fast, Privacy-First Browser Utilities. Every image and PDF utility runs 100% locally inside the user's browser using JavaScript, Canvas/WebCodecs, Web Workers, and pdf-lib — zero files are uploaded or stored on remote servers.
+> Fast, Privacy-First Browser Utilities. Every image, PDF, and CV utility runs 100% locally inside the user's browser using JavaScript, Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, and pdf-lib — zero files are uploaded or stored on remote servers.
 
-- Website: https://ahadex.online/
+- Website (English): https://ahadex.online/
+- Bengali Edition (বাংলা): https://ahadex.online/bn/
+- Arabic RTL Edition (العربية): https://ahadex.online/ar/
 - Full Reference for AI Assistants: https://ahadex.online/llms-full.txt
-- Sitemap: https://ahadex.online/sitemap.xml
+- XML Sitemap (Multilingual EN/BN/AR): https://ahadex.online/sitemap.xml
 - Contact: contact@ahadex.online
 
-## Key Privacy & Pricing Facts
-- Cost: 100% free with no signup, no account wall, no usage caps, and no watermarks.
-- Architecture: Client-side static web app hosted on Cloudflare Pages; file bytes never leave browser memory.
+## Key Privacy, Speed & Pricing Facts
+- Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.
+- Architecture: Pure client-side static SSG web app hosted on Cloudflare Pages; user file bytes never leave browser memory.
+- Analytics & Advertising Consent: Optional analytics (Microsoft Clarity / Google Analytics) and Google AdSense stay disabled by default and load only when configured and explicitly consented to.
+- Languages Supported: Full localized UI, documentation, structured data, and hreflang SEO across English (`/`), Bengali (`/bn/`), and Arabic RTL (`/ar/`).
 
-## Available Browser Tools
-- [Free Image Compressor - Compress JPG, PNG, WebP Without Uploading](https://ahadex.online/image-compressor/): Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Your files never leave your device. No signup, no upload, no tracking.
-- [Free Image Resizer - Resize JPG, PNG, WebP Without Uploading](https://ahadex.online/image-resizer/): Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Your files never leave your device. No signup, no tracking.
+## Available Browser Tools (EN / BN / AR)
+- [Free Image Compressor - Compress JPG, PNG, WebP Without Uploading](https://ahadex.online/image-compressor/): Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Files never leave your device. No signup, no analytics without consent.
+  - Multilingual editions: Bengali https://ahadex.online/bn/image-compressor/ | Arabic https://ahadex.online/ar/image-compressor/
+- [Free Image Resizer - Resize JPG, PNG, WebP Without Uploading](https://ahadex.online/image-resizer/): Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Files stay on your device; no analytics unless consented.
+  - Multilingual editions: Bengali https://ahadex.online/bn/image-resizer/ | Arabic https://ahadex.online/ar/image-resizer/
 - [Free PDF Compressor - Optimize PDF Size in Your Browser](https://ahadex.online/pdf-compressor/): Optimize and shrink PDF files locally in your browser. Strip metadata and compress object streams with no server upload or signup.
+  - Multilingual editions: Bengali https://ahadex.online/bn/pdf-compressor/ | Arabic https://ahadex.online/ar/pdf-compressor/
 - [Free Merge PDF - Combine Multiple PDF Files in Your Browser](https://ahadex.online/merge-pdf/): Combine multiple PDF documents in any order directly in your browser. Reorder pages, preview page counts, and download locally.
+  - Multilingual editions: Bengali https://ahadex.online/bn/merge-pdf/ | Arabic https://ahadex.online/ar/merge-pdf/
 - [Free Split PDF - Extract Pages & Split PDFs in Your Browser](https://ahadex.online/split-pdf/): Extract specific PDF page ranges or burst pages into separate PDFs directly in your browser. Zero uploads, zero signup, instant save.
+  - Multilingual editions: Bengali https://ahadex.online/bn/split-pdf/ | Arabic https://ahadex.online/ar/split-pdf/
 - [Free CV Builder & CV Maker Online - Create Resume PDF Free](https://ahadex.online/cv-maker/): Free CV Builder and Resume Maker with 20 ready-made templates, 21 professions, hobbies, auto-save, live preview, and local A4, Letter, or Legal PDF.
+  - Multilingual editions: Bengali https://ahadex.online/bn/cv-maker/ | Arabic https://ahadex.online/ar/cv-maker/
 - [Remove Image Background - Free AI Background Remover Tool](https://ahadex.online/remove-background/): Remove image backgrounds online with AI in your browser. Create transparent PNG cutouts from JPG, PNG, and WebP without server uploads.
+  - Multilingual editions: Bengali https://ahadex.online/bn/remove-background/ | Arabic https://ahadex.online/ar/remove-background/
 - [Image to PDF Converter – Convert Images to PDF Free | AHADEX](https://ahadex.online/image-to-pdf/): Convert JPG, PNG, and WebP images into a multi-page PDF locally in your browser. Reorder photos, choose page size and margins, and save cleanly.
+  - Multilingual editions: Bengali https://ahadex.online/bn/image-to-pdf/ | Arabic https://ahadex.online/ar/image-to-pdf/
 
-## Trust, Policy & Information Pages
-- [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers.
-- [Contact AHADEX Tools - Feedback & Support](https://ahadex.online/contact/): Get in touch with the AHADEX Tools team for bug reports, feature suggestions, privacy questions, or general inquiries.
-- [Privacy Policy - Local Browser File Processing | AHADEX Tools](https://ahadex.online/privacy-policy/): Read the AHADEX Tools privacy policy explaining local browser-based file processing, analytics consent, cookies, and strict data handling.
-- [Terms of Service - Browser File Utilities | AHADEX Tools](https://ahadex.online/terms/): Review the terms of service governing the free client-side image and PDF utilities provided on AHADEX Tools, including acceptable use limits.
-- [Disclaimer - Browser File Processing & Limits | AHADEX Tools](https://ahadex.online/disclaimer/): Important disclaimers regarding client-side file processing, output verification, and service availability across AHADEX Tools.
-- [Cookie Policy - Consent Storage & Preferences | AHADEX Tools](https://ahadex.online/cookie-policy/): Details on how AHADEX Tools uses essential browser storage, consent preferences, and optional analytics cookies cleanly and transparently.
+## Trust, Privacy & Policy Pages
+- [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)
+- [Contact AHADEX Tools - Feedback & Support](https://ahadex.online/contact/): Get in touch with the AHADEX Tools team for bug reports, feature suggestions, privacy questions, or general inquiries. (BN: https://ahadex.online/bn/contact/, AR: https://ahadex.online/ar/contact/)
+- [Privacy Policy - Local Browser File Processing | AHADEX Tools](https://ahadex.online/privacy-policy/): Read the AHADEX Tools privacy policy explaining local browser-based file processing, analytics consent, cookies, and strict data handling. (BN: https://ahadex.online/bn/privacy-policy/, AR: https://ahadex.online/ar/privacy-policy/)
+- [Terms of Service - Browser File Utilities | AHADEX Tools](https://ahadex.online/terms/): Review the terms of service governing the free client-side image and PDF utilities provided on AHADEX Tools, including acceptable use limits. (BN: https://ahadex.online/bn/terms/, AR: https://ahadex.online/ar/terms/)
+- [Disclaimer - Browser File Processing & Limits | AHADEX Tools](https://ahadex.online/disclaimer/): Important disclaimers regarding client-side file processing, output verification, and service availability across AHADEX Tools. (BN: https://ahadex.online/bn/disclaimer/, AR: https://ahadex.online/ar/disclaimer/)
+- [Cookie Policy - Consent Storage & Preferences | AHADEX Tools](https://ahadex.online/cookie-policy/): Details on how AHADEX Tools uses essential browser storage, consent preferences, and optional analytics cookies cleanly and transparently. (BN: https://ahadex.online/bn/cookie-policy/, AR: https://ahadex.online/ar/cookie-policy/)

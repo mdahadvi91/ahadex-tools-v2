@@ -30,20 +30,17 @@ import { interpolateTemplate } from '../../i18n/translations/common';
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateSingleFile } from '../../platform/security/file-policy';
+import { DEFAULT_CONVERSION_CONFIG, getMarginPoints } from './engine/layout';
+import { probeImageDimensions } from './engine/rasterize';
 import {
-  DEFAULT_CONVERSION_CONFIG,
   MAX_FILES_PER_BATCH,
   MAX_IMAGE_BYTES,
-  generatePdfFromImages,
-  getMarginPoints,
   isDuplicateImageMeta,
-  isValidPdfSignature,
-  probeImageDimensions,
   sanitizePdfFilename,
   validateBatchCapacity,
   validateImageBuffer,
   validateImageFileMeta,
-} from './engine';
+} from './engine/validation';
 import { IMAGE_TO_PDF_TRANSLATIONS } from './translations';
 import {
   ImageToPdfError,
@@ -376,6 +373,7 @@ export default function Tool() {
     const cleanFilename = sanitizePdfFilename(outputName);
 
     try {
+      const { generatePdfFromImages, isValidPdfSignature } = await import('./engine/pdf-generator');
       const result = await generatePdfFromImages(
         queue.map((item) => ({
           name: item.name,

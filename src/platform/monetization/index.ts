@@ -3,7 +3,7 @@
  */
 
 import { getEnvironment } from '../../config/environment';
-import { hasAdsConsent } from '../consent';
+import { hasAdsConsent, hasExternalTcfCmp } from '../consent';
 
 export type AdSlotPosition = 'home-mid' | 'tool-below-workspace';
 
@@ -12,6 +12,7 @@ export interface AdSlotEligibility {
   readonly publisherId: string | null;
   readonly adUnitId: string | null;
   readonly reason: 'ready' | 'missing_publisher_id' | 'consent_not_granted';
+  readonly cmpManaged: boolean;
 }
 
 const VALID_SLOT_ID_PATTERN = /^\d{6,16}$/;
@@ -40,6 +41,7 @@ export function getAdSlotEligibility(options?: {
 }): AdSlotEligibility {
   const env = getEnvironment();
   const adUnitId = resolveManualAdUnitId(options?.slot, options?.adUnitId);
+  const cmpManaged = env.adsenseCmpManaged || hasExternalTcfCmp();
 
   if (!env.adsensePublisherId) {
     return {
@@ -47,15 +49,17 @@ export function getAdSlotEligibility(options?: {
       publisherId: null,
       adUnitId: null,
       reason: 'missing_publisher_id',
+      cmpManaged,
     };
   }
 
-  if (!hasAdsConsent()) {
+  if (!cmpManaged && !hasAdsConsent()) {
     return {
       enabled: false,
       publisherId: env.adsensePublisherId,
       adUnitId,
       reason: 'consent_not_granted',
+      cmpManaged,
     };
   }
 
@@ -64,5 +68,6 @@ export function getAdSlotEligibility(options?: {
     publisherId: env.adsensePublisherId,
     adUnitId,
     reason: 'ready',
+    cmpManaged,
   };
 }

@@ -18,7 +18,6 @@ import {
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
-import { mergePdfBuffers } from './engine';
 import { MERGE_PDF_TRANSLATIONS } from './translations';
 
 interface QueuedPdf {
@@ -151,6 +150,7 @@ export default function Tool() {
       }
       setProgress(70);
 
+      const { mergePdfBuffers } = await import('./engine');
       const result = await mergePdfBuffers(sources);
       setProgress(100);
 

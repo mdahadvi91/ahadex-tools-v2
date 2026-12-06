@@ -820,8 +820,28 @@ export default function Tool() {
     t.tool.pdfFailedFallback,
   ]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (view === 'export') {
+      document.body.classList.add('cv-maker-export-active');
+      return () => {
+        document.body.classList.remove('cv-maker-export-active');
+      };
+    }
+    document.body.classList.remove('cv-maker-export-active');
+  }, [view]);
+
+  const handlePrintSearchablePdf = useCallback(() => {
+    if (typeof window === 'undefined' || typeof window.print !== 'function') return;
+    window.print();
+  }, []);
+
   return (
-    <div ref={workspaceRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6 lg:py-8">
+    <div
+      ref={workspaceRef}
+      data-cv-workspace-root="true"
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6 lg:py-8"
+    >
       {errorMessage && (
         <div
           role="alert"
@@ -1239,7 +1259,10 @@ export default function Tool() {
       {/* STAGE 4: DISTRACTION-FREE COMPLETED CV PREVIEW + PAGE SETUP & DOWNLOAD PDF BELOW */}
       {view === 'export' && (
         <div data-testid="cv-export-stage" className="cv-maker-panel-enter scroll-mt-24 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div
+            data-cv-no-print="true"
+            className="flex flex-wrap items-center justify-between gap-2.5"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -1261,7 +1284,10 @@ export default function Tool() {
 
           <div className="mx-auto max-w-4xl space-y-6">
             {/* Completed Full CV Preview Canvas */}
-            <div className="min-w-0 rounded-2xl border border-[#e6e2d8] bg-[#f4f1ea] p-4 shadow-inner sm:p-8">
+            <div
+              data-cv-print-sheet="true"
+              className="min-w-0 rounded-2xl border border-[#e6e2d8] bg-[#f4f1ea] p-4 shadow-inner sm:p-8"
+            >
               <CvLivePreview
                 data={formData}
                 template={activeTemplate}
@@ -1271,7 +1297,10 @@ export default function Tool() {
             </div>
 
             {/* Page Setup (A4 / Letter / Legal) & Download Button Below the Final CV */}
-            <section className="cv-maker-glass mx-auto max-w-[740px] rounded-2xl border border-[#e6e2d8] p-5 shadow-sm sm:p-6">
+            <section
+              data-cv-no-print="true"
+              className="cv-maker-glass mx-auto max-w-[740px] rounded-2xl border border-[#e6e2d8] p-5 shadow-sm sm:p-6"
+            >
               <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
                 {t.tool.exportStageTitle}
               </h2>
@@ -1342,6 +1371,29 @@ export default function Tool() {
               >
                 {isExporting ? t.tool.generatingPdf : t.tool.downloadPdf}
               </button>
+
+              <button
+                type="button"
+                data-testid="cv-print-searchable-pdf"
+                onClick={handlePrintSearchablePdf}
+                className="mt-2.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50"
+              >
+                {t.tool.printSearchablePdf}
+              </button>
+
+              {activeCvLanguage === 'bn' || activeCvLanguage === 'ar' ? (
+                <div
+                  role="note"
+                  data-testid="cv-raster-pdf-notice"
+                  className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
+                >
+                  {t.tool.rasterPdfNotice}
+                </div>
+              ) : (
+                <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+                  {t.tool.vectorPdfNote}
+                </p>
+              )}
 
               {exportStatus && (
                 <div

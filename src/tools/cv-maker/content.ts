@@ -33,7 +33,7 @@ export const SECTIONS = [
       'Four-stage flow: 20-card gallery, enlarged template & profession selector, top-preview live editor, and clean export page',
       'Dedicated Name, Portrait Photo, Summary, Work Experience, Education, Skills, Languages, Certifications, and Hobby fields',
       'Automatic browser localStorage draft persistence across reloads with zero cloud account needed',
-      'Real vector PDF generation in A4, Letter, and Legal paper sizes via pdf-lib on your own device',
+      'Real client-side PDF download in A4, Letter, and Legal sizes via pdf-lib, plus browser Print-to-PDF for selectable Unicode output in English, Bengali, and Arabic',
     ],
   },
   {
@@ -92,7 +92,7 @@ export const HOW_IT_WORKS = [
   {
     step: 4,
     title: 'Choose paper size & download PDF',
-    body: 'Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and save your text-selectable PDF locally.',
+    body: 'Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and download a PDF or print a selectable vector PDF locally.',
   },
 ] as const;
 
@@ -119,7 +119,8 @@ export const SUPPORTED_FORMATS = [
   {
     name: 'Output PDF Sizes',
     spec: 'A4 (210x297 mm), Letter (8.5x11 in), Legal (8.5x14 in)',
-    behavior: 'Selectable vector text, crisp dividers, and automatic multi-page continuation',
+    behavior:
+      'English 1-click PDF uses selectable vector text; Bengali & Arabic use high-DPI raster pages (or Print-to-PDF for selectable text)',
   },
   {
     name: 'Portrait Photo (Optional)',
@@ -146,7 +147,7 @@ export const LIMITATIONS = {
   list: [
     'Auto-saved drafts stay inside localStorage on your current browser and device rather than syncing to cloud storage.',
     'Maximum portrait upload size is 10 MB (JPG, PNG, or WebP) so exported resume PDFs stay lightweight for job portals.',
-    'English CVs export as selectable vector text via pdf-lib (WinAnsi fonts), while Bengali and Arabic CVs render via high-DPI local Unicode Canvas-to-PDF pages so complex ligatures and RTL text stay accurate without external font downloads.',
+    'English CVs downloaded via the Download PDF button use selectable vector text (pdf-lib). Bengali and Arabic 1-click PDFs render as high-DPI raster PNG pages embedded inside the PDF to preserve complex ligatures and RTL shaping—so text in those downloaded files is not selectable or searchable. Use Print / Save Searchable PDF when selectable/ATS text is needed in Bengali or Arabic.',
     'Multi-page overflow automatically adds continuation sheets in your chosen A4, Letter, or Legal dimensions when histories run long.',
   ],
 } as const;
@@ -190,7 +191,7 @@ export const FAQ = [
   {
     question: 'Is the exported PDF ATS-friendly and text-selectable?',
     answer:
-      'Yes. Unlike image-based resume tools, our pdf-lib engine writes crisp selectable vector text lines onto A4, Letter, or Legal pages, keeping job titles, skills, hobbies, and contact details machine-readable.',
+      'English 1-click PDFs use selectable vector text for ATS parsing. Bengali and Arabic 1-click PDFs export high-DPI image pages (non-selectable) to preserve ligatures and RTL layout—use "Print / Save Searchable PDF" when selectable Unicode text is needed.',
   },
   {
     question: 'Should I upload a portrait photo on my resume?',

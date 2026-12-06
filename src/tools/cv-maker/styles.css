@@ -75,3 +75,47 @@
     transition: none;
   }
 }
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+
+  body.cv-maker-export-active {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.cv-maker-export-active header,
+  body.cv-maker-export-active footer,
+  body.cv-maker-export-active nav,
+  body.cv-maker-export-active [role='region'],
+  body.cv-maker-export-active [data-cv-no-print='true'],
+  body.cv-maker-export-active [data-ad-slot],
+  body.cv-maker-export-active main > div > :not([data-cv-wizard-section='true']) {
+    display: none !important;
+  }
+
+  body.cv-maker-export-active [data-cv-workspace-root='true'] {
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  body.cv-maker-export-active [data-cv-print-sheet='true'] {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.cv-maker-export-active [data-cv-print-sheet='true'] .cv-maker-paper {
+    max-width: none !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}

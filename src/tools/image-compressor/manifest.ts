@@ -10,13 +10,13 @@ export const manifest: ToolManifest = {
   path: '/image-compressor/',
   title: 'Free Image Compressor - Compress JPG, PNG, WebP Without Uploading',
   description:
-    'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Your files never leave your device. No signup, no upload, no tracking.',
+    'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Files never leave your device. No signup, no analytics without consent.',
   locales: {
     en: {
       shortName: 'Image Compressor',
       title: 'Free Image Compressor - Compress JPG, PNG, WebP Without Uploading',
       description:
-        'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Your files never leave your device. No signup, no upload, no tracking.',
+        'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Files never leave your device. No signup, no analytics without consent.',
     },
     bn: {
       shortName: 'ইমেজ কমপ্রেসর',

@@ -97,6 +97,9 @@ export interface CvMakerTranslations {
     readonly pageSetupLabel: string;
     readonly filenameLabel: string;
     readonly downloadPdf: string;
+    readonly printSearchablePdf: string;
+    readonly vectorPdfNote: string;
+    readonly rasterPdfNotice: string;
     readonly generatingPdf: string;
     readonly downloadedPrefix: string;
     readonly pageSingular: string;
@@ -550,6 +553,11 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       pageSetupLabel: 'Page Setup (Paper Size)',
       filenameLabel: 'PDF Filename (Optional)',
       downloadPdf: 'Download PDF',
+      printSearchablePdf: 'Print / Save Searchable PDF',
+      vectorPdfNote:
+        'English 1-click PDF downloads use selectable vector text for ATS parsing. You can also use browser Print → Save as PDF at any time.',
+      rasterPdfNotice:
+        'Note for Bengali & Arabic 1-click PDFs: To keep complex script ligatures and RTL shaping accurate locally without server uploads, Download PDF exports high-DPI image pages (text is not selectable or searchable). Need selectable/ATS vector text? Click "Print / Save Searchable PDF" below and select "Save as PDF".',
       generatingPdf: 'Generating PDF...',
       downloadedPrefix: 'Downloaded: ',
       pageSingular: 'page',
@@ -803,6 +811,11 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       pageSetupLabel: 'পেজ সেটআপ (কাগজের মাপ)',
       filenameLabel: 'PDF ফাইলের নাম (ঐচ্ছিক)',
       downloadPdf: 'PDF ডাউনলোড করুন',
+      printSearchablePdf: 'প্রিন্ট / সার্চেবল PDF সেভ করুন',
+      vectorPdfNote:
+        'ইংরেজি PDF ডাউনলোডে সরাসরি সিলেক্টযোগ্য ভেক্টর টেক্সট থাকে। চাইলে নিচের বাটনে ক্লিক করে ব্রাউজার প্রিন্ট থেকেও PDF সেভ করতে পারেন।',
+      rasterPdfNotice:
+        'বাংলা ও আরবি PDF সম্পর্কে গুরুত্বপূর্ণ তথ্য: জটিল যুক্তাক্ষর ও RTL বিন্যাস নির্ভুল রাখতে "PDF ডাউনলোড করুন" বাটনটি উচ্চ-DPI ইমেজ পৃষ্ঠা হিসেবে PDF তৈরি করে (তাই এর টেক্সট সিলেক্ট বা সার্চ করা যায় না)। আপনার যদি সিলেক্টযোগ্য বা ATS-বান্ধব টেক্সট PDF প্রয়োজন হয়, তবে নিচের "প্রিন্ট / সার্চেবল PDF সেভ করুন" বাটনে ক্লিক করে "Save as PDF" বেছে নিন।',
       generatingPdf: 'PDF তৈরি হচ্ছে...',
       downloadedPrefix: 'ডাউনলোড সম্পন্ন: ',
       pageSingular: 'পৃষ্ঠা',
@@ -1038,7 +1051,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         {
           name: 'আউটপুট PDF পেজ সাইজ',
           spec: 'A4 (২১০×২৯৭ মিমি), Letter, Legal',
-          behavior: 'স্বয়ংক্রিয় একাধিক পৃষ্ঠা ও নিখুঁত বাংলা/আরবি/ইংরেজি ফন্ট সমর্থন',
+          behavior:
+            'ইংরেজি PDF ভেক্টর টেক্সট; বাংলা/আরবি ১-ক্লিক PDF উচ্চ-DPI ইমেজ (সার্চেবল টেক্সটের জন্য Print-to-PDF)',
         },
         {
           name: 'প্রোফাইল ছবি (ঐচ্ছিক)',
@@ -1063,7 +1077,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         list: [
           'অটো-সেভ করা খসড়া কেবল আপনার বর্তমান ব্রাউজার ও ডিভাইসেই থাকে; অন্য ডিভাইসে স্বয়ংক্রিয়ভাবে সিঙ্ক হয় না।',
           'প্রোফাইল ছবির সর্বোচ্চ আকার ১০ MB (JPG, PNG বা WebP), যাতে চাকরির পোর্টালে জমা দেওয়ার জন্য PDF ফাইল হালকা থাকে।',
-          'বাংলা ও আরবি CV এক্সপোর্টের ক্ষেত্রে ডিভাইসের ফন্ট রেন্ডারিংয়ের মাধ্যমে যুক্তাক্ষর ও RTL বিন্যাস অক্ষুণ্ণ রেখে উচ্চ-রেজোলিউশন PDF তৈরি করা হয়।',
+          'ইংরেজি CV-এর ১-ক্লিক PDF ডাউনলোডে সিলেক্টযোগ্য ভেক্টর টেক্সট থাকে। তবে বাংলা ও আরবি ১-ক্লিক PDF ডাউনলোডে জটিল যুক্তাক্ষর ও RTL বিন্যাস অক্ষুণ্ণ রাখতে উচ্চ-রেজোলিউশন ইমেজ (raster PNG) হিসেবে PDF তৈরি হয়—ফলে সেই ফাইলের টেক্সট সিলেক্ট বা সার্চ করা যায় না। সার্চেবল/ATS টেক্সট PDF চাইলে "প্রিন্ট / সার্চেবল PDF সেভ করুন" অপশন ব্যবহার করুন।',
           'দীর্ঘ কর্মইতিহাস বা একাধিক অভিজ্ঞতা থাকলে নির্ধারিত A4, Letter বা Legal মাপে স্বয়ংক্রিয়ভাবে পরবর্তী পৃষ্ঠা যুক্ত হয়।',
         ],
       },
@@ -1077,7 +1091,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         {
           question: 'আমি কি বাংলা বা আরবি ভাষায় CV তৈরি করে PDF ডাউনলোড করতে পারব?',
           answer:
-            'অবশ্যই। টেমপ্লেট বাছাইয়ের পর "CV-এর ভাষা" থেকে বাংলা, ইংরেজি বা আরবি বেছে নিন। বাংলা ও আরবি টেক্সট সম্পূর্ণ পরিষ্কার যুক্তাক্ষর ও সঠিক RTL বিন্যাসে PDF হিসেবে ডাউনলোড হয়।',
+            'অবশ্যই। টেমপ্লেট বাছাইয়ের পর "CV-এর ভাষা" থেকে বাংলা, ইংরেজি বা আরবি বেছে নিন। ১-ক্লিক PDF ডাউনলোড বাংলা ও আরবির যুক্তাক্ষর ও RTL বিন্যাস নির্ভুল রাখতে ইমেজ-ভিত্তিক পৃষ্ঠা তৈরি করে; আর সিলেক্টযোগ্য/সার্চেবল টেক্সট PDF চাইলে চূড়ান্ত পেজে "প্রিন্ট / সার্চেবল PDF সেভ করুন" বাটন ব্যবহার করে ব্রাউজারের Save as PDF দিয়ে সেভ করতে পারবেন।',
         },
         {
           question: 'CV-এর ভাষা বদলালে কি পুরো ওয়েবসাইটের ভাষা বদলে যাবে?',
@@ -1245,6 +1259,11 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       pageSetupLabel: 'إعداد الصفحة (مقاس الورق)',
       filenameLabel: 'اسم ملف PDF (اختياري)',
       downloadPdf: 'تنزيل PDF',
+      printSearchablePdf: 'طباعة / حفظ كـ PDF نصي قابل للبحث',
+      vectorPdfNote:
+        'ملف PDF الإنجليزي يستخدم نصوصاً متجهة قابلة للتحديد لأنظمة ATS. يمكنك أيضاً استخدام زر الطباعة أدناه للحفظ كـ PDF عبر المتصفح في أي وقت.',
+      rasterPdfNotice:
+        'ملاحظة لملفات PDF العربية والبنغالية: للحفاظ على ترابط الحروف واتجاه RTL بدقة محلياً دون خوادم، يُصدّر زر "تنزيل PDF" صفحات صورية عالية الدقة (النص غير قابل للتحديد أو البحث). وإذا احتجت لملف PDF نصي قابل للتحديد والبحث (ATS)، اضغط "طباعة / حفظ كـ PDF نصي قابل للبحث" أدناه واختر الحفظ كـ PDF.',
       generatingPdf: 'جارٍ إنشاء ملف PDF...',
       downloadedPrefix: 'تم التنزيل: ',
       pageSingular: 'صفحة',
@@ -1479,7 +1498,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         {
           name: 'مقاسات ملف PDF الناتج',
           spec: 'A4 (210×297 مم)، Letter، Legal',
-          behavior: 'دعم كامل للغة العربية RTL والبنغالية والإنجليزية مع استمرار تلقائي للصفحات',
+          behavior:
+            'ملف PDF الإنجليزي نص متجه قابل للتحديد؛ والعربي/البنغالي يصدر كصفحات صورية عالية الدقة (أو نص متجه عبر زر الطباعة)',
         },
         {
           name: 'الصورة الشخصية (اختيارية)',
@@ -1504,7 +1524,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         list: [
           'تُحفظ المسودات التلقائية داخل localStorage في متصفحك الحالي على نفس الجهاز ولا تتم مزامنتها سحابياً.',
           'الحد الأقصى لحجم الصورة الشخصية هو 10 ميجابايت لضمان خفة حجم ملف PDF النهائي عند رفعه لبوابات التوظيف.',
-          'عند اختيار السيرة العربية أو البنغالية، يتم تصدير النصوص بدقة عالية تحافظ على ترابط الحروف واتجاه RTL الكامل.',
+          'تُصدَّر السير الإنجليزية عبر زر التنزيل المباشر بنصوص متجهة قابلة للتحديد. أما عند اختيار العربية أو البنغالية، فيُنشئ زر التنزيل المباشر صفحات PNG عالية الدقة داخل ملف PDF لضمان سلامة ترابط الحروف واتجاه RTL محلياً—لذا لا يكون النص في ذلك الملف قابلاً للتحديد أو البحث. للحصول على PDF نصي قابل للتحديد لأنظمة ATS، استخدم زر "طباعة / حفظ كـ PDF نصي قابل للبحث".',
           'عند زيادة طول الخبرة العملية أو التعليم، يضيف المحرك صفحات إضافية تلقائياً وفق مقاس A4 أو Letter أو Legal المختار.',
         ],
       },
@@ -1519,7 +1539,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
           question:
             'هل يمكنني إنشاء وتنزيل السيرة الذاتية باللغة العربية أو البنغالية أو الإنجليزية؟',
           answer:
-            'نعم، بعد اختيار القالب يمكنك تحديد لغة السيرة الذاتية التي تريدها (العربية باتجاه RTL أو الإنجليزية أو البنغالية) وتصدير ملف PDF واضح ومرتب بنفس اللغة.',
+            'نعم، بعد اختيار القالب يمكنك تحديد اللغة العربية (RTL) أو الإنجليزية أو البنغالية. يصدر زر التنزيل المباشر السير العربية والبنغالية كصفحات صورية عالية الدقة (غير قابلة للتحديد) لضمان دقة التشكيل واتجاه RTL؛ وللحصول على ملف PDF نصي قابل للتحديد والبحث لأنظمة ATS، اضغط على زر "طباعة / حفظ كـ PDF نصي قابل للبحث" في الصفحة النهائية واختر الحفظ كـ PDF.',
         },
         {
           question: 'هل تغيير لغة السيرة الذاتية يغيّر لغة الموقع بالكامل؟',

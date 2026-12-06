@@ -16,7 +16,8 @@ export interface RouteMeta {
 }
 
 export interface AppRoute {
+  slug: string;
   path: string;
-  Component: ComponentType;
+  load: () => Promise<{ default: ComponentType }>;
   meta: RouteMeta;
 }

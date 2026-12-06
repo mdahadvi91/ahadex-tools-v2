@@ -15,6 +15,7 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
   const originalPublisher = process.env.VITE_ADSENSE_PUBLISHER_ID;
   const originalHomeSlot = process.env.VITE_ADSENSE_SLOT_HOME_MID;
   const originalToolSlot = process.env.VITE_ADSENSE_SLOT_TOOL_BELOW;
+  const originalCmpManaged = process.env.VITE_ADSENSE_CMP_MANAGED;
 
   beforeEach(() => {
     window.localStorage.clear();
@@ -22,9 +23,11 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
     delete process.env.VITE_ADSENSE_PUBLISHER_ID;
     delete process.env.VITE_ADSENSE_SLOT_HOME_MID;
     delete process.env.VITE_ADSENSE_SLOT_TOOL_BELOW;
+    delete process.env.VITE_ADSENSE_CMP_MANAGED;
     resetEnvironmentCacheForTesting();
     document.querySelectorAll('script[data-ahadex-adsense]').forEach((el) => el.remove());
     delete window.adsbygoogle;
+    delete (window as Window & { __tcfapi?: unknown }).__tcfapi;
   });
 
   afterEach(() => {
@@ -45,9 +48,12 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
     else process.env.VITE_ADSENSE_SLOT_HOME_MID = originalHomeSlot;
     if (originalToolSlot === undefined) delete process.env.VITE_ADSENSE_SLOT_TOOL_BELOW;
     else process.env.VITE_ADSENSE_SLOT_TOOL_BELOW = originalToolSlot;
+    if (originalCmpManaged === undefined) delete process.env.VITE_ADSENSE_CMP_MANAGED;
+    else process.env.VITE_ADSENSE_CMP_MANAGED = originalCmpManaged;
     resetEnvironmentCacheForTesting();
     document.querySelectorAll('script[data-ahadex-adsense]').forEach((el) => el.remove());
     delete window.adsbygoogle;
+    delete (window as Window & { __tcfapi?: unknown }).__tcfapi;
   });
 
   it('keeps AdSense disabled by default when publisher ID is unset', () => {
@@ -56,6 +62,7 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
       enabled: false,
       publisherId: null,
       adUnitId: null,
+      cmpManaged: false,
       reason: 'missing_publisher_id',
     });
     expect(ensureAdSenseScriptLoaded()).toBe(false);
@@ -73,9 +80,27 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
       enabled: false,
       publisherId: 'ca-pub-1234567890123456',
       adUnitId: '9876543210',
+      cmpManaged: false,
       reason: 'consent_not_granted',
     });
     expect(ensureAdSenseScriptLoaded()).toBe(false);
+  });
+
+  it('allows AdSense loading when managed by an external Google-certified CMP', () => {
+    process.env.VITE_ADSENSE_PUBLISHER_ID = 'ca-pub-1234567890123456';
+    process.env.VITE_ADSENSE_SLOT_HOME_MID = '9876543210';
+    process.env.VITE_ADSENSE_CMP_MANAGED = 'true';
+    resetEnvironmentCacheForTesting();
+
+    const cmpEligibility = getAdSlotEligibility({ slot: 'home-mid' });
+    expect(cmpEligibility).toEqual({
+      enabled: true,
+      publisherId: 'ca-pub-1234567890123456',
+      adUnitId: '9876543210',
+      cmpManaged: true,
+      reason: 'ready',
+    });
+    expect(ensureAdSenseScriptLoaded()).toBe(true);
   });
 
   it('allows Auto Ads head script via AdSenseManager without rendering incomplete manual <ins> slots when slot IDs are blank', () => {
@@ -129,6 +154,37 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
 
     pushAdSenseSlot();
     expect(window.adsbygoogle?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('re-initializes the AdSense slot when advertising consent is revoked and later re-granted', () => {
+    process.env.VITE_ADSENSE_PUBLISHER_ID = 'ca-pub-1234567890123456';
+    process.env.VITE_ADSENSE_SLOT_HOME_MID = '5566778899';
+    resetEnvironmentCacheForTesting();
+    writeConsentState({ analytics: false, ads: true });
+
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    flushSync(() => {
+      root?.render(createElement(AdSlot, { slot: 'home-mid' }));
+    });
+
+    expect(container.querySelector('ins.adsbygoogle')).not.toBeNull();
+    expect(window.adsbygoogle?.length).toBe(1);
+
+    // Revoke consent -> unmounts slot cleanly without altering adsbygoogle queue length
+    flushSync(() => {
+      writeConsentState({ analytics: false, ads: false });
+    });
+    expect(container.querySelector('ins.adsbygoogle')).toBeNull();
+    expect(window.adsbygoogle?.length).toBe(1);
+
+    // Re-grant consent -> remounts fresh <ins> and pushes slot initialization again
+    flushSync(() => {
+      writeConsentState({ analytics: false, ads: true });
+    });
+    expect(container.querySelector('ins.adsbygoogle')).not.toBeNull();
+    expect(window.adsbygoogle?.length).toBe(2);
   });
 
   it('ignores malformed manual adUnitId strings cleanly', () => {

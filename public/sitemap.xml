@@ -1,80 +1,392 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://ahadex.online/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://ahadex.online/cv-maker/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/cv-maker/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/cv-maker/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/cv-maker/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/cv-maker/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/cv-maker/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/image-compressor/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-compressor/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/image-compressor/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-compressor/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/image-compressor/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-compressor/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/image-resizer/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-resizer/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/image-resizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-resizer/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/image-resizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-resizer/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/image-to-pdf/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-to-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/image-to-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-to-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/image-to-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-to-pdf/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/merge-pdf/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/merge-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/merge-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/merge-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/merge-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/merge-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/merge-pdf/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/pdf-compressor/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/pdf-compressor/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/pdf-compressor/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/pdf-compressor/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/pdf-compressor/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/pdf-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/pdf-compressor/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/remove-background/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/remove-background/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/remove-background/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/remove-background/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/remove-background/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/remove-background/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/remove-background/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/split-pdf/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/split-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/split-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/split-pdf/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/split-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/split-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/split-pdf/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ahadex.online/about/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/about/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/about/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/about/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/about/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/about/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/about/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/about/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/about/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/about/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ahadex.online/contact/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/contact/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/contact/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/contact/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/contact/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/contact/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/contact/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/contact/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/contact/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/contact/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://ahadex.online/privacy-policy/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/privacy-policy/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/privacy-policy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/privacy-policy/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/privacy-policy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/privacy-policy/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://ahadex.online/terms/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/terms/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/terms/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/terms/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/terms/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/terms/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/terms/" />
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/terms/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/terms/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/terms/" />
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>

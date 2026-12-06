@@ -430,22 +430,11 @@ export async function generateAndSyncAssets(
   let syncedPublicCount = 0;
   let syncedDistCount = 0;
 
-  // 1. Sync brand logo + multi-size PNG icons + compliant ICO from paid brand logo without altering design.
-  const originalBrandLogo = path.join(publicDir, 'assets', 'aistudio', 'hridoyvi_695400c0.png');
+  // 1. Sync multi-size PNG icons + compliant ICO from public/brand-logo.png without altering design.
   const publicBrandLogo = path.join(publicDir, 'brand-logo.png');
-  if (fileExists(originalBrandLogo) && !fileExists(publicBrandLogo)) {
-    ensureDir(path.dirname(publicBrandLogo));
-    fs.copyFileSync(originalBrandLogo, publicBrandLogo);
-    generatedCount++;
-    generatedPaths.push(path.relative(process.cwd(), publicBrandLogo));
-  }
-
-  const brandSource = fileExists(publicBrandLogo)
-    ? publicBrandLogo
-    : fileExists(originalBrandLogo)
-      ? originalBrandLogo
-      : null;
-  const decodedBrand = brandSource ? decodeRgbaPng(fs.readFileSync(brandSource)) : null;
+  const decodedBrand = fileExists(publicBrandLogo)
+    ? decodeRgbaPng(fs.readFileSync(publicBrandLogo))
+    : null;
 
   const faviconPublic = path.join(publicDir, 'favicon.ico');
   if (decodedBrand) {

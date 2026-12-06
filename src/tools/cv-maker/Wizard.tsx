@@ -85,8 +85,8 @@ export default function Wizard() {
   const steps = WORKFLOW_STEPS_BY_LOCALE[locale];
 
   return (
-    <section aria-label={wizardT.workspaceLabel} className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+    <section aria-label={wizardT.workspaceLabel} data-cv-wizard-section="true" className="bg-white">
+      <div data-cv-no-print="true" className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <ol className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step) => (
             <li

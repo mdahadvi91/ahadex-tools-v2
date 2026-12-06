@@ -20,7 +20,7 @@ export default function AdSenseManager() {
 
   useEffect(() => {
     const eligibility = getAdSlotEligibility();
-    if (eligibility.enabled && consent.ads) {
+    if (eligibility.enabled) {
       ensureAdSenseScriptLoaded();
     }
   }, [consent.ads]);

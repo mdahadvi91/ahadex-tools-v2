@@ -10,13 +10,13 @@ export const manifest: ToolManifest = {
   path: '/image-resizer/',
   title: 'Free Image Resizer - Resize JPG, PNG, WebP Without Uploading',
   description:
-    'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Your files never leave your device. No signup, no tracking.',
+    'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Files stay on your device; no analytics unless consented.',
   locales: {
     en: {
       shortName: 'Image Resizer',
       title: 'Free Image Resizer - Resize JPG, PNG, WebP Without Uploading',
       description:
-        'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Your files never leave your device. No signup, no tracking.',
+        'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Files stay on your device; no analytics unless consented.',
     },
     bn: {
       shortName: 'ইমেজ রিসাইজার',

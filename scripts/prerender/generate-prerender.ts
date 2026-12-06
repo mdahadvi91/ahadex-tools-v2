@@ -264,6 +264,7 @@ async function generateLlmsDocuments(
     '## Key Privacy, Speed & Pricing Facts',
     '- Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.',
     '- Architecture: Pure client-side static SSG web app hosted on Cloudflare Pages; user file bytes never leave browser memory.',
+    '- Analytics & Advertising Consent: Optional analytics (Microsoft Clarity / Google Analytics) and Google AdSense stay disabled by default and load only when configured and explicitly consented to.',
     '- Languages Supported: Full localized UI, documentation, structured data, and hreflang SEO across English (`/`), Bengali (`/bn/`), and Arabic RTL (`/ar/`).',
     '',
     '## Available Browser Tools (EN / BN / AR)',

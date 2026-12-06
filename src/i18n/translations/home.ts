@@ -95,7 +95,7 @@ export const STATIC_META_TRANSLATIONS: Record<
     home: {
       title: 'AHADEX Tools - Free, Privacy-First Online Image & PDF Tools',
       description:
-        'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, zero tracking, instant results.',
+        'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, no analytics unless consented.',
     },
     about: {
       title: 'About AHADEX Tools - Privacy-First Browser Utilities',

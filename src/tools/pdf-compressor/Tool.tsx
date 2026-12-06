@@ -19,7 +19,6 @@ import {
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
-import { compressPdfBuffer } from './engine';
 import { PDF_COMPRESSOR_TRANSLATIONS } from './translations';
 import { pdfSavingsPercent } from './types';
 
@@ -112,6 +111,7 @@ export default function Tool() {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       try {
+        const { compressPdfBuffer } = await import('./engine');
         const bytes = await file.arrayBuffer();
         const result = await compressPdfBuffer({
           bytes,

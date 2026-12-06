@@ -19,7 +19,7 @@ export const STATIC_PAGE_ROUTES: readonly StaticPageRouteConfig[] = [
     path: '/',
     title: 'AHADEX Tools - Free, Privacy-First Online Image & PDF Tools',
     description:
-      'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, zero tracking, instant results.',
+      'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, no analytics unless consented.',
     indexable: true,
     sitemap: true,
     priority: '1.0',

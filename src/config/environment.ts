@@ -10,6 +10,7 @@ export interface Environment {
   readonly gaMeasurementId: string | null;
   readonly adsensePublisherId: string | null;
   readonly adsenseSlots: AdSenseSlotEnv;
+  readonly adsenseCmpManaged: boolean;
   readonly clarityProjectId: string | null;
 }
 
@@ -86,6 +87,8 @@ function buildEnvironment(): Environment {
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_HOME_MID : undefined;
   const viteSlotToolBelow =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_TOOL_BELOW : undefined;
+  const viteCmpManaged =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_CMP_MANAGED : undefined;
   const viteClarityId =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_CLARITY_PROJECT_ID : undefined;
 
@@ -95,6 +98,7 @@ function buildEnvironment(): Environment {
     homeMid: readOptionalId(viteSlotHomeMid ?? nodeEnv.VITE_ADSENSE_SLOT_HOME_MID),
     toolBelowWorkspace: readOptionalId(viteSlotToolBelow ?? nodeEnv.VITE_ADSENSE_SLOT_TOOL_BELOW),
   });
+  const adsenseCmpManaged = isFlagSet(viteCmpManaged ?? nodeEnv.VITE_ADSENSE_CMP_MANAGED);
   const clarityProjectId = resolveClarityId(viteClarityId ?? nodeEnv.VITE_CLARITY_PROJECT_ID);
 
   return Object.freeze({
@@ -104,6 +108,7 @@ function buildEnvironment(): Environment {
     gaMeasurementId,
     adsensePublisherId,
     adsenseSlots,
+    adsenseCmpManaged,
     clarityProjectId,
   });
 }

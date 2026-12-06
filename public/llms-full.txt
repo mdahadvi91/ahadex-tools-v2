@@ -1,13 +1,18 @@
-# AHADEX Tools — Complete AI Knowledge Reference
+# AHADEX Tools — Complete Multilingual AI Knowledge Reference
 
-> Fast, Privacy-First Browser Utilities. All tools run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers.
+> Fast, Privacy-First Browser Utilities. All 8 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
+- Bengali Edition: https://ahadex.online/bn/
+- Arabic RTL Edition: https://ahadex.online/ar/
 - Concise Index: https://ahadex.online/llms.txt
-- XML Sitemap: https://ahadex.online/sitemap.xml
+- Multilingual XML Sitemap: https://ahadex.online/sitemap.xml
+- Privacy, Cookie, Terms & Disclaimer Policies: https://ahadex.online/privacy-policy/ | https://ahadex.online/cookie-policy/ | https://ahadex.online/terms/ | https://ahadex.online/disclaimer/
 
 ## Image Compressor
-- URL: https://ahadex.online/image-compressor/
+- English URL: https://ahadex.online/image-compressor/
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর - আপলোড ছাড়াই JPG, PNG, WebP ছোট করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً - ضغط JPG وPNG وWebP بالمتصفح دون رفع
 - Primary Topic: image compressor
 - Related Capabilities: compress image online, compress jpg, compress png, compress webp, reduce image size, photo compressor, image compression tool
 - Summary: Image Compressor is a free browser-based tool that reduces the file size of JPG, PNG, WebP, GIF and AVIF images by re-encoding them locally using the browser Canvas API. Files are not transmitted to a server during processing, and no account is required.
@@ -35,7 +40,9 @@
     A: After the first load, some parts of the tool may continue to work because the browser has cached the page. However, this site does not currently include a service worker, so it is not guaranteed to work offline.
 
 ## Image Resizer
-- URL: https://ahadex.online/image-resizer/
+- English URL: https://ahadex.online/image-resizer/
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-resizer/ — ফ্রি ইমেজ রিসাইজার - আপলোড ছাড়াই ছবির পিক্সেল মাপ পরিবর্তন করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-resizer/ — تغيير حجم الصور مجاناً - تعديل أبعاد JPG وPNG وWebP بالمتصفح
 - Primary Topic: image resizer
 - Related Capabilities: resize image online, resize jpg, resize png, resize webp, change image dimensions, resize photo by pixels, image dimension converter
 - Summary: Image Resizer is a free browser-based tool that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images. Resizing happens locally in the browser using the Canvas API. Files are not transmitted to a server during processing, and no account is required.
@@ -64,7 +71,9 @@
     A: Yes. When only one dimension is set, the other is calculated from the original aspect ratio. You can also enter both dimensions to stretch the image.
 
 ## PDF Compressor
-- URL: https://ahadex.online/pdf-compressor/
+- English URL: https://ahadex.online/pdf-compressor/
+- Bengali URL (বাংলা): https://ahadex.online/bn/pdf-compressor/ — ফ্রি PDF কমপ্রেসর - ব্রাউজারেই PDF ফাইলের সাইজ কমান
+- Arabic RTL URL (العربية): https://ahadex.online/ar/pdf-compressor/ — ضغط PDF مجاناً - تقليل حجم ملفات PDF داخل متصفحك
 - Primary Topic: pdf compressor
 - Related Capabilities: compress pdf online, reduce pdf file size, compress pdf free, make pdf smaller, optimize pdf in browser, shrink pdf without uploading, private pdf optimizer
 - Summary: PDF Compressor is a free browser-based tool that optimizes PDF documents by re-serializing objects into compressed PDF object streams and optionally removing embedded metadata locally on your device. Files are never sent to a remote server, and text and vector graphics remain crisp.
@@ -90,7 +99,9 @@
     A: No. Encrypted PDFs require decryption before their object streams can be rewritten. Unlock the PDF first if you have permission to edit it.
 
 ## Merge PDF
-- URL: https://ahadex.online/merge-pdf/
+- English URL: https://ahadex.online/merge-pdf/
+- Bengali URL (বাংলা): https://ahadex.online/bn/merge-pdf/ — ফ্রি PDF মার্জ - ব্রাউজারে একাধিক PDF ফাইল একত্রিত করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/merge-pdf/ — دمج PDF مجاناً - اجمع عدة ملفات PDF في متصفحك
 - Primary Topic: merge pdf
 - Related Capabilities: combine pdf files, merge pdf online free, join pdf files into one, merge pdf in browser, pdf combiner no watermark, private pdf merger
 - Summary: Merge PDF is a free browser-based utility that joins multiple PDF documents into a single PDF file on your device. You can reorder uploaded documents before combining them, preserve original page vectors and selectable text, and download immediately without uploading files to any server.
@@ -116,7 +127,9 @@
     A: You can merge between 2 and 20 PDF files in one batch, up to 50 MB per file and 200 MB combined.
 
 ## Split PDF
-- URL: https://ahadex.online/split-pdf/
+- English URL: https://ahadex.online/split-pdf/
+- Bengali URL (বাংলা): https://ahadex.online/bn/split-pdf/ — ফ্রি PDF স্প্লিট - ব্রাউজারেই PDF-এর পৃষ্ঠা আলাদা করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/split-pdf/ — تقسيم PDF مجاناً - استخراج الصفحات وتقسيم الملفات بالمتصفح
 - Primary Topic: split pdf
 - Related Capabilities: extract pdf pages, split pdf online free, separate pdf pages, pdf page extractor, split pdf in browser, private pdf splitter
 - Summary: Split PDF is a free browser-based utility that extracts specific page ranges into a standalone PDF or separates every page into individual single-page PDF documents locally on your device without server uploads.
@@ -142,7 +155,9 @@
     A: Up to 50 MB per PDF document, matching our standard PDF memory-safety policy.
 
 ## Free CV Builder & CV Maker Online
-- URL: https://ahadex.online/cv-maker/
+- English URL: https://ahadex.online/cv-maker/
+- Bengali URL (বাংলা): https://ahadex.online/bn/cv-maker/ — ফ্রি CV মেকার ও রিজিউম বিল্ডার - ৩ ভাষায় রেডি টেমপ্লেট ও PDF
+- Arabic RTL URL (العربية): https://ahadex.online/ar/cv-maker/ — صانع السيرة الذاتية مجاناً - ٢٠ قالب جاهز وتصدير PDF بـ ٣ لغات
 - Primary Topic: free cv builder
 - Related Capabilities: resume maker, cv maker online, create cv for free, ats friendly resume maker, mobile cv builder pdf, browser cv maker no signup
 - Summary: AHADEX Free CV Builder is a mobile-first CV Maker Online and Resume Maker featuring a 20-template gallery with full Electrician demo previews, dynamic 21-profession demo switching, a live top-preview editor with hobbies, and instant local A4, Letter, or Legal PDF download.
@@ -150,11 +165,11 @@
   1. Explore 20 ready-made templates: Start in the 20-template gallery where every design previews a complete Electrician demo CV with photo, experience, skills, and hobbies.
   2. Select template & profession: Click any card for a large view, tap Use This Template, and pick your Profession (such as Painter, Driver, or Engineer) to swap all demo content.
   3. Edit below the live top preview: Customize Name, Photo, Summary, Experience, Education, Skills, and Hobby while the top CV sheet updates immediately, then click Explore CV.
-  4. Choose paper size & download PDF: Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and save your text-selectable PDF locally.
+  4. Choose paper size & download PDF: Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and download a PDF or print a selectable vector PDF locally.
 - Supported Limits & Constraints:
   - Auto-saved drafts stay inside localStorage on your current browser and device rather than syncing to cloud storage.
   - Maximum portrait upload size is 10 MB (JPG, PNG, or WebP) so exported resume PDFs stay lightweight for job portals.
-  - Standard PDF fonts normalize specialized emojis or non-Latin symbols into clean WinAnsi typography for universal viewer support.
+  - English CVs downloaded via the Download PDF button use selectable vector text (pdf-lib). Bengali and Arabic 1-click PDFs render as high-DPI raster PNG pages embedded inside the PDF to preserve complex ligatures and RTL shaping—so text in those downloaded files is not selectable or searchable. Use Print / Save Searchable PDF when selectable/ATS text is needed in Bengali or Arabic.
   - Multi-page overflow automatically adds continuation sheets in your chosen A4, Letter, or Legal dimensions when histories run long.
 - Frequently Asked Questions:
   - Q: Is this Free CV Builder completely free without hidden paywalls?
@@ -169,7 +184,9 @@
     A: On the final Explore CV screen, you can pick A4 (210 x 297 mm), US Letter (8.5 x 11 in), or US Legal (8.5 x 14 in). Both the preview aspect ratio and exported PDF match your selection.
 
 ## Free AI Image Background Remover
-- URL: https://ahadex.online/remove-background/
+- English URL: https://ahadex.online/remove-background/
+- Bengali URL (বাংলা): https://ahadex.online/bn/remove-background/ — AI ছবির ব্যাকগ্রাউন্ড রিমুভার - ব্রাউজারে ফ্রি স্বচ্ছ PNG বানান
+- Arabic RTL URL (العربية): https://ahadex.online/ar/remove-background/ — إزالة خلفية الصور بالذكاء الاصطناعي مجاناً - PNG شفاف بالمتصفح
 - Primary Topic: image background remover
 - Related Capabilities: remove background, background remover, remove background from image, transparent background maker, free background remover online, ai background remover, transparent png maker
 - Summary: Remove image backgrounds directly in your browser using AI. No account, no paid API, and no image uploads to our processing servers.
@@ -196,7 +213,9 @@
     A: On your very first run, the browser downloads the ~4.4 MB U²-Netp AI model and WebAssembly runtime, verifies the SHA-256 checksum, and caches them locally. Future runs skip the network download and start much faster.
 
 ## Free Image to PDF Converter
-- URL: https://ahadex.online/image-to-pdf/
+- English URL: https://ahadex.online/image-to-pdf/
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-to-pdf/ — ইমেজ থেকে PDF রূপান্তরকারী - ব্রাউজারে ফ্রি ছবি থেকে PDF বানান
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-to-pdf/ — تحويل الصور إلى PDF مجاناً - حوّل JPG وPNG وWebP بالمتصفح
 - Primary Topic: image to pdf converter
 - Related Capabilities: convert image to pdf, jpg to pdf converter, png to pdf converter, webp to pdf, combine images into pdf, photos to pdf online, free image to pdf
 - Summary: Combine one or more JPG, JPEG, PNG, or WebP images into a single downloadable PDF directly in your browser. Arrange page order, pick page size, orientation, margins, fit mode, and background color without uploading your photos to a remote server.

@@ -18,7 +18,6 @@ import {
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateSingleFile } from '../../platform/security/file-policy';
-import { inspectPdfPageCount, splitPdfBuffer } from './engine';
 import { SPLIT_PDF_TRANSLATIONS } from './translations';
 import type { SplitMode } from './types';
 
@@ -72,6 +71,7 @@ export default function Tool() {
       }
 
       try {
+        const { inspectPdfPageCount } = await import('./engine');
         const bytes = await candidate.arrayBuffer();
         const count = await inspectPdfPageCount(bytes, candidate.name);
         setFile(candidate);
@@ -109,6 +109,7 @@ export default function Tool() {
       const bytes = await file.arrayBuffer();
       setProgress(60);
 
+      const { splitPdfBuffer } = await import('./engine');
       const result = await splitPdfBuffer({
         bytes,
         fileName: file.name,

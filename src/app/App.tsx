@@ -1,23 +1,24 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-import { STATIC_PAGE_ROUTES } from '../config/static-routes';
-import { LocaleProvider } from '../i18n/context';
-import { extractLocaleFromPath, localizePath, SUPPORTED_LOCALES } from '../i18n/config';
-import { getLocalizedStaticMeta, type StaticRouteSlug } from '../i18n/translations/home';
 import MainLayout from '../components/layout/MainLayout';
-import About from '../pages/About';
-import Contact from '../pages/Contact';
-import CookiePolicy from '../pages/CookiePolicy';
-import Disclaimer from '../pages/Disclaimer';
+import Spinner from '../components/ui/Spinner';
+import { STATIC_PAGE_ROUTES } from '../config/static-routes';
+import { extractLocaleFromPath, localizePath, SUPPORTED_LOCALES } from '../i18n/config';
+import { LocaleProvider, useLocale } from '../i18n/context';
+import { getLocalizedStaticMeta, type StaticRouteSlug } from '../i18n/translations/home';
+import { getLocalizedRouteMeta } from '../lib/tool-display';
 import Home from '../pages/Home';
 import NotFound from '../pages/NotFound';
-import PrivacyPolicy from '../pages/PrivacyPolicy';
-import Terms from '../pages/Terms';
-import { getLocalizedRouteMeta } from '../lib/tool-display';
 import { applyRouteSeo } from '../platform/seo';
+import { getLazyToolComponent, STATIC_LAZY_ROUTES } from '../router/lazy-routes';
 import { toolRoutes } from '../router/route-registry';
+
+export interface AppProps {
+  readonly resolvedToolComponents?: Readonly<Record<string, ComponentType>>;
+  readonly resolvedStaticComponents?: Readonly<Record<string, ComponentType>>;
+}
 
 function isHomePathname(path: string): boolean {
   const { basePath } = extractLocaleFromPath(path);
@@ -26,6 +27,28 @@ function isHomePathname(path: string): boolean {
 
 function getRecordState(raw: unknown): Record<string, unknown> {
   return raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+}
+
+const ROUTE_LOADING_LABELS = {
+  en: 'Loading tool...',
+  bn: 'টুল লোড হচ্ছে...',
+  ar: 'جارٍ تحميل الأداة...',
+} as const;
+
+function RouteLoadingFallback() {
+  const { locale } = useLocale();
+  const label = ROUTE_LOADING_LABELS[locale];
+
+  return (
+    <div
+      className="mx-auto flex max-w-4xl flex-col items-center justify-center gap-3 px-4 py-24 text-center"
+      role="status"
+      aria-live="polite"
+    >
+      <Spinner size="lg" />
+      <p className="text-sm font-medium text-slate-600">{label}</p>
+    </div>
+  );
 }
 
 function RouteHeadSync() {
@@ -164,87 +187,85 @@ function ScrollAndBackGuard() {
   return null;
 }
 
-const STATIC_COMPONENTS = [
-  { slug: 'about', element: <About /> },
-  { slug: 'contact', element: <Contact /> },
-  { slug: 'privacy-policy', element: <PrivacyPolicy /> },
-  { slug: 'terms', element: <Terms /> },
-  { slug: 'disclaimer', element: <Disclaimer /> },
-  { slug: 'cookie-policy', element: <CookiePolicy /> },
-] as const;
-
-export function App() {
+export function App({ resolvedToolComponents, resolvedStaticComponents }: AppProps = {}) {
   return (
     <LocaleProvider>
       <MainLayout>
         <RouteHeadSync />
         <ScrollAndBackGuard />
-        <Routes>
-          {SUPPORTED_LOCALES.flatMap((locale) => {
-            const prefix = locale === 'en' ? '' : `/${locale}`;
-            const homeRoutes =
-              locale === 'en'
-                ? [<Route key={`${locale}-home`} path="/" element={<Home />} />]
-                : [
-                    <Route key={`${locale}-home-noslash`} path={prefix} element={<Home />} />,
-                    <Route key={`${locale}-home-slash`} path={`${prefix}/`} element={<Home />} />,
-                  ];
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
+            {SUPPORTED_LOCALES.flatMap((locale) => {
+              const prefix = locale === 'en' ? '' : `/${locale}`;
+              const homeRoutes =
+                locale === 'en'
+                  ? [<Route key={`${locale}-home`} path="/" element={<Home />} />]
+                  : [
+                      <Route key={`${locale}-home-noslash`} path={prefix} element={<Home />} />,
+                      <Route key={`${locale}-home-slash`} path={`${prefix}/`} element={<Home />} />,
+                    ];
 
-            const toolElements = toolRoutes.flatMap((route) => {
-              const Component = route.Component;
-              const localizedFull = localizePath(route.path, locale);
-              const withoutTrailing = localizedFull.replace(/\/$/, '');
-              const baseSlug = route.path.replace(/^\/+|\/+$/g, '');
-              const items = [
-                <Route
-                  key={`${locale}-${route.path}`}
-                  path={localizedFull}
-                  element={<Component />}
-                />,
-              ];
-              if (withoutTrailing && withoutTrailing !== localizedFull) {
-                items.push(
+              const toolElements = toolRoutes.flatMap((route) => {
+                const Component =
+                  resolvedToolComponents?.[route.path] ??
+                  getLazyToolComponent(route.path, route.load);
+                const localizedFull = localizePath(route.path, locale);
+                const withoutTrailing = localizedFull.replace(/\/$/, '');
+                const baseSlug = route.path.replace(/^\/+|\/+$/g, '');
+                const items = [
                   <Route
-                    key={`${locale}-${withoutTrailing}`}
-                    path={withoutTrailing}
+                    key={`${locale}-${route.path}`}
+                    path={localizedFull}
                     element={<Component />}
                   />,
-                );
-              }
-              if (locale === 'en' && baseSlug) {
-                items.push(
+                ];
+                if (withoutTrailing && withoutTrailing !== localizedFull) {
+                  items.push(
+                    <Route
+                      key={`${locale}-${withoutTrailing}`}
+                      path={withoutTrailing}
+                      element={<Component />}
+                    />,
+                  );
+                }
+                if (locale === 'en' && baseSlug) {
+                  items.push(
+                    <Route
+                      key={`legacy-tool-${baseSlug}`}
+                      path={`/tool/${baseSlug}`}
+                      element={<Navigate to={route.path} replace />}
+                    />,
+                    <Route
+                      key={`legacy-tool-${baseSlug}-slash`}
+                      path={`/tool/${baseSlug}/`}
+                      element={<Navigate to={route.path} replace />}
+                    />,
+                  );
+                }
+                return items;
+              });
+
+              const staticElements = STATIC_LAZY_ROUTES.flatMap((item) => {
+                const Component = resolvedStaticComponents?.[item.slug] ?? item.LazyComponent;
+                return [
                   <Route
-                    key={`legacy-tool-${baseSlug}`}
-                    path={`/tool/${baseSlug}`}
-                    element={<Navigate to={route.path} replace />}
+                    key={`${locale}-${item.slug}-noslash`}
+                    path={`${prefix}/${item.slug}`}
+                    element={<Component />}
                   />,
                   <Route
-                    key={`legacy-tool-${baseSlug}-slash`}
-                    path={`/tool/${baseSlug}/`}
-                    element={<Navigate to={route.path} replace />}
+                    key={`${locale}-${item.slug}-slash`}
+                    path={`${prefix}/${item.slug}/`}
+                    element={<Component />}
                   />,
-                );
-              }
-              return items;
-            });
+                ];
+              });
 
-            const staticElements = STATIC_COMPONENTS.flatMap((item) => [
-              <Route
-                key={`${locale}-${item.slug}-noslash`}
-                path={`${prefix}/${item.slug}`}
-                element={item.element}
-              />,
-              <Route
-                key={`${locale}-${item.slug}-slash`}
-                path={`${prefix}/${item.slug}/`}
-                element={item.element}
-              />,
-            ]);
-
-            return [...homeRoutes, ...toolElements, ...staticElements];
-          })}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+              return [...homeRoutes, ...toolElements, ...staticElements];
+            })}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </MainLayout>
     </LocaleProvider>
   );
