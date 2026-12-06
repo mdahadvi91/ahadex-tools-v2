@@ -10,21 +10,29 @@ import {
 import { CV_TEMPLATES, getTemplateById } from '../data/templates';
 import {
   buildSafePdfFilename,
+  cvHasNonWinAnsiText,
   extractInitials,
   generateCvPdf,
   sanitizePdfText,
   validateCvFormData,
   validateProfilePhotoFile,
   wrapTextLines,
+  wrapUnicodeTextLines,
 } from '../engine';
 import {
   CV_DRAFT_STORAGE_KEY,
+  CV_RECENT_DRAFTS_STORAGE_KEY,
+  MAX_RECENT_CV_DRAFTS,
+  clearAllRecentCvDrafts,
   clearCvDraft,
   dataUrlToImageBytes,
   loadCvDraft,
+  loadRecentCvDrafts,
   parseCvDraft,
+  removeRecentCvDraft,
   saveCvDraft,
   serializeCvDraft,
+  upsertRecentCvDraft,
 } from '../storage';
 
 function createMinimalPngBytes(): Uint8Array {
@@ -128,6 +136,32 @@ describe('cv-maker templates and 21 profession presets', () => {
     expect(getProfessionPresetById('finance-manager').id).toBe('accountant');
     expect(getProfessionPresetById('registered-nurse').id).toBe('nurse');
   });
+
+  it('provides complete Bengali (bn) and Arabic (ar) demo data across all 21 professions with zero empty gaps', () => {
+    for (const lang of ['bn', 'ar'] as const) {
+      const expectedScript = lang === 'bn' ? /[\u0980-\u09FF]/ : /[\u0600-\u06FF]/;
+      for (const preset of PROFESSION_PRESETS) {
+        const localized = getProfessionPresetById(preset.id, lang);
+        expect(localized.title).toMatch(expectedScript);
+        expect(localized.demoName).toMatch(expectedScript);
+        expect(localized.headline).toMatch(expectedScript);
+        expect(localized.summary.length).toBeGreaterThan(30);
+        expect(localized.experiences.length).toBeGreaterThanOrEqual(1);
+        expect(localized.educations.length).toBeGreaterThanOrEqual(1);
+        expect(localized.skills.length).toBeGreaterThanOrEqual(4);
+        expect(localized.hobbies.length).toBeGreaterThanOrEqual(2);
+
+        const form = createCvFormFromPreset(preset.id, preset.recommendedTemplateId, lang);
+        expect(form.cvLanguage).toBe(lang);
+        expect(form.personal.fullName).toBe(localized.demoName);
+        expect(validateCvFormData(form).valid).toBe(true);
+        expect(cvHasNonWinAnsiText(form)).toBe(true);
+      }
+      const blankForm = createCvFormFromPreset('custom-blank', undefined, lang);
+      expect(blankForm.cvLanguage).toBe(lang);
+      expect(blankForm.personal.fullName).toMatch(expectedScript);
+    }
+  });
 });
 
 describe('cv-maker validation, localStorage draft persistence, and text helpers', () => {
@@ -149,9 +183,27 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
     expect(lines.every((line) => line.length * 6 <= 120)).toBe(true);
   });
 
-  it('validates form data and portrait photo files accurately', () => {
+  it('validates English, Bengali, and Arabic form data plus portrait photo files accurately', () => {
     const data = createCvFormFromPreset('software-engineer');
     expect(validateCvFormData(data).valid).toBe(true);
+    expect(cvHasNonWinAnsiText(data)).toBe(false);
+
+    const bnData = createCvFormFromPreset('electrician', 'obsidian-rail', 'bn');
+    expect(validateCvFormData(bnData).valid).toBe(true);
+    expect(cvHasNonWinAnsiText(bnData)).toBe(true);
+
+    const arData = createCvFormFromPreset('electrician', 'obsidian-rail', 'ar');
+    expect(validateCvFormData(arData).valid).toBe(true);
+    expect(cvHasNonWinAnsiText(arData)).toBe(true);
+    expect(extractInitials('أحمد العتيبي').length).toBeGreaterThanOrEqual(1);
+
+    const wrappedBn = wrapUnicodeTextLines(
+      'বাণিজ্যিক ও আবাসিক বৈদ্যুতিক ওয়্যারিং, থ্রি-ফেজ প্যানেল স্থাপন এবং রক্ষণাবেক্ষণ।',
+      110,
+      (s) => s.length * 7,
+    );
+    expect(wrappedBn.length).toBeGreaterThanOrEqual(2);
+
     expect(
       validateCvFormData({ ...data, personal: { ...data.personal, fullName: '  ' } }).valid,
     ).toBe(false);
@@ -175,7 +227,7 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
       },
     };
 
-    const formData = createCvFormFromPreset('painter');
+    const formData = createCvFormFromPreset('painter', 'bento-sand', 'bn');
     formData.personal.fullName = 'Tariq Ahmed';
     formData.hobbies = ['Architectural Sketching', 'Furniture Restoration'];
 
@@ -201,6 +253,7 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
     expect(loaded?.activeSection).toBe('hobbies');
     expect(loaded?.pageSize).toBe('Letter');
     expect(loaded?.formData.professionId).toBe('painter');
+    expect(loaded?.formData.cvLanguage).toBe('bn');
     expect(loaded?.formData.personal.fullName).toBe('Tariq Ahmed');
     expect(loaded?.formData.hobbies).toEqual(['Architectural Sketching', 'Furniture Restoration']);
     expect(loaded?.customFilename).toBe('tariq-painter.pdf');
@@ -227,6 +280,68 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
 
     clearCvDraft(mockStorage);
     expect(loadCvDraft(mockStorage)).toBeNull();
+  });
+
+  it('stores up to 3 Recent Use drafts without overwriting prior CVs and migrates legacy v2 drafts', () => {
+    const store = new Map<string, string>();
+    const mockStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    };
+
+    const legacyForm = createCvFormFromPreset('electrician', 'obsidian-rail', 'en');
+    legacyForm.personal.fullName = 'Legacy User';
+    saveCvDraft(
+      {
+        view: 'editor',
+        templateConfirmed: true,
+        activeSection: 'summary',
+        pageSize: 'A4',
+        hasCustomTemplateChoice: true,
+        customFilename: '',
+        formData: legacyForm,
+      },
+      mockStorage,
+    );
+
+    const migrated = loadRecentCvDrafts(mockStorage);
+    expect(migrated.length).toBe(1);
+    expect(migrated[0]?.formData.personal.fullName).toBe('Legacy User');
+
+    for (const [idx, name] of ['CV Two', 'CV Three', 'CV Four'].entries()) {
+      const next = createCvFormFromPreset('painter', 'zurich-timeline', 'en');
+      next.personal.fullName = name;
+      const res = upsertRecentCvDraft(
+        {
+          id: `cv-test-${idx + 2}`,
+          view: 'editor',
+          templateConfirmed: true,
+          activeSection: 'personal',
+          pageSize: 'A4',
+          hasCustomTemplateChoice: true,
+          customFilename: '',
+          formData: next,
+        },
+        mockStorage,
+      );
+      expect(res.ok).toBe(true);
+    }
+
+    const recent = loadRecentCvDrafts(mockStorage);
+    expect(recent.length).toBe(MAX_RECENT_CV_DRAFTS);
+    expect(store.has(CV_RECENT_DRAFTS_STORAGE_KEY)).toBe(true);
+    expect(recent[0]?.formData.personal.fullName).toBe('CV Four');
+
+    const afterRemove = removeRecentCvDraft('cv-test-3', mockStorage);
+    expect(afterRemove.length).toBe(2);
+
+    clearAllRecentCvDrafts(mockStorage);
+    expect(loadRecentCvDrafts(mockStorage).length).toBe(0);
   });
 });
 
@@ -314,5 +429,30 @@ describe('cv-maker PDF generation engine', () => {
     expect(result.pageCount).toBeGreaterThanOrEqual(2);
     const loaded = await PDFDocument.load(result.bytes);
     expect(loaded.getPageCount()).toBe(result.pageCount);
+  });
+
+  it('generates valid PDF documents without WinAnsi errors when given pure Bengali or Arabic CVs', async () => {
+    const bnData = createCvFormFromPreset('electrician', 'monogram-noir', 'bn');
+    const bnResult = await generateCvPdf({
+      data: bnData,
+      template: getTemplateById('monogram-noir'),
+      pageSize: 'A4',
+      cvLanguage: 'bn',
+    });
+    expect(bnResult.pageCount).toBeGreaterThanOrEqual(1);
+    const bnPdf = await PDFDocument.load(bnResult.bytes);
+    expect(Math.round(bnPdf.getPage(0).getSize().width)).toBe(595);
+
+    const arData = createCvFormFromPreset('electrician', 'obsidian-rail', 'ar');
+    const arResult = await generateCvPdf({
+      data: arData,
+      template: getTemplateById('obsidian-rail'),
+      pageSize: 'Letter',
+      cvLanguage: 'ar',
+    });
+    expect(arResult.pageCount).toBeGreaterThanOrEqual(1);
+    const arPdf = await PDFDocument.load(arResult.bytes);
+    expect(Math.round(arPdf.getPage(0).getSize().width)).toBe(612);
+    expect(Math.round(arPdf.getPage(0).getSize().height)).toBe(792);
   });
 });

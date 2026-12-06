@@ -5,7 +5,9 @@
  * hobbies, certifications/licenses, and a tailored default CV template).
  */
 
+import type { AppLocale } from '../../../i18n/config';
 import type { CvFormData, ProfessionPreset } from '../types';
+import { PROFESSION_I18N } from './professions-i18n';
 
 export const PROFESSION_PRESETS: readonly ProfessionPreset[] = [
   {
@@ -1516,19 +1518,58 @@ const PROFESSION_ALIASES: Record<string, string> = {
   'data-analyst': 'software-engineer',
 };
 
-export function getProfessionPresetById(id: string): ProfessionPreset {
-  if (id === BLANK_PROFESSION_PRESET.id) {
-    return BLANK_PROFESSION_PRESET;
+export function getProfessionPresetById(id: string, lang: AppLocale = 'en'): ProfessionPreset {
+  const base =
+    id === BLANK_PROFESSION_PRESET.id
+      ? BLANK_PROFESSION_PRESET
+      : (PROFESSION_PRESETS.find((p) => p.id === (PROFESSION_ALIASES[id] ?? id)) ??
+        PROFESSION_PRESETS[0]);
+
+  if (lang === 'en') {
+    return base;
   }
-  const canonicalId = PROFESSION_ALIASES[id] ?? id;
-  return PROFESSION_PRESETS.find((p) => p.id === canonicalId) ?? PROFESSION_PRESETS[0];
+
+  const overlay = PROFESSION_I18N[lang]?.[base.id];
+  if (!overlay) {
+    return base;
+  }
+
+  return {
+    ...base,
+    title: overlay.title,
+    categoryLabel: overlay.categoryLabel,
+    shortHint: overlay.shortHint,
+    demoName: overlay.demoName,
+    demoLocation: overlay.demoLocation,
+    headline: overlay.headline,
+    summary: overlay.summary,
+    summarySnippets: overlay.summarySnippets,
+    experiences: overlay.experiences,
+    educations: overlay.educations,
+    skills: overlay.skills,
+    hobbies: overlay.hobbies,
+    languages: overlay.languages,
+    certifications: overlay.certifications,
+  };
 }
 
-export function createCvFormFromPreset(professionId: string, templateId?: string): CvFormData {
-  const preset = getProfessionPresetById(professionId);
+export function getLocalizedProfessionPresets(lang: AppLocale = 'en'): readonly ProfessionPreset[] {
+  if (lang === 'en') {
+    return PROFESSION_PRESETS;
+  }
+  return PROFESSION_PRESETS.map((preset) => getProfessionPresetById(preset.id, lang));
+}
+
+export function createCvFormFromPreset(
+  professionId: string,
+  templateId?: string,
+  cvLanguage: AppLocale = 'en',
+): CvFormData {
+  const preset = getProfessionPresetById(professionId, cvLanguage);
   return {
     templateId: templateId ?? preset.recommendedTemplateId,
     professionId: preset.id,
+    cvLanguage,
     personal: {
       fullName: preset.demoName,
       headline: preset.headline,

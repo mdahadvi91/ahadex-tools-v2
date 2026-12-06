@@ -7,19 +7,24 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Dropzone from '../../components/ui/Dropzone';
 import Button from '../../components/ui/Button';
-import ProgressBar from '../../components/ui/ProgressBar';
-import FileList, { type FileListItem } from '../../components/ui/FileList';
+import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
+import FileList, { type FileListItem } from '../../components/ui/FileList';
+import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import {
+  formatLocalizedPolicyViolations,
+  interpolateTemplate,
+} from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { createEngine, type ImageCompressorEngine } from './engine';
+import { IMAGE_COMPRESSOR_TRANSLATIONS } from './translations';
 import type { CompressionPreset, CompressionResult, OutputFormat, SupportedMime } from './types';
 import { formatBytes, presetToOptions, savingsPercent } from './types';
-import { OUTPUT_FORMATS } from './content';
 
 interface ProcessedItem {
   id: string;
@@ -39,6 +44,9 @@ function sanitizeName(name: string, format: OutputFormat): string {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = IMAGE_COMPRESSOR_TRANSLATIONS[locale].tool;
+
   const engineRef = useRef<ImageCompressorEngine | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [preset, setPreset] = useState<CompressionPreset>('balanced');
@@ -58,22 +66,25 @@ export default function Tool() {
     };
   }, []);
 
-  const handleFiles = useCallback((incoming: File[]) => {
-    setError(null);
-    const valid: File[] = [];
-    for (const file of incoming) {
-      const check = validateSingleFile(file, 'image');
-      if (!check.ok) {
-        setError(check.violations.map((v: { message: string }) => v.message).join(' '));
-        continue;
+  const handleFiles = useCallback(
+    (incoming: File[]) => {
+      setError(null);
+      const valid: File[] = [];
+      for (const file of incoming) {
+        const check = validateSingleFile(file, 'image');
+        if (!check.ok) {
+          setError(formatLocalizedPolicyViolations(check.violations, locale));
+          continue;
+        }
+        valid.push(file);
       }
-      valid.push(file);
-    }
-    if (valid.length > 0) {
-      setFiles((prev) => [...prev, ...valid]);
-      setResults([]);
-    }
-  }, []);
+      if (valid.length > 0) {
+        setFiles((prev) => [...prev, ...valid]);
+        setResults([]);
+      }
+    },
+    [locale],
+  );
 
   const removeFile = useCallback((id: string) => {
     const idx = parseInt(id.replace('f-', ''), 10);
@@ -122,7 +133,11 @@ export default function Tool() {
           outputName: sanitizeName(file.name, format),
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : `Could not process ${file.name}.`);
+        setError(
+          locale === 'en' && err instanceof Error
+            ? err.message
+            : interpolateTemplate(t.processFailedError, { fileName: file.name }),
+        );
       }
       setProgress(Math.round(((i + 1) / files.length) * 100));
     }
@@ -131,11 +146,13 @@ export default function Tool() {
     setProcessing(false);
     if (newResults.length > 0) {
       showToast(
-        `Compressed ${newResults.length} file${newResults.length === 1 ? '' : 's'}.`,
+        interpolateTemplate(newResults.length === 1 ? t.toastSuccessSingle : t.toastSuccessPlural, {
+          count: newResults.length,
+        }),
         'success',
       );
     }
-  }, [files, format, quality, resizeMax]);
+  }, [files, format, locale, quality, resizeMax, t]);
 
   const downloadOne = useCallback((item: ProcessedItem) => {
     triggerBlobDownload(item.blob, item.outputName);
@@ -160,12 +177,12 @@ export default function Tool() {
           multiple
           onChange={handleFiles}
           disabled={processing}
-          hint="JPG, PNG, WebP, GIF, AVIF - up to 25 MB each"
+          hint={t.dropzoneHint}
         />
 
         {error && (
           <div className="mt-4">
-            <ErrorMessage title="Could not process file">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -173,15 +190,15 @@ export default function Tool() {
           <div className="mt-6 space-y-6">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-gray-900">
-                Selected files ({files.length})
+                {interpolateTemplate(t.selectedHeading, { count: files.length })}
               </h2>
               <FileList files={fileItems} onRemove={removeFile} />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-900">Preset</label>
-                <div className="mt-2 flex gap-2">
+                <label className="block text-sm font-medium text-gray-900">{t.presetLabel}</label>
+                <div className="mt-2 flex flex-wrap gap-2">
                   {(['balanced', 'smaller', 'higher-quality'] as const).map((p) => (
                     <Button
                       key={p}
@@ -196,11 +213,7 @@ export default function Tool() {
                       }}
                       disabled={processing}
                     >
-                      {p === 'balanced'
-                        ? 'Balanced'
-                        : p === 'smaller'
-                          ? 'Smaller'
-                          : 'Higher quality'}
+                      {t.presets[p]}
                     </Button>
                   ))}
                 </div>
@@ -211,7 +224,7 @@ export default function Tool() {
                   htmlFor="ic-output-format"
                   className="block text-sm font-medium text-gray-900"
                 >
-                  Output format
+                  {t.outputFormatLabel}
                 </label>
                 <select
                   id="ic-output-format"
@@ -220,9 +233,9 @@ export default function Tool() {
                   disabled={processing}
                   className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {OUTPUT_FORMATS.map((f) => (
+                  {t.outputFormats.map((f) => (
                     <option key={f.value} value={f.value}>
-                      {f.label} - {f.note}
+                      {f.label} — {f.note}
                     </option>
                   ))}
                 </select>
@@ -230,7 +243,9 @@ export default function Tool() {
 
               <div>
                 <label htmlFor="ic-quality" className="block text-sm font-medium text-gray-900">
-                  Quality: {Math.round(quality * 100)}%
+                  {interpolateTemplate(t.qualityLabelTemplate, {
+                    percent: Math.round(quality * 100),
+                  })}
                 </label>
                 <input
                   id="ic-quality"
@@ -244,9 +259,7 @@ export default function Tool() {
                   className="mt-2 w-full"
                 />
                 {format === 'png' && (
-                  <p className="mt-1 text-xs text-slate-600">
-                    PNG is lossless; quality is ignored.
-                  </p>
+                  <p className="mt-1 text-xs text-slate-600">{t.pngLosslessNote}</p>
                 )}
               </div>
 
@@ -255,11 +268,12 @@ export default function Tool() {
                   htmlFor="ic-max-dimension"
                   className="block text-sm font-medium text-gray-900"
                 >
-                  Max dimension (px, optional)
+                  {t.maxDimensionLabel}
                 </label>
                 <input
                   id="ic-max-dimension"
                   type="number"
+                  dir="ltr"
                   min={0}
                   max={8000}
                   step={100}
@@ -268,7 +282,7 @@ export default function Tool() {
                     const v = parseInt(e.target.value, 10);
                     setResizeMax(Number.isFinite(v) && v > 0 ? v : null);
                   }}
-                  placeholder="Keep original size"
+                  placeholder={t.maxDimensionPlaceholder}
                   disabled={processing}
                   className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -277,7 +291,7 @@ export default function Tool() {
 
             {processing && (
               <div>
-                <ProgressBar value={progress} label="Compressing" />
+                <ProgressBar value={progress} label={t.progressLabel} />
               </div>
             )}
 
@@ -285,18 +299,21 @@ export default function Tool() {
               <Button onClick={compressAll} disabled={processing || files.length === 0}>
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Compressing...
+                    <Spinner size="sm" /> {t.compressingButton}
                   </span>
                 ) : (
-                  `Compress ${files.length} file${files.length === 1 ? '' : 's'}`
+                  interpolateTemplate(
+                    files.length === 1 ? t.compressButtonSingle : t.compressButtonPlural,
+                    { count: files.length },
+                  )
                 )}
               </Button>
               <Button variant="secondary" onClick={clearAll} disabled={processing}>
-                Clear
+                {t.clearButton}
               </Button>
               {results.length > 0 && (
                 <Button variant="secondary" onClick={downloadAll}>
-                  Download all ({results.length})
+                  {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
                 </Button>
               )}
             </div>
@@ -305,25 +322,37 @@ export default function Tool() {
 
         {results.length > 0 && (
           <div className="mt-8">
-            <h2 className="mb-3 text-sm font-semibold text-gray-900">Results</h2>
+            <h2 className="mb-3 text-sm font-semibold text-gray-900">{t.resultsHeading}</h2>
             <ul className="divide-y divide-[#e6e2d8] rounded-md border border-[#e6e2d8]">
-              {results.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-900">{item.outputName}</p>
-                    <p className="text-xs text-slate-600">
-                      {formatBytes(item.originalSize)} to {formatBytes(item.compressedSize)} (
-                      {savingsPercent(item.originalSize, item.compressedSize)}% smaller)
-                    </p>
-                  </div>
-                  <Button size="sm" onClick={() => downloadOne(item)}>
-                    Download
-                  </Button>
-                </li>
-              ))}
+              {results.map((item) => {
+                const delta = savingsPercent(item.originalSize, item.compressedSize);
+                const savingsLabel =
+                  delta >= 0
+                    ? interpolateTemplate(t.smallerTemplate, { percent: delta })
+                    : interpolateTemplate(t.largerTemplate, { percent: Math.abs(delta) });
+
+                return (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-900" dir="ltr">
+                        {item.outputName}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        <span dir="ltr">
+                          {formatBytes(item.originalSize)} → {formatBytes(item.compressedSize)}
+                        </span>{' '}
+                        ({savingsLabel})
+                      </p>
+                    </div>
+                    <Button size="sm" onClick={() => downloadOne(item)}>
+                      {t.downloadButton}
+                    </Button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

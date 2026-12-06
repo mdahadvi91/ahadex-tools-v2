@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SITE_CONFIG } from '../../config/site.config';
+import { buildAlternateUrls, getLocaleDescriptor } from '../../src/i18n/config';
 import {
   extractHtmlSignals,
   isAllowedByRobots,
@@ -20,6 +21,10 @@ function createTempDir(prefix: string): string {
 }
 
 function buildValidHtmlPage(options: {
+  lang?: string;
+  dir?: string;
+  ogLocale?: string;
+  basePath?: string;
   title: string;
   description: string;
   canonical: string;
@@ -33,6 +38,9 @@ function buildValidHtmlPage(options: {
   const filler = Array.from({ length: options.extraWords ?? 165 }, (_, i) => `word${i + 1}`).join(
     ' ',
   );
+  const alternates = buildAlternateUrls(options.basePath ?? '/', SITE_CONFIG.origin)
+    .map((alt) => `    <link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`)
+    .join('\n');
   const jsonLd = options.withJsonLd
     ? `<script type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
@@ -42,13 +50,15 @@ function buildValidHtmlPage(options: {
     : '';
 
   return `<!doctype html>
-<html lang="en" data-prerender-ready="true">
+<html lang="${options.lang ?? 'en'}" dir="${options.dir ?? 'ltr'}" data-prerender-ready="true">
   <head>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>${options.title}</title>
     <meta name="description" content="${options.description}" />
     <meta name="robots" content="${options.robots}" />
     <link rel="canonical" href="${options.canonical}" />
+${alternates}
+    <meta property="og:locale" content="${options.ogLocale ?? 'en_US'}" />
     <meta property="og:title" content="${options.title}" />
     <meta property="og:description" content="${options.description}" />
     <meta property="og:url" content="${options.canonical}" />
@@ -124,6 +134,12 @@ Sitemap: https://ahadex.online/sitemap.xml
     expect(signals.jsonLdErrors.length).toBe(1);
     expect(signals.internalLinks).toEqual(['/about/']);
     expect(signals.visibleWordCount).toBe(2);
+
+    const unicodeHtml = `<html lang="ar" dir="rtl" data-prerender-ready="true"><body><div id="root"><main><h1>أداة دمج ملفات</h1><p>বাংলা টুলস দ্রুত নিরাপদ</p></main></div></body></html>`;
+    const unicodeSignals = extractHtmlSignals(unicodeHtml);
+    expect(unicodeSignals.htmlLang).toBe('ar');
+    expect(unicodeSignals.htmlDir).toBe('rtl');
+    expect(unicodeSignals.visibleWordCount).toBe(7);
   });
 });
 
@@ -160,6 +176,12 @@ describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
       `# ${SITE_CONFIG.name}\n- ${SITE_CONFIG.origin}/\n${llmsLines.join('\n')}\n`,
       'utf8',
     );
+    fs.writeFileSync(
+      path.join(fixtureDist, 'llms-full.txt'),
+      `# ${SITE_CONFIG.name} Full Catalog\n- ${SITE_CONFIG.origin}/\n${llmsLines.join('\n')}\n`,
+      'utf8',
+    );
+    fs.writeFileSync(path.join(fixtureDist, 'ads.txt'), '# placeholder ads.txt\n', 'utf8');
 
     for (const route of routes) {
       const outPath =
@@ -176,9 +198,14 @@ describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
         fs.writeFileSync(path.join(fixtureDist, 'og', `${route.slug}.png`), tinyPng);
       }
 
+      const descriptor = getLocaleDescriptor(route.locale);
       fs.writeFileSync(
         outPath,
         buildValidHtmlPage({
+          lang: descriptor.htmlLang,
+          dir: descriptor.dir,
+          ogLocale: descriptor.ogLocale,
+          basePath: route.basePath,
           title: route.title,
           description: route.description,
           canonical: route.canonicalUrl,
@@ -217,6 +244,10 @@ describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
     fs.writeFileSync(
       aboutFile,
       buildValidHtmlPage({
+        lang: 'en',
+        dir: 'ltr',
+        ogLocale: 'en_US',
+        basePath: '/about/',
         title: 'About AHADEX',
         description: 'About AHADEX Tools',
         canonical: 'http://localhost:3000/about/',

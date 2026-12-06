@@ -3,7 +3,10 @@
  * and mapping consistent icon kinds across Navigation, Sidebar, Grid, and Cards.
  */
 
-import type { AppRoute } from '../router/route-types';
+import type { LocalizedToolMeta } from '../config/tools';
+import type { AppLocale } from '../i18n/config';
+import { COMMON_TRANSLATIONS } from '../i18n/translations/common';
+import type { AppRoute, RouteMeta } from '../router/route-types';
 
 export type DisplayToolCategory = 'image' | 'pdf' | 'document' | 'utility';
 
@@ -11,8 +14,24 @@ export type ToolVisualKind =
   'compress' | 'resize' | 'merge' | 'split' | 'cv' | 'remove-bg' | 'image-to-pdf' | 'image' | 'pdf';
 
 export function getShortToolName(title: string): string {
-  const withoutSuffix = title.split(' - ')[0] ?? title;
+  const withoutSuffix = title.split(/\s+[–-]\s+/)[0] ?? title;
   return withoutSuffix.replace(/^Free\s+/i, '').trim();
+}
+
+export function getLocalizedRouteMeta(meta: RouteMeta, locale: AppLocale): LocalizedToolMeta {
+  const localized = meta.locales?.[locale];
+  if (localized) {
+    return localized;
+  }
+  const enLocalized = meta.locales?.en;
+  if (locale === 'en' && enLocalized) {
+    return enLocalized;
+  }
+  return {
+    shortName: enLocalized?.shortName ?? getShortToolName(meta.title),
+    title: meta.title,
+    description: meta.description,
+  };
 }
 
 export function detectToolCategory(route: AppRoute): DisplayToolCategory {
@@ -68,15 +87,6 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
   return 'image';
 }
 
-export function getCategoryLabel(category: DisplayToolCategory): string {
-  switch (category) {
-    case 'image':
-      return 'Image Tool';
-    case 'pdf':
-      return 'PDF Tool';
-    case 'document':
-      return 'CV & Document';
-    default:
-      return 'Browser Utility';
-  }
+export function getCategoryLabel(category: DisplayToolCategory, locale: AppLocale = 'en'): string {
+  return COMMON_TRANSLATIONS[locale].toolsUi.categoryLabels[category];
 }

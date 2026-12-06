@@ -16,6 +16,18 @@ describe('App SSR route rendering across all discovered tools and fallback route
     }
   });
 
+  it('renders localized /bn/ and /ar/ routes via SSR with proper directionality', () => {
+    const bnHome = render('/bn/');
+    expect(bnHome).toContain('<h1');
+    expect(bnHome).toContain('dir="ltr"');
+    expect(bnHome).toContain('/bn/merge-pdf/');
+
+    const arTool = render('/ar/merge-pdf/');
+    expect(arTool).toContain('<h1');
+    expect(arTool).toContain('dir="rtl"');
+    expect(arTool).toContain('application/ld+json');
+  });
+
   it('renders the 404 NotFound view for unknown paths', () => {
     const html = render('/does-not-exist/');
     expect(html).toContain('404');

@@ -10,6 +10,14 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
+import {
+  LOCALE_DESCRIPTORS,
+  SUPPORTED_LOCALES,
+  buildAlternateUrls,
+  getLocaleDescriptor,
+  localizePath,
+  type AlternateLink,
+} from '../../src/i18n/config';
 import type { PageMetadata } from '../../src/platform/seo/metadata';
 import { fileExists, readTextFile, resolveFromRoot, writeTextFile } from '../utils/file-utils';
 import {
@@ -26,6 +34,12 @@ export interface PrerenderHeadMetadata {
   readonly ogType: string;
   readonly ogImage: string;
   readonly ogImageAlt: string;
+  readonly htmlLang?: string;
+  readonly dir?: 'ltr' | 'rtl';
+  readonly ogLocale?: string;
+  readonly ogLocaleAlternates?: readonly string[];
+  readonly alternates?: readonly AlternateLink[];
+  readonly fontStylesheetHref?: string;
 }
 
 export interface PrerenderSummary {
@@ -59,40 +73,66 @@ export function injectPrerenderedDocument(
   const safeOgType = escapeHtmlAttr(meta.ogType);
   const safeOgImage = escapeHtmlAttr(meta.ogImage);
   const safeOgAlt = escapeHtmlAttr(meta.ogImageAlt);
+  const safeHtmlLang = escapeHtmlAttr(meta.htmlLang ?? 'en');
+  const safeDir = meta.dir === 'rtl' ? 'rtl' : 'ltr';
+  const safeOgLocale = escapeHtmlAttr(meta.ogLocale ?? 'en_US');
+  const alternates = meta.alternates ?? [];
+  const ogLocaleAlternates = meta.ogLocaleAlternates ?? [];
 
-  let html = templateHtml.replace(
-    /<html([^>]*?)\sdata-prerender-ready="false"([^>]*)>/i,
-    '<html$1 data-prerender-ready="true"$2>',
-  );
-  if (!html.includes('data-prerender-ready="true"')) {
-    html = html.replace(/<html([^>]*)>/i, '<html$1 data-prerender-ready="true">');
-  }
+  let html = templateHtml.replace(/<html([^>]*)>/i, (_full, attrs: string) => {
+    const cleanedAttrs = attrs
+      .replace(/\s+lang=["'][^"']*["']/gi, '')
+      .replace(/\s+dir=["'][^"']*["']/gi, '')
+      .replace(/\s+data-prerender-ready=["'][^"']*["']/gi, '')
+      .trim();
+    const extra = cleanedAttrs ? ` ${cleanedAttrs}` : '';
+    return `<html lang="${safeHtmlLang}" dir="${safeDir}" data-prerender-ready="true"${extra}>`;
+  });
 
-  // Strip base template SEO/OG tags cleanly so every emitted HTML document has exact single copies.
+  // Strip base template SEO/OG/alternate tags cleanly so every emitted HTML document has exact copies.
   html = html
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
     .replace(/<meta\s+name="description"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="robots"[\s\S]*?\/>\s*/gi, '')
+    .replace(/<meta\s+name="google-adsense-account"[\s\S]*?\/>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>\s*/gi, '')
+    .replace(/<link\s+rel="alternate"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="twitter:[^"]*"[\s\S]*?\/>\s*/gi, '');
 
   const bingToken = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim();
   const yandexToken = (process.env.VITE_YANDEX_SITE_VERIFICATION ?? '').trim();
+  const adsensePublisherId = (process.env.VITE_ADSENSE_PUBLISHER_ID ?? '').trim();
 
   const headTags = [
     `<title>${safeTitle}</title>`,
     `    <meta name="description" content="${safeDescAttr}" />`,
     `    <meta name="robots" content="${safeRobots}" />`,
     `    <link rel="canonical" href="${safeCanonical}" />`,
+    ...alternates.map(
+      (alt) =>
+        `    <link rel="alternate" hreflang="${escapeHtmlAttr(alt.hreflang)}" href="${escapeHtmlAttr(alt.href)}" />`,
+    ),
     ...(bingToken
       ? [`    <meta name="msvalidate.01" content="${escapeHtmlAttr(bingToken)}" />`]
       : []),
     ...(yandexToken
       ? [`    <meta name="yandex-verification" content="${escapeHtmlAttr(yandexToken)}" />`]
       : []),
+    ...(/^ca-pub-\d{16}$/.test(adsensePublisherId)
+      ? [
+          `    <meta name="google-adsense-account" content="${escapeHtmlAttr(adsensePublisherId)}" />`,
+        ]
+      : []),
+    ...(meta.fontStylesheetHref && !html.includes(meta.fontStylesheetHref)
+      ? [`    <link rel="stylesheet" href="${escapeHtmlAttr(meta.fontStylesheetHref)}" />`]
+      : []),
     `    <meta property="og:type" content="${safeOgType}" />`,
-    `    <meta property="og:locale" content="en_US" />`,
+    `    <meta property="og:locale" content="${safeOgLocale}" />`,
+    ...ogLocaleAlternates.map(
+      (altLocale) =>
+        `    <meta property="og:locale:alternate" content="${escapeHtmlAttr(altLocale)}" />`,
+    ),
     `    <meta property="og:site_name" content="${escapeHtmlAttr(SITE_CONFIG.name)}" />`,
     `    <meta property="og:url" content="${safeCanonical}" />`,
     `    <meta property="og:title" content="${safeTitleAttr}" />`,
@@ -121,6 +161,11 @@ async function resolveRouteHeadMetadata(
   const robotsContent = route.indexable
     ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
     : 'noindex, follow';
+  const descriptor = getLocaleDescriptor(route.locale);
+  const ogLocaleAlternates = SUPPORTED_LOCALES.filter((l) => l !== route.locale).map(
+    (l) => LOCALE_DESCRIPTORS[l].ogLocale,
+  );
+  const alternates = buildAlternateUrls(route.basePath, SITE_CONFIG.origin);
 
   if (route.kind === 'tool') {
     const dir = toolDirectories.get(route.slug);
@@ -137,13 +182,23 @@ async function resolveRouteHeadMetadata(
           ? `${SITE_CONFIG.origin}${seo.image}`
           : `${SITE_CONFIG.origin}/og/${route.slug}.png`);
       return {
-        title: seo?.title ?? route.title,
-        description: seo?.description ?? route.description,
+        title: route.locale === 'en' ? (seo?.title ?? route.title) : route.title,
+        description:
+          route.locale === 'en' ? (seo?.description ?? route.description) : route.description,
         canonicalUrl: route.canonicalUrl,
         robotsContent: seo?.noIndex ? 'noindex, follow' : robotsContent,
         ogType: seo?.type ?? 'website',
         ogImage: resolvedOg,
-        ogImageAlt: seoMod.ogImageAlt ?? `${route.title} preview`,
+        ogImageAlt:
+          route.locale === 'en'
+            ? (seoMod.ogImageAlt ?? `${route.title} preview`)
+            : `${route.title} — ${SITE_CONFIG.name}`,
+        htmlLang: descriptor.htmlLang,
+        dir: descriptor.dir,
+        ogLocale: descriptor.ogLocale,
+        ogLocaleAlternates,
+        alternates,
+        fontStylesheetHref: descriptor.fontStylesheetHref,
       };
     }
   }
@@ -156,6 +211,12 @@ async function resolveRouteHeadMetadata(
     ogType: 'website',
     ogImage: defaultOgImage,
     ogImageAlt: `${SITE_CONFIG.name} — ${route.title}`,
+    htmlLang: descriptor.htmlLang,
+    dir: descriptor.dir,
+    ogLocale: descriptor.ogLocale,
+    ogLocaleAlternates,
+    alternates,
+    fontStylesheetHref: descriptor.fontStylesheetHref,
   };
 }
 
@@ -183,45 +244,63 @@ async function generateLlmsDocuments(
   routes: readonly DiscoveredRoute[],
   toolDirectories: ReadonlyMap<string, string>,
 ): Promise<{ llmsTxt: string; llmsFullTxt: string }> {
-  const liveToolRoutes = routes.filter((r) => r.kind === 'tool' && r.indexable);
-  const infoRoutes = routes.filter((r) => r.kind !== 'tool' && r.indexable);
+  const enLiveToolRoutes = routes.filter(
+    (r) => r.kind === 'tool' && r.indexable && r.locale === 'en',
+  );
+  const enInfoRoutes = routes.filter((r) => r.kind !== 'tool' && r.indexable && r.locale === 'en');
 
   const llmsLines = [
     `# ${SITE_CONFIG.name}`,
     '',
-    `> ${SITE_CONFIG.tagline}. Every image and PDF utility runs 100% locally inside the user's browser using JavaScript, Canvas/WebCodecs, Web Workers, and pdf-lib — zero files are uploaded or stored on remote servers.`,
+    `> ${SITE_CONFIG.tagline}. Every image, PDF, and CV utility runs 100% locally inside the user's browser using JavaScript, Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, and pdf-lib — zero files are uploaded or stored on remote servers.`,
     '',
-    `- Website: ${SITE_CONFIG.origin}/`,
+    `- Website (English): ${SITE_CONFIG.origin}/`,
+    `- Bengali Edition (বাংলা): ${SITE_CONFIG.origin}/bn/`,
+    `- Arabic RTL Edition (العربية): ${SITE_CONFIG.origin}/ar/`,
     `- Full Reference for AI Assistants: ${SITE_CONFIG.origin}/llms-full.txt`,
-    `- Sitemap: ${SITE_CONFIG.origin}/sitemap.xml`,
+    `- XML Sitemap (Multilingual EN/BN/AR): ${SITE_CONFIG.origin}/sitemap.xml`,
     `- Contact: ${SITE_CONFIG.contactEmail}`,
     '',
-    '## Key Privacy & Pricing Facts',
-    '- Cost: 100% free with no signup, no account wall, no usage caps, and no watermarks.',
-    '- Architecture: Client-side static web app hosted on Cloudflare Pages; file bytes never leave browser memory.',
+    '## Key Privacy, Speed & Pricing Facts',
+    '- Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.',
+    '- Architecture: Pure client-side static SSG web app hosted on Cloudflare Pages; user file bytes never leave browser memory.',
+    '- Languages Supported: Full localized UI, documentation, structured data, and hreflang SEO across English (`/`), Bengali (`/bn/`), and Arabic RTL (`/ar/`).',
     '',
-    '## Available Browser Tools',
-    ...liveToolRoutes.map((r) => `- [${r.title}](${r.canonicalUrl}): ${r.description}`),
+    '## Available Browser Tools (EN / BN / AR)',
+    ...enLiveToolRoutes.flatMap((r) => {
+      const bnUrl = `${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}`;
+      const arUrl = `${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')}`;
+      return [
+        `- [${r.title}](${r.canonicalUrl}): ${r.description}`,
+        `  - Multilingual editions: Bengali ${bnUrl} | Arabic ${arUrl}`,
+      ];
+    }),
     '',
-    '## Trust, Policy & Information Pages',
-    ...infoRoutes
-      .filter((r) => r.path !== '/')
-      .map((r) => `- [${r.title}](${r.canonicalUrl}): ${r.description}`),
+    '## Trust, Privacy & Policy Pages',
+    ...enInfoRoutes
+      .filter((r) => r.basePath !== '/')
+      .map(
+        (r) =>
+          `- [${r.title}](${r.canonicalUrl}): ${r.description} (BN: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}, AR: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')})`,
+      ),
     '',
   ];
 
   const fullLines: string[] = [
-    `# ${SITE_CONFIG.name} — Complete AI Knowledge Reference`,
+    `# ${SITE_CONFIG.name} — Complete Multilingual AI Knowledge Reference`,
     '',
-    `> ${SITE_CONFIG.tagline}. All tools run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers.`,
+    `> ${SITE_CONFIG.tagline}. All 8 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.`,
     '',
     `- Canonical Origin: ${SITE_CONFIG.origin}/`,
+    `- Bengali Edition: ${SITE_CONFIG.origin}/bn/`,
+    `- Arabic RTL Edition: ${SITE_CONFIG.origin}/ar/`,
     `- Concise Index: ${SITE_CONFIG.origin}/llms.txt`,
-    `- XML Sitemap: ${SITE_CONFIG.origin}/sitemap.xml`,
+    `- Multilingual XML Sitemap: ${SITE_CONFIG.origin}/sitemap.xml`,
+    `- Privacy, Cookie, Terms & Disclaimer Policies: ${SITE_CONFIG.origin}/privacy-policy/ | ${SITE_CONFIG.origin}/cookie-policy/ | ${SITE_CONFIG.origin}/terms/ | ${SITE_CONFIG.origin}/disclaimer/`,
     '',
   ];
 
-  for (const route of liveToolRoutes) {
+  for (const route of enLiveToolRoutes) {
     const dir = toolDirectories.get(route.slug);
     let contentMod: ToolContentModuleShape = {};
     let kwMod: ToolKeywordsModuleShape = {};
@@ -238,9 +317,21 @@ async function generateLlmsDocuments(
 
     const kw = kwMod.keywords ?? kwMod.KEYWORDS;
     const limits = contentMod.LIMITATIONS?.list ?? contentMod.TECHNICAL_LIMITS;
+    const bnRoute = routes.find(
+      (r) => r.kind === 'tool' && r.slug === route.slug && r.locale === 'bn',
+    );
+    const arRoute = routes.find(
+      (r) => r.kind === 'tool' && r.slug === route.slug && r.locale === 'ar',
+    );
 
     fullLines.push(`## ${contentMod.HERO?.h1 ?? route.title}`);
-    fullLines.push(`- URL: ${route.canonicalUrl}`);
+    fullLines.push(`- English URL: ${route.canonicalUrl}`);
+    if (bnRoute) {
+      fullLines.push(`- Bengali URL (বাংলা): ${bnRoute.canonicalUrl} — ${bnRoute.title}`);
+    }
+    if (arRoute) {
+      fullLines.push(`- Arabic RTL URL (العربية): ${arRoute.canonicalUrl} — ${arRoute.title}`);
+    }
     if (kw?.primary) {
       fullLines.push(`- Primary Topic: ${kw.primary}`);
     }
@@ -309,9 +400,10 @@ export async function generatePrerenderedSite(
   if (!process.env.NODE_ENV) {
     process.env.NODE_ENV = 'production';
   }
-  if (!process.env.VITE_SITE_URL) {
-    process.env.VITE_SITE_URL = SITE_CONFIG.origin;
-  }
+  process.env.VITE_SITE_URL =
+    (process.env.VITE_SITE_URL ?? '')
+      .trim()
+      .replace(/^(https?:\/\/)www\.(ahadex\.online)/i, '$1$2') || SITE_CONFIG.origin;
 
   // Keep raw unprerendered dist/index.html cleanly in memory before overwriting it for "/".
   const templateHtml = readTextFile(templatePath);
@@ -350,6 +442,9 @@ export async function generatePrerenderedSite(
     ogType: 'website',
     ogImage: `${SITE_CONFIG.origin}/og/default.png`,
     ogImageAlt: `${SITE_CONFIG.name} 404 Not Found`,
+    htmlLang: 'en',
+    dir: 'ltr',
+    ogLocale: 'en_US',
   });
   writeTextFile(path.join(distDir, '404.html'), notFoundHtml);
   outputFiles.push('404.html');
@@ -366,6 +461,15 @@ export async function generatePrerenderedSite(
     routeCount: routes.length,
     outputFiles,
   };
+}
+
+export async function syncPublicLlmsFiles(toolsRoot?: string): Promise<void> {
+  const tools = await discoverToolsFromFilesystem(toolsRoot);
+  const toolDirectories = new Map(tools.map((t) => [t.slug, t.directory]));
+  const routes = await discoverPublishedRoutes(toolsRoot);
+  const { llmsTxt, llmsFullTxt } = await generateLlmsDocuments(routes, toolDirectories);
+  writeTextFile(resolveFromRoot('public', 'llms.txt'), llmsTxt);
+  writeTextFile(resolveFromRoot('public', 'llms-full.txt'), llmsFullTxt);
 }
 
 const isDirectExecution =

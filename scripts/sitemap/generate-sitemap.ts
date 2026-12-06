@@ -8,6 +8,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
+import { SUPPORTED_LOCALES, buildAlternateUrls } from '../../src/i18n/config';
 import { fileExists, resolveFromRoot, writeTextFile } from '../utils/file-utils';
 import { discoverPublishedRoutes, type DiscoveredRoute } from '../utils/route-discovery';
 
@@ -28,19 +29,30 @@ function escapeXml(value: string): string {
 }
 
 export function buildSitemapXml(routes: readonly DiscoveredRoute[], lastmod: string): string {
+  const localeRank = new Map<string, number>(SUPPORTED_LOCALES.map((loc, idx) => [loc, idx]));
   const included = routes
     .filter((route) => route.indexable && route.sitemap)
-    .sort((a, b) => Number(b.priority) - Number(a.priority) || a.path.localeCompare(b.path));
+    .sort(
+      (a, b) =>
+        Number(b.priority) - Number(a.priority) ||
+        a.basePath.localeCompare(b.basePath) ||
+        (localeRank.get(a.locale) ?? 0) - (localeRank.get(b.locale) ?? 0),
+    );
 
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...included.map((route) => {
       const changefreq =
-        route.path === '/' ? 'weekly' : route.kind === 'tool' ? 'weekly' : 'monthly';
+        route.basePath === '/' ? 'weekly' : route.kind === 'tool' ? 'weekly' : 'monthly';
+      const alternates = buildAlternateUrls(route.basePath, SITE_CONFIG.origin);
       return [
         '  <url>',
         `    <loc>${escapeXml(route.canonicalUrl)}</loc>`,
+        ...alternates.map(
+          (alt) =>
+            `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`,
+        ),
         `    <lastmod>${lastmod}</lastmod>`,
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${route.priority}</priority>`,

@@ -21,6 +21,24 @@
     text-wrap: balance;
   }
 
+  html[lang='bn'],
+  html[lang='bn'] body,
+  html[lang='bn'] h1,
+  html[lang='bn'] h2,
+  html[lang='bn'] h3,
+  html[lang='bn'] h4 {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  }
+
+  html[lang='ar'],
+  html[lang='ar'] body,
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] h4 {
+    font-family: 'Cairo', 'Noto Sans Arabic', var(--font-sans);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;

@@ -22,7 +22,7 @@ export const SUPPORTED_INPUT_FORMATS = [
 ] as const;
 
 export const SUPPORTED_OUTPUT_FORMATS = [
-  'Vector PDF in A4, US Letter, or US Legal (application/pdf)',
+  'A4, US Letter, or US Legal PDF (vector text for English; high-DPI Unicode PDF for Bengali and Arabic RTL)',
 ] as const;
 
 export const FACTS: readonly GeoFact[] = [
@@ -33,13 +33,17 @@ export const FACTS: readonly GeoFact[] = [
     value: '21 trade, finishing, healthcare, and corporate professions plus Custom Blank',
   },
   {
+    label: 'CV output languages',
+    value: 'English (LTR), Bengali (বাংলা LTR), and Arabic (العربية RTL)',
+  },
+  {
     label: 'Editing workflow',
     value:
-      '4-stage studio: 20-card gallery, preview + profession swap, live top-preview editor, clean export',
+      '4-stage studio: 20-card gallery, preview + profession & CV language swap, live top-preview editor, clean export',
   },
   {
     label: 'Output formats',
-    value: 'A4 (210x297 mm), Letter (8.5x11 in), or Legal (8.5x14 in) vector PDF',
+    value: 'A4 (210x297 mm), Letter (8.5x11 in), or Legal (8.5x14 in) local PDF',
   },
   { label: 'Cost', value: 'Create CV for free with zero watermark or account signup' },
 ];

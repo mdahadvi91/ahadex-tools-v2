@@ -45,6 +45,168 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(render('/disclaimer/')).toContain('Disclaimer');
   });
 
+  it('renders localized Bengali and Arabic Homepage and Legal pages via SSR with RTL dir and localized links', () => {
+    const bnHomeHtml = render('/bn/');
+    expect(bnHomeHtml).toContain('dir="ltr"');
+    expect(bnHomeHtml).toContain('দ্রুত ও প্রাইভেসি-প্রথম অনলাইন ফাইল টুলস');
+    expect(bnHomeHtml).toContain('href="/bn/privacy-policy/"');
+    expect(bnHomeHtml).toContain('"inLanguage":"bn"');
+    expect(bnHomeHtml).toContain('"@type":"FAQPage"');
+
+    const arHomeHtml = render('/ar/');
+    expect(arHomeHtml).toContain('dir="rtl"');
+    expect(arHomeHtml).toContain('أدوات ملفات سريعة عبر الإنترنت تحفظ خصوصيتك أولاً');
+    expect(arHomeHtml).toContain('href="/ar/privacy-policy/"');
+    expect(arHomeHtml).toContain('"inLanguage":"ar"');
+    expect(arHomeHtml).toContain('"@type":"WebSite"');
+
+    const bnAboutHtml = render('/bn/about/');
+    expect(bnAboutHtml).toContain('AHADEX Tools সম্পর্কে');
+    expect(bnAboutHtml).toContain('href="/bn/contact/"');
+    expect(bnAboutHtml).toContain('Reset Draft');
+
+    const arContactHtml = render('/ar/contact/');
+    expect(arContactHtml).toContain('dir="rtl"');
+    expect(arContactHtml).toContain('اتصل بنا');
+    expect(arContactHtml).toContain('contact@ahadex.online');
+
+    const bnPrivacyHtml = render('/bn/privacy-policy/');
+    expect(bnPrivacyHtml).toContain('প্রাইভেসি পলিসি');
+    expect(bnPrivacyHtml).toContain('ahadex.cv-maker.draft.v2');
+    expect(bnPrivacyHtml).toContain('data URL');
+
+    const arPrivacyHtml = render('/ar/privacy-policy/');
+    expect(arPrivacyHtml).toContain('dir="rtl"');
+    expect(arPrivacyHtml).toContain('سياسة الخصوصية');
+    expect(arPrivacyHtml).toContain('ahadex.cv-maker.draft.v2');
+    expect(arPrivacyHtml).toContain('ahadex_consent_v1');
+
+    const arTermsHtml = render('/ar/terms/');
+    expect(arTermsHtml).toContain('شروط الخدمة');
+
+    const bnDisclaimerHtml = render('/bn/disclaimer/');
+    expect(bnDisclaimerHtml).toContain('দায়মুক্তি');
+
+    const arCookieHtml = render('/ar/cookie-policy/');
+    expect(arCookieHtml).toContain('سياسة ملفات الارتباط والتخزين');
+    expect(arCookieHtml).toContain('ahadex_consent_v1');
+  });
+
+  it('renders localized tool names on BN/AR Homepage and SSR HTML for all 8 localized tool routes', () => {
+    const bnHomeHtml = render('/bn/');
+    expect(bnHomeHtml).toContain('PDF মার্জ করুন');
+    expect(bnHomeHtml).toContain('PDF স্প্লিট করুন');
+    expect(bnHomeHtml).toContain('PDF কমপ্রেসর');
+    expect(bnHomeHtml).toContain('ইমেজ কমপ্রেসর');
+    expect(bnHomeHtml).toContain('ইমেজ রিসাইজার');
+    expect(bnHomeHtml).toContain('ইমেজ থেকে PDF');
+    expect(bnHomeHtml).toContain('ব্যাকগ্রাউন্ড রিমুভার');
+    expect(bnHomeHtml).toContain('CV মেকার');
+
+    const arHomeHtml = render('/ar/');
+    expect(arHomeHtml).toContain('دمج ملفات PDF');
+    expect(arHomeHtml).toContain('تقسيم ملف PDF');
+    expect(arHomeHtml).toContain('ضغط ملفات PDF');
+    expect(arHomeHtml).toContain('ضغط الصور');
+    expect(arHomeHtml).toContain('تغيير حجم الصور');
+    expect(arHomeHtml).toContain('تحويل الصور إلى PDF');
+    expect(arHomeHtml).toContain('إزالة خلفية الصور');
+    expect(arHomeHtml).toContain('صانع السيرة الذاتية');
+
+    const localizedToolExpectations = [
+      {
+        slug: 'merge-pdf',
+        bnH1: 'PDF মার্জ করুন',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/split-pdf/"',
+        arH1: 'دمج ملفات PDF',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/split-pdf/"',
+      },
+      {
+        slug: 'split-pdf',
+        bnH1: 'PDF স্প্লিট করুন',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/merge-pdf/"',
+        arH1: 'تقسيم ملف PDF',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/merge-pdf/"',
+      },
+      {
+        slug: 'pdf-compressor',
+        bnH1: 'PDF কমপ্রেসর',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/merge-pdf/"',
+        arH1: 'ضغط ملفات PDF',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/merge-pdf/"',
+      },
+      {
+        slug: 'image-compressor',
+        bnH1: 'ইমেজ কমপ্রেসর',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/image-resizer/"',
+        arH1: 'ضغط الصور',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-resizer/"',
+      },
+      {
+        slug: 'image-resizer',
+        bnH1: 'ইমেজ রিসাইজার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/image-compressor/"',
+        arH1: 'تغيير حجم الصور',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-compressor/"',
+      },
+      {
+        slug: 'image-to-pdf',
+        bnH1: 'ফ্রি ইমেজ থেকে PDF রূপান্তরকারী',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/merge-pdf/"',
+        arH1: 'تحويل الصور إلى PDF مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/merge-pdf/"',
+      },
+      {
+        slug: 'remove-background',
+        bnH1: 'ফ্রি AI ইমেজ ব্যাকগ্রাউন্ড রিমুভার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্ন',
+        bnInternalHref: 'href="/bn/image-compressor/"',
+        arH1: 'إزالة خلفية الصور بالذكاء الاصطناعي مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-compressor/"',
+      },
+      {
+        slug: 'cv-maker',
+        bnH1: 'ফ্রি CV মেকার ও রিজিউম বিল্ডার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/merge-pdf/"',
+        arH1: 'صانع السيرة الذاتية الاحترافي مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/merge-pdf/"',
+      },
+    ] as const;
+
+    for (const item of localizedToolExpectations) {
+      const bnHtml = render(`/bn/${item.slug}/`);
+      expect(bnHtml).toContain('dir="ltr"');
+      expect(bnHtml).toContain(item.bnH1);
+      expect(bnHtml).toContain(item.bnFaqHeading);
+      expect(bnHtml).toContain(item.bnInternalHref);
+      expect(bnHtml).toContain('"inLanguage":"bn"');
+      expect(bnHtml).toContain('"@type":"FAQPage"');
+
+      const arHtml = render(`/ar/${item.slug}/`);
+      expect(arHtml).toContain('dir="rtl"');
+      expect(arHtml).toContain(item.arH1);
+      expect(arHtml).toContain(item.arFaqHeading);
+      expect(arHtml).toContain(item.arInternalHref);
+      expect(arHtml).toContain('"inLanguage":"ar"');
+      expect(arHtml).toContain('"@type":"BreadcrumbList"');
+    }
+  });
+
   it('keeps package-lock.json root dependency specifiers in sync with package.json for npm ci', () => {
     const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')) as {
       dependencies?: Record<string, string>;

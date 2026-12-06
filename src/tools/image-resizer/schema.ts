@@ -2,48 +2,45 @@
  * JSON-LD structured data for the Image Resizer tool page.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/image-resizer/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/image-resizer/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = IMAGE_RESIZER_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     '@id': `${pageUrl}#app`,
-    name: 'Image Resizer',
-    description:
-      'Free browser-based image resizer for JPG, PNG, WebP, GIF and AVIF. Files never leave your device.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern browser with Canvas support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      'Resize JPG, PNG, WebP, GIF and AVIF images',
-      'Exact pixel dimensions',
-      'Percentage scaling',
-      'Preset social media sizes',
-      'Aspect ratio lock',
-      'No signup required',
-      'Files processed locally in the browser',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -60,13 +57,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Image Resizer',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

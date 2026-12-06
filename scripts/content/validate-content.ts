@@ -6,6 +6,7 @@
 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { SUPPORTED_LOCALES, localizePath, type AppLocale } from '../../src/i18n/config';
 import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, readTextFile, resolveFromRoot } from '../utils/file-utils';
 import { discoverPublishedRoutes, discoverToolsFromFilesystem } from '../utils/route-discovery';
@@ -13,6 +14,7 @@ import { assertReportPassed, createValidationReport } from '../utils/validation-
 import { routeToDistHtmlPath } from '../validation/validate-routes';
 
 export const MIN_HELPFUL_TOOL_WORDS = 600;
+export const MIN_LOCALIZED_HELPFUL_TOOL_WORDS = 450;
 
 export interface ToolContentShape {
   HERO?: { h1?: string; tagline?: string; subtitle?: string };
@@ -81,6 +83,7 @@ export function inspectRenderedToolHtmlConsistency(
   content: ToolContentShape,
   target: string,
   issues: ValidationIssue[],
+  minWords = MIN_HELPFUL_TOOL_WORDS,
 ): void {
   const { mainVisibleText, h1Text } = extractRenderedMainText(html);
 
@@ -139,12 +142,12 @@ export function inspectRenderedToolHtmlConsistency(
   }
 
   const renderedWordCount = countWords(mainVisibleText);
-  if (renderedWordCount < MIN_HELPFUL_TOOL_WORDS) {
+  if (renderedWordCount < minWords) {
     issues.push({
       code: 'CONTENT_RENDERED_THIN_HTML',
       severity: 'critical',
       target,
-      message: `Rendered visible <main> word count (${renderedWordCount}) is below the ${MIN_HELPFUL_TOOL_WORDS}-word editorial depth baseline.`,
+      message: `Rendered visible <main> word count (${renderedWordCount}) is below the ${minWords}-word editorial depth baseline.`,
     });
   }
 }
@@ -449,6 +452,106 @@ export async function runContentValidation(
       } else {
         const renderedHtml = readTextFile(distHtmlPath);
         inspectRenderedToolHtmlConsistency(renderedHtml, mod, `${target}:rendered-html`, issues);
+      }
+
+      const translationsPath = path.join(tool.directory, 'translations.ts');
+      if (fileExists(translationsPath)) {
+        const transMod = (await import(pathToFileURL(translationsPath).href)) as Record<
+          string,
+          unknown
+        >;
+        const dictKey = Object.keys(transMod).find((k) => k.endsWith('_TRANSLATIONS'));
+        const translationsDict = dictKey
+          ? (transMod[dictKey] as Partial<
+              Record<
+                AppLocale,
+                {
+                  hero?: { h1?: string; tagline?: string; directAnswer?: string };
+                  content?: {
+                    sections?: readonly { heading: string }[];
+                    faq?: readonly { question: string }[];
+                  };
+                }
+              >
+            >)
+          : undefined;
+
+        for (const locale of SUPPORTED_LOCALES) {
+          if (locale === 'en') continue;
+          checkedCount++;
+          const localizedRoute = localizePath(tool.routePath, locale);
+          const localizedDistPath = routeToDistHtmlPath(localizedRoute, distDir);
+          const locTarget = `${target}:${locale}:rendered-html`;
+          if (!fileExists(localizedDistPath)) {
+            issues.push({
+              code: 'CONTENT_DIST_HTML_MISSING',
+              severity: 'critical',
+              target: locTarget,
+              message: `Prerendered localized HTML missing at ${localizedDistPath}.`,
+            });
+            continue;
+          }
+
+          const entry = translationsDict?.[locale];
+          if (!entry) continue;
+
+          const localizedHtml = readTextFile(localizedDistPath);
+          const localizedShape: ToolContentShape = {
+            HERO: {
+              h1: entry.hero?.h1,
+              tagline: entry.hero?.tagline,
+            },
+            DIRECT_ANSWER: entry.hero?.directAnswer,
+            SECTIONS: (entry.content?.sections ?? []).map((s) => ({
+              heading: s.heading,
+              paragraphs: [],
+            })),
+            FAQ: (entry.content?.faq ?? []).map((f) => ({
+              question: f.question,
+              answer: '',
+            })),
+          };
+          inspectRenderedToolHtmlConsistency(
+            localizedHtml,
+            localizedShape,
+            locTarget,
+            issues,
+            MIN_LOCALIZED_HELPFUL_TOOL_WORDS,
+          );
+        }
+      }
+    }
+  }
+
+  if (verifyDist) {
+    for (const staticRoute of publishedRoutes.filter((r) => r.kind === 'static')) {
+      checkedCount++;
+      const distHtmlPath = routeToDistHtmlPath(staticRoute.path, distDir);
+      if (!fileExists(distHtmlPath)) {
+        issues.push({
+          code: 'CONTENT_STATIC_DIST_HTML_MISSING',
+          severity: 'critical',
+          target: staticRoute.path,
+          message: `Prerendered static HTML missing at ${distHtmlPath}.`,
+        });
+        continue;
+      }
+      const { mainVisibleText, h1Text } = extractRenderedMainText(readTextFile(distHtmlPath));
+      if (!h1Text) {
+        issues.push({
+          code: 'CONTENT_STATIC_DIST_H1_MISSING',
+          severity: 'critical',
+          target: staticRoute.path,
+          message: `Prerendered static HTML ${staticRoute.path} renders an empty <h1>.`,
+        });
+      }
+      if (countWords(mainVisibleText) < 60) {
+        issues.push({
+          code: 'CONTENT_STATIC_DIST_THIN',
+          severity: 'critical',
+          target: staticRoute.path,
+          message: `Prerendered static HTML ${staticRoute.path} rendered thin visible content.`,
+        });
       }
     }
   }

@@ -1,13 +1,15 @@
 /**
- * Live interactive HTML resume preview styled faithfully to the selected CvTemplate
- * and active Page Size (A4, Letter, Legal).
+ * Live interactive HTML resume preview styled faithfully to the selected CvTemplate,
+ * active CV Output Language (English LTR, Bengali LTR, Arabic RTL), and Page Size (A4, Letter, Legal).
  * Renders complete local demo or user-uploaded portrait images with zero external URLs
  * and resilient SVG initials fallback.
  */
 
 import { useState } from 'react';
+import type { AppLocale } from '../../../i18n/config';
 import { getProfessionPresetById } from '../data/professions';
 import { extractInitials } from '../engine/validation';
+import { CV_MAKER_TRANSLATIONS } from '../translations';
 import type { CvFormData, CvPageSize, CvTemplate } from '../types';
 import { resolvePortraitDisplaySrc } from './demo-portraits';
 
@@ -91,13 +93,16 @@ function AvatarBox({
   data,
   template,
   darkBg = false,
+  portraitAltSuffix,
 }: {
   data: CvFormData;
   template: CvTemplate;
   darkBg?: boolean;
+  portraitAltSuffix: string;
 }) {
   const [imgError, setImgError] = useState(false);
-  const preset = getProfessionPresetById(data.professionId);
+  const cvLang: AppLocale = data.cvLanguage ?? 'en';
+  const preset = getProfessionPresetById(data.professionId, cvLang);
   const portraitSrc = resolvePortraitDisplaySrc(data.personal.photoDataUrl, preset.demoPortraitKey);
 
   const radius =
@@ -111,7 +116,7 @@ function AvatarBox({
     return (
       <img
         src={portraitSrc}
-        alt={`${data.personal.fullName || 'Applicant'} portrait`}
+        alt={`${data.personal.fullName || 'Applicant'} ${portraitAltSuffix}`}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
         className={`h-14 w-14 flex-none border-2 object-cover sm:h-16 sm:w-16 ${radius}`}
@@ -155,23 +160,24 @@ export default function CvLivePreview({
   pageSize = 'A4',
   maxWidthClass = 'max-w-[680px]',
 }: CvLivePreviewProps) {
+  const cvLang: AppLocale = data.cvLanguage ?? 'en';
+  const cvDir = cvLang === 'ar' ? 'rtl' : 'ltr';
+  const labels = CV_MAKER_TRANSLATIONS[cvLang].cvSheet;
   const fontClass = template.fontStyle === 'serif' ? 'font-serif' : 'font-sans';
 
-  const contactItems = [
-    data.personal.email,
-    data.personal.phone,
-    data.personal.location,
-    data.personal.website,
-  ]
-    .map((v) => v.trim())
-    .filter(Boolean);
+  const contactEntries = [
+    { key: 'email', value: data.personal.email.trim(), isLtr: true },
+    { key: 'phone', value: data.personal.phone.trim(), isLtr: true },
+    { key: 'location', value: data.personal.location.trim(), isLtr: false },
+    { key: 'website', value: data.personal.website.trim(), isLtr: true },
+  ].filter((entry) => Boolean(entry.value));
 
   const isSidebarLayout = template.layout === 'left-sidebar' || template.layout === 'right-sidebar';
   const sidebarIsDark =
     template.sidebarTextColor.toLowerCase().startsWith('#f') ||
     template.sidebarTextColor.toLowerCase().startsWith('#e');
 
-  const preset = getProfessionPresetById(data.professionId);
+  const preset = getProfessionPresetById(data.professionId, cvLang);
   const resolvedPortrait = resolvePortraitDisplaySrc(
     data.personal.photoDataUrl,
     preset.demoPortraitKey,
@@ -183,10 +189,15 @@ export default function CvLivePreview({
       style={{ backgroundColor: template.sidebarColor, color: template.sidebarTextColor }}
     >
       <div className="flex flex-col items-start gap-2.5 sm:gap-3">
-        <AvatarBox data={data} template={template} darkBg={sidebarIsDark} />
+        <AvatarBox
+          data={data}
+          template={template}
+          darkBg={sidebarIsDark}
+          portraitAltSuffix={labels.portraitAltSuffix}
+        />
         <div className="min-w-0 w-full">
           <p className="break-words text-sm font-extrabold leading-tight sm:text-base">
-            {data.personal.fullName || 'Your Full Name'}
+            {data.personal.fullName || labels.yourFullNameFallback}
           </p>
           {data.personal.headline && (
             <p className="mt-1 break-words text-[10px] font-medium opacity-90 sm:text-[11px]">
@@ -196,13 +207,19 @@ export default function CvLivePreview({
         </div>
       </div>
 
-      {contactItems.length > 0 && (
+      {contactEntries.length > 0 && (
         <div>
-          <SectionHeading title="Contact" template={template} inverted={sidebarIsDark} />
+          <SectionHeading title={labels.contact} template={template} inverted={sidebarIsDark} />
           <ul className="space-y-1 text-[9.5px] opacity-90 sm:text-[10.5px]">
-            {contactItems.map((item) => (
-              <li key={item} className="break-all sm:break-words">
-                {item}
+            {contactEntries.map((item) => (
+              <li key={item.key} className="[overflow-wrap:anywhere]">
+                {item.isLtr ? (
+                  <span dir="ltr" className="inline-block max-w-full">
+                    {item.value}
+                  </span>
+                ) : (
+                  item.value
+                )}
               </li>
             ))}
           </ul>
@@ -211,7 +228,7 @@ export default function CvLivePreview({
 
       {data.skills.length > 0 && (
         <div>
-          <SectionHeading title="Skills" template={template} inverted={sidebarIsDark} />
+          <SectionHeading title={labels.skills} template={template} inverted={sidebarIsDark} />
           <div className="flex flex-wrap gap-1">
             {data.skills.map((skill) => (
               <span
@@ -231,7 +248,7 @@ export default function CvLivePreview({
 
       {data.hobbies.length > 0 && (
         <div>
-          <SectionHeading title="Hobbies" template={template} inverted={sidebarIsDark} />
+          <SectionHeading title={labels.hobbies} template={template} inverted={sidebarIsDark} />
           <div className="flex flex-wrap gap-1">
             {data.hobbies.map((hobby) => (
               <span
@@ -251,7 +268,7 @@ export default function CvLivePreview({
 
       {data.languages.length > 0 && (
         <div>
-          <SectionHeading title="Languages" template={template} inverted={sidebarIsDark} />
+          <SectionHeading title={labels.languages} template={template} inverted={sidebarIsDark} />
           <ul className="space-y-1 text-[9.5px] opacity-90 sm:text-[10.5px]">
             {data.languages.map((lang) => (
               <li key={lang}>{lang}</li>
@@ -262,7 +279,11 @@ export default function CvLivePreview({
 
       {data.certifications.length > 0 && (
         <div>
-          <SectionHeading title="Certifications" template={template} inverted={sidebarIsDark} />
+          <SectionHeading
+            title={labels.certifications}
+            template={template}
+            inverted={sidebarIsDark}
+          />
           <ul className="space-y-1 text-[9.5px] opacity-90 sm:text-[10.5px]">
             {data.certifications.map((cert) => (
               <li key={cert}>{cert}</li>
@@ -277,7 +298,7 @@ export default function CvLivePreview({
     <div className="min-w-0 space-y-3.5 sm:space-y-4">
       {data.summary.trim() && (
         <section>
-          <SectionHeading title="Professional Summary" template={template} />
+          <SectionHeading title={labels.summary} template={template} />
           <p className="text-[10.5px] leading-relaxed text-slate-700 sm:text-[11px]">
             {data.summary}
           </p>
@@ -286,11 +307,11 @@ export default function CvLivePreview({
 
       {data.experiences.length > 0 && (
         <section>
-          <SectionHeading title="Work Experience" template={template} />
+          <SectionHeading title={labels.workExperience} template={template} />
           <div
             className={
               template.layout === 'timeline'
-                ? 'relative space-y-3 border-l-2 pl-3.5 sm:space-y-3.5 sm:pl-4'
+                ? 'relative space-y-3 border-s-2 ps-3.5 sm:space-y-3.5 sm:ps-4'
                 : 'space-y-3 sm:space-y-3.5'
             }
             style={
@@ -303,13 +324,13 @@ export default function CvLivePreview({
               <div key={exp.id} className="relative">
                 {template.layout === 'timeline' && (
                   <span
-                    className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white sm:-left-[21px]"
+                    className="absolute -start-[19px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white sm:-start-[21px]"
                     style={{ backgroundColor: template.accentColor }}
                   />
                 )}
                 <div className="flex flex-wrap items-baseline justify-between gap-1.5 sm:gap-2">
                   <p className="text-[11px] font-bold text-slate-900 sm:text-[11.5px]">
-                    {exp.role || 'Role Title'}
+                    {exp.role || labels.roleTitleFallback}
                     {exp.company ? ` — ${exp.company}` : ''}
                   </p>
                   <span className="text-[9.5px] font-medium text-slate-600 tabular-nums sm:text-[10px]">
@@ -320,7 +341,7 @@ export default function CvLivePreview({
                   <p className="text-[9.5px] text-slate-600 sm:text-[10px]">{exp.location}</p>
                 )}
                 {exp.highlights.filter((h) => h.trim()).length > 0 && (
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10px] leading-snug text-slate-700 sm:text-[10.5px]">
+                  <ul className="mt-1 list-disc space-y-0.5 ps-4 text-[10px] leading-snug text-slate-700 sm:text-[10.5px]">
                     {exp.highlights
                       .filter((h) => h.trim())
                       .map((bullet, idx) => (
@@ -336,13 +357,13 @@ export default function CvLivePreview({
 
       {data.educations.length > 0 && (
         <section>
-          <SectionHeading title="Education & Training" template={template} />
+          <SectionHeading title={labels.educationAndTraining} template={template} />
           <div className="space-y-2 sm:space-y-2.5">
             {data.educations.map((edu) => (
               <div key={edu.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-1.5 sm:gap-2">
                   <p className="text-[11px] font-bold text-slate-900 sm:text-[11.5px]">
-                    {edu.degree || 'Degree or Certificate'}
+                    {edu.degree || labels.degreeFallback}
                     {edu.school ? ` · ${edu.school}` : ''}
                   </p>
                   <span className="text-[9.5px] font-medium text-slate-600 tabular-nums sm:text-[10px]">
@@ -362,7 +383,7 @@ export default function CvLivePreview({
 
       {!isSidebarLayout && data.skills.length > 0 && (
         <section>
-          <SectionHeading title="Core Skills" template={template} />
+          <SectionHeading title={labels.coreSkills} template={template} />
           <div className="flex flex-wrap gap-1.5">
             {data.skills.map((skill) => (
               <span
@@ -383,7 +404,7 @@ export default function CvLivePreview({
 
       {!isSidebarLayout && data.hobbies.length > 0 && (
         <section>
-          <SectionHeading title="Hobbies & Interests" template={template} />
+          <SectionHeading title={labels.hobbiesAndInterests} template={template} />
           <div className="flex flex-wrap gap-1.5">
             {data.hobbies.map((hobby) => (
               <span
@@ -406,7 +427,7 @@ export default function CvLivePreview({
         <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
           {data.languages.length > 0 && (
             <section>
-              <SectionHeading title="Languages" template={template} />
+              <SectionHeading title={labels.languages} template={template} />
               <p className="text-[10px] text-slate-700 sm:text-[10.5px]">
                 {data.languages.join(' · ')}
               </p>
@@ -414,7 +435,7 @@ export default function CvLivePreview({
           )}
           {data.certifications.length > 0 && (
             <section>
-              <SectionHeading title="Certifications & Licenses" template={template} />
+              <SectionHeading title={labels.certificationsAndLicenses} template={template} />
               <p className="text-[10px] text-slate-700 sm:text-[10.5px]">
                 {data.certifications.join(' · ')}
               </p>
@@ -429,7 +450,10 @@ export default function CvLivePreview({
     <div
       data-testid="cv-live-preview"
       data-page-size={pageSize}
-      className={`cv-maker-paper ${PAGE_RATIO_CLASS[pageSize]} mx-auto w-full ${maxWidthClass} overflow-hidden rounded-xl border border-slate-300 shadow-sm ${fontClass}`}
+      data-cv-lang={cvLang}
+      dir={cvDir}
+      lang={cvLang}
+      className={`cv-maker-paper ${PAGE_RATIO_CLASS[pageSize]} mx-auto w-full ${maxWidthClass} overflow-hidden rounded-xl border border-slate-300 text-start shadow-sm ${fontClass}`}
       style={{ backgroundColor: template.surfaceColor }}
     >
       {template.layout === 'left-sidebar' && (
@@ -454,20 +478,32 @@ export default function CvLivePreview({
           >
             <div className="min-w-0">
               <p className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
-                {data.personal.fullName || 'Your Full Name'}
+                {data.personal.fullName || labels.yourFullNameFallback}
               </p>
               {data.personal.headline && (
                 <p className="mt-1 text-[11px] font-medium opacity-95 sm:text-xs">
                   {data.personal.headline}
                 </p>
               )}
-              {contactItems.length > 0 && (
+              {contactEntries.length > 0 && (
                 <p className="mt-1.5 text-[9.5px] opacity-90 sm:mt-2 sm:text-[10.5px]">
-                  {contactItems.join(' | ')}
+                  {contactEntries.map((item, idx) => (
+                    <span key={item.key}>
+                      {idx > 0 && ' | '}
+                      <span dir={item.isLtr ? 'ltr' : undefined} className="inline-block">
+                        {item.value}
+                      </span>
+                    </span>
+                  ))}
                 </p>
               )}
             </div>
-            <AvatarBox data={data} template={template} darkBg />
+            <AvatarBox
+              data={data}
+              template={template}
+              darkBg
+              portraitAltSuffix={labels.portraitAltSuffix}
+            />
           </header>
           <div className="p-4 sm:p-6">{mainSections}</div>
         </div>
@@ -491,14 +527,18 @@ export default function CvLivePreview({
               }
             >
               {template.layout === 'monogram-corner' && (
-                <AvatarBox data={data} template={template} />
+                <AvatarBox
+                  data={data}
+                  template={template}
+                  portraitAltSuffix={labels.portraitAltSuffix}
+                />
               )}
               <div className="min-w-0">
                 <p
                   className="break-words text-lg font-extrabold tracking-tight sm:text-xl"
                   style={{ color: template.primaryColor }}
                 >
-                  {data.personal.fullName || 'Your Full Name'}
+                  {data.personal.fullName || labels.yourFullNameFallback}
                 </p>
                 {data.personal.headline && (
                   <p
@@ -508,15 +548,26 @@ export default function CvLivePreview({
                     {data.personal.headline}
                   </p>
                 )}
-                {contactItems.length > 0 && (
+                {contactEntries.length > 0 && (
                   <p className="mt-1.5 break-words text-[9.5px] text-slate-600 sm:text-[10.5px]">
-                    {contactItems.join(' · ')}
+                    {contactEntries.map((item, idx) => (
+                      <span key={item.key}>
+                        {idx > 0 && ' · '}
+                        <span dir={item.isLtr ? 'ltr' : undefined} className="inline-block">
+                          {item.value}
+                        </span>
+                      </span>
+                    ))}
                   </p>
                 )}
               </div>
             </div>
             {template.layout !== 'monogram-corner' && resolvedPortrait && (
-              <AvatarBox data={data} template={template} />
+              <AvatarBox
+                data={data}
+                template={template}
+                portraitAltSuffix={labels.portraitAltSuffix}
+              />
             )}
           </header>
           {mainSections}

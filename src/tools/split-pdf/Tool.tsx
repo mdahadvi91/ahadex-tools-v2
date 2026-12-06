@@ -10,15 +10,23 @@ import ErrorMessage from '../../components/ui/ErrorMessage';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import {
+  formatLocalizedPolicyViolations,
+  interpolateTemplate,
+} from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { inspectPdfPageCount, splitPdfBuffer } from './engine';
+import { SPLIT_PDF_TRANSLATIONS } from './translations';
 import type { SplitMode } from './types';
 
 interface OutputPdfChunk {
   id: string;
   label: string;
+  pageNumbers: readonly number[];
+  splitMode: SplitMode;
   outputName: string;
   pageCount: number;
   outputSize: number;
@@ -37,6 +45,9 @@ function normalizePdfFile(file: File): File {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = SPLIT_PDF_TRANSLATIONS[locale].tool;
+
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [mode, setMode] = useState<SplitMode>('extract-range');
@@ -46,31 +57,38 @@ export default function Tool() {
   const [error, setError] = useState<string | null>(null);
   const [chunks, setChunks] = useState<OutputPdfChunk[]>([]);
 
-  const handleFiles = useCallback(async (incoming: File[]) => {
-    setError(null);
-    setChunks([]);
-    const raw = incoming[0];
-    if (!raw) return;
+  const handleFiles = useCallback(
+    async (incoming: File[]) => {
+      setError(null);
+      setChunks([]);
+      const raw = incoming[0];
+      if (!raw) return;
 
-    const candidate = normalizePdfFile(raw);
-    const check = validateSingleFile(candidate, 'pdf');
-    if (!check.ok) {
-      setError(check.violations.map((v) => v.message).join(' '));
-      return;
-    }
+      const candidate = normalizePdfFile(raw);
+      const check = validateSingleFile(candidate, 'pdf');
+      if (!check.ok) {
+        setError(formatLocalizedPolicyViolations(check.violations, locale));
+        return;
+      }
 
-    try {
-      const bytes = await candidate.arrayBuffer();
-      const count = await inspectPdfPageCount(bytes, candidate.name);
-      setFile(candidate);
-      setPageCount(count);
-      setRangeInput(count > 1 ? `1-${Math.min(2, count)}` : '1');
-    } catch (err) {
-      setFile(null);
-      setPageCount(null);
-      setError(err instanceof Error ? err.message : `Could not inspect ${candidate.name}.`);
-    }
-  }, []);
+      try {
+        const bytes = await candidate.arrayBuffer();
+        const count = await inspectPdfPageCount(bytes, candidate.name);
+        setFile(candidate);
+        setPageCount(count);
+        setRangeInput(count > 1 ? `1-${Math.min(2, count)}` : '1');
+      } catch (err) {
+        setFile(null);
+        setPageCount(null);
+        setError(
+          locale === 'en' && err instanceof Error
+            ? err.message
+            : interpolateTemplate(t.inspectFailedError, { fileName: candidate.name }),
+        );
+      }
+    },
+    [locale, t.inspectFailedError],
+  );
 
   const clearAll = useCallback(() => {
     setFile(null);
@@ -101,6 +119,8 @@ export default function Tool() {
       const items: OutputPdfChunk[] = result.chunks.map((chunk, idx) => ({
         id: `chunk-${idx}-${chunk.outputName}`,
         label: chunk.label,
+        pageNumbers: chunk.pageNumbers,
+        splitMode: mode,
         outputName: chunk.outputName,
         pageCount: chunk.pageCount,
         outputSize: chunk.outputSize,
@@ -109,13 +129,18 @@ export default function Tool() {
 
       setChunks(items);
       setProgress(100);
-      showToast(`Created ${items.length} PDF file${items.length === 1 ? '' : 's'}.`, 'success');
+      showToast(
+        interpolateTemplate(items.length === 1 ? t.toastCreatedSingle : t.toastCreatedPlural, {
+          count: items.length,
+        }),
+        'success',
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not split this PDF.');
+      setError(locale === 'en' && err instanceof Error ? err.message : t.splitFailedError);
     } finally {
       setProcessing(false);
     }
-  }, [file, mode, rangeInput]);
+  }, [file, locale, mode, rangeInput, t]);
 
   const downloadOne = useCallback((chunk: OutputPdfChunk) => {
     triggerBlobDownload(chunk.blob, chunk.outputName);
@@ -135,12 +160,12 @@ export default function Tool() {
           multiple={false}
           onChange={handleFiles}
           disabled={processing}
-          hint="Select one PDF file up to 50 MB"
+          hint={t.dropzoneHint}
         />
 
         {error && (
           <div className="mt-4">
-            <ErrorMessage title="Could not process PDF">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -148,18 +173,23 @@ export default function Tool() {
           <div className="mt-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900">{file.name}</p>
+                <p className="truncate text-sm font-semibold text-slate-900" dir="ltr">
+                  {file.name}
+                </p>
                 <p className="text-xs text-slate-600">
-                  {pageCount} page{pageCount === 1 ? '' : 's'} · {formatBytes(file.size)}
+                  {interpolateTemplate(pageCount === 1 ? t.pageSingle : t.pagePlural, {
+                    count: pageCount,
+                  })}{' '}
+                  · <span dir="ltr">{formatBytes(file.size)}</span>
                 </p>
               </div>
               <Button size="sm" variant="secondary" onClick={clearAll} disabled={processing}>
-                Remove
+                {t.remove}
               </Button>
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-slate-900">Split mode</span>
+              <span className="block text-sm font-medium text-slate-900">{t.splitModeLabel}</span>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
@@ -169,18 +199,16 @@ export default function Tool() {
                     setChunks([]);
                     setError(null);
                   }}
-                  className={`rounded-lg border px-4 py-3 text-left transition-colors ${
+                  className={`rounded-lg border px-4 py-3 text-start transition-colors ${
                     mode === 'extract-range'
                       ? 'border-brand-600 bg-brand-50/40'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
                   <span className="block text-sm font-semibold text-slate-900">
-                    Extract custom page range
+                    {t.extractRangeTitle}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-600">
-                    Save selected pages (e.g. 1-3, 5) into one clean PDF.
-                  </span>
+                  <span className="mt-0.5 block text-xs text-slate-600">{t.extractRangeDesc}</span>
                 </button>
 
                 <button
@@ -191,17 +219,17 @@ export default function Tool() {
                     setChunks([]);
                     setError(null);
                   }}
-                  className={`rounded-lg border px-4 py-3 text-left transition-colors ${
+                  className={`rounded-lg border px-4 py-3 text-start transition-colors ${
                     mode === 'every-page'
                       ? 'border-brand-600 bg-brand-50/40'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
                   <span className="block text-sm font-semibold text-slate-900">
-                    Split every page
+                    {t.everyPageTitle}
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-600">
-                    Generate {pageCount} standalone 1-page PDF files.
+                    {interpolateTemplate(t.everyPageDescTemplate, { count: pageCount })}
                   </span>
                 </button>
               </div>
@@ -213,26 +241,25 @@ export default function Tool() {
                   htmlFor="split-page-range"
                   className="block text-sm font-medium text-slate-900"
                 >
-                  Pages to extract (1 to {pageCount})
+                  {interpolateTemplate(t.pagesToExtractLabel, { count: pageCount })}
                 </label>
                 <input
                   id="split-page-range"
                   type="text"
+                  dir="ltr"
                   value={rangeInput}
                   onChange={(e) => setRangeInput(e.target.value)}
                   disabled={processing}
                   placeholder={`1-${pageCount}`}
                   className="mt-1.5 w-full max-w-md rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
-                <p className="mt-1 text-xs text-slate-600">
-                  Separate individual pages or ranges with commas (example: 1-3, 5).
-                </p>
+                <p className="mt-1 text-xs text-slate-600">{t.rangeHelperText}</p>
               </div>
             )}
 
             {processing && (
               <div>
-                <ProgressBar value={progress} label="Splitting PDF" />
+                <ProgressBar value={progress} label={t.progressLabel} />
               </div>
             )}
 
@@ -240,17 +267,19 @@ export default function Tool() {
               <Button onClick={runSplit} disabled={processing}>
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Splitting PDF...
+                    <Spinner size="sm" /> {t.splittingButton}
                   </span>
                 ) : mode === 'extract-range' ? (
-                  'Extract Selected Pages'
+                  t.extractButton
                 ) : (
-                  `Split Into ${pageCount} PDF${pageCount === 1 ? '' : 's'}`
+                  interpolateTemplate(pageCount === 1 ? t.splitIntoSingle : t.splitIntoPlural, {
+                    count: pageCount,
+                  })
                 )}
               </Button>
               {chunks.length > 1 && (
                 <Button variant="secondary" onClick={downloadAll}>
-                  Download all ({chunks.length})
+                  {interpolateTemplate(t.downloadAllTemplate, { count: chunks.length })}
                 </Button>
               )}
             </div>
@@ -260,28 +289,43 @@ export default function Tool() {
         {chunks.length > 0 && (
           <div className="mt-8">
             <h2 className="mb-3 text-sm font-semibold text-slate-900">
-              Output files ({chunks.length})
+              {interpolateTemplate(t.outputFilesHeading, { count: chunks.length })}
             </h2>
             <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
-              {chunks.map((chunk) => (
-                <li
-                  key={chunk.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900">
-                      {chunk.outputName}
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      {chunk.label} · {chunk.pageCount} page{chunk.pageCount === 1 ? '' : 's'} ·{' '}
-                      {formatBytes(chunk.outputSize)}
-                    </p>
-                  </div>
-                  <Button size="sm" onClick={() => downloadOne(chunk)}>
-                    Download
-                  </Button>
-                </li>
-              ))}
+              {chunks.map((chunk) => {
+                const localizedLabel =
+                  chunk.splitMode === 'extract-range'
+                    ? interpolateTemplate(t.extractedLabelTemplate, {
+                        pages: chunk.pageNumbers.join(', '),
+                      })
+                    : interpolateTemplate(t.pageOfTotalTemplate, {
+                        page: chunk.pageNumbers[0] ?? 1,
+                        total: pageCount ?? chunk.pageCount,
+                      });
+
+                return (
+                  <li
+                    key={chunk.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900" dir="ltr">
+                        {chunk.outputName}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {localizedLabel} ·{' '}
+                        {interpolateTemplate(chunk.pageCount === 1 ? t.pageSingle : t.pagePlural, {
+                          count: chunk.pageCount,
+                        })}{' '}
+                        · <span dir="ltr">{formatBytes(chunk.outputSize)}</span>
+                      </p>
+                    </div>
+                    <Button size="sm" onClick={() => downloadOne(chunk)}>
+                      {t.downloadButton}
+                    </Button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

@@ -7,6 +7,7 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
+import { SUPPORTED_LOCALES, localizePath, type AppLocale } from '../../src/i18n/config';
 import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists } from '../utils/file-utils';
 import { discoverToolsFromFilesystem } from '../utils/route-discovery';
@@ -27,6 +28,7 @@ export function validateToolSchemaGraph(
   expectedFaqCount: number,
   target: string,
   issues: ValidationIssue[],
+  expectedHomeUrl = `${SITE_CONFIG.origin}/`,
 ): void {
   let parsed: SchemaGraphShape;
   try {
@@ -150,12 +152,12 @@ export function validateToolSchemaGraph(
         message: 'BreadcrumbList must include at least Home and current tool entries.',
       });
     } else {
-      if (items[0].item !== `${SITE_CONFIG.origin}/`) {
+      if (items[0].item !== expectedHomeUrl) {
         issues.push({
           code: 'SCHEMA_BREADCRUMB_ROOT_MISMATCH',
           severity: 'critical',
           target,
-          message: `First breadcrumb item must equal "${SITE_CONFIG.origin}/" (got "${String(items[0].item)}").`,
+          message: `First breadcrumb item must equal "${expectedHomeUrl}" (got "${String(items[0].item)}").`,
         });
       }
       const last = items[items.length - 1];
@@ -193,7 +195,7 @@ export async function runSchemaValidation(toolsRoot?: string): Promise<Validatio
     }
 
     const schemaMod = (await import(pathToFileURL(schemaPath).href)) as {
-      buildSchema?: (siteUrl: string) => unknown;
+      buildSchema?: (siteUrl: string, locale?: AppLocale) => unknown;
     };
 
     if (typeof schemaMod.buildSchema !== 'function') {
@@ -213,8 +215,20 @@ export async function runSchemaValidation(toolsRoot?: string): Promise<Validatio
       expectedFaqCount = contentMod.FAQ?.length ?? 0;
     }
 
-    const built = schemaMod.buildSchema(SITE_CONFIG.origin);
-    validateToolSchemaGraph(built, tool.canonicalUrl, expectedFaqCount, target, issues);
+    for (const locale of SUPPORTED_LOCALES) {
+      checkedCount++;
+      const built = schemaMod.buildSchema(SITE_CONFIG.origin, locale);
+      const expectedHomeUrl = `${SITE_CONFIG.origin}${localizePath('/', locale)}`;
+      const expectedUrl = `${SITE_CONFIG.origin}${localizePath(tool.routePath, locale)}`;
+      validateToolSchemaGraph(
+        built,
+        expectedUrl,
+        expectedFaqCount,
+        `${target}:${locale}`,
+        issues,
+        expectedHomeUrl,
+      );
+    }
   }
 
   return createValidationReport('seo:schema', checkedCount, issues);

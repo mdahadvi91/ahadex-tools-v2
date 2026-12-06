@@ -7,15 +7,19 @@ describe('applyRouteSeo document head synchronization', () => {
 
   afterEach(() => {
     document.head
-      .querySelectorAll('meta[name="description"], link[rel="canonical"]')
+      .querySelectorAll(
+        'meta[name="description"], meta[property="og:locale"], meta[property="og:url"], link[rel="canonical"], link[rel="alternate"]',
+      )
       .forEach((el) => el.remove());
     document.title = '';
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
     if (originalSiteUrl === undefined) delete process.env.VITE_SITE_URL;
     else process.env.VITE_SITE_URL = originalSiteUrl;
     resetEnvironmentCacheForTesting();
   });
 
-  it('creates missing meta description and canonical link elements with normalized trailing slash', () => {
+  it('creates missing meta description, hreflang alternates, and canonical link elements with normalized trailing slash', () => {
     process.env.VITE_SITE_URL = 'https://ahadex.online';
     resetEnvironmentCacheForTesting();
 
@@ -28,15 +32,26 @@ describe('applyRouteSeo document head synchronization', () => {
     });
 
     expect(document.title).toBe('Split PDF | AHADEX Tools');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
       'Split PDF documents locally in your browser.',
     );
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://ahadex.online/split-pdf/',
     );
+    expect(
+      document.querySelector('link[rel="alternate"][hreflang="bn"]')?.getAttribute('href'),
+    ).toBe('https://ahadex.online/bn/split-pdf/');
+    expect(
+      document.querySelector('link[rel="alternate"][hreflang="ar"]')?.getAttribute('href'),
+    ).toBe('https://ahadex.online/ar/split-pdf/');
+    expect(
+      document.querySelector('link[rel="alternate"][hreflang="x-default"]')?.getAttribute('href'),
+    ).toBe('https://ahadex.online/split-pdf/');
   });
 
-  it('updates existing meta description and handles root homepage canonical URL cleanly', () => {
+  it('updates existing meta description and handles Arabic RTL + Bengali canonical URLs cleanly', () => {
     process.env.VITE_SITE_URL = 'https://ahadex.online';
     resetEnvironmentCacheForTesting();
 
@@ -51,15 +66,20 @@ describe('applyRouteSeo document head synchronization', () => {
     document.head.appendChild(canonical);
 
     applyRouteSeo({
-      path: '/',
-      title: 'AHADEX Tools Home',
-      description: 'Updated home description.',
+      path: '/ar/merge-pdf/',
+      title: 'دمج ملفات PDF',
+      description: 'ادمج ملفات PDF محلياً في متصفحك.',
       indexable: true,
       sitemap: true,
     });
 
     expect(document.querySelectorAll('meta[name="description"]').length).toBe(1);
-    expect(meta.getAttribute('content')).toBe('Updated home description.');
-    expect(canonical.getAttribute('href')).toBe('https://ahadex.online/');
+    expect(meta.getAttribute('content')).toBe('ادمج ملفات PDF محلياً في متصفحك.');
+    expect(canonical.getAttribute('href')).toBe('https://ahadex.online/ar/merge-pdf/');
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(
+      'ar_AR',
+    );
   });
 });

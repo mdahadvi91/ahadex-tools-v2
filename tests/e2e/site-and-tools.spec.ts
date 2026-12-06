@@ -480,8 +480,19 @@ test.describe('Local browser-only tool workflows', () => {
     await page.getByRole('button', { name: 'Add Hobby' }).click();
     await expect(page.getByTestId('cv-live-preview')).toContainText('Watercolor Painting');
 
-    // Reload page and verify LocalStorage auto-save restores edited name, template & hobby
+    // Reload page and verify CV Builder starts FRESH at Stage 1 (20 templates) while preserving
+    // the saved draft in the Recent Use panel for 1-click resumption without losing progress.
     await page.reload();
+    await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
+    await expect(page.getByTestId('cv-editor-panel')).toHaveCount(0);
+
+    const recentPanel = page.getByTestId('cv-recent-use-panel');
+    await expect(recentPanel).toBeVisible();
+    await expect(recentPanel).toContainText('Samir Hasan');
+    await expect(recentPanel).toContainText('Zurich Timeline');
+
+    await recentPanel.getByRole('button', { name: /Resume saved CV for Samir Hasan/i }).click();
+    await expect(page.getByTestId('cv-editor-panel')).toBeVisible();
     await expect(page.getByTestId('cv-live-preview')).toContainText('Samir Hasan');
     await expect(page.getByTestId('cv-live-preview')).toContainText('Watercolor Painting');
     await expect(page.getByTestId('cv-preview-pane')).toContainText('Zurich Timeline');
@@ -507,6 +518,31 @@ test.describe('Local browser-only tool workflows', () => {
     expect(Math.round(loaded.getPage(0).getSize().width)).toBe(612);
     expect(Math.round(loaded.getPage(0).getSize().height)).toBe(792);
     expect(externalRequests).toEqual([]);
+
+    // Start New CV returns to fresh 20 templates, keeps Samir Hasan in Recent Use,
+    // preview->back does NOT pollute Recent Use, creating a 2nd CV preserves both, and Remove cleans up.
+    await page.getByRole('button', { name: /New CV \(20 Templates\)/i }).click();
+    await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
+    await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(1);
+
+    await page.getByTestId('cv-template-card').filter({ hasText: 'Manhattan ATS' }).click();
+    await page.getByRole('button', { name: /Back to 20 Templates/i }).click();
+    await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(1);
+
+    await page.getByTestId('cv-template-card').filter({ hasText: 'Manhattan ATS' }).click();
+    await page.getByRole('button', { name: 'Use This Template' }).click();
+    await page.getByRole('button', { name: /Start Editing CV/i }).click();
+    await page.getByLabel('Full Name').fill('Nadia Karim');
+    await page.getByRole('button', { name: /New CV \(20 Templates\)/i }).click();
+
+    await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(2);
+    await expect(page.getByTestId('cv-recent-use-panel')).toContainText('Nadia Karim');
+    await expect(page.getByTestId('cv-recent-use-panel')).toContainText('Samir Hasan');
+
+    await page.getByRole('button', { name: /Remove saved CV for Nadia Karim/i }).click();
+    await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(1);
+    await page.getByRole('button', { name: /Remove saved CV for Samir Hasan/i }).click();
+    await expect(page.getByTestId('cv-recent-use-panel')).toHaveCount(0);
   });
 
   test('CV Maker renders cleanly across all 4 stages on mobile viewport with zero horizontal overflow', async ({
@@ -555,5 +591,149 @@ test.describe('Local browser-only tool workflows', () => {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(exportOverflow).toBe(false);
+  });
+
+  test('CV Maker supports Bengali gallery, independent Arabic RTL CV output language switch, and Unicode Canvas PDF export without network calls', async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    page.on('request', (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith('http://127.0.0.1') &&
+        !url.startsWith('blob:') &&
+        !url.startsWith('data:')
+      ) {
+        if (!url.startsWith('https://fonts.')) {
+          externalRequests.push(url);
+        }
+      }
+    });
+
+    await page.goto('/bn/cv-maker/');
+    await expect(page.locator('h1')).toContainText('CV মেকার');
+    await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
+    await expect(page.locator('#cv-profession-select')).toHaveCount(0);
+    await expect(page.getByTestId('cv-template-card').first()).toContainText('সজল আহমেদ');
+
+    await page.getByTestId('cv-template-card').first().click();
+    await expect(page.getByTestId('cv-template-preview-stage')).toBeVisible();
+    await page.getByRole('button', { name: 'এই টেমপ্লেট ব্যবহার করুন' }).click();
+
+    const cvLangSelect = page.locator('#cv-language-select');
+    await expect(cvLangSelect).toBeVisible();
+    await cvLangSelect.selectOption('ar');
+
+    // Website stays on Bengali route while only the CV document switches to Arabic RTL.
+    await expect(page).toHaveURL(/\/bn\/cv-maker\/$/);
+    await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('data-cv-lang', 'ar');
+
+    await page.getByRole('button', { name: /তথ্য এডিট শুরু করুন/ }).click();
+    await expect(page.getByTestId('cv-editor-panel')).toBeVisible();
+
+    await page.locator('#cv-full-name').fill('أحمد العتيبي');
+    await expect(page.getByTestId('cv-live-preview')).toContainText('أحمد العتيبي');
+
+    await page.getByTestId('cv-explore-btn').click();
+    await expect(page.getByTestId('cv-export-stage')).toBeVisible();
+    await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('dir', 'rtl');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PDF ডাউনলোড করুন' }).click();
+    const download = await downloadPromise;
+
+    const outputBytes = await readDownloadBuffer(download);
+    expect(outputBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    const loaded = await PDFDocument.load(outputBytes);
+    expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
+    expect(Math.round(loaded.getPage(0).getSize().width)).toBe(595);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
+  test('serves valid multilingual sitemap.xml, llms.txt, llms-full.txt, robots.txt, and ads.txt', async ({
+    request,
+  }) => {
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapText = await sitemapRes.text();
+    expect(sitemapText).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(sitemapText).toContain('https://ahadex.online/bn/cv-maker/');
+    expect(sitemapText).toContain('https://ahadex.online/ar/cv-maker/');
+    expect(sitemapText).toContain('hreflang="x-default"');
+
+    const llmsRes = await request.get('/llms.txt');
+    expect(llmsRes.status()).toBe(200);
+    const llmsText = await llmsRes.text();
+    expect(llmsText).toContain('AHADEX Tools');
+    expect(llmsText).toContain('https://ahadex.online/bn/merge-pdf/');
+    expect(llmsText).toContain('https://ahadex.online/ar/cv-maker/');
+
+    const llmsFullRes = await request.get('/llms-full.txt');
+    expect(llmsFullRes.status()).toBe(200);
+    const llmsFullText = await llmsFullRes.text();
+    expect(llmsFullText).toContain('https://ahadex.online/privacy-policy/');
+    expect(llmsFullText).toContain('https://ahadex.online/ar/image-compressor/');
+
+    const robotsRes = await request.get('/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    const robotsText = await robotsRes.text();
+    expect(robotsText).toContain('Mediapartners-Google');
+    expect(robotsText).toContain('GPTBot');
+    expect(robotsText).toContain('Sitemap: https://ahadex.online/sitemap.xml');
+
+    const adsRes = await request.get('/ads.txt');
+    expect(adsRes.status()).toBe(200);
+  });
+
+  test('renders Bengali LTR (/bn/) and Arabic RTL (/ar/) homepages with proper lang, dir, hreflang, canonical, and mobile layout', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    await page.goto('/bn/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://ahadex.online/bn/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute(
+      'href',
+      'https://ahadex.online/ar/',
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+    ).toBe(false);
+
+    await page.goto('/ar/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://ahadex.online/ar/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      'https://ahadex.online/',
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+    ).toBe(false);
+  });
+
+  test('renders AdSense trust & policy pages cleanly across EN, BN, and AR', async ({ page }) => {
+    for (const policyPath of [
+      '/privacy-policy/',
+      '/bn/cookie-policy/',
+      '/ar/about/',
+      '/contact/',
+    ]) {
+      const response = await page.goto(policyPath);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('h1')).toBeVisible();
+    }
   });
 });

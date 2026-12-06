@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import { useLocale } from '../i18n/context';
+import { interpolateTemplate } from '../i18n/translations/common';
+import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -9,26 +12,42 @@ interface ContactErrors {
   message?: string;
 }
 
+type TopicKey = 'bug' | 'feature' | 'privacy' | 'business';
+
 export default function Contact() {
+  const { locale } = useLocale();
+  const t = LEGAL_TRANSLATIONS[locale].contact;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Bug Report');
+  const [topicKey, setTopicKey] = useState<TopicKey>('bug');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<ContactErrors>({});
   const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
+
+  const selectedTopicLabel = t.form.topics[topicKey];
+
+  const handleTopicChange = (nextValue: string) => {
+    const matched = (Object.keys(t.form.topics) as TopicKey[]).find(
+      (key) => t.form.topics[key] === nextValue,
+    );
+    if (matched) {
+      setTopicKey(matched);
+    }
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: ContactErrors = {};
 
     if (name.trim().length < 2) {
-      nextErrors.name = 'Please enter your name (at least 2 characters).';
+      nextErrors.name = t.form.errors.name;
     }
     if (!EMAIL_PATTERN.test(email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
+      nextErrors.email = t.form.errors.email;
     }
     if (message.trim().length < 15) {
-      nextErrors.message = 'Please include at least 15 characters describing your inquiry.';
+      nextErrors.message = t.form.errors.message;
     }
 
     setErrors(nextErrors);
@@ -37,9 +56,14 @@ export default function Contact() {
       return;
     }
 
-    const subject = encodeURIComponent(`[AHADEX Tools - ${topic}] From ${name.trim()}`);
+    const subject = encodeURIComponent(
+      interpolateTemplate(t.form.mailtoSubjectTemplate, {
+        topic: selectedTopicLabel,
+        name: name.trim(),
+      }),
+    );
     const body = encodeURIComponent(
-      `Name: ${name.trim()}\nReply Email: ${email.trim()}\nTopic: ${topic}\n\n${message.trim()}`,
+      `${t.form.mailtoBodyNameLabel}: ${name.trim()}\n${t.form.mailtoBodyEmailLabel}: ${email.trim()}\n${t.form.mailtoBodyTopicLabel}: ${selectedTopicLabel}\n\n${message.trim()}`,
     );
     setPreparedMailto(`mailto:contact@ahadex.online?subject=${subject}&body=${body}`);
   };
@@ -49,13 +73,10 @@ export default function Contact() {
       <Breadcrumbs />
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Contact Us
+          {t.h1}
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-slate-700">
-          Have a question, feature suggestion, or bug report? Reach out directly via email or
-          prepare a formatted message below.
-        </p>
+        <p className="mt-4 text-sm leading-relaxed text-slate-700">{t.intro}</p>
 
         <form
           onSubmit={handleSubmit}
@@ -65,7 +86,7 @@ export default function Contact() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-800">
-                Your Name
+                {t.form.nameLabel}
               </label>
               <input
                 id="contact-name"
@@ -84,11 +105,12 @@ export default function Contact() {
 
             <div>
               <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-800">
-                Email Address
+                {t.form.emailLabel}
               </label>
               <input
                 id="contact-email"
                 type="email"
+                dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -104,24 +126,24 @@ export default function Contact() {
 
           <div>
             <label htmlFor="contact-topic" className="block text-xs font-semibold text-slate-800">
-              Topic
+              {t.form.topicLabel}
             </label>
             <select
               id="contact-topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
+              value={selectedTopicLabel}
+              onChange={(e) => handleTopicChange(e.target.value)}
               className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
             >
-              <option value="Bug Report">Bug Report</option>
-              <option value="Feature Request">Feature Request</option>
-              <option value="Privacy & Security">Privacy &amp; Security</option>
-              <option value="Business & Partnerships">Business &amp; Partnerships</option>
+              <option value={t.form.topics.bug}>{t.form.topics.bug}</option>
+              <option value={t.form.topics.feature}>{t.form.topics.feature}</option>
+              <option value={t.form.topics.privacy}>{t.form.topics.privacy}</option>
+              <option value={t.form.topics.business}>{t.form.topics.business}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-800">
-              Message
+              {t.form.messageLabel}
             </label>
             <textarea
               id="contact-message"
@@ -129,7 +151,7 @@ export default function Contact() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               required
-              placeholder="Include the tool name, browser/OS, and file format if reporting a bug..."
+              placeholder={t.form.messagePlaceholder}
               className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
             />
             {errors.message && (
@@ -143,7 +165,7 @@ export default function Contact() {
             type="submit"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
           >
-            Validate &amp; Prepare Email
+            {t.form.submitBtn}
           </button>
 
           {preparedMailto && (
@@ -151,32 +173,31 @@ export default function Contact() {
               role="status"
               className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
             >
-              <p className="font-semibold">Message validated and ready to send.</p>
-              <p className="mt-1 text-xs text-emerald-800">
-                Because AHADEX Tools is a static privacy-first site without server-side form
-                storage, open your email client below to send directly:
-              </p>
+              <p className="font-semibold">{t.form.mailtoReadyHeading}</p>
+              <p className="mt-1 text-xs text-emerald-800">{t.form.mailtoReadyBody}</p>
               <a
                 href={preparedMailto}
                 className="mt-3 inline-flex items-center rounded-md bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
               >
-                Open Email Draft
+                {t.form.mailtoOpenDraftBtn}
               </a>
             </div>
           )}
         </form>
 
         <div className="mt-10 space-y-4 text-sm leading-relaxed text-slate-700">
-          <h2 className="font-display text-xl font-semibold text-slate-900">
-            Operator &amp; Direct Email
-          </h2>
+          <h2 className="font-display text-xl font-semibold text-slate-900">{t.operatorHeading}</h2>
           <p>
-            AHADEX Tools (<span className="font-medium text-slate-900">https://ahadex.online</span>)
-            is maintained independently with direct support channels:
+            {t.operatorPrefix}
+            <span dir="ltr" className="font-medium text-slate-900">
+              https://ahadex.online
+            </span>
+            {t.operatorSuffix}
           </p>
           <p>
-            General inquiries, feedback, or bug reports:{' '}
+            {t.generalEmailLabel}{' '}
             <a
+              dir="ltr"
               href="mailto:contact@ahadex.online"
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
@@ -184,8 +205,9 @@ export default function Contact() {
             </a>
           </p>
           <p>
-            Business inquiries, advertising, or press:{' '}
+            {t.businessEmailLabel}{' '}
             <a
+              dir="ltr"
               href="mailto:business@ahadex.online"
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
@@ -194,58 +216,57 @@ export default function Contact() {
           </p>
 
           <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            Support Categories
+            {t.categoriesHeading}
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5">
+          <ul className="list-disc space-y-1.5 ps-5">
             <li>
-              <strong>Bug Reports &amp; Feature Requests:</strong> Email{' '}
+              <strong>{t.cat1Label}</strong> {t.cat1BeforePath}
               <a
+                dir="ltr"
                 href="mailto:contact@ahadex.online"
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
                 contact@ahadex.online
-              </a>{' '}
-              with the tool path (for example{' '}
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/cv-maker/</code>), browser
-              version, and file format, or open an issue directly on{' '}
+              </a>
+              {t.cat1BetweenPathAndGithub}
               <a
                 href="https://github.com/mdahadvi91/ahadex-tools-v2/issues"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
-                GitHub Issues
+                {t.cat1GithubLabel}
               </a>
-              .
+              {t.cat1AfterGithub}
             </li>
             <li>
-              <strong>Privacy &amp; Consent Inquiries:</strong> Email{' '}
+              <strong>{t.cat2Label}</strong> {t.cat2BeforeEmail}
               <a
+                dir="ltr"
                 href="mailto:privacy@ahadex.online"
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
                 privacy@ahadex.online
-              </a>{' '}
-              for privacy questions, CV Maker local storage details, or cookie preference support.
+              </a>
+              {t.cat2AfterEmail}
             </li>
             <li>
-              <strong>Legal &amp; Copyright Notices:</strong> Email{' '}
+              <strong>{t.cat3Label}</strong> {t.cat3BeforeEmail}
               <a
+                dir="ltr"
                 href="mailto:legal@ahadex.online"
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
                 legal@ahadex.online
-              </a>{' '}
-              for terms, licensing, or takedown requests.
+              </a>
+              {t.cat3AfterEmail}
             </li>
           </ul>
 
-          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">Response Time</h2>
-          <p>
-            We review messages regularly and typically respond within 2–3 business days. For urgent
-            security, accessibility, or availability issues, include &quot;URGENT&quot; in the
-            subject line.
-          </p>
+          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
+            {t.responseHeading}
+          </h2>
+          <p>{t.responseBody}</p>
         </div>
       </div>
     </>

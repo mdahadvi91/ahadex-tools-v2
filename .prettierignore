@@ -9,3 +9,5 @@ playwright-report/
 test-results/
 package-lock.json
 public/
+.playwright-cli/
+.aistudio/

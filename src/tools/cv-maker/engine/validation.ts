@@ -95,14 +95,77 @@ export function wrapTextLines(
   return lines;
 }
 
+function stripControlChars(raw: string): string {
+  return Array.from(raw, (ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 0x20 || code === 0x7f ? ' ' : ch;
+  })
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function isWinAnsiString(raw: string): boolean {
+  if (!raw) return true;
+  const normalized = raw
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\u2014|\u2013|\u2212/g, '-')
+    .replace(/[\u2018\u2019\u201A]/g, "'")
+    .replace(/[\u201C\u201D\u201E]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u25CF\u25E6]/g, '*')
+    .replace(/\u00B7/g, '|')
+    .replace(/\u00A0/g, ' ');
+  for (const ch of normalized) {
+    const code = ch.charCodeAt(0);
+    if (!((code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function cvHasNonWinAnsiText(data: CvFormData): boolean {
+  const strings = [
+    data.personal.fullName,
+    data.personal.headline,
+    data.personal.email,
+    data.personal.phone,
+    data.personal.location,
+    data.personal.website,
+    data.summary,
+    ...data.skills,
+    ...data.hobbies,
+    ...data.languages,
+    ...data.certifications,
+    ...data.experiences.flatMap((e) => [
+      e.role,
+      e.company,
+      e.location,
+      e.startDate,
+      e.endDate,
+      ...e.highlights,
+    ]),
+    ...data.educations.flatMap((e) => [
+      e.degree,
+      e.school,
+      e.location,
+      e.graduationYear,
+      e.details,
+    ]),
+  ];
+  return strings.some((s) => !isWinAnsiString(s));
+}
+
 export function extractInitials(fullName: string): string {
-  const clean = sanitizePdfText(fullName);
+  const clean = stripControlChars(fullName);
   if (!clean) return 'CV';
   const parts = clean.split(/\s+/).filter(Boolean);
+  const firstChar = (str: string) => Array.from(str)[0] ?? '';
   if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
+    return Array.from(parts[0]).slice(0, 2).join('').toUpperCase();
   }
-  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+  return `${firstChar(parts[0])}${firstChar(parts[parts.length - 1])}`.toUpperCase();
 }
 
 export function buildSafePdfFilename(fullName: string): string {
@@ -134,7 +197,7 @@ export function validateProfilePhotoFile(file: {
 }
 
 export function validateCvFormData(data: CvFormData): CvValidationResult {
-  const name = sanitizePdfText(data.personal.fullName);
+  const name = stripControlChars(data.personal.fullName);
   if (!name) {
     return { valid: false, reason: 'Please enter your full name before exporting your CV PDF.' };
   }

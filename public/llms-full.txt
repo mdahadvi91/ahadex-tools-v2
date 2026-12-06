@@ -141,32 +141,32 @@
   - Q: What is the maximum file size I can split?
     A: Up to 50 MB per PDF document, matching our standard PDF memory-safety policy.
 
-## CV Maker
+## Free CV Builder & CV Maker Online
 - URL: https://ahadex.online/cv-maker/
-- Primary Topic: cv maker
-- Related Capabilities: free cv maker online, resume builder pdf free, cv builder with templates, ats friendly cv maker, browser resume generator, private cv creator no signup
-- Summary: CV Maker is a free browser-based resume builder that offers 30 distinct CV templates, profession-specific starter content, step-by-step section editing with optional portrait photos, and instant client-side PDF export with zero server uploads or account signups.
+- Primary Topic: free cv builder
+- Related Capabilities: resume maker, cv maker online, create cv for free, ats friendly resume maker, mobile cv builder pdf, browser cv maker no signup
+- Summary: AHADEX Free CV Builder is a mobile-first CV Maker Online and Resume Maker featuring a 20-template gallery with full Electrician demo previews, dynamic 21-profession demo switching, a live top-preview editor with hobbies, and instant local A4, Letter, or Legal PDF download.
 - Workflow:
-  1. Choose one of 30 templates: Filter by ATS, sidebar, creative, technical, or minimal styles and pick the visual layout that fits your industry.
-  2. Pick your profession preset: Select your target role to auto-populate a realistic starter summary, work history bullets, education entry, and skill chips.
-  3. Edit each section side by side: Update personal contact info, upload an optional photo, customize summary bullets, and watch your live CV preview update immediately.
-  4. Preview & download PDF: Review the live A4 document preview, set your preferred filename, and download a watermark-free PDF locally.
+  1. Explore 20 ready-made templates: Start in the 20-template gallery where every design previews a complete Electrician demo CV with photo, experience, skills, and hobbies.
+  2. Select template & profession: Click any card for a large view, tap Use This Template, and pick your Profession (such as Painter, Driver, or Engineer) to swap all demo content.
+  3. Edit below the live top preview: Customize Name, Photo, Summary, Experience, Education, Skills, and Hobby while the top CV sheet updates immediately, then click Explore CV.
+  4. Choose paper size & download PDF: Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and save your text-selectable PDF locally.
 - Supported Limits & Constraints:
-  - Drafts stay inside browser memory during your active session and are not synced across devices.
-  - Maximum portrait photo upload size is 10 MB (JPG, PNG, or WebP) to keep PDF exports lightweight.
-  - Standard PDF font subsets normalize specialized emojis or non-Latin symbols so every PDF opens reliably.
-  - Long resumes automatically expand across multiple A4 pages when content exceeds one page height.
+  - Auto-saved drafts stay inside localStorage on your current browser and device rather than syncing to cloud storage.
+  - Maximum portrait upload size is 10 MB (JPG, PNG, or WebP) so exported resume PDFs stay lightweight for job portals.
+  - Standard PDF fonts normalize specialized emojis or non-Latin symbols into clean WinAnsi typography for universal viewer support.
+  - Multi-page overflow automatically adds continuation sheets in your chosen A4, Letter, or Legal dimensions when histories run long.
 - Frequently Asked Questions:
-  - Q: Is this CV Maker completely free without hidden paywalls?
-    A: Yes. All 30 templates, all profession presets, optional photo embedding, and full A4 PDF downloads are free with zero watermarks and no credit card or signup prompts.
-  - Q: Are my resume details or profile photo uploaded to a server?
-    A: No. Every template preview and PDF file is assembled locally in your browser using JavaScript and pdf-lib. Your personal contact info and career history never leave your device.
-  - Q: What happens when I select a profession in Step 2?
-    A: Choosing a profession automatically populates a tailored professional summary, sample work experience entries, an education degree block, and relevant skills so you can edit or customize faster.
-  - Q: Can I add multiple schools, degrees, and job experiences?
-    A: Yes. Both the Work Experience and Education steps let you add as many jobs, degrees, or schools as needed, edit dates and locations, and delete individual bullets or entries anytime.
-  - Q: Can I switch CV templates after writing my information?
-    A: Yes. All 30 templates share the exact same structured resume data, so you can return to the template step or switch layouts in the final preview without losing any edits.
+  - Q: Is this Free CV Builder completely free without hidden paywalls?
+    A: Yes. All 20 templates, 21 profession starters, hobbies editing, local draft auto-saving, optional portrait photos, and A4, Letter, or Legal PDF downloads are completely free with zero watermarks or signup prompts.
+  - Q: Are my resume details or profile photo uploaded to any server?
+    A: No. Every live preview update, localStorage draft save, and pdf-lib PDF export runs strictly inside your browser. Your contact info, work history, hobbies, and photo never leave your device.
+  - Q: Why do all 20 gallery templates initially show an Electrician CV?
+    A: Showing complete Electrician demo data with photo, experience, education, skills, and hobbies lets you judge real layout spacing before choosing. Once you click a template and tap Use This Template, you can switch to any profession.
+  - Q: Which professions can I choose inside the Profession dropdown?
+    A: You can dynamically load complete demo CVs for Electrician, Painter, Labour, Plumber, Welder, Carpenter, Driver, Security Guard, Cleaner, Technician, Mechanic, Photographer, Chef, Nurse, Teacher, Accountant, Sales Manager, Software Engineer, Designer, Project Manager, General Worker, or start blank.
+  - Q: What paper sizes does the PDF download support?
+    A: On the final Explore CV screen, you can pick A4 (210 x 297 mm), US Letter (8.5 x 11 in), or US Legal (8.5 x 14 in). Both the preview aspect ratio and exported PDF match your selection.
 
 ## Free AI Image Background Remover
 - URL: https://ahadex.online/remove-background/
@@ -199,18 +199,25 @@
 - URL: https://ahadex.online/image-to-pdf/
 - Primary Topic: image to pdf converter
 - Related Capabilities: convert image to pdf, jpg to pdf converter, png to pdf converter, webp to pdf, combine images into pdf, photos to pdf online, free image to pdf
-- Summary: Combine one or more JPG, JPEG, PNG, or WebP images into a single downloadable PDF directly in your browser without uploading photos to a remote server.
+- Summary: Combine one or more JPG, JPEG, PNG, or WebP images into a single downloadable PDF directly in your browser. Arrange page order, pick page size, orientation, margins, fit mode, and background color without uploading your photos to a remote server.
 - Workflow:
-  1. Upload JPG, PNG, or WebP images: Drag and drop files or browse from your device; file signatures and dimensions are verified locally.
-  2. Arrange page order: Drag thumbnails or use Up/Down buttons to set exact PDF page order.
-  3. Configure PDF layout settings: Choose A4, Letter, Legal, or Fit to Image, Portrait/Landscape/Auto orientation, margins, Fit/Fill scaling, background color, and filename.
-  4. Generate, preview & download PDF: Assemble a real multi-page PDF with pdf-lib and download locally.
+  1. Upload JPG, PNG, or WebP images: Drag and drop files or browse from your device. Every file header and pixel dimension is verified locally inside your browser.
+  2. Arrange page order: Drag thumbnails or use the accessible Up/Down buttons to set the exact page order, add more photos, or remove unwanted files.
+  3. Configure PDF layout settings: Pick A4, Letter, Legal, or Fit to Image, choose Portrait/Landscape/Auto orientation, set margins, Fit or Fill mode, background color, and filename.
+  4. Generate, preview & download PDF: Click Convert to PDF to assemble your multi-page PDF locally in seconds, inspect the output size and preview, and download immediately.
 - Supported Limits & Constraints:
-  - Up to 50 images per batch, 20 MB per image, and 200 MB combined batch size.
-  - Maximum image resolution 8192 px per side and 25 MP per image.
-  - Transparent PNG and WebP regions are composited onto the selected background color inside the PDF.
+  - Batch & size caps: Up to 50 images per PDF, 20 MB per image, and 200 MB combined batch size to maintain stable browser performance.
+  - Pixel ceiling: Images exceeding 8192 px on any side or 25 megapixels are blocked before Canvas allocation to prevent tab crashes on mobile hardware.
+  - Supported formats only: Only authentic JPG/JPEG, PNG, and WebP files are accepted; animated GIFs, SVGs, and multi-frame images are rejected with a clear message.
+  - Transparency & cancellation: Transparent PNG/WebP areas are flattened onto your chosen background color in the exported PDF. Conversion can be cancelled between images, while the final PDF binary write completes as a single atomic step.
 - Frequently Asked Questions:
   - Q: Are my images uploaded to a server when converting to PDF?
-    A: No. All image validation, decoding, layout calculation, and PDF assembly run completely inside your browser using JavaScript, Canvas, and pdf-lib.
+    A: No. All image validation, decoding, layout calculation, and PDF assembly run completely inside your browser using JavaScript, Canvas, and pdf-lib. Your photos never leave your device.
   - Q: Which image formats can I convert to PDF?
-    A: You can convert authentic JPG, JPEG, PNG, and WebP images verified by magic-byte inspection and native browser decoding.
+    A: You can convert JPG, JPEG, PNG, and WebP images. Files are verified by both container signature (magic bytes) and browser image decoding so corrupted or renamed non-image files are safely rejected.
+  - Q: How do I change the order of pages in the final PDF?
+    A: After uploading your images, drag and drop any image card into a new position or use the Move Up and Move Down buttons next to each thumbnail. The generated PDF follows that exact page sequence.
+  - Q: What is the difference between Fit to Page and Fill Page?
+    A: Fit to Page keeps the entire image visible inside your margins while preserving its original aspect ratio. Fill Page scales and center-crops overhanging edges so the image fills the full printable box without blank strips.
+  - Q: What does Auto orientation do?
+    A: When Page Orientation is set to Auto, the converter checks each image’s width and height individually—applying Landscape pages to wide photos and Portrait pages to tall photos within the same PDF.

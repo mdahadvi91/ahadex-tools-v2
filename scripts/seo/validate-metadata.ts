@@ -9,6 +9,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_CONFIG, STATIC_PAGE_ROUTES, normalizeRoutePath } from '../../config/site.config';
 import type { ToolManifest } from '../../src/config/tools';
+import { SUPPORTED_LOCALES } from '../../src/i18n/config';
+import { getLocalizedStaticMeta, type StaticRouteSlug } from '../../src/i18n/translations/home';
 import type { PageMetadata } from '../../src/platform/seo/metadata';
 import type { ToolMetadata, ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, resolveFromRoot } from '../utils/file-utils';
@@ -98,45 +100,71 @@ export async function runMetadataValidation(
   const seenKeywords = new Map<string, string>();
   let checkedCount = 0;
 
-  for (const staticRoute of STATIC_PAGE_ROUTES) {
-    checkedCount++;
-    const target = `static:${staticRoute.slug}`;
-    validateMetadataBounds(
-      'Static page',
-      staticRoute.title,
-      staticRoute.description,
-      target,
-      issues,
-      {
-        minTitle: 28,
-        maxTitle: 68,
-        minDesc: 100,
-        maxDesc: 160,
-      },
-    );
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const staticRoute of STATIC_PAGE_ROUTES) {
+      checkedCount++;
+      const target = `static:${locale}:${staticRoute.slug}`;
+      const localized =
+        locale === 'en'
+          ? { title: staticRoute.title, description: staticRoute.description }
+          : getLocalizedStaticMeta(staticRoute.slug as StaticRouteSlug, locale);
 
-    const titleKey = staticRoute.title.trim().toLowerCase();
-    const descKey = staticRoute.description.trim().toLowerCase();
-    if (seenTitles.has(titleKey)) {
-      issues.push({
-        code: 'SEO_DUPLICATE_TITLE',
-        severity: 'critical',
-        target,
-        message: `Duplicate title shares exact text with ${seenTitles.get(titleKey)}.`,
-      });
-    } else {
-      seenTitles.set(titleKey, target);
-    }
+      if (locale === 'en') {
+        validateMetadataBounds(
+          'Static page',
+          localized.title,
+          localized.description,
+          target,
+          issues,
+          {
+            minTitle: 28,
+            maxTitle: 68,
+            minDesc: 100,
+            maxDesc: 160,
+          },
+        );
+      } else {
+        if (!localized.title.trim()) {
+          issues.push({
+            code: 'SEO_EMPTY_TITLE',
+            severity: 'critical',
+            target,
+            message: `Localized (${locale}) static page title is empty.`,
+          });
+        }
+        if (!localized.description.trim() || localized.description.trim().length < 70) {
+          issues.push({
+            code: 'SEO_EMPTY_DESCRIPTION',
+            severity: 'critical',
+            target,
+            message: `Localized (${locale}) static page description is missing or overly brief.`,
+          });
+        }
+      }
 
-    if (seenDescriptions.has(descKey)) {
-      issues.push({
-        code: 'SEO_DUPLICATE_DESCRIPTION',
-        severity: 'critical',
-        target,
-        message: `Duplicate description shares exact text with ${seenDescriptions.get(descKey)}.`,
-      });
-    } else {
-      seenDescriptions.set(descKey, target);
+      const titleKey = `${locale}:${localized.title.trim().toLowerCase()}`;
+      const descKey = `${locale}:${localized.description.trim().toLowerCase()}`;
+      if (seenTitles.has(titleKey)) {
+        issues.push({
+          code: 'SEO_DUPLICATE_TITLE',
+          severity: 'critical',
+          target,
+          message: `Duplicate title shares exact text with ${seenTitles.get(titleKey)}.`,
+        });
+      } else {
+        seenTitles.set(titleKey, target);
+      }
+
+      if (seenDescriptions.has(descKey)) {
+        issues.push({
+          code: 'SEO_DUPLICATE_DESCRIPTION',
+          severity: 'critical',
+          target,
+          message: `Duplicate description shares exact text with ${seenDescriptions.get(descKey)}.`,
+        });
+      } else {
+        seenDescriptions.set(descKey, target);
+      }
     }
   }
 
@@ -219,6 +247,50 @@ export async function runMetadataValidation(
       minDesc: 120,
       maxDesc: 160,
     });
+
+    for (const locale of SUPPORTED_LOCALES) {
+      if (locale === 'en') continue;
+      const locMeta = manifest.locales?.[locale];
+      const locTarget = `${target}:${locale}`;
+      if (
+        !locMeta ||
+        !locMeta.shortName.trim() ||
+        !locMeta.title.trim() ||
+        !locMeta.description.trim()
+      ) {
+        issues.push({
+          code: 'TOOL_LOCALE_METADATA_MISSING',
+          severity: 'critical',
+          target: locTarget,
+          message: `Tool "${tool.slug}" is missing complete manifest.locales.${locale} metadata.`,
+        });
+        continue;
+      }
+
+      const locTitleKey = `${locale}:${locMeta.title.trim().toLowerCase()}`;
+      const locDescKey = `${locale}:${locMeta.description.trim().toLowerCase()}`;
+      if (seenTitles.has(locTitleKey)) {
+        issues.push({
+          code: 'SEO_DUPLICATE_TITLE',
+          severity: 'critical',
+          target: locTarget,
+          message: `Localized (${locale}) tool title shares text with ${seenTitles.get(locTitleKey)}.`,
+        });
+      } else {
+        seenTitles.set(locTitleKey, locTarget);
+      }
+
+      if (seenDescriptions.has(locDescKey)) {
+        issues.push({
+          code: 'SEO_DUPLICATE_DESCRIPTION',
+          severity: 'critical',
+          target: locTarget,
+          message: `Localized (${locale}) tool description shares text with ${seenDescriptions.get(locDescKey)}.`,
+        });
+      } else {
+        seenDescriptions.set(locDescKey, locTarget);
+      }
+    }
 
     if (!toolMeta) {
       issues.push({

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
 import { formatBytes } from '../../lib/format-bytes';
 
 export interface FileListItem {
@@ -16,6 +18,9 @@ interface FileListProps {
 }
 
 export default function FileList({ files, onRemove, renderExtra }: FileListProps) {
+  const { locale } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].fileUi;
+
   if (files.length === 0) {
     return null;
   }
@@ -29,7 +34,7 @@ export default function FileList({ files, onRemove, renderExtra }: FileListProps
             <p className="text-xs text-slate-600">
               {formatBytes(item.size)}
               {item.meta ? ` · ${item.meta}` : ''}
-              {item.status ? ` · ${item.status}` : ''}
+              {item.status ? ` · ${t.statuses[item.status]}` : ''}
             </p>
           </div>
           {renderExtra ? renderExtra(item) : null}
@@ -39,7 +44,7 @@ export default function FileList({ files, onRemove, renderExtra }: FileListProps
               onClick={() => onRemove(item.id)}
               className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
             >
-              Remove
+              {t.remove}
             </button>
           ) : null}
         </li>

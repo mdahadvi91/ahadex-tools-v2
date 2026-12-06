@@ -8,7 +8,7 @@
  *   4. Prettier check (`npm run format:check`), TypeScript check (`npm run type-check`), & ESLint (`npm run lint`)
  *   5. Run Pre-build Validation Gate (fails fast before Vite compilation)
  *   6. Run Vite Client Build + Vite SSR Bundle Build
- *   7. Run SSG Prerenderer (`generatePrerenderedSite`) -> emits 13 HTML files + llms.txt
+ *   7. Run SSG Prerenderer (`generatePrerenderedSite`) -> emits 45 localized EN/BN/AR HTML files + 404.html + llms.txt
  *   8. Sync Cloudflare Pages `_headers` & `_redirects` into `dist/`
  *   9. Run Unit Test Suite with v8 Coverage (`npm run test:coverage`)
  *  10. Run Final Post-build Validation Gate (dist HTML, rendered content consistency,
@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import type { ValidationReport } from '../../src/types/tool';
 import { generateAndSyncAssets } from '../images/generate-assets';
-import { generatePrerenderedSite } from '../prerender/generate-prerender';
+import { generatePrerenderedSite, syncPublicLlmsFiles } from '../prerender/generate-prerender';
 import {
   generateAuditReports,
   type CoverageSummaryMetrics,
@@ -157,8 +157,9 @@ export async function runProductionBuild(): Promise<void> {
   console.log('=== Step 1: Generating Unique OG Images & Favicon ===');
   await generateAndSyncAssets();
 
-  console.log('=== Step 2: Generating XML Sitemap ===');
+  console.log('=== Step 2: Generating XML Sitemap & AI Knowledge Indexes (llms.txt) ===');
   await generateSitemapFiles();
+  await syncPublicLlmsFiles();
 
   console.log('=== Step 3: Generating Cloudflare Pages Redirects ===');
   await generateDeploymentArtifacts();
@@ -180,9 +181,12 @@ export async function runProductionBuild(): Promise<void> {
   }
 
   console.log('=== Step 6: Building Vite Client & SSR Bundles ===');
+  const normalizedSiteUrl = (process.env.VITE_SITE_URL ?? '')
+    .trim()
+    .replace(/^(https?:\/\/)www\.(ahadex\.online)/i, '$1$2');
   const prodEnv = {
     NODE_ENV: 'production',
-    VITE_SITE_URL: process.env.VITE_SITE_URL ?? 'https://ahadex.online',
+    VITE_SITE_URL: normalizedSiteUrl || 'https://ahadex.online',
   };
   runStepCommand('npm run build:client', prodEnv);
   runStepCommand('npm run build:ssr', prodEnv);

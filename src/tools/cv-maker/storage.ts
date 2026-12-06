@@ -3,9 +3,12 @@
  * for AHADEX CV Builder. Stores all edits strictly inside the user's browser.
  */
 
+import type { AppLocale } from '../../i18n/config';
 import type { CvEditorSectionId, CvFormData, CvPageSize, CvWorkspaceView } from './types';
 
 export const CV_DRAFT_STORAGE_KEY = 'ahadex.cv-maker.draft.v2';
+export const CV_RECENT_DRAFTS_STORAGE_KEY = 'ahadex.cv-maker.recent.v3';
+export const MAX_RECENT_CV_DRAFTS = 3;
 
 export interface SavedCvDraft {
   readonly version: 2;
@@ -19,8 +22,37 @@ export interface SavedCvDraft {
   readonly formData: CvFormData;
 }
 
+export interface RecentCvDraft {
+  readonly id: string;
+  readonly updatedAt: string;
+  readonly view: CvWorkspaceView;
+  readonly templateConfirmed: boolean;
+  readonly activeSection: CvEditorSectionId;
+  readonly pageSize: CvPageSize;
+  readonly hasCustomTemplateChoice: boolean;
+  readonly customFilename: string;
+  readonly formData: CvFormData;
+}
+
+export interface RecentCvDraftInput {
+  readonly id: string;
+  readonly view: CvWorkspaceView;
+  readonly templateConfirmed: boolean;
+  readonly activeSection: CvEditorSectionId;
+  readonly pageSize: CvPageSize;
+  readonly hasCustomTemplateChoice: boolean;
+  readonly customFilename: string;
+  readonly formData: CvFormData;
+}
+
+interface RecentCvStorePayload {
+  readonly version: 3;
+  readonly drafts: readonly RecentCvDraft[];
+}
+
 const VALID_VIEWS = new Set<CvWorkspaceView>(['gallery', 'template-preview', 'editor', 'export']);
 const VALID_PAGE_SIZES = new Set<CvPageSize>(['A4', 'Letter', 'Legal']);
+const VALID_CV_LANGUAGES = new Set<AppLocale>(['en', 'bn', 'ar']);
 const VALID_SECTIONS = new Set<CvEditorSectionId>([
   'personal',
   'summary',
@@ -29,6 +61,7 @@ const VALID_SECTIONS = new Set<CvEditorSectionId>([
   'skills',
   'hobbies',
 ]);
+const LEGACY_V2_MIGRATED_ID = 'legacy-v2-draft';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -46,6 +79,13 @@ function asStringArray(value: unknown, maxItems = 40): string[] {
     .slice(0, maxItems);
 }
 
+export function createCvDraftId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `cv-${crypto.randomUUID()}`;
+  }
+  return `cv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export function sanitizeSavedFormData(raw: unknown): CvFormData | null {
   if (!isRecord(raw) || !isRecord(raw.personal)) {
     return null;
@@ -60,6 +100,10 @@ export function sanitizeSavedFormData(raw: unknown): CvFormData | null {
       rawPhoto.startsWith('demo:'))
       ? rawPhoto
       : null;
+
+  const rawLang = raw.cvLanguage as AppLocale | undefined;
+  const safeLang: AppLocale | undefined =
+    typeof rawLang === 'string' && VALID_CV_LANGUAGES.has(rawLang) ? rawLang : undefined;
 
   const experiences = Array.isArray(raw.experiences)
     ? raw.experiences.slice(0, 15).map((exp, idx) => {
@@ -93,6 +137,7 @@ export function sanitizeSavedFormData(raw: unknown): CvFormData | null {
   return {
     templateId: asString(raw.templateId, 'obsidian-rail'),
     professionId: asString(raw.professionId, 'electrician'),
+    ...(safeLang ? { cvLanguage: safeLang } : {}),
     personal: {
       fullName: asString(personal.fullName),
       headline: asString(personal.headline),
@@ -186,6 +231,200 @@ export function saveCvDraft(
 export function clearCvDraft(storage?: Pick<Storage, 'removeItem'>): void {
   try {
     const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    store?.removeItem(CV_DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota / private mode restrictions safely.
+  }
+}
+
+function sanitizeRecentDraftEntry(raw: unknown): RecentCvDraft | null {
+  if (!isRecord(raw)) return null;
+  const id = asString(raw.id).trim();
+  if (!id || id.length > 80) return null;
+
+  const formData = sanitizeSavedFormData(raw.formData);
+  if (!formData) return null;
+
+  const rawView = raw.view as CvWorkspaceView;
+  const rawSection = raw.activeSection as CvEditorSectionId;
+  const rawPageSize = raw.pageSize as CvPageSize;
+  const parsedTime = Date.parse(asString(raw.updatedAt));
+  const safeUpdatedAt = Number.isFinite(parsedTime)
+    ? new Date(parsedTime).toISOString()
+    : new Date().toISOString();
+
+  return {
+    id,
+    updatedAt: safeUpdatedAt,
+    view: VALID_VIEWS.has(rawView) ? rawView : 'editor',
+    templateConfirmed: Boolean(raw.templateConfirmed),
+    activeSection: VALID_SECTIONS.has(rawSection) ? rawSection : 'personal',
+    pageSize: VALID_PAGE_SIZES.has(rawPageSize) ? rawPageSize : 'A4',
+    hasCustomTemplateChoice: Boolean(raw.hasCustomTemplateChoice),
+    customFilename: asString(raw.customFilename).slice(0, 120),
+    formData,
+  };
+}
+
+function sortAndCapRecentDrafts(drafts: readonly RecentCvDraft[]): RecentCvDraft[] {
+  const deduped = new Map<string, RecentCvDraft>();
+  for (const draft of drafts) {
+    const existing = deduped.get(draft.id);
+    if (!existing || Date.parse(draft.updatedAt) >= Date.parse(existing.updatedAt)) {
+      deduped.set(draft.id, draft);
+    }
+  }
+  return Array.from(deduped.values())
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+    .slice(0, MAX_RECENT_CV_DRAFTS);
+}
+
+export function parseRecentCvDrafts(rawJson: string): RecentCvDraft[] {
+  if (!rawJson || rawJson.length > 4_800_000) return [];
+  try {
+    const parsed: unknown = JSON.parse(rawJson);
+    if (!isRecord(parsed) || parsed.version !== 3 || !Array.isArray(parsed.drafts)) {
+      return [];
+    }
+    const entries: RecentCvDraft[] = [];
+    for (const item of parsed.drafts) {
+      const sanitized = sanitizeRecentDraftEntry(item);
+      if (sanitized) {
+        entries.push(sanitized);
+      }
+    }
+    return sortAndCapRecentDrafts(entries);
+  } catch {
+    return [];
+  }
+}
+
+function writeRecentDraftsWithQuotaFallback(
+  drafts: readonly RecentCvDraft[],
+  store: Pick<Storage, 'setItem' | 'removeItem'>,
+): boolean {
+  const capped = sortAndCapRecentDrafts(drafts);
+  if (capped.length === 0) {
+    try {
+      store.removeItem(CV_RECENT_DRAFTS_STORAGE_KEY);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  for (let count = capped.length; count >= 1; count--) {
+    const payload: RecentCvStorePayload = {
+      version: 3,
+      drafts: capped.slice(0, count),
+    };
+    try {
+      store.setItem(CV_RECENT_DRAFTS_STORAGE_KEY, JSON.stringify(payload));
+      return true;
+    } catch {
+      // If storage quota is tight (e.g. large portrait photos across multiple drafts),
+      // drop older entries and retry saving the newest active draft.
+    }
+  }
+  return false;
+}
+
+export function loadRecentCvDrafts(
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): RecentCvDraft[] {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return [];
+
+    const rawV3 = store.getItem(CV_RECENT_DRAFTS_STORAGE_KEY);
+    const v3Drafts = rawV3 ? parseRecentCvDrafts(rawV3) : [];
+
+    // Seamless one-time migration for any meaningful legacy v2 draft so no previous work is lost.
+    const legacy = loadCvDraft(store);
+    if (
+      legacy &&
+      (legacy.templateConfirmed || legacy.view === 'editor' || legacy.view === 'export')
+    ) {
+      const alreadyMigrated = v3Drafts.some((d) => d.id === LEGACY_V2_MIGRATED_ID);
+      if (!alreadyMigrated) {
+        const migrated: RecentCvDraft = {
+          id: LEGACY_V2_MIGRATED_ID,
+          updatedAt: legacy.updatedAt,
+          view: legacy.view === 'gallery' ? 'editor' : legacy.view,
+          templateConfirmed: true,
+          activeSection: legacy.activeSection,
+          pageSize: legacy.pageSize,
+          hasCustomTemplateChoice: true,
+          customFilename: legacy.customFilename,
+          formData: legacy.formData,
+        };
+        const merged = sortAndCapRecentDrafts([migrated, ...v3Drafts]);
+        writeRecentDraftsWithQuotaFallback(merged, store);
+        store.removeItem(CV_DRAFT_STORAGE_KEY);
+        return merged;
+      }
+    }
+
+    return v3Drafts;
+  } catch {
+    return [];
+  }
+}
+
+export function upsertRecentCvDraft(
+  draft: RecentCvDraftInput,
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): { ok: boolean; drafts: RecentCvDraft[] } {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return { ok: false, drafts: [] };
+
+    const existing = loadRecentCvDrafts(store);
+    const nextEntry: RecentCvDraft = {
+      id: draft.id,
+      updatedAt: new Date().toISOString(),
+      view: draft.view === 'gallery' ? 'editor' : draft.view,
+      templateConfirmed: draft.templateConfirmed,
+      activeSection: draft.activeSection,
+      pageSize: draft.pageSize,
+      hasCustomTemplateChoice: draft.hasCustomTemplateChoice,
+      customFilename: draft.customFilename.slice(0, 120),
+      formData: draft.formData,
+    };
+
+    const merged = sortAndCapRecentDrafts([
+      nextEntry,
+      ...existing.filter((item) => item.id !== draft.id),
+    ]);
+    const ok = writeRecentDraftsWithQuotaFallback(merged, store);
+    return { ok, drafts: ok ? loadRecentCvDrafts(store) : existing };
+  } catch {
+    return { ok: false, drafts: [] };
+  }
+}
+
+export function removeRecentCvDraft(
+  id: string,
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): RecentCvDraft[] {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return [];
+    const remaining = loadRecentCvDrafts(store).filter((draft) => draft.id !== id);
+    writeRecentDraftsWithQuotaFallback(remaining, store);
+    if (id === LEGACY_V2_MIGRATED_ID) {
+      store.removeItem(CV_DRAFT_STORAGE_KEY);
+    }
+    return remaining;
+  } catch {
+    return [];
+  }
+}
+
+export function clearAllRecentCvDrafts(storage?: Pick<Storage, 'removeItem'>): void {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    store?.removeItem(CV_RECENT_DRAFTS_STORAGE_KEY);
     store?.removeItem(CV_DRAFT_STORAGE_KEY);
   } catch {
     // Ignore storage quota / private mode restrictions safely.

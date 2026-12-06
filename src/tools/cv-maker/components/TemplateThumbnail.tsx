@@ -2,10 +2,12 @@
  * Miniature architectural preview card for each of the 20 CV templates.
  * Renders complete realistic demo CV data (bundled studio portrait, name, role,
  * contact details, summary, work experience, education, skills, and hobbies)
- * inside every template with zero empty gaps.
+ * inside every template in English, Bengali, or Arabic RTL with zero empty gaps.
  */
 
 import { useState } from 'react';
+import { extractInitials } from '../engine/validation';
+import { CV_MAKER_TRANSLATIONS, type CvSheetLabels } from '../translations';
 import type { CvDemoPortraitKey, CvTemplate } from '../types';
 import { DEMO_PORTRAITS } from './demo-portraits';
 
@@ -26,6 +28,8 @@ export interface TemplateThumbnailDemoPerson {
 interface TemplateThumbnailProps {
   readonly template: CvTemplate;
   readonly demoPerson?: TemplateThumbnailDemoPerson;
+  readonly labels?: CvSheetLabels;
+  readonly dir?: 'ltr' | 'rtl';
 }
 
 function parseHexRgb(hex: string): [number, number, number] {
@@ -178,7 +182,12 @@ function MiniChipRow({
   );
 }
 
-export default function TemplateThumbnail({ template, demoPerson }: TemplateThumbnailProps) {
+export default function TemplateThumbnail({
+  template,
+  demoPerson,
+  labels = CV_MAKER_TRANSLATIONS.en.cvSheet,
+  dir = 'ltr',
+}: TemplateThumbnailProps) {
   const isSerif = template.fontStyle === 'serif';
   const headingFont = isSerif ? 'font-serif' : 'font-sans';
   const sidebarIsDark =
@@ -214,7 +223,8 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
 
   return (
     <div
-      className="cv-maker-thumb-paper relative w-full overflow-hidden rounded-lg border border-slate-200 shadow-xs transition-transform duration-200 group-hover:scale-[1.015]"
+      dir={dir}
+      className="cv-maker-thumb-paper relative w-full overflow-hidden rounded-lg border border-slate-200 text-start shadow-xs transition-transform duration-200 group-hover:scale-[1.015]"
       style={{ backgroundColor: template.surfaceColor }}
       aria-hidden="true"
     >
@@ -236,7 +246,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
                 className="font-bold uppercase tracking-wider"
                 style={{ color: readableSidebarAccent }}
               >
-                Contact
+                {labels.contact}
               </p>
               <p className="truncate">{personEmail}</p>
               <p className="truncate">{personPhone}</p>
@@ -246,14 +256,14 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
               template={template}
               inverted={sidebarIsDark}
               items={personSkills}
-              label="Skills"
+              label={labels.skills}
             />
             <div className="mt-auto">
               <MiniChipRow
                 template={template}
                 inverted={sidebarIsDark}
                 items={personHobbies}
-                label="Hobbies"
+                label={labels.hobbies}
               />
             </div>
           </div>
@@ -263,7 +273,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
                 className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
-                Summary
+                {labels.summary}
               </p>
               <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
             </div>
@@ -272,19 +282,17 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
                 className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
-                Experience
+                {labels.workExperience}
               </p>
               <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
-              <p className="mt-0.5 line-clamp-2 text-[5px]">
-                • 100% NEC &amp; BS 7671 inspection pass rate.
-              </p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">• {labels.demoBullet1}</p>
             </div>
             <div className="mt-auto">
               <p
                 className="text-[5.5px] font-bold uppercase tracking-wider"
                 style={{ color: readablePrimary }}
               >
-                Education
+                {labels.education}
               </p>
               <p className="mt-0.5 truncate font-bold text-slate-900">{personSchool}</p>
             </div>
@@ -308,22 +316,20 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             </div>
             <div>
               <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
-                Summary
+                {labels.summary}
               </p>
               <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
             </div>
             <div>
               <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
-                Experience
+                {labels.workExperience}
               </p>
               <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
-              <p className="mt-0.5 line-clamp-2 text-[5px]">
-                • Delivered diagnostics &amp; scheduled upgrades on time.
-              </p>
+              <p className="mt-0.5 line-clamp-2 text-[5px]">• {labels.demoBullet2}</p>
             </div>
             <div className="mt-auto">
               <p className="text-[5.4px] font-bold uppercase" style={{ color: readablePrimary }}>
-                Education
+                {labels.education}
               </p>
               <p className="truncate font-bold text-slate-900">{personSchool}</p>
             </div>
@@ -335,7 +341,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             <DemoPortrait template={template} portraitKey={portraitKey} darkBg={sidebarIsDark} />
             <div className="space-y-0.5 text-[4.6px]">
               <p className="font-bold uppercase" style={{ color: readableSidebarAccent }}>
-                Contact
+                {labels.contact}
               </p>
               <p className="truncate">{personEmail}</p>
               <p className="truncate">{personPhone}</p>
@@ -345,14 +351,14 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
               template={template}
               inverted={sidebarIsDark}
               items={personSkills}
-              label="Skills"
+              label={labels.skills}
             />
             <div className="mt-auto">
               <MiniChipRow
                 template={template}
                 inverted={sidebarIsDark}
                 items={personHobbies}
-                label="Hobbies"
+                label={labels.hobbies}
               />
             </div>
           </div>
@@ -375,20 +381,20 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <div className="flex flex-1 flex-col gap-1 p-1.5 text-slate-700">
             <div>
               <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-                Summary
+                {labels.summary}
               </p>
               <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
             </div>
             <div className="grid grid-cols-2 gap-1">
               <div className="min-w-0">
                 <p className="font-bold uppercase" style={{ color: readableAccent }}>
-                  Experience
+                  {labels.workLabel}
                 </p>
                 <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
               </div>
               <div className="min-w-0">
                 <p className="font-bold uppercase" style={{ color: readableAccent }}>
-                  Education
+                  {labels.education}
                 </p>
                 <p className="mt-0.5 truncate font-bold text-slate-900">{personSchool}</p>
               </div>
@@ -396,7 +402,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             <div className="mt-auto space-y-1">
               <MiniChipRow template={template} items={personSkills} />
               <p className="truncate text-[4.8px] text-slate-600">
-                <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+                <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
                 {personHobbies.slice(0, 2).join(', ')}
               </p>
             </div>
@@ -410,7 +416,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             className="flex items-center justify-between border-b pb-1"
             style={{ borderColor: `${template.accentColor}44` }}
           >
-            <div className="min-w-0 pr-1">
+            <div className="min-w-0 pe-1">
               <p
                 className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
                 style={{ color: readablePrimary }}
@@ -426,18 +432,18 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             </div>
             <DemoPortrait template={template} portraitKey={portraitKey} size="sm" />
           </div>
-          <div className="relative flex-1 space-y-1 pl-2.5">
+          <div className="relative flex-1 space-y-1 ps-2.5">
             <div
-              className="absolute bottom-1 left-0.5 top-1 w-0.5 rounded-full"
+              className="absolute bottom-1 start-0.5 top-1 w-0.5 rounded-full"
               style={{ backgroundColor: `${template.accentColor}55` }}
             />
             {[
               { title: personWork, sub: personSummary },
-              { title: personSchool, sub: `${personPhone} · Verified Trade Qualification` },
+              { title: personSchool, sub: `${personPhone} · ${labels.verifiedCredentialLabel}` },
             ].map((node) => (
               <div key={node.title} className="relative">
                 <span
-                  className="absolute -left-[9px] top-0.5 h-1.5 w-1.5 rounded-full border border-white"
+                  className="absolute -start-[9px] top-0.5 h-1.5 w-1.5 rounded-full border border-white"
                   style={{ backgroundColor: template.accentColor }}
                 />
                 <p className="truncate font-bold text-slate-900">{node.title}</p>
@@ -448,7 +454,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <div className="mt-auto space-y-0.5">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.8px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(' · ')}
             </p>
           </div>
@@ -479,26 +485,26 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           </div>
           <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readableAccent }}>
-              Summary
+              {labels.summary}
             </p>
             <p className="line-clamp-2 text-[5px]">{personSummary}</p>
           </div>
           <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Work
+              {labels.workLabel}
             </p>
             <p className="truncate font-bold text-slate-900">{personWork}</p>
           </div>
           <div className="grid grid-cols-[32%_68%] gap-1">
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Education
+              {labels.education}
             </p>
             <p className="truncate font-bold text-slate-900">{personSchool}</p>
           </div>
           <div className="mt-auto space-y-0.5">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.7px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(', ')}
             </p>
           </div>
@@ -511,7 +517,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             className="flex items-center justify-between rounded-md p-1"
             style={{ backgroundColor: template.sidebarColor }}
           >
-            <div className="min-w-0 pr-1">
+            <div className="min-w-0 pe-1">
               <p
                 className={`truncate text-[7.2px] font-extrabold ${headingFont}`}
                 style={{ color: readableSidebarPrimary }}
@@ -531,26 +537,26 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <div className="grid flex-1 grid-cols-2 gap-1">
             <div className="col-span-2 rounded-sm border border-slate-200 bg-white p-1">
               <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-                Summary
+                {labels.summary}
               </p>
               <p className="line-clamp-1 text-[4.9px]">{personSummary}</p>
             </div>
             <div className="min-w-0 rounded-sm border border-slate-200 bg-white p-1">
               <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-                Experience
+                {labels.workLabel}
               </p>
               <p className="mt-0.5 truncate font-semibold text-slate-900">{personWork}</p>
             </div>
             <div className="min-w-0 rounded-sm border border-slate-200 bg-white p-1">
               <p className="font-bold uppercase" style={{ color: readableAccent }}>
-                Education
+                {labels.education}
               </p>
               <p className="mt-0.5 truncate font-semibold text-slate-900">{personSchool}</p>
             </div>
             <div className="col-span-2 rounded-sm border border-slate-200 bg-white p-1">
               <MiniChipRow template={template} items={personSkills} />
               <p className="mt-0.5 truncate text-[4.6px] text-slate-600">
-                <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+                <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
                 {personHobbies.slice(0, 2).join(', ')}
               </p>
             </div>
@@ -573,27 +579,27 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             </p>
             <p className="truncate text-[4.4px] text-slate-600">{contactCompact}</p>
           </div>
-          <div className="space-y-0.5 text-left">
+          <div className="space-y-0.5 text-start">
             <p
               className="border-b pb-0.5 text-[5px] font-bold uppercase tracking-wider"
               style={{ borderColor: template.primaryColor, color: readablePrimary }}
             >
-              Summary
+              {labels.summary}
             </p>
             <p className="line-clamp-2 text-[4.9px]">{personSummary}</p>
             <p
               className="border-b pb-0.5 text-[5px] font-bold uppercase tracking-wider"
               style={{ borderColor: template.primaryColor, color: readablePrimary }}
             >
-              Experience &amp; Education
+              {labels.workAndEducation}
             </p>
             <p className="truncate font-bold text-slate-900">{personWork}</p>
             <p className="truncate text-[4.8px] text-slate-700">{personSchool}</p>
           </div>
-          <div className="mt-auto space-y-0.5 text-left">
+          <div className="mt-auto space-y-0.5 text-start">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.6px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(', ')}
             </p>
           </div>
@@ -608,12 +614,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
                 className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm font-display text-[6.5px] font-extrabold text-white"
                 style={{ backgroundColor: template.primaryColor }}
               >
-                {personName
-                  .split(' ')
-                  .map((p) => p[0] ?? '')
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase()}
+                {extractInitials(personName)}
               </div>
               <div className="min-w-0">
                 <p
@@ -634,7 +635,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <p className="line-clamp-2 text-[5px]">{personSummary}</p>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Work &amp; Education
+              {labels.workAndEducation}
             </p>
             <p className="mt-0.5 truncate font-bold text-slate-900">{personWork}</p>
             <p className="truncate text-[4.9px] text-slate-600">{personSchool}</p>
@@ -642,7 +643,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <div className="mt-auto space-y-0.5">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.7px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(', ')}
             </p>
           </div>
@@ -655,7 +656,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             className="flex items-center justify-between border-b-2 pb-1"
             style={{ borderColor: template.primaryColor }}
           >
-            <div className="min-w-0 pr-1">
+            <div className="min-w-0 pe-1">
               <p className="truncate text-[7.2px] font-bold" style={{ color: readablePrimary }}>
                 {personName}
               </p>
@@ -670,19 +671,19 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
               <p className="truncate font-bold" style={{ color: readablePrimary }}>
                 {personWork}
               </p>
-              <p className="text-[4.6px] text-slate-600">Work Experience</p>
+              <p className="text-[4.6px] text-slate-600">{labels.workExperience}</p>
             </div>
             <div className="min-w-0">
               <p className="truncate font-bold" style={{ color: readableAccent }}>
                 {personSchool}
               </p>
-              <p className="text-[4.6px] text-slate-600">Education</p>
+              <p className="text-[4.6px] text-slate-600">{labels.education}</p>
             </div>
           </div>
           <div className="mt-auto space-y-0.5">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.7px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(', ')}
             </p>
           </div>
@@ -695,7 +696,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
             className="flex items-center justify-between border-b pb-1"
             style={{ borderColor: template.primaryColor }}
           >
-            <div className="min-w-0 pr-1">
+            <div className="min-w-0 pe-1">
               <p
                 className={`truncate text-[7.5px] font-extrabold ${headingFont}`}
                 style={{ color: readablePrimary }}
@@ -709,13 +710,13 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           </div>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Summary
+              {labels.summary}
             </p>
             <p className="mt-0.5 line-clamp-2 text-[5px]">{personSummary}</p>
           </div>
           <div>
             <p className="font-bold uppercase" style={{ color: readablePrimary }}>
-              Experience &amp; Education
+              {labels.workAndEducation}
             </p>
             <p className="truncate font-bold text-slate-900">{personWork}</p>
             <p className="truncate text-[4.8px] text-slate-600">{personSchool}</p>
@@ -723,7 +724,7 @@ export default function TemplateThumbnail({ template, demoPerson }: TemplateThum
           <div className="mt-auto space-y-0.5">
             <MiniChipRow template={template} items={personSkills} />
             <p className="truncate text-[4.7px] text-slate-600">
-              <strong style={{ color: readablePrimary }}>Hobbies:</strong>{' '}
+              <strong style={{ color: readablePrimary }}>{labels.hobbies}:</strong>{' '}
               {personHobbies.slice(0, 2).join(', ')}
             </p>
           </div>

@@ -1,46 +1,14 @@
-interface FaqItem {
-  readonly question: string;
-  readonly answer: string;
-}
-
-const FAQS: readonly FaqItem[] = [
-  {
-    question: 'Are my files uploaded to a server?',
-    answer:
-      'No. All tools on AHADEX run entirely in your browser using JavaScript and Web Workers. Your files never leave your device and are never uploaded to any server.',
-  },
-  {
-    question: 'Is AHADEX Tools free to use?',
-    answer:
-      'Yes, all published tools are completely free with no signup required, no watermarks, and no account gates.',
-  },
-  {
-    question: 'Do you store or log my processed files?',
-    answer:
-      'No. Because files are processed locally in browser memory, our servers never receive or store your files.',
-  },
-  {
-    question: 'What file formats are supported?',
-    answer:
-      'Our image utilities support JPEG, PNG, WebP, GIF, and AVIF files depending on browser codec support, and our PDF suite handles standard PDF documents for compression, merging, and splitting. Each tool page lists its exact limits and outputs.',
-  },
-  {
-    question: 'Can I use these tools on mobile devices?',
-    answer:
-      'Yes. AHADEX Tools works on modern desktop, tablet, and mobile browsers including Chrome, Safari, Firefox, and Edge.',
-  },
-  {
-    question: 'Is there a file size limit?',
-    answer:
-      'Each tool enforces safe memory thresholds tailored to browser execution so tabs stay responsive, and overall capacity depends on your device RAM.',
-  },
-];
+import { useLocale } from '../../i18n/context';
+import { HOME_TRANSLATIONS } from '../../i18n/translations/home';
 
 export default function FAQSection() {
+  const { locale } = useLocale();
+  const t = HOME_TRANSLATIONS[locale].faq;
+
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQS.map((faq) => ({
+    mainEntity: t.items.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
       acceptedAnswer: {
@@ -58,15 +26,13 @@ export default function FAQSection() {
       />
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-          Frequently Asked Questions
+          {t.heading}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Common questions about privacy, browser processing, and file limits
-        </p>
+        <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
       </div>
 
       <div className="mt-6 space-y-3">
-        {FAQS.map((faq) => (
+        {t.items.map((faq) => (
           <details
             key={faq.question}
             className="group rounded-xl border border-[#e6e2d8] bg-white px-5 py-4 transition-colors hover:border-brand-300"

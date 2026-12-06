@@ -3,47 +3,45 @@
  * Includes WebApplication, FAQPage, and BreadcrumbList schemas grounded in verified code capabilities.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { REMOVE_BACKGROUND_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/remove-background/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/remove-background/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = REMOVE_BACKGROUND_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     '@id': `${pageUrl}#app`,
-    name: 'AI Image Background Remover',
-    description:
-      'Free browser-based AI image background remover using U^2-Netp and ONNX Runtime WebAssembly. Exports genuine transparent RGBA PNG images with zero server uploads.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Any',
-    browserRequirements:
-      'Requires a modern browser with WebAssembly, Web Worker, and Canvas support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      'Client-side AI background removal via U^2-Netp (Apache-2.0)',
-      'Genuine 32-bit RGBA transparent PNG export',
-      'Interactive before/after comparison slider and edge feathering',
-      'Preview cutouts over transparent checkerboard, white, black, or custom colors',
-      'Supports JPG, JPEG, PNG, and WebP up to 25 MB locally with zero server uploads',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -60,13 +58,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Remove Image Background',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

@@ -51,12 +51,23 @@ export async function runSitemapValidation(
   const xml = readTextFile(sitemapPath);
   checkedCount++;
 
-  if (!xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
+  if (
+    !/<urlset\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"[^>]*>/i.test(xml)
+  ) {
     issues.push({
       code: 'SITEMAP_INVALID_ROOT',
       severity: 'critical',
       target: sitemapPath,
       message: 'sitemap.xml is missing valid <urlset> namespace declaration.',
+    });
+  }
+
+  if (!xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"')) {
+    issues.push({
+      code: 'SITEMAP_MISSING_XHTML_NAMESPACE',
+      severity: 'critical',
+      target: sitemapPath,
+      message: 'Multilingual sitemap.xml must declare xmlns:xhtml for hreflang annotations.',
     });
   }
 
@@ -68,6 +79,21 @@ export async function runSitemapValidation(
       target: sitemapPath,
       message: 'sitemap.xml contains zero <loc> entries.',
     });
+  }
+
+  const urlBlocks = xml.match(/<url>[\s\S]*?<\/url>/g) ?? [];
+  for (const block of urlBlocks) {
+    for (const expectedLang of ['en', 'bn', 'ar', 'x-default']) {
+      if (!block.includes(`hreflang="${expectedLang}"`)) {
+        const blockLoc = extractSitemapLocs(block)[0] ?? sitemapPath;
+        issues.push({
+          code: 'SITEMAP_MISSING_HREFLANG_ALTERNATE',
+          severity: 'critical',
+          target: blockLoc,
+          message: `Sitemap <url> entry "${blockLoc}" is missing xhtml:link hreflang="${expectedLang}".`,
+        });
+      }
+    }
   }
 
   const seenLocs = new Set<string>();

@@ -1,16 +1,18 @@
 /**
- * Bottom Live Edit Panel for AHADEX CV Builder (Page 3).
- * Provides touch-friendly structured editing for Name & Contact, Photo, Summary,
- * Work Experience, Education, Skills/Licenses, and Hobbies, ending with "Explore CV".
+ * Bottom Live Edit Panel for AHADEX CV Builder (Stage 3).
+ * Provides touch-friendly structured step-by-step editing for Name & Contact, Photo, Summary,
+ * Work Experience, Education, Skills/Licenses, and Hobbies, ending with "Export CV".
  */
 
 import type { ChangeEvent, RefObject } from 'react';
+import { useLocale } from '../../../i18n/context';
 import {
   MAX_EDUCATION_ITEMS,
   MAX_EXPERIENCE_ITEMS,
   MAX_HOBBIES_COUNT,
   MAX_SKILLS_COUNT,
 } from '../engine/validation';
+import { CV_MAKER_TRANSLATIONS } from '../translations';
 import type {
   CvEditorSectionId,
   CvEducationItem,
@@ -33,6 +35,21 @@ export const EDITOR_SECTIONS: readonly EditorSectionMeta[] = [
   { id: 'skills', label: '5. Skills', shortLabel: 'Skills' },
   { id: 'hobbies', label: '6. Hobby', shortLabel: 'Hobby' },
 ];
+
+const SECTION_ORDER: readonly CvEditorSectionId[] = [
+  'personal',
+  'summary',
+  'experience',
+  'education',
+  'skills',
+  'hobbies',
+];
+
+function formatText(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    key in vars ? String(vars[key]) : `{${key}}`,
+  );
+}
 
 interface CvEditorPanelProps {
   readonly activeSection: CvEditorSectionId;
@@ -116,7 +133,13 @@ export default function CvEditorPanel({
   onRemoveEducation,
   onExploreCv,
 }: CvEditorPanelProps) {
-  const currentSectionIndex = EDITOR_SECTIONS.findIndex((s) => s.id === activeSection);
+  const { locale } = useLocale();
+  const eT = CV_MAKER_TRANSLATIONS[locale].editor;
+  const currentSectionIndex = SECTION_ORDER.indexOf(activeSection);
+  const nextSectionId =
+    currentSectionIndex >= 0 && currentSectionIndex < SECTION_ORDER.length - 1
+      ? SECTION_ORDER[currentSectionIndex + 1]
+      : null;
 
   const handlePhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
     onPhotoUpload(e.target.files);
@@ -131,25 +154,26 @@ export default function CvEditorPanel({
       <div
         className="mb-5 flex gap-1.5 overflow-x-auto pb-1.5"
         role="tablist"
-        aria-label="CV editor sections"
+        aria-label={eT.tablistAria}
       >
-        {EDITOR_SECTIONS.map((sec) => {
-          const isActive = activeSection === sec.id;
+        {SECTION_ORDER.map((sectionId) => {
+          const isActive = activeSection === sectionId;
+          const meta = eT.sections[sectionId];
           return (
             <button
-              key={sec.id}
+              key={sectionId}
               type="button"
               role="tab"
               aria-selected={isActive}
-              onClick={() => onSelectSection(sec.id)}
+              onClick={() => onSelectSection(sectionId)}
               className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 isActive
                   ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
                   : 'border-[#e6e2d8] bg-white text-slate-700 hover:border-slate-300'
               }`}
             >
-              <span className="sm:hidden">{sec.shortLabel}</span>
-              <span className="hidden sm:inline">{sec.label}</span>
+              <span className="sm:hidden">{meta.shortLabel}</span>
+              <span className="hidden sm:inline">{meta.label}</span>
             </button>
           );
         })}
@@ -160,18 +184,15 @@ export default function CvEditorPanel({
         <div className="space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-              Name, Contact &amp; Portrait Photo
+              {eT.personalTitle}
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Update your name, job title, contact details, or portrait photo and watch the CV
-              preview above change instantly.
-            </p>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.personalSubtitle}</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label htmlFor="cv-full-name" className="block text-sm font-semibold text-slate-800">
-                Full Name
+                {eT.fullNameLabel}
               </label>
               <input
                 id="cv-full-name"
@@ -179,12 +200,12 @@ export default function CvEditorPanel({
                 value={formData.personal.fullName}
                 onChange={(e) => onPersonalFieldChange('fullName', e.target.value)}
                 className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-                placeholder="Alex Morgan"
+                placeholder={eT.fullNamePlaceholder}
               />
             </div>
             <div>
               <label htmlFor="cv-headline" className="block text-sm font-semibold text-slate-800">
-                Professional Headline
+                {eT.headlineLabel}
               </label>
               <input
                 id="cv-headline"
@@ -192,12 +213,12 @@ export default function CvEditorPanel({
                 value={formData.personal.headline}
                 onChange={(e) => onPersonalFieldChange('headline', e.target.value)}
                 className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-                placeholder="Licensed Electrician"
+                placeholder={eT.headlinePlaceholder}
               />
             </div>
             <div>
               <label htmlFor="cv-email" className="block text-sm font-semibold text-slate-800">
-                Email Address
+                {eT.emailLabel}
               </label>
               <input
                 id="cv-email"
@@ -209,7 +230,7 @@ export default function CvEditorPanel({
             </div>
             <div>
               <label htmlFor="cv-phone" className="block text-sm font-semibold text-slate-800">
-                Phone Number
+                {eT.phoneLabel}
               </label>
               <input
                 id="cv-phone"
@@ -221,7 +242,7 @@ export default function CvEditorPanel({
             </div>
             <div>
               <label htmlFor="cv-location" className="block text-sm font-semibold text-slate-800">
-                City &amp; Country
+                {eT.locationLabel}
               </label>
               <input
                 id="cv-location"
@@ -233,7 +254,7 @@ export default function CvEditorPanel({
             </div>
             <div>
               <label htmlFor="cv-website" className="block text-sm font-semibold text-slate-800">
-                LinkedIn or Portfolio URL
+                {eT.websiteLabel}
               </label>
               <input
                 id="cv-website"
@@ -246,21 +267,19 @@ export default function CvEditorPanel({
           </div>
 
           <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
-            <p className="text-sm font-bold text-slate-900">Portrait Photo (Optional)</p>
-            <p className="mt-1 text-xs text-slate-600">
-              Processed locally in your browser (JPG, PNG, or WebP up to 10 MB). Never uploaded.
-            </p>
+            <p className="text-sm font-bold text-slate-900">{eT.photoTitle}</p>
+            <p className="mt-1 text-xs text-slate-600">{eT.photoHelp}</p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
               {currentPortraitSrc ? (
                 <img
                   src={currentPortraitSrc}
-                  alt={`${formData.personal.fullName || 'Applicant'} portrait preview`}
+                  alt={formData.personal.fullName || eT.fullNamePlaceholder}
                   referrerPolicy="no-referrer"
                   className="h-20 w-20 rounded-full border-2 border-brand-600 object-cover"
                 />
               ) : (
                 <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-medium text-slate-600">
-                  No photo
+                  {eT.noPhoto}
                 </div>
               )}
 
@@ -269,7 +288,7 @@ export default function CvEditorPanel({
                   htmlFor="cv-photo-input"
                   className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  Upload Portrait Photo
+                  {eT.uploadPhoto}
                 </label>
                 <input
                   id="cv-photo-input"
@@ -286,7 +305,7 @@ export default function CvEditorPanel({
                     onClick={onRemovePhoto}
                     className="min-h-[44px] rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
                   >
-                    Remove photo
+                    {eT.removePhoto}
                   </button>
                 ) : (
                   <button
@@ -294,7 +313,7 @@ export default function CvEditorPanel({
                     onClick={onRestoreDemoPhoto}
                     className="min-h-[44px] rounded-xl border border-slate-200 bg-[#faf8f5] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
-                    Use Demo Avatar
+                    {eT.useDemoAvatar}
                   </button>
                 )}
               </div>
@@ -309,11 +328,10 @@ export default function CvEditorPanel({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                Professional Summary
+                {eT.summaryTitle}
               </h2>
               <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                Starter summary tailored for <strong>{activePreset.title}</strong>. Edit freely or
-                tap an achievement idea below to append.
+                {formatText(eT.summarySubtitleTemplate, { title: activePreset.title })}
               </p>
             </div>
             <button
@@ -321,7 +339,7 @@ export default function CvEditorPanel({
               onClick={() => onSummaryChange(activePreset.summary)}
               className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Restore {activePreset.title} Starter
+              {formatText(eT.restoreStarterTemplate, { title: activePreset.title })}
             </button>
           </div>
 
@@ -330,7 +348,7 @@ export default function CvEditorPanel({
               htmlFor="cv-summary-textarea"
               className="block text-sm font-semibold text-slate-800"
             >
-              Summary Statement
+              {eT.summaryFieldLabel}
             </label>
             <textarea
               id="cv-summary-textarea"
@@ -338,15 +356,13 @@ export default function CvEditorPanel({
               value={formData.summary}
               onChange={(e) => onSummaryChange(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm leading-relaxed text-slate-900"
-              placeholder="Summarize your core experience, licenses, and key achievements..."
+              placeholder={eT.summaryPlaceholder}
             />
           </div>
 
           {activePreset.summarySnippets.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-slate-600">
-                Quick achievement ideas (tap to append)
-              </p>
+              <p className="text-xs font-semibold text-slate-600">{eT.quickIdeasLabel}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {activePreset.summarySnippets.map((snippet) => (
                   <button
@@ -357,7 +373,7 @@ export default function CvEditorPanel({
                         formData.summary.trim() ? `${formData.summary.trim()} ${snippet}` : snippet,
                       )
                     }
-                    className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-3.5 py-2 text-left text-xs text-slate-700 hover:border-brand-600 hover:text-brand-700"
+                    className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-3.5 py-2 text-start text-xs text-slate-700 hover:border-brand-600 hover:text-brand-700"
                   >
                     + {snippet}
                   </button>
@@ -374,11 +390,9 @@ export default function CvEditorPanel({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                Work Experience
+                {eT.experienceTitle}
               </h2>
-              <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                Edit positions, contracts, or freelance gigs, or add more employers.
-              </p>
+              <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.experienceSubtitle}</p>
             </div>
             <button
               type="button"
@@ -386,13 +400,13 @@ export default function CvEditorPanel({
               disabled={formData.experiences.length >= MAX_EXPERIENCE_ITEMS}
               className="min-h-[44px] rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
             >
-              + Add Work Experience
+              {eT.addExperienceBtn}
             </button>
           </div>
 
           {formData.experiences.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-              No work experience added yet. Tap &ldquo;+ Add Work Experience&rdquo; above.
+              {eT.emptyExperience}
             </div>
           ) : (
             <div className="space-y-4">
@@ -402,13 +416,16 @@ export default function CvEditorPanel({
                   className="rounded-xl border border-[#e6e2d8] bg-white p-4 shadow-xs sm:p-5"
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-600">Position #{index + 1}</span>
+                    <span className="text-xs font-bold text-slate-600">
+                      {eT.positionPrefix}
+                      {index + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => onRemoveExperience(exp.id)}
                       className="min-h-[44px] rounded-lg px-2.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                     >
-                      Delete role
+                      {eT.deleteRole}
                     </button>
                   </div>
 
@@ -418,7 +435,7 @@ export default function CvEditorPanel({
                         htmlFor={`exp-role-${exp.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Job Title
+                        {eT.jobTitleLabel}
                       </label>
                       <input
                         id={`exp-role-${exp.id}`}
@@ -433,7 +450,7 @@ export default function CvEditorPanel({
                         htmlFor={`exp-company-${exp.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Company / Organization
+                        {eT.companyLabel}
                       </label>
                       <input
                         id={`exp-company-${exp.id}`}
@@ -448,7 +465,7 @@ export default function CvEditorPanel({
                         htmlFor={`exp-location-${exp.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Location
+                        {eT.locationFieldLabel}
                       </label>
                       <input
                         id={`exp-location-${exp.id}`}
@@ -464,7 +481,7 @@ export default function CvEditorPanel({
                           htmlFor={`exp-start-${exp.id}`}
                           className="block text-xs font-semibold text-slate-700"
                         >
-                          Start Date
+                          {eT.startDateLabel}
                         </label>
                         <input
                           id={`exp-start-${exp.id}`}
@@ -474,7 +491,7 @@ export default function CvEditorPanel({
                             onUpdateExperience(exp.id, { startDate: e.target.value })
                           }
                           className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          placeholder="Jan 2022"
+                          placeholder={eT.startDatePlaceholder}
                         />
                       </div>
                       <div>
@@ -482,7 +499,7 @@ export default function CvEditorPanel({
                           htmlFor={`exp-end-${exp.id}`}
                           className="block text-xs font-semibold text-slate-700"
                         >
-                          End Date
+                          {eT.endDateLabel}
                         </label>
                         <input
                           id={`exp-end-${exp.id}`}
@@ -490,7 +507,7 @@ export default function CvEditorPanel({
                           value={exp.endDate}
                           onChange={(e) => onUpdateExperience(exp.id, { endDate: e.target.value })}
                           className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          placeholder="Present"
+                          placeholder={eT.endDatePlaceholder}
                         />
                       </div>
                     </div>
@@ -499,20 +516,20 @@ export default function CvEditorPanel({
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-700">
-                        Key Duties &amp; Results
+                        {eT.keyDutiesLabel}
                       </span>
                       <button
                         type="button"
                         onClick={() => onAddExperienceBullet(exp.id)}
                         className="min-h-[44px] rounded-lg px-2.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
                       >
-                        + Add bullet
+                        {eT.addBulletBtn}
                       </button>
                     </div>
                     {exp.highlights.map((bullet, bIdx) => (
                       <div key={`${exp.id}-bullet-${bIdx}`} className="flex items-center gap-2">
                         <label htmlFor={`exp-b-${exp.id}-${bIdx}`} className="sr-only">
-                          Achievement bullet {bIdx + 1}
+                          {formatText(eT.bulletAriaTemplate, { index: bIdx + 1 })}
                         </label>
                         <input
                           id={`exp-b-${exp.id}-${bIdx}`}
@@ -520,15 +537,15 @@ export default function CvEditorPanel({
                           value={bullet}
                           onChange={(e) => onUpdateExperienceBullet(exp.id, bIdx, e.target.value)}
                           className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          placeholder="Describe measurable responsibility or result..."
+                          placeholder={eT.bulletPlaceholder}
                         />
                         <button
                           type="button"
                           onClick={() => onRemoveExperienceBullet(exp.id, bIdx)}
-                          aria-label={`Remove bullet ${bIdx + 1}`}
+                          aria-label={formatText(eT.removeBulletAriaTemplate, { index: bIdx + 1 })}
                           className="min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700"
                         >
-                          Remove
+                          {eT.removeBtn}
                         </button>
                       </div>
                     ))}
@@ -546,11 +563,9 @@ export default function CvEditorPanel({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                Education, Schools &amp; Trade Training
+                {eT.educationTitle}
               </h2>
-              <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                Add degrees, vocational certificates, apprenticeships, or training programs.
-              </p>
+              <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.educationSubtitle}</p>
             </div>
             <button
               type="button"
@@ -558,13 +573,13 @@ export default function CvEditorPanel({
               disabled={formData.educations.length >= MAX_EDUCATION_ITEMS}
               className="min-h-[44px] rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
             >
-              + Add School / Degree
+              {eT.addEducationBtn}
             </button>
           </div>
 
           {formData.educations.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-              No education added yet. Tap &ldquo;+ Add School / Degree&rdquo; above.
+              {eT.emptyEducation}
             </div>
           ) : (
             <div className="space-y-4">
@@ -576,14 +591,15 @@ export default function CvEditorPanel({
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-600">
-                      Qualification #{index + 1}
+                      {eT.qualificationPrefix}
+                      {index + 1}
                     </span>
                     <button
                       type="button"
                       onClick={() => onRemoveEducation(edu.id)}
                       className="min-h-[44px] rounded-lg px-2.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                     >
-                      Delete school
+                      {eT.deleteSchool}
                     </button>
                   </div>
 
@@ -593,7 +609,7 @@ export default function CvEditorPanel({
                         htmlFor={`edu-degree-${edu.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Degree / Certificate / Diploma
+                        {eT.degreeLabel}
                       </label>
                       <input
                         id={`edu-degree-${edu.id}`}
@@ -608,7 +624,7 @@ export default function CvEditorPanel({
                         htmlFor={`edu-school-${edu.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        School / Institute Name
+                        {eT.schoolLabel}
                       </label>
                       <input
                         id={`edu-school-${edu.id}`}
@@ -623,7 +639,7 @@ export default function CvEditorPanel({
                         htmlFor={`edu-location-${edu.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Location
+                        {eT.locationFieldLabel}
                       </label>
                       <input
                         id={`edu-location-${edu.id}`}
@@ -638,7 +654,7 @@ export default function CvEditorPanel({
                         htmlFor={`edu-year-${edu.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Graduation / Completion Year
+                        {eT.graduationYearLabel}
                       </label>
                       <input
                         id={`edu-year-${edu.id}`}
@@ -648,7 +664,7 @@ export default function CvEditorPanel({
                           onUpdateEducation(edu.id, { graduationYear: e.target.value })
                         }
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                        placeholder="2024"
+                        placeholder={eT.graduationYearPlaceholder}
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -656,7 +672,7 @@ export default function CvEditorPanel({
                         htmlFor={`edu-details-${edu.id}`}
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Honors, Apprenticeship, or Details (Optional)
+                        {eT.eduDetailsLabel}
                       </label>
                       <input
                         id={`edu-details-${edu.id}`}
@@ -679,16 +695,17 @@ export default function CvEditorPanel({
         <div className="space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-              Skills, Languages &amp; Trade Licenses
+              {eT.skillsTitle}
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Customize key strengths, spoken languages, and verified certifications.
-            </p>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.skillsSubtitle}</p>
           </div>
 
           <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
             <label htmlFor="cv-new-skill" className="block text-sm font-semibold text-slate-900">
-              Core Skills ({formData.skills.length}/{MAX_SKILLS_COUNT})
+              {formatText(eT.coreSkillsLabel, {
+                count: formData.skills.length,
+                max: MAX_SKILLS_COUNT,
+              })}
             </label>
             <div className="mt-2 flex gap-2">
               <input
@@ -702,7 +719,7 @@ export default function CvEditorPanel({
                     onAddSkill();
                   }
                 }}
-                placeholder="e.g., Three-Phase Wiring, HVLP Spraying, Forklift Operation"
+                placeholder={eT.newSkillPlaceholder}
                 className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
               <button
@@ -710,7 +727,7 @@ export default function CvEditorPanel({
                 onClick={onAddSkill}
                 className="min-h-[44px] rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 whitespace-nowrap"
               >
-                Add Skill
+                {eT.addSkillBtn}
               </button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -719,7 +736,7 @@ export default function CvEditorPanel({
                   key={skill}
                   type="button"
                   onClick={() => onRemoveSkill(skill)}
-                  aria-label={`Remove skill ${skill}`}
+                  aria-label={formatText(eT.removeSkillAriaTemplate, { item: skill })}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#faf8f5] px-3 py-1 text-xs font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                 >
                   <span>{skill}</span>
@@ -737,7 +754,7 @@ export default function CvEditorPanel({
                 htmlFor="cv-new-language"
                 className="block text-sm font-semibold text-slate-900"
               >
-                Languages
+                {eT.languagesLabel}
               </label>
               <div className="mt-2 flex gap-2">
                 <input
@@ -751,7 +768,7 @@ export default function CvEditorPanel({
                       onAddLanguage();
                     }
                   }}
-                  placeholder="e.g., English (Fluent)"
+                  placeholder={eT.newLanguagePlaceholder}
                   className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 />
                 <button
@@ -759,7 +776,7 @@ export default function CvEditorPanel({
                   onClick={onAddLanguage}
                   className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  Add
+                  {eT.addBtn}
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -768,7 +785,7 @@ export default function CvEditorPanel({
                     key={lang}
                     type="button"
                     onClick={() => onRemoveLanguage(lang)}
-                    aria-label={`Remove language ${lang}`}
+                    aria-label={formatText(eT.removeLanguageAriaTemplate, { item: lang })}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#faf8f5] px-3 py-1 text-xs font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                   >
                     <span>{lang}</span>
@@ -782,7 +799,7 @@ export default function CvEditorPanel({
 
             <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
               <label htmlFor="cv-new-cert" className="block text-sm font-semibold text-slate-900">
-                Certifications &amp; Trade Licenses
+                {eT.certificationsLabel}
               </label>
               <div className="mt-2 flex gap-2">
                 <input
@@ -796,7 +813,7 @@ export default function CvEditorPanel({
                       onAddCertification();
                     }
                   }}
-                  placeholder="e.g., OSHA 30, CSCS Card, PMP"
+                  placeholder={eT.newCertPlaceholder}
                   className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 />
                 <button
@@ -804,7 +821,7 @@ export default function CvEditorPanel({
                   onClick={onAddCertification}
                   className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  Add
+                  {eT.addBtn}
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -813,7 +830,7 @@ export default function CvEditorPanel({
                     key={cert}
                     type="button"
                     onClick={() => onRemoveCertification(cert)}
-                    aria-label={`Remove certification ${cert}`}
+                    aria-label={formatText(eT.removeCertAriaTemplate, { item: cert })}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#faf8f5] px-3 py-1 text-xs font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                   >
                     <span>{cert}</span>
@@ -833,16 +850,17 @@ export default function CvEditorPanel({
         <div className="space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-              Hobbies &amp; Personal Interests
+              {eT.hobbiesTitle}
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Add hobbies or volunteer interests that showcase teamwork, focus, and personality.
-            </p>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.hobbiesSubtitle}</p>
           </div>
 
           <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
             <label htmlFor="cv-new-hobby" className="block text-sm font-semibold text-slate-900">
-              Hobby / Interest ({formData.hobbies.length}/{MAX_HOBBIES_COUNT})
+              {formatText(eT.hobbyFieldLabel, {
+                count: formData.hobbies.length,
+                max: MAX_HOBBIES_COUNT,
+              })}
             </label>
             <div className="mt-2 flex gap-2">
               <input
@@ -856,7 +874,7 @@ export default function CvEditorPanel({
                     onAddHobby();
                   }
                 }}
-                placeholder="e.g., Woodworking, Cycling, Community Volunteering"
+                placeholder={eT.newHobbyPlaceholder}
                 className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
               <button
@@ -864,7 +882,7 @@ export default function CvEditorPanel({
                 onClick={() => onAddHobby()}
                 className="min-h-[44px] rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 whitespace-nowrap"
               >
-                Add Hobby
+                {eT.addHobbyBtn}
               </button>
             </div>
 
@@ -874,7 +892,7 @@ export default function CvEditorPanel({
                   key={hobby}
                   type="button"
                   onClick={() => onRemoveHobby(hobby)}
-                  aria-label={`Remove hobby ${hobby}`}
+                  aria-label={formatText(eT.removeHobbyAriaTemplate, { item: hobby })}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#faf8f5] px-3 py-1 text-xs font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                 >
                   <span>{hobby}</span>
@@ -888,7 +906,7 @@ export default function CvEditorPanel({
             {activePreset.hobbies.length > 0 && (
               <div className="mt-4 border-t border-slate-100 pt-3">
                 <p className="text-xs font-semibold text-slate-600">
-                  Suggested for {activePreset.title}:
+                  {formatText(eT.suggestedForTemplate, { title: activePreset.title })}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {activePreset.hobbies.map((suggested) => (
@@ -908,46 +926,48 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* Bottom Section Navigation + Prominent "Explore CV" CTA at the End of Editor */}
+      {/* Bottom Step Navigation + Prominent "Export CV" CTA at the End of Editor */}
       <div className="mt-6 space-y-4 border-t border-[#e6e2d8] pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             disabled={currentSectionIndex <= 0}
             onClick={() => {
-              const prev = EDITOR_SECTIONS[currentSectionIndex - 1];
-              if (prev) onSelectSection(prev.id);
+              const prev = SECTION_ORDER[currentSectionIndex - 1];
+              if (prev) onSelectSection(prev);
             }}
             className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
           >
-            ← Previous
+            {eT.previousStepBtn}
           </button>
 
           <span className="text-xs font-medium text-slate-600 tabular-nums">
-            Section {currentSectionIndex + 1} of {EDITOR_SECTIONS.length}
+            {formatText(eT.stepProgressTemplate, {
+              current: currentSectionIndex + 1,
+              total: SECTION_ORDER.length,
+            })}
           </span>
 
           <button
             type="button"
-            disabled={currentSectionIndex >= EDITOR_SECTIONS.length - 1}
+            disabled={!nextSectionId}
             onClick={() => {
-              const next = EDITOR_SECTIONS[currentSectionIndex + 1];
-              if (next) onSelectSection(next.id);
+              if (nextSectionId) onSelectSection(nextSectionId);
             }}
             className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
           >
-            {currentSectionIndex < EDITOR_SECTIONS.length - 1
-              ? `Next: ${EDITOR_SECTIONS[currentSectionIndex + 1].shortLabel} →`
-              : 'All Sections Ready'}
+            {nextSectionId
+              ? formatText(eT.nextStepTemplate, {
+                  nextLabel: eT.sections[nextSectionId].shortLabel,
+                })
+              : eT.allStepsReady}
           </button>
         </div>
 
         <div className="flex flex-col gap-2 rounded-xl border border-brand-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-bold text-slate-900">Ready to inspect your finished CV?</p>
-            <p className="text-xs text-slate-600">
-              Preview your completed CV full-screen, pick A4 / Letter / Legal, and download PDF.
-            </p>
+            <p className="text-sm font-bold text-slate-900">{eT.exportCardTitle}</p>
+            <p className="text-xs text-slate-600">{eT.exportCardSubtitle}</p>
           </div>
           <button
             type="button"
@@ -955,7 +975,7 @@ export default function CvEditorPanel({
             onClick={onExploreCv}
             className="min-h-[48px] rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
           >
-            Explore CV →
+            {eT.exportCvBtn}
           </button>
         </div>
       </div>

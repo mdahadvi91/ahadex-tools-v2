@@ -2,16 +2,20 @@
  * FAQ disclosure section for CV Maker.
  */
 
-import { FAQ as FAQ_ITEMS } from './content';
+import { useLocale } from '../../i18n/context';
+import { CV_MAKER_TRANSLATIONS } from './translations';
 
 export default function FAQ() {
+  const { locale } = useLocale();
+  const c = CV_MAKER_TRANSLATIONS[locale].content;
+
   return (
     <section aria-labelledby="cv-maker-faq" className="mt-16">
       <h2 id="cv-maker-faq" className="font-display text-2xl font-bold text-slate-900">
-        Frequently asked questions
+        {c.faqHeading}
       </h2>
       <div className="mt-6 divide-y divide-[#e6e2d8] border-y border-[#e6e2d8]">
-        {FAQ_ITEMS.map((item) => (
+        {c.faq.map((item) => (
           <details key={item.question} className="group py-4">
             <summary className="flex cursor-pointer items-center justify-between font-semibold text-slate-900">
               <span>{item.question}</span>
@@ -21,7 +25,7 @@ export default function FAQ() {
                 viewBox="0 0 20 20"
                 fill="none"
                 aria-hidden="true"
-                className="transition-transform group-open:rotate-180"
+                className="shrink-0 transition-transform group-open:rotate-180"
               >
                 <path
                   d="M5 8l5 5 5-5"

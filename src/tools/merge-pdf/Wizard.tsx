@@ -2,20 +2,19 @@
  * Interactive 3-step guide and workspace wrapper for Merge PDF.
  */
 
+import { useLocale } from '../../i18n/context';
 import Tool from './Tool';
-
-const WIZARD_STEPS = [
-  { number: '01', title: 'Add PDF Files', detail: 'Select 2 or more PDF files locally' },
-  { number: '02', title: 'Set Document Order', detail: 'Arrange files top-to-bottom as needed' },
-  { number: '03', title: 'Combine & Download', detail: 'Save one unified PDF on your device' },
-] as const;
+import { MERGE_PDF_TRANSLATIONS } from './translations';
 
 export default function Wizard() {
+  const { locale } = useLocale();
+  const wizard = MERGE_PDF_TRANSLATIONS[locale].wizard;
+
   return (
-    <section aria-label="Merge PDF workspace" className="bg-white">
+    <section aria-label={wizard.workspaceAria} className="bg-white">
       <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <ol className="grid gap-3 sm:grid-cols-3">
-          {WIZARD_STEPS.map((step) => (
+          {wizard.steps.map((step) => (
             <li
               key={step.number}
               className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"

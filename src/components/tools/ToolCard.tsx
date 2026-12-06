@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { detectToolVisualKind, getShortToolName } from '../../lib/tool-display';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS, interpolateTemplate } from '../../i18n/translations/common';
+import { detectToolVisualKind, getLocalizedRouteMeta } from '../../lib/tool-display';
 import type { AppRoute } from '../../router/route-types';
 import ToolVectorIcon from './ToolVectorIcon';
 
@@ -16,8 +18,12 @@ export default function ToolCard({
   isFavorite = false,
   onToggleFavorite,
 }: ToolCardProps) {
+  const { locale, localizePath } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].toolsUi;
+
   const isCompact = variant === 'compact';
-  const shortTitle = getShortToolName(route.meta.title);
+  const localizedMeta = getLocalizedRouteMeta(route.meta, locale);
+  const shortTitle = localizedMeta.shortName;
   const visualKind = detectToolVisualKind(route);
 
   return (
@@ -38,11 +44,10 @@ export default function ToolCard({
             type="button"
             data-testid="tool-favorite-btn"
             aria-pressed={isFavorite}
-            aria-label={
-              isFavorite
-                ? `Remove ${shortTitle} from favourites`
-                : `Add ${shortTitle} to favourites`
-            }
+            aria-label={interpolateTemplate(
+              isFavorite ? t.removeFavoriteTemplate : t.addFavoriteTemplate,
+              { tool: shortTitle },
+            )}
             onClick={() => onToggleFavorite(route.path)}
             className={`relative z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-150 ${
               isFavorite
@@ -75,7 +80,7 @@ export default function ToolCard({
         }`}
       >
         <Link
-          to={route.path}
+          to={localizePath(route.path)}
           className="text-inherit no-underline after:absolute after:inset-0 after:z-10 after:rounded-2xl focus:outline-none"
         >
           {shortTitle}
@@ -83,7 +88,7 @@ export default function ToolCard({
       </h3>
 
       <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-700 sm:text-[13.5px]">
-        {route.meta.description}
+        {localizedMeta.description}
       </p>
     </div>
   );

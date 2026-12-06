@@ -68,7 +68,9 @@ function buildEnvironment(): Environment {
 
   const viteSiteUrl =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_SITE_URL : undefined;
-  const rawSiteUrl = String(viteSiteUrl ?? nodeEnv.VITE_SITE_URL ?? '').trim();
+  const rawSiteUrl = String(viteSiteUrl ?? nodeEnv.VITE_SITE_URL ?? '')
+    .trim()
+    .replace(/^(https?:\/\/)www\.(ahadex\.online)/i, '$1$2');
   const siteUrl =
     rawSiteUrl === ''
       ? isProduction

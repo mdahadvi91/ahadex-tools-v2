@@ -3,20 +3,19 @@
  * for the Image Resizer tool.
  */
 
+import { useLocale } from '../../i18n/context';
 import Tool from './Tool';
-
-const WIZARD_STEPS = [
-  { number: '01', title: 'Select Images', detail: 'Add JPG, PNG, WebP, GIF, or AVIF files' },
-  { number: '02', title: 'Set Dimensions', detail: 'Choose pixels, percentage, or presets' },
-  { number: '03', title: 'Resize & Save', detail: 'Download resized output locally' },
-] as const;
+import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
 
 export default function Wizard() {
+  const { locale } = useLocale();
+  const w = IMAGE_RESIZER_TRANSLATIONS[locale].wizard;
+
   return (
-    <section aria-label="Image Resizer workspace" className="bg-white">
+    <section aria-label={w.workspaceAria} className="bg-white">
       <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <ol className="grid gap-3 sm:grid-cols-3">
-          {WIZARD_STEPS.map((step) => (
+          {w.steps.map((step) => (
             <li
               key={step.number}
               className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"

@@ -3,19 +3,24 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Dropzone from '../../components/ui/Dropzone';
 import Button from '../../components/ui/Button';
-import ProgressBar from '../../components/ui/ProgressBar';
-import FileList, { type FileListItem } from '../../components/ui/FileList';
+import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
+import FileList, { type FileListItem } from '../../components/ui/FileList';
+import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import {
+  formatLocalizedPolicyViolations,
+  interpolateTemplate,
+} from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { createEngine, type ImageResizerEngine } from './engine';
+import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
 import type { OutputFormat, ResizeMode, ResizeResult, SupportedMime } from './types';
 import { formatBytes, PRESETS } from './types';
-import { OUTPUT_FORMATS } from './content';
 
 interface ProcessedItem {
   id: string;
@@ -37,6 +42,9 @@ function sanitizeName(name: string, format: OutputFormat): string {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = IMAGE_RESIZER_TRANSLATIONS[locale].tool;
+
   const engineRef = useRef<ImageResizerEngine | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [mode, setMode] = useState<ResizeMode>('dimensions');
@@ -59,22 +67,25 @@ export default function Tool() {
     };
   }, []);
 
-  const handleFiles = useCallback((incoming: File[]) => {
-    setError(null);
-    const valid: File[] = [];
-    for (const file of incoming) {
-      const check = validateSingleFile(file, 'image');
-      if (!check.ok) {
-        setError(check.violations.map((v: { message: string }) => v.message).join(' '));
-        continue;
+  const handleFiles = useCallback(
+    (incoming: File[]) => {
+      setError(null);
+      const valid: File[] = [];
+      for (const file of incoming) {
+        const check = validateSingleFile(file, 'image');
+        if (!check.ok) {
+          setError(formatLocalizedPolicyViolations(check.violations, locale));
+          continue;
+        }
+        valid.push(file);
       }
-      valid.push(file);
-    }
-    if (valid.length > 0) {
-      setFiles((prev) => [...prev, ...valid]);
-      setResults([]);
-    }
-  }, []);
+      if (valid.length > 0) {
+        setFiles((prev) => [...prev, ...valid]);
+        setResults([]);
+      }
+    },
+    [locale],
+  );
 
   const removeFile = useCallback((id: string) => {
     const idx = parseInt(id.replace('f-', ''), 10);
@@ -107,10 +118,9 @@ export default function Tool() {
         let targetH: number | null = null;
 
         if (mode === 'dimensions') {
-          targetW = maintainAspect ? width : width;
+          targetW = width;
           targetH = maintainAspect ? null : height;
         } else if (mode === 'percentage') {
-          // Compute from percentage
           const img = await createImageBitmap(new Blob([bytes]));
           targetW = Math.round((img.width * percentage) / 100);
           targetH = Math.round((img.height * percentage) / 100);
@@ -145,7 +155,11 @@ export default function Tool() {
           outputName: sanitizeName(file.name, format),
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : `Could not process ${file.name}.`);
+        setError(
+          locale === 'en' && err instanceof Error
+            ? err.message
+            : interpolateTemplate(t.processFailedError, { fileName: file.name }),
+        );
       }
       setProgress(Math.round(((i + 1) / files.length) * 100));
     }
@@ -154,11 +168,13 @@ export default function Tool() {
     setProcessing(false);
     if (newResults.length > 0) {
       showToast(
-        `Resized ${newResults.length} file${newResults.length === 1 ? '' : 's'}.`,
+        interpolateTemplate(newResults.length === 1 ? t.toastSuccessSingle : t.toastSuccessPlural, {
+          count: newResults.length,
+        }),
         'success',
       );
     }
-  }, [files, format, quality, mode, width, height, percentage, maintainAspect]);
+  }, [files, format, height, locale, maintainAspect, mode, percentage, quality, t, width]);
 
   const downloadOne = useCallback((item: ProcessedItem) => {
     triggerBlobDownload(item.blob, item.outputName);
@@ -184,12 +200,12 @@ export default function Tool() {
           multiple
           onChange={handleFiles}
           disabled={processing}
-          hint="JPG, PNG, WebP, GIF, AVIF - up to 25 MB each"
+          hint={t.dropzoneHint}
         />
 
         {error && (
           <div className="mt-4">
-            <ErrorMessage title="Could not process file">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -197,14 +213,14 @@ export default function Tool() {
           <div className="mt-6 space-y-6">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-gray-900">
-                Selected files ({files.length})
+                {interpolateTemplate(t.selectedHeading, { count: files.length })}
               </h2>
               <FileList files={fileItems} onRemove={removeFile} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-900">Resize mode</label>
-              <div className="mt-2 flex gap-2">
+              <label className="block text-sm font-medium text-gray-900">{t.resizeModeLabel}</label>
+              <div className="mt-2 flex flex-wrap gap-2">
                 {(['dimensions', 'percentage', 'preset'] as const).map((m) => (
                   <Button
                     key={m}
@@ -224,11 +240,7 @@ export default function Tool() {
                     }}
                     disabled={processing}
                   >
-                    {m === 'dimensions'
-                      ? 'Dimensions'
-                      : m === 'percentage'
-                        ? 'Percentage'
-                        : 'Preset'}
+                    {t.modes[m]}
                   </Button>
                 ))}
               </div>
@@ -238,11 +250,12 @@ export default function Tool() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="ir-width" className="block text-sm font-medium text-gray-900">
-                    Width (px)
+                    {t.widthLabel}
                   </label>
                   <input
                     id="ir-width"
                     type="number"
+                    dir="ltr"
                     min={1}
                     max={8000}
                     value={width}
@@ -253,21 +266,22 @@ export default function Tool() {
                 </div>
                 <div>
                   <label htmlFor="ir-height" className="block text-sm font-medium text-gray-900">
-                    Height (px)
+                    {t.heightLabel}
                   </label>
                   <input
                     id="ir-height"
                     type="number"
+                    dir="ltr"
                     min={1}
                     max={8000}
                     value={maintainAspect ? '' : height}
-                    placeholder={maintainAspect ? 'Auto from width' : ''}
+                    placeholder={maintainAspect ? t.heightAutoPlaceholder : ''}
                     onChange={(e) => setHeight(parseInt(e.target.value, 10) || 1)}
                     disabled={processing || maintainAspect}
                     className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="inline-flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
@@ -275,7 +289,7 @@ export default function Tool() {
                       onChange={(e) => setMaintainAspect(e.target.checked)}
                       disabled={processing}
                     />
-                    Maintain aspect ratio
+                    {t.maintainAspectLabel}
                   </label>
                 </div>
               </div>
@@ -284,7 +298,7 @@ export default function Tool() {
             {mode === 'percentage' && (
               <div>
                 <label htmlFor="ir-scale" className="block text-sm font-medium text-gray-900">
-                  Scale: {percentage}%
+                  {interpolateTemplate(t.scaleLabelTemplate, { percent: percentage })}
                 </label>
                 <input
                   id="ir-scale"
@@ -303,7 +317,7 @@ export default function Tool() {
             {mode === 'preset' && (
               <div>
                 <label htmlFor="ir-preset" className="block text-sm font-medium text-gray-900">
-                  Preset
+                  {t.presetLabel}
                 </label>
                 <select
                   id="ir-preset"
@@ -316,11 +330,15 @@ export default function Tool() {
                   disabled={processing}
                   className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {PRESETS.map((p) => (
-                    <option key={p.label} value={`${p.width}x${p.height}`}>
-                      {p.label} - {p.width}x{p.height}
-                    </option>
-                  ))}
+                  {PRESETS.map((p) => {
+                    const key = `${p.width}x${p.height}`;
+                    const label = t.presetLabels[key] ?? p.label;
+                    return (
+                      <option key={p.label} value={key}>
+                        {label} — {key}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             )}
@@ -331,7 +349,7 @@ export default function Tool() {
                   htmlFor="ir-output-format"
                   className="block text-sm font-medium text-gray-900"
                 >
-                  Output format
+                  {t.outputFormatLabel}
                 </label>
                 <select
                   id="ir-output-format"
@@ -340,9 +358,9 @@ export default function Tool() {
                   disabled={processing}
                   className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {OUTPUT_FORMATS.map((f) => (
+                  {t.outputFormats.map((f) => (
                     <option key={f.value} value={f.value}>
-                      {f.label} - {f.note}
+                      {f.label} — {f.note}
                     </option>
                   ))}
                 </select>
@@ -350,7 +368,9 @@ export default function Tool() {
 
               <div>
                 <label htmlFor="ir-quality" className="block text-sm font-medium text-gray-900">
-                  Quality: {Math.round(quality * 100)}%
+                  {interpolateTemplate(t.qualityLabelTemplate, {
+                    percent: Math.round(quality * 100),
+                  })}
                 </label>
                 <input
                   id="ir-quality"
@@ -368,7 +388,7 @@ export default function Tool() {
 
             {processing && (
               <div>
-                <ProgressBar value={progress} label="Resizing" />
+                <ProgressBar value={progress} label={t.progressLabel} />
               </div>
             )}
 
@@ -376,18 +396,21 @@ export default function Tool() {
               <Button onClick={resizeAll} disabled={processing || files.length === 0}>
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Resizing...
+                    <Spinner size="sm" /> {t.resizingButton}
                   </span>
                 ) : (
-                  `Resize ${files.length} file${files.length === 1 ? '' : 's'}`
+                  interpolateTemplate(
+                    files.length === 1 ? t.resizeButtonSingle : t.resizeButtonPlural,
+                    { count: files.length },
+                  )
                 )}
               </Button>
               <Button variant="secondary" onClick={clearAll} disabled={processing}>
-                Clear
+                {t.clearButton}
               </Button>
               {results.length > 0 && (
                 <Button variant="secondary" onClick={downloadAll}>
-                  Download all ({results.length})
+                  {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
                 </Button>
               )}
             </div>
@@ -396,7 +419,7 @@ export default function Tool() {
 
         {results.length > 0 && (
           <div className="mt-8">
-            <h2 className="mb-3 text-sm font-semibold text-gray-900">Results</h2>
+            <h2 className="mb-3 text-sm font-semibold text-gray-900">{t.resultsHeading}</h2>
             <ul className="divide-y divide-[#e6e2d8] rounded-md border border-[#e6e2d8]">
               {results.map((item) => (
                 <li
@@ -404,15 +427,23 @@ export default function Tool() {
                   className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-900">{item.outputName}</p>
+                    <p className="truncate text-sm font-medium text-gray-900" dir="ltr">
+                      {item.outputName}
+                    </p>
                     <p className="text-xs text-slate-600">
-                      {item.originalDims.width}x{item.originalDims.height} to{' '}
-                      {item.outputDims.width}x{item.outputDims.height} -{' '}
-                      {formatBytes(item.outputSize)}
+                      <span dir="ltr">
+                        {interpolateTemplate(t.dimensionsTransitionTemplate, {
+                          origW: item.originalDims.width,
+                          origH: item.originalDims.height,
+                          outW: item.outputDims.width,
+                          outH: item.outputDims.height,
+                        })}
+                      </span>{' '}
+                      · <span dir="ltr">{formatBytes(item.outputSize)}</span>
                     </p>
                   </div>
                   <Button size="sm" onClick={() => downloadOne(item)}>
-                    Download
+                    {t.downloadButton}
                   </Button>
                 </li>
               ))}

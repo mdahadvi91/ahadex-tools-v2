@@ -11,33 +11,38 @@ import SEOArticle from '../components/sections/SEOArticle';
 import ToolCategories from '../components/sections/ToolCategories';
 import ShareToolCard from '../components/tools/ShareToolCard';
 import { getEnvironment } from '../config/environment';
-import { getShortToolName } from '../lib/tool-display';
+import { useLocale } from '../i18n/context';
+import { HOME_TRANSLATIONS } from '../i18n/translations/home';
+import { getLocalizedRouteMeta } from '../lib/tool-display';
 import { toolRoutes } from '../router/route-registry';
 
 export default function Home() {
+  const { descriptor, locale, localizePath } = useLocale();
+  const seo = HOME_TRANSLATIONS[locale].seoJsonLd;
+
   const env = getEnvironment();
   const origin =
     env.siteUrl && env.siteUrl.startsWith('http')
       ? env.siteUrl.replace(/\/+$/, '')
       : 'https://ahadex.online';
+  const localizedHomeUrl = `${origin}${localizePath('/')}`;
 
   const homeJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': `${origin}/#website`,
-        url: `${origin}/`,
-        name: 'AHADEX Tools',
-        inLanguage: 'en',
+        '@id': `${localizedHomeUrl}#website`,
+        url: localizedHomeUrl,
+        name: seo.siteName,
+        inLanguage: descriptor.htmlLang,
         publisher: { '@id': `${origin}/#organization` },
-        description:
-          'Privacy-first browser-based image and document utilities with zero server uploads.',
+        description: seo.websiteDescription,
       },
       {
         '@type': 'Organization',
         '@id': `${origin}/#organization`,
-        name: 'AHADEX Tools',
+        name: seo.siteName,
         url: `${origin}/`,
         logo: {
           '@type': 'ImageObject',
@@ -48,20 +53,20 @@ export default function Home() {
         sameAs: ['https://github.com/mdahadvi91/ahadex-tools-v2'],
         contactPoint: {
           '@type': 'ContactPoint',
-          contactType: 'customer support',
+          contactType: seo.contactType,
           email: 'contact@ahadex.online',
-          availableLanguage: ['English'],
+          availableLanguage: seo.availableLanguages,
         },
       },
       {
         '@type': 'ItemList',
-        name: 'AHADEX Free Browser Tools',
+        name: seo.itemListName,
         numberOfItems: toolRoutes.length,
         itemListElement: toolRoutes.map((route, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          name: getShortToolName(route.meta.title),
-          url: `${origin}${route.path}`,
+          name: getLocalizedRouteMeta(route.meta, locale).shortName,
+          url: `${origin}${localizePath(route.path)}`,
         })),
       },
     ],
@@ -84,11 +89,7 @@ export default function Home() {
           <HowItWorks />
           <BenefitsSection />
           <SEOArticle />
-          <ShareToolCard
-            title="AHADEX Tools"
-            path="/"
-            summary="Free browser-based image and PDF tools with zero server uploads."
-          />
+          <ShareToolCard title={seo.siteName} path="/" summary={seo.shareSummary} />
           <RelatedTools />
           <FAQSection />
         </div>

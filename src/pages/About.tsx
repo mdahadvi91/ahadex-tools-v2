@@ -1,121 +1,119 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import { useLocale } from '../i18n/context';
+import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 
 export default function About() {
+  const { locale, localizePath } = useLocale();
+  const t = LEGAL_TRANSLATIONS[locale].about;
+
   return (
     <>
       <Breadcrumbs />
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          About AHADEX Tools
+          {t.h1}
         </h1>
 
         <div className="mt-8 space-y-5 text-sm leading-relaxed text-slate-700">
           <p>
-            AHADEX Tools (<span className="font-medium text-slate-900">https://ahadex.online</span>)
-            is an independently maintained collection of free, browser-based file and document
-            utilities built with one core principle:{' '}
-            <strong>your files never leave your device to be processed on remote servers</strong>.
+            {t.introPart1BeforeSite}
+            <span dir="ltr" className="font-medium text-slate-900">
+              https://ahadex.online
+            </span>
+            {t.introPart1AfterSite}
+            <strong>{t.introStrong}</strong>.
           </p>
 
+          <p>{t.introPart2}</p>
+
+          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
+            {t.whyBuiltHeading}
+          </h2>
+          <p>{t.whyBuiltBody}</p>
+
+          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
+            {t.howWorksHeading}
+          </h2>
           <p>
-            Traditional online tools upload your images or documents to third-party servers, process
-            them remotely, and send a download back. AHADEX takes a local-first approach: every
-            utility runs inside your own browser using standard Web APIs. Your files are processed
-            directly on your device with zero server uploads.
+            {t.howWorksBeforeOnnx}
+            <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+              onnxruntime-web
+            </code>
+            {t.howWorksMidPdfLib}
+            <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+              pdf-lib
+            </code>
+            {t.howWorksAfterPdfLib}
           </p>
 
           <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            Why We Built This
+            {t.storageHeading}
           </h2>
           <p>
-            We wanted practical image, PDF, and CV creation tools that work cleanly without forcing
-            account signups, uploading sensitive documents to unknown servers, or locking basic
-            exports behind paywalls and watermarks.
-          </p>
-
-          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">How It Works</h2>
-          <p>
-            When you open an AHADEX utility, all processing executes inside your browser tab: image
-            compression and resizing run via the Canvas API in isolated Web Workers, AI background
-            removal executes client-side WebAssembly inference via{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">onnxruntime-web</code>, and
-            PDF compression, merging, splitting, image-to-PDF conversion, and CV PDF generation use{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">pdf-lib</code> directly in
-            local memory.
+            {t.storageBeforeCvBold}
+            <strong>{t.storageCvLabel}</strong>
+            {t.storageAfterCvBeforePhoto}
+            {t.storagePhotoStrong}
+            {t.storageAfterPhotoBeforeStorageCode}
+            <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+              localStorage
+            </code>
+            {t.storageAfterStorageCodeBeforeReset}
+            <strong dir="ltr">{t.storageResetLabel}</strong>
+            {t.storageAfterReset}
           </p>
 
           <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            Local Storage &amp; CV Maker Transparency
+            {t.dontDoHeading}
           </h2>
-          <p>
-            All image and PDF file conversion tools discard processed buffers as soon as you reset
-            or close the tab. To protect your editing progress against accidental refreshes, our{' '}
-            <strong>CV Maker</strong> tool automatically saves your active CV draft—including any
-            optional portrait photo converted to a local JPEG/PNG data URL—strictly inside your
-            device&apos;s browser{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> (never on
-            AHADEX servers). You can erase that draft anytime via the <strong>Reset Draft</strong>{' '}
-            button or browser site-data settings, and we recommend resetting drafts before leaving a
-            shared computer.
-          </p>
-
-          <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            What We Don&apos;t Do
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5">
-            <li>We don&apos;t upload your files, images, or CV drafts to any remote server</li>
-            <li>We don&apos;t store your files or document metadata on AHADEX servers</li>
-            <li>We don&apos;t require account registration or user logins</li>
-            <li>We don&apos;t stamp watermarks onto your downloads</li>
-            <li>We don&apos;t sell personal data or processed documents</li>
+          <ul className="list-disc space-y-1.5 ps-5">
+            {t.dontDoItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
 
           <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            Engineering &amp; Sustainability
+            {t.engineeringHeading}
           </h2>
-          <p>
-            Each tool on AHADEX Tools is built as a self-contained module with explicit file-size
-            and memory limits, automated unit and browser end-to-end tests, and clear usage
-            documentation. Core utilities remain free without paywalls; optional, consent-gated
-            advertising helps cover domain and hosting costs.
-          </p>
+          <p>{t.engineeringBody}</p>
 
           <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
-            Identity &amp; Contact
+            {t.contactHeading}
           </h2>
           <p>
-            Questions, bug reports, or compliance feedback? Email{' '}
+            {t.contactBeforeEmail}
             <a
+              dir="ltr"
               href="mailto:contact@ahadex.online"
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
               contact@ahadex.online
             </a>
-            , visit our{' '}
+            {t.contactBetweenEmailAndContactPage}
             <Link
-              to="/contact/"
+              to={localizePath('/contact/')}
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              contact page
+              {t.contactPageLabel}
             </Link>
-            , inspect the open-source codebase on{' '}
+            {t.contactBetweenContactPageAndGithub}
             <a
               href="https://github.com/mdahadvi91/ahadex-tools-v2"
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              GitHub
+              {t.githubLabel}
             </a>
-            , or review our{' '}
+            {t.contactBetweenGithubAndPrivacy}
             <Link
-              to="/privacy-policy/"
+              to={localizePath('/privacy-policy/')}
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              privacy policy
+              {t.privacyPageLabel}
             </Link>
-            .
+            {t.contactAfterPrivacy}
           </p>
         </div>
       </div>

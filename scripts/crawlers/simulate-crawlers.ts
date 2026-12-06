@@ -15,6 +15,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
+import { buildAlternateUrls, getLocaleDescriptor, type AlternateLink } from '../../src/i18n/config';
 import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, readTextFile, resolveFromRoot, writeTextFile } from '../utils/file-utils';
 import { discoverPublishedRoutes, type DiscoveredRoute } from '../utils/route-discovery';
@@ -96,10 +97,14 @@ export interface ParsedRobotsTxt {
 export interface ExtractedHtmlSignals {
   readonly prerenderReady: boolean;
   readonly rootPopulated: boolean;
+  readonly htmlLang: string;
+  readonly htmlDir: string;
   readonly title: string;
   readonly description: string;
   readonly canonical: string;
   readonly robots: string;
+  readonly ogLocale: string;
+  readonly hreflangAlternates: readonly AlternateLink[];
   readonly ogTitle: string;
   readonly ogDescription: string;
   readonly ogUrl: string;
@@ -357,18 +362,40 @@ export function extractHtmlSignals(html: string): ExtractedHtmlSignals {
       .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
       .replace(/<[^>]+>/g, ' '),
   );
+  const htmlOpenMatch = html.match(/<html\b([^>]*)>/i);
+  const htmlAttrs = htmlOpenMatch?.[1] ?? '';
+  const langAttrMatch = htmlAttrs.match(/\blang=["']([^"']*)["']/i);
+  const dirAttrMatch = htmlAttrs.match(/\bdir=["']([^"']*)["']/i);
+
+  const hreflangAlternates: AlternateLink[] = [];
+  for (const altMatch of html.matchAll(/<link\s+[^>]*rel=["']alternate["'][^>]*>/gi)) {
+    const tag = altMatch[0];
+    const hlMatch = tag.match(/\bhreflang=["']([^"']*)["']/i);
+    const hrefMatch = tag.match(/\bhref=["']([^"']*)["']/i);
+    if (hlMatch?.[1] && hrefMatch?.[1]) {
+      hreflangAlternates.push({
+        hreflang: decodeBasicEntities(hlMatch[1].trim()),
+        href: decodeBasicEntities(hrefMatch[1].trim()),
+      });
+    }
+  }
+
   const visibleWordCount = textOnly
     .trim()
     .split(/\s+/)
-    .filter((token) => /[a-z0-9]/i.test(token)).length;
+    .filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
 
   return {
     prerenderReady,
     rootPopulated,
+    htmlLang: langAttrMatch?.[1]?.trim() ?? '',
+    htmlDir: dirAttrMatch?.[1]?.trim() ?? '',
     title,
     description: getMetaAttrContent(html, 'name', 'description'),
     canonical: getCanonicalHref(html),
     robots: getMetaAttrContent(html, 'name', 'robots'),
+    ogLocale: getMetaAttrContent(html, 'property', 'og:locale'),
+    hreflangAlternates,
     ogTitle: getMetaAttrContent(html, 'property', 'og:title'),
     ogDescription: getMetaAttrContent(html, 'property', 'og:description'),
     ogUrl: getMetaAttrContent(html, 'property', 'og:url'),
@@ -591,7 +618,41 @@ function validateCrawledPage(
     });
   }
 
-  const minWords = route.kind === 'tool' || route.path === '/' ? 150 : 60;
+  const localeDescriptor = getLocaleDescriptor(route.locale);
+  if (signals.htmlLang !== localeDescriptor.htmlLang || signals.htmlDir !== localeDescriptor.dir) {
+    issues.push({
+      code: 'CRAWLER_HTML_LOCALE_DIR_MISMATCH',
+      severity: 'critical',
+      target,
+      message: `Expected <html lang="${localeDescriptor.htmlLang}" dir="${localeDescriptor.dir}"> on ${route.path}, got lang="${signals.htmlLang || 'missing'}" dir="${signals.htmlDir || 'missing'}".`,
+    });
+  }
+
+  if (signals.ogLocale !== localeDescriptor.ogLocale) {
+    issues.push({
+      code: 'CRAWLER_OG_LOCALE_MISMATCH',
+      severity: 'critical',
+      target,
+      message: `Expected og:locale="${localeDescriptor.ogLocale}" on ${route.path}, got "${signals.ogLocale || 'missing'}".`,
+    });
+  }
+
+  const expectedAlternates = buildAlternateUrls(route.basePath, SITE_CONFIG.origin);
+  for (const expectedAlt of expectedAlternates) {
+    const matchedAlt = signals.hreflangAlternates.find(
+      (item) => item.hreflang === expectedAlt.hreflang,
+    );
+    if (!matchedAlt || matchedAlt.href !== expectedAlt.href) {
+      issues.push({
+        code: 'CRAWLER_HREFLANG_MISMATCH',
+        severity: 'critical',
+        target,
+        message: `Missing or mismatched hreflang="${expectedAlt.hreflang}" on ${route.path} (expected "${expectedAlt.href}", got "${matchedAlt?.href ?? 'missing'}").`,
+      });
+    }
+  }
+
+  const minWords = route.kind === 'tool' || route.basePath === '/' ? 150 : 60;
   if (signals.visibleWordCount < minWords) {
     issues.push({
       code: 'CRAWLER_THIN_STATIC_TEXT',
@@ -721,6 +782,39 @@ export async function runCrawlerSimulation(
           message: `/llms.txt served over HTTP is missing tool URL ${toolRoute.canonicalUrl}.`,
         });
       }
+    }
+
+    const llmsFullRes = await fetchWithAgent(server.origin, '/llms-full.txt', primaryBot.userAgent);
+    checkedCount++;
+    if (llmsFullRes.status !== 200 || !llmsFullRes.body.includes(SITE_CONFIG.name)) {
+      issues.push({
+        code: 'CRAWLER_LLMS_FULL_UNREACHABLE',
+        severity: 'critical',
+        target: '/llms-full.txt',
+        message: `/llms-full.txt failed HTTP check (status=${llmsFullRes.status}).`,
+      });
+    } else {
+      for (const toolRoute of routes.filter((r) => r.kind === 'tool' && r.indexable)) {
+        if (!llmsFullRes.body.includes(toolRoute.canonicalUrl)) {
+          issues.push({
+            code: 'CRAWLER_LLMS_FULL_MISSING_TOOL',
+            severity: 'critical',
+            target: toolRoute.canonicalUrl,
+            message: `/llms-full.txt served over HTTP is missing tool URL ${toolRoute.canonicalUrl}.`,
+          });
+        }
+      }
+    }
+
+    const adsRes = await fetchWithAgent(server.origin, '/ads.txt', primaryBot.userAgent);
+    checkedCount++;
+    if (adsRes.status !== 200) {
+      issues.push({
+        code: 'CRAWLER_ADS_TXT_UNREACHABLE',
+        severity: 'critical',
+        target: '/ads.txt',
+        message: `/ads.txt failed HTTP check (status=${adsRes.status}).`,
+      });
     }
 
     // 2. Crawl every published route under ALL crawler profiles and record links/assets.

@@ -17,8 +17,16 @@ import {
   normalizeRoutePath,
   type StaticPageRouteConfig,
 } from '../../config/site.config';
+import { SUPPORTED_LOCALES, localizePath, type AppLocale } from '../../src/i18n/config';
+import { getLocalizedStaticMeta, type StaticRouteSlug } from '../../src/i18n/translations/home';
 import type { ToolMetadata, ToolStatus } from '../../src/types/tool';
 import { fileExists, listSubdirectories, readTextFile, resolveFromRoot } from './file-utils';
+
+export interface LocalizedManifestMeta {
+  readonly shortName?: string;
+  readonly title?: string;
+  readonly description?: string;
+}
 
 export interface DiscoveredToolEntry {
   readonly slug: string;
@@ -34,10 +42,13 @@ export interface DiscoveredToolEntry {
   readonly description: string;
   readonly launchOrder: number;
   readonly metadata: ToolMetadata | null;
+  readonly locales?: Partial<Record<AppLocale, LocalizedManifestMeta>>;
 }
 
 export interface DiscoveredRoute {
   readonly kind: 'static' | 'tool';
+  readonly locale: AppLocale;
+  readonly basePath: string;
   readonly slug: string;
   readonly path: string;
   readonly canonicalUrl: string;
@@ -55,6 +66,7 @@ interface RawManifestLike {
   canonical?: string;
   title?: string;
   description?: string;
+  locales?: Partial<Record<AppLocale, LocalizedManifestMeta>>;
   keywords?: readonly string[];
   category?: ToolMetadata['category'];
   indexable?: boolean;
@@ -71,8 +83,9 @@ function isStubFile(filePath: string): boolean {
 }
 
 async function loadPureToolMetadata(toolDir: string): Promise<RawManifestLike | null> {
-  const candidates = [path.join(toolDir, 'metadata.ts'), path.join(toolDir, 'manifest.ts')];
+  const candidates = [path.join(toolDir, 'manifest.ts'), path.join(toolDir, 'metadata.ts')];
 
+  let merged: RawManifestLike | null = null;
   for (const candidate of candidates) {
     if (!fileExists(candidate) || isStubFile(candidate)) {
       continue;
@@ -82,13 +95,18 @@ async function loadPureToolMetadata(toolDir: string): Promise<RawManifestLike | 
       manifest?: RawManifestLike;
       default?: RawManifestLike;
     };
-    const raw = mod.metadata ?? mod.manifest ?? mod.default;
-    if (raw && typeof raw === 'object') {
-      return raw;
+    const raw = mod.manifest ?? mod.metadata ?? mod.default;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const candidateObj = raw as RawManifestLike;
+      merged = merged
+        ? Object.assign({}, candidateObj, merged, {
+            locales: merged.locales ?? candidateObj.locales,
+          })
+        : Object.assign({}, candidateObj);
     }
   }
 
-  return null;
+  return merged;
 }
 
 export async function discoverToolsFromFilesystem(
@@ -176,6 +194,7 @@ export async function discoverToolsFromFilesystem(
       description: normalizedMeta.description,
       launchOrder: normalizedMeta.launchOrder,
       metadata: normalizedMeta,
+      locales: raw.locales,
     });
   }
 
@@ -183,32 +202,54 @@ export async function discoverToolsFromFilesystem(
 }
 
 export async function discoverPublishedRoutes(toolsRoot?: string): Promise<DiscoveredRoute[]> {
-  const staticRoutes: DiscoveredRoute[] = STATIC_PAGE_ROUTES.map((page: StaticPageRouteConfig) => ({
-    kind: 'static',
-    slug: page.slug,
-    path: normalizeRoutePath(page.path),
-    canonicalUrl: buildCanonicalUrl(page.path),
-    title: page.title,
-    description: page.description,
-    indexable: page.indexable,
-    sitemap: page.sitemap,
-    priority: page.priority,
-  }));
-
   const tools = await discoverToolsFromFilesystem(toolsRoot);
-  const liveToolRoutes: DiscoveredRoute[] = tools
-    .filter((tool) => tool.implemented && tool.status === 'live')
-    .map((tool) => ({
-      kind: 'tool',
-      slug: tool.slug,
-      path: tool.routePath,
-      canonicalUrl: tool.canonicalUrl,
-      title: tool.title,
-      description: tool.description,
-      indexable: tool.indexable,
-      sitemap: tool.sitemap,
-      priority: '0.8',
-    }));
+  const liveTools = tools.filter((tool) => tool.implemented && tool.status === 'live');
+  const routes: DiscoveredRoute[] = [];
 
-  return [...staticRoutes, ...liveToolRoutes];
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const page of STATIC_PAGE_ROUTES as readonly StaticPageRouteConfig[]) {
+      const basePath = normalizeRoutePath(page.path);
+      const localizedPath = localizePath(basePath, locale);
+      const localizedMeta =
+        locale === 'en'
+          ? { title: page.title, description: page.description }
+          : getLocalizedStaticMeta(page.slug as StaticRouteSlug, locale);
+
+      routes.push({
+        kind: 'static',
+        locale,
+        basePath,
+        slug: page.slug,
+        path: localizedPath,
+        canonicalUrl: buildCanonicalUrl(localizedPath),
+        title: localizedMeta.title,
+        description: localizedMeta.description,
+        indexable: page.indexable,
+        sitemap: page.sitemap,
+        priority: page.priority,
+      });
+    }
+
+    for (const tool of liveTools) {
+      const basePath = tool.routePath;
+      const localizedPath = localizePath(basePath, locale);
+      const localizedEntry = tool.locales?.[locale];
+
+      routes.push({
+        kind: 'tool',
+        locale,
+        basePath,
+        slug: tool.slug,
+        path: localizedPath,
+        canonicalUrl: buildCanonicalUrl(localizedPath),
+        title: localizedEntry?.title ?? tool.title,
+        description: localizedEntry?.description ?? tool.description,
+        indexable: tool.indexable,
+        sitemap: tool.sitemap,
+        priority: '0.8',
+      });
+    }
+  }
+
+  return routes;
 }

@@ -2,20 +2,19 @@
  * Interactive 3-step guide and workspace wrapper for PDF Compressor.
  */
 
+import { useLocale } from '../../i18n/context';
 import Tool from './Tool';
-
-const WIZARD_STEPS = [
-  { number: '01', title: 'Add PDFs', detail: 'Drop up to 20 unencrypted PDF files' },
-  { number: '02', title: 'Configure Cleanup', detail: 'Choose object streams & metadata strip' },
-  { number: '03', title: 'Save Optimized PDF', detail: 'Compare byte sizes and download' },
-] as const;
+import { PDF_COMPRESSOR_TRANSLATIONS } from './translations';
 
 export default function Wizard() {
+  const { locale } = useLocale();
+  const w = PDF_COMPRESSOR_TRANSLATIONS[locale].wizard;
+
   return (
-    <section aria-label="PDF Compressor workspace" className="bg-white">
+    <section aria-label={w.workspaceAria} className="bg-white">
       <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <ol className="grid gap-3 sm:grid-cols-3">
-          {WIZARD_STEPS.map((step) => (
+          {w.steps.map((step) => (
             <li
               key={step.number}
               className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"

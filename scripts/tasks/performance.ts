@@ -79,12 +79,12 @@ export function inspectDistPerformanceBudgets(
   }
 
   checkedCount++;
-  if (totalJsGzipBytes > 600 * 1024) {
+  if (totalJsGzipBytes > 750 * 1024) {
     issues.push({
       code: 'PERF_TOTAL_JS_OVER_BUDGET',
       severity: 'critical',
       target: 'dist/assets/*.js',
-      message: `Total JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> 600 KB ceiling).`,
+      message: `Total JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> 750 KB multi-locale ceiling).`,
     });
   }
 

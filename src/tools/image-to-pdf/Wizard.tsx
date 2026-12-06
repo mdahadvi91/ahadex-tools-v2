@@ -2,32 +2,19 @@
  * Interactive 3-step workspace wrapper for AHADEX Image to PDF Converter.
  */
 
+import { useLocale } from '../../i18n/context';
 import Tool from './Tool';
-
-const WIZARD_STEPS = [
-  {
-    number: '01',
-    title: 'Upload Images',
-    detail: 'Drop JPG, JPEG, PNG, or WebP (up to 50 files)',
-  },
-  {
-    number: '02',
-    title: 'Arrange & Configure',
-    detail: 'Reorder pages, pick A4/Letter, margins & fit',
-  },
-  {
-    number: '03',
-    title: 'Generate & Save',
-    detail: 'Build valid PDF locally and download instantly',
-  },
-] as const;
+import { IMAGE_TO_PDF_TRANSLATIONS } from './translations';
 
 export default function Wizard() {
+  const { locale } = useLocale();
+  const w = IMAGE_TO_PDF_TRANSLATIONS[locale].wizard;
+
   return (
-    <section aria-label="Image to PDF Converter workspace" className="bg-white">
+    <section aria-label={w.workspaceAria} className="bg-white">
       <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <ol className="grid gap-3 sm:grid-cols-3">
-          {WIZARD_STEPS.map((step) => (
+          {w.steps.map((step) => (
             <li
               key={step.number}
               className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"

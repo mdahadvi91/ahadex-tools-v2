@@ -4,14 +4,18 @@ import { injectPrerenderedDocument } from './generate-prerender';
 import { routeToDistHtmlPath, runRouteValidation } from '../validation/validate-routes';
 
 describe('Phase 6 discovery and route validation', () => {
-  it('discovers all 8 live tools and 7 static pages (15 routes total)', async () => {
+  it('discovers all 8 live tools and 7 static pages across EN, BN, and AR (45 routes total)', async () => {
     const snapshot = await collectDiscoverySnapshot();
     expect(snapshot.liveToolsCount).toBe(8);
-    expect(snapshot.routesCount).toBeGreaterThanOrEqual(15);
+    expect(snapshot.routesCount).toBe(45);
     expect(snapshot.routes.map((r) => r.path)).toEqual(
       expect.arrayContaining([
         '/',
+        '/bn/',
+        '/ar/',
         '/about/',
+        '/bn/about/',
+        '/ar/about/',
         '/privacy-policy/',
         '/image-compressor/',
         '/image-resizer/',
@@ -19,6 +23,8 @@ describe('Phase 6 discovery and route validation', () => {
         '/merge-pdf/',
         '/split-pdf/',
         '/cv-maker/',
+        '/bn/cv-maker/',
+        '/ar/cv-maker/',
         '/remove-background/',
         '/image-to-pdf/',
       ]),
@@ -71,5 +77,50 @@ describe('Phase 6 static HTML injection', () => {
     expect(rendered).toContain('<div id="root"><main><h1>Split PDF</h1></main></div>');
     expect(rendered).not.toContain('Default Title');
     expect(rendered).not.toContain('Default desc');
+  });
+
+  it('sets Arabic RTL lang/dir, og:locale, alternates, and font link accurately during SSR head injection', () => {
+    const template = `<!doctype html>
+<html lang="en" dir="ltr" data-prerender-ready="false">
+  <head>
+    <title>Default Title</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`;
+
+    const rendered = injectPrerenderedDocument(template, '<main><h1>دمج PDF</h1></main>', {
+      htmlLang: 'ar',
+      dir: 'rtl',
+      title: 'دمج ملفات PDF مجاناً | AHADEX',
+      description: 'دمج عدة ملفات PDF في مستند واحد داخل المتصفح.',
+      canonicalUrl: 'https://ahadex.online/ar/merge-pdf/',
+      robotsContent: 'index, follow',
+      ogType: 'website',
+      ogLocale: 'ar_AR',
+      ogLocaleAlternates: ['en_US', 'bn_BD'],
+      ogImage: 'https://ahadex.online/og/merge-pdf.png',
+      ogImageAlt: 'دمج PDF',
+      fontStylesheetHref:
+        'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap',
+      alternates: [
+        { hreflang: 'en', href: 'https://ahadex.online/merge-pdf/' },
+        { hreflang: 'bn', href: 'https://ahadex.online/bn/merge-pdf/' },
+        { hreflang: 'ar', href: 'https://ahadex.online/ar/merge-pdf/' },
+        { hreflang: 'x-default', href: 'https://ahadex.online/merge-pdf/' },
+      ],
+    });
+
+    expect(rendered).toContain('<html lang="ar" dir="rtl" data-prerender-ready="true">');
+    expect(rendered).toContain('<meta property="og:locale" content="ar_AR" />');
+    expect(rendered).toContain('<meta property="og:locale:alternate" content="bn_BD" />');
+    expect(rendered).toContain(
+      '<link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/merge-pdf/" />',
+    );
+    expect(rendered).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://ahadex.online/merge-pdf/" />',
+    );
+    expect(rendered).toContain('family=Cairo');
   });
 });

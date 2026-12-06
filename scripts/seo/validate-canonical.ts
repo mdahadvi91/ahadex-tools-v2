@@ -13,6 +13,7 @@ import {
   buildCanonicalUrl,
   normalizeRoutePath,
 } from '../../config/site.config';
+import { SUPPORTED_LOCALES } from '../../src/i18n/config';
 import { getEnvironment } from '../../src/config/environment';
 import type { PageMetadata } from '../../src/platform/seo/metadata';
 import type { ToolMetadata, ValidationIssue, ValidationReport } from '../../src/types/tool';
@@ -61,30 +62,6 @@ export async function runCanonicalValidation(toolsRoot?: string): Promise<Valida
       target: 'src/config/environment.ts',
       message: `Environment siteUrl is missing or uses a placeholder ("${env.siteUrl}").`,
     });
-  }
-
-  for (const page of STATIC_PAGE_ROUTES) {
-    checkedCount++;
-    const target = `static:${page.slug}`;
-    if (hasTrailingSlashPolicyViolation(page.path)) {
-      issues.push({
-        code: 'CANONICAL_TRAILING_SLASH',
-        severity: 'critical',
-        target,
-        message: `Static route "${page.path}" violates trailing-slash URL policy.`,
-      });
-    }
-    const canonical = buildCanonicalUrl(page.path);
-    if (seenCanonicals.has(canonical)) {
-      issues.push({
-        code: 'CANONICAL_DUPLICATE',
-        severity: 'critical',
-        target,
-        message: `Duplicate canonical URL "${canonical}" collides with ${seenCanonicals.get(canonical)}.`,
-      });
-    } else {
-      seenCanonicals.set(canonical, target);
-    }
   }
 
   const tools = await discoverToolsFromFilesystem(toolsRoot);
@@ -146,25 +123,37 @@ export async function runCanonicalValidation(toolsRoot?: string): Promise<Valida
         });
       }
     }
+  }
 
-    if (seenCanonicals.has(tool.canonicalUrl)) {
+  const published = await discoverPublishedRoutes(toolsRoot);
+  for (const route of published) {
+    checkedCount++;
+    const target = `${route.kind}:${route.locale}:${route.slug}`;
+    if (hasTrailingSlashPolicyViolation(route.path)) {
+      issues.push({
+        code: 'CANONICAL_TRAILING_SLASH',
+        severity: 'critical',
+        target,
+        message: `Localized route "${route.path}" violates trailing-slash URL policy.`,
+      });
+    }
+    if (seenCanonicals.has(route.canonicalUrl)) {
       issues.push({
         code: 'CANONICAL_DUPLICATE',
         severity: 'critical',
         target,
-        message: `Duplicate canonical "${tool.canonicalUrl}" collides with ${seenCanonicals.get(tool.canonicalUrl)}.`,
+        message: `Duplicate canonical URL "${route.canonicalUrl}" collides with ${seenCanonicals.get(route.canonicalUrl)}.`,
       });
     } else {
-      seenCanonicals.set(tool.canonicalUrl, target);
+      seenCanonicals.set(route.canonicalUrl, target);
     }
   }
 
-  const published = await discoverPublishedRoutes(toolsRoot);
-  if (published.length < STATIC_PAGE_ROUTES.length + 1) {
+  if (published.length < (STATIC_PAGE_ROUTES.length + 1) * SUPPORTED_LOCALES.length) {
     issues.push({
       code: 'CANONICAL_TOO_FEW_ROUTES',
       severity: 'critical',
-      message: 'Published route list contains fewer routes than expected.',
+      message: 'Published localized route list contains fewer routes than expected.',
     });
   }
 

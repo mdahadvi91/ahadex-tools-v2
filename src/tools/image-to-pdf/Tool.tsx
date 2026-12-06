@@ -25,6 +25,8 @@ import ErrorMessage from '../../components/ui/ErrorMessage';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import { interpolateTemplate } from '../../i18n/translations/common';
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateSingleFile } from '../../platform/security/file-policy';
@@ -42,6 +44,7 @@ import {
   validateImageBuffer,
   validateImageFileMeta,
 } from './engine';
+import { IMAGE_TO_PDF_TRANSLATIONS } from './translations';
 import {
   ImageToPdfError,
   type GeneratedPdfResult,
@@ -57,37 +60,11 @@ import './styles.css';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
 
-const PAGE_SIZE_OPTIONS: readonly { id: PageSizeOption; label: string }[] = [
-  { id: 'a4', label: 'A4' },
-  { id: 'letter', label: 'Letter' },
-  { id: 'legal', label: 'Legal' },
-  { id: 'fit-to-image', label: 'Fit to Image' },
-];
-
-const ORIENTATION_OPTIONS: readonly { id: PageOrientationOption; label: string }[] = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'portrait', label: 'Portrait' },
-  { id: 'landscape', label: 'Landscape' },
-];
-
-const MARGIN_OPTIONS: readonly { id: PageMarginOption; label: string }[] = [
-  { id: 'none', label: 'No Margin' },
-  { id: 'small', label: 'Small' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'large', label: 'Large' },
-];
-
-const FIT_MODE_OPTIONS: readonly { id: ImageFitMode; label: string }[] = [
-  { id: 'fit', label: 'Fit to Page' },
-  { id: 'fill', label: 'Fill Page' },
-];
-
-const BG_MODE_OPTIONS: readonly { id: PdfBackgroundMode; label: string; hex?: string }[] = [
-  { id: 'white', label: 'White', hex: '#ffffff' },
-  { id: 'light-gray', label: 'Light Gray', hex: '#f1f5f9' },
-  { id: 'black', label: 'Black', hex: '#000000' },
-  { id: 'custom', label: 'Custom' },
-];
+const PAGE_SIZE_IDS: readonly PageSizeOption[] = ['a4', 'letter', 'legal', 'fit-to-image'];
+const ORIENTATION_IDS: readonly PageOrientationOption[] = ['auto', 'portrait', 'landscape'];
+const MARGIN_IDS: readonly PageMarginOption[] = ['none', 'small', 'medium', 'large'];
+const FIT_MODE_IDS: readonly ImageFitMode[] = ['fit', 'fill'];
+const BG_MODE_IDS: readonly PdfBackgroundMode[] = ['white', 'light-gray', 'black', 'custom'];
 
 function resolveBgHex(mode: PdfBackgroundMode, customHex: string): string {
   if (mode === 'white') return '#ffffff';
@@ -115,6 +92,9 @@ interface GeneratedPreviewState {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = IMAGE_TO_PDF_TRANSLATIONS[locale].tool;
+
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
   const queueRef = useRef<QueuedImageItem[]>([]);
   const previewUrlRef = useRef<string | null>(null);
@@ -203,7 +183,8 @@ export default function Tool() {
             if (!policyCheck.ok) {
               const firstViolation = policyCheck.violations[0];
               throw new ImageToPdfError(
-                firstViolation?.message ?? `Could not accept "${file.name}".`,
+                firstViolation?.message ??
+                  interpolateTemplate(t.acceptFailedTemplate, { name: file.name }),
                 firstViolation?.code === 'too-large' ? 'file-too-large' : 'unsupported-file',
               );
             }
@@ -239,7 +220,14 @@ export default function Tool() {
             runningBytes += file.size;
             accepted.push(item);
           } catch (err) {
-            const msg = err instanceof Error ? err.message : `Could not accept "${file.name}".`;
+            const msg =
+              err instanceof ImageToPdfError
+                ? locale === 'en'
+                  ? err.message
+                  : t.errorMessages[err.code]
+                : locale === 'en' && err instanceof Error
+                  ? err.message
+                  : interpolateTemplate(t.acceptFailedTemplate, { name: file.name });
             rejectionReasons.push(msg);
           }
         }
@@ -247,11 +235,17 @@ export default function Tool() {
         if (accepted.length > 0) {
           clearGeneratedResult();
           setQueue((prev) => [...prev, ...accepted]);
-          const msg = `Added ${accepted.length} image${accepted.length === 1 ? '' : 's'} to PDF queue.`;
+          const msg = interpolateTemplate(
+            accepted.length === 1 ? t.addedSingleTemplate : t.addedPluralTemplate,
+            { count: accepted.length },
+          );
           setStatusAnnouncement(msg);
           if (duplicateCount > 0) {
             showToast(
-              `Added ${accepted.length} image${accepted.length === 1 ? '' : 's'} (${duplicateCount} duplicate marked).`,
+              interpolateTemplate(t.addedDuplicateTemplate, {
+                count: accepted.length,
+                duplicates: duplicateCount,
+              }),
               'info',
             );
           } else {
@@ -263,16 +257,20 @@ export default function Tool() {
           const combinedError = rejectionReasons.slice(0, 3).join(' ');
           const extra =
             rejectionReasons.length > 3
-              ? ` (${rejectionReasons.length - 3} more file(s) rejected.)`
+              ? interpolateTemplate(t.extraRejectedTemplate, {
+                  count: rejectionReasons.length - 3,
+                })
               : '';
           setError(`${combinedError}${extra}`);
-          setStatusAnnouncement(`Rejected ${rejectionReasons.length} file(s).`);
+          setStatusAnnouncement(
+            interpolateTemplate(t.rejectedStatusTemplate, { count: rejectionReasons.length }),
+          );
         }
       } finally {
         setValidatingFiles(false);
       }
     },
-    [clearGeneratedResult, processing, validatingFiles],
+    [clearGeneratedResult, locale, processing, t, validatingFiles],
   );
 
   const onAddMoreInputChange = useCallback(
@@ -302,12 +300,17 @@ export default function Tool() {
         const next = [...prev];
         const [moved] = next.splice(fromIndex, 1);
         next.splice(toIndex, 0, moved);
-        setStatusAnnouncement(`Moved ${moved.name} to page ${toIndex + 1}.`);
+        setStatusAnnouncement(
+          interpolateTemplate(t.movedStatusTemplate, {
+            name: moved.name,
+            page: toIndex + 1,
+          }),
+        );
         return next;
       });
       clearGeneratedResult();
     },
-    [clearGeneratedResult, processing],
+    [clearGeneratedResult, processing, t.movedStatusTemplate],
   );
 
   const removeItem = useCallback(
@@ -317,14 +320,16 @@ export default function Tool() {
         const target = prev.find((item) => item.id === id);
         if (target) {
           URL.revokeObjectURL(target.previewUrl);
-          setStatusAnnouncement(`Removed ${target.name} from queue.`);
+          setStatusAnnouncement(
+            interpolateTemplate(t.removedStatusTemplate, { name: target.name }),
+          );
         }
         return prev.filter((item) => item.id !== id);
       });
       clearGeneratedResult();
       setError(null);
     },
-    [clearGeneratedResult, processing],
+    [clearGeneratedResult, processing, t.removedStatusTemplate],
   );
 
   const handleReset = useCallback(() => {
@@ -345,18 +350,18 @@ export default function Tool() {
     setProcessing(false);
     setProgress(null);
     setError(null);
-    setStatusAnnouncement('Workspace reset to initial state.');
-  }, [clearGeneratedResult]);
+    setStatusAnnouncement(t.resetStatus);
+  }, [clearGeneratedResult, t.resetStatus]);
 
   const handleCancel = useCallback(() => {
     abortControllerRef.current?.abort();
-    setStatusAnnouncement('Cancelling PDF generation...');
-  }, []);
+    setStatusAnnouncement(t.cancellingStatus);
+  }, [t.cancellingStatus]);
 
   const handleGeneratePdf = useCallback(async () => {
     if (processing || validatingFiles) return;
     if (queue.length === 0) {
-      setError('Please upload at least one JPG, PNG, or WebP image first.');
+      setError(t.noImagesError);
       return;
     }
 
@@ -420,17 +425,31 @@ export default function Tool() {
       setGenerated({ result, blob, previewUrl: pdfUrl, visuals });
       setProgress(null);
       setStatusAnnouncement(
-        `PDF ready: ${result.outputName}, ${result.pageCount} pages, ${formatBytes(result.outputSize)}.`,
+        interpolateTemplate(t.readyStatusTemplate, {
+          name: result.outputName,
+          pages: result.pageCount,
+          size: formatBytes(result.outputSize),
+        }),
       );
-      showToast(`Created ${result.outputName} (${result.pageCount} pages).`, 'success');
+      showToast(
+        interpolateTemplate(t.createdToastTemplate, {
+          name: result.outputName,
+          pages: result.pageCount,
+        }),
+        'success',
+      );
     } catch (err) {
       setProgress(null);
       const isCancelled = err instanceof ImageToPdfError && err.code === 'cancelled';
       const msg = isCancelled
-        ? 'PDF generation was cancelled. Your uploaded images are still ready if you want to convert again.'
-        : err instanceof Error
-          ? err.message
-          : 'Could not generate PDF from the selected images.';
+        ? t.cancelledMessage
+        : err instanceof ImageToPdfError
+          ? locale === 'en'
+            ? err.message
+            : t.errorMessages[err.code]
+          : locale === 'en' && err instanceof Error
+            ? err.message
+            : t.errorMessages['pdf-generation-failed'];
       setError(msg);
       setStatusAnnouncement(msg);
     } finally {
@@ -442,20 +461,27 @@ export default function Tool() {
     clearGeneratedResult,
     customBgHex,
     fitMode,
+    locale,
     margin,
     orientation,
     outputName,
     pageSize,
     processing,
     queue,
+    t,
     validatingFiles,
   ]);
 
   const handleDownloadPdf = useCallback(() => {
     if (!generated || generated.blob.size <= 0) return;
     triggerBlobDownload(generated.blob, generated.result.outputName);
-    showToast(`Downloading ${generated.result.outputName}`, 'success');
-  }, [generated]);
+    showToast(
+      interpolateTemplate(t.downloadingToastTemplate, {
+        name: generated.result.outputName,
+      }),
+      'success',
+    );
+  }, [generated, t.downloadingToastTemplate]);
 
   // Drag-and-drop card reorder handlers
   const handleCardDragStart = useCallback(
@@ -500,6 +526,14 @@ export default function Tool() {
   }, []);
 
   const backgroundHex = resolveBgHex(bgMode, customBgHex);
+  const localizedProgressMessage = progress
+    ? locale === 'en'
+      ? progress.message
+      : interpolateTemplate(t.stageMessages[progress.stage], {
+          current: progress.currentIndex ?? 1,
+          total: progress.totalImages ?? queue.length,
+        })
+    : '';
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -514,7 +548,7 @@ export default function Tool() {
             multiple
             onChange={(files) => void handleIncomingFiles(files)}
             disabled={processing || validatingFiles}
-            hint="JPG, JPEG, PNG, or WebP · Up to 50 images (20 MB each, 200 MB batch max) · 100% browser-side"
+            hint={t.dropzoneHint}
           />
         ) : (
           <div className="space-y-6">
@@ -522,11 +556,15 @@ export default function Tool() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
                 <h2 className="text-base font-bold text-slate-900">
-                  Page Order ({queue.length} of {MAX_FILES_PER_BATCH} images)
+                  {interpolateTemplate(t.queueHeadingTemplate, {
+                    count: queue.length,
+                    max: MAX_FILES_PER_BATCH,
+                  })}
                 </h2>
                 <p className="text-xs text-slate-600">
-                  Total input size: {formatBytes(totalInputBytes)} · Drag cards or use Up/Down
-                  buttons to arrange PDF pages
+                  {interpolateTemplate(t.queueSublineTemplate, {
+                    size: formatBytes(totalInputBytes),
+                  })}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -536,7 +574,7 @@ export default function Tool() {
                   disabled={processing || validatingFiles || queue.length >= MAX_FILES_PER_BATCH}
                   onClick={() => addMoreInputRef.current?.click()}
                 >
-                  Add More Images
+                  {t.addMoreImages}
                 </Button>
                 <Button
                   size="sm"
@@ -544,14 +582,14 @@ export default function Tool() {
                   disabled={processing || validatingFiles}
                   onClick={handleReset}
                 >
-                  Clear All
+                  {t.clearAll}
                 </Button>
                 <input
                   ref={addMoreInputRef}
                   type="file"
                   accept={ACCEPT}
                   multiple
-                  aria-label="Add more images to PDF"
+                  aria-label={t.addMoreAria}
                   onChange={onAddMoreInputChange}
                   className="hidden"
                 />
@@ -561,7 +599,7 @@ export default function Tool() {
             {/* Interactive image queue grid */}
             <ul
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-              aria-label="Uploaded images for PDF conversion"
+              aria-label={t.queueListAria}
               data-testid="img-to-pdf-queue"
             >
               {queue.map((item, idx) => {
@@ -583,20 +621,22 @@ export default function Tool() {
                     <div>
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
-                          Page {String(idx + 1).padStart(2, '0')}
+                          {interpolateTemplate(t.pageBadgeTemplate, {
+                            page: String(idx + 1).padStart(2, '0'),
+                          })}
                         </span>
                         <div className="flex items-center gap-1.5">
                           {item.isDuplicate && (
                             <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                              Duplicate
+                              {t.duplicateBadge}
                             </span>
                           )}
                           <span
                             className="cursor-grab text-xs font-medium text-slate-500 select-none"
-                            title="Drag card to reorder"
+                            title={t.dragTitle}
                             aria-hidden="true"
                           >
-                            :: Drag
+                            {t.dragLabel}
                           </span>
                         </div>
                       </div>
@@ -604,7 +644,7 @@ export default function Tool() {
                       <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
                         <img
                           src={item.previewUrl}
-                          alt={`Thumbnail preview for ${item.name}`}
+                          alt={interpolateTemplate(t.thumbnailAltTemplate, { name: item.name })}
                           className="h-32 w-full object-contain p-1"
                         />
                       </div>
@@ -612,10 +652,11 @@ export default function Tool() {
                       <p
                         className="mt-2 truncate text-xs font-semibold text-slate-900"
                         title={item.name}
+                        dir="ltr"
                       >
                         {item.name}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-600">
+                      <p className="mt-0.5 text-[11px] text-slate-600" dir="ltr">
                         {item.width}×{item.height} px · {formatBytes(item.size)}
                       </p>
                     </div>
@@ -626,29 +667,33 @@ export default function Tool() {
                           size="sm"
                           variant="secondary"
                           disabled={processing || idx === 0}
-                          aria-label={`Move ${item.name} earlier`}
+                          aria-label={interpolateTemplate(t.moveUpAriaTemplate, {
+                            name: item.name,
+                          })}
                           onClick={() => moveItem(idx, idx - 1)}
                         >
-                          Up
+                          {t.upButton}
                         </Button>
                         <Button
                           size="sm"
                           variant="secondary"
                           disabled={processing || idx === queue.length - 1}
-                          aria-label={`Move ${item.name} later`}
+                          aria-label={interpolateTemplate(t.moveDownAriaTemplate, {
+                            name: item.name,
+                          })}
                           onClick={() => moveItem(idx, idx + 1)}
                         >
-                          Down
+                          {t.downButton}
                         </Button>
                       </div>
                       <Button
                         size="sm"
                         variant="secondary"
                         disabled={processing}
-                        aria-label={`Remove ${item.name}`}
+                        aria-label={interpolateTemplate(t.removeAriaTemplate, { name: item.name })}
                         onClick={() => removeItem(item.id)}
                       >
-                        Remove
+                        {t.removeButton}
                       </Button>
                     </div>
                   </li>
@@ -658,119 +703,115 @@ export default function Tool() {
 
             {/* PDF Configuration Panel */}
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
-              <h3 className="text-sm font-bold text-slate-900">PDF Page &amp; Layout Settings</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t.settingsHeading}</h3>
 
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <p className="mb-1.5 text-xs font-semibold text-slate-900">Page Size</p>
+                  <p className="mb-1.5 text-xs font-semibold text-slate-900">{t.pageSizeLabel}</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {PAGE_SIZE_OPTIONS.map((opt) => (
+                    {PAGE_SIZE_IDS.map((id) => (
                       <Button
-                        key={opt.id}
+                        key={id}
                         size="sm"
-                        variant={pageSize === opt.id ? 'primary' : 'secondary'}
-                        aria-pressed={pageSize === opt.id}
+                        variant={pageSize === id ? 'primary' : 'secondary'}
+                        aria-pressed={pageSize === id}
                         disabled={processing}
                         onClick={() => {
-                          setPageSize(opt.id);
+                          setPageSize(id);
                           clearGeneratedResult();
                         }}
                       >
-                        {opt.label}
+                        {t.pageSizes[id]}
                       </Button>
                     ))}
                   </div>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-slate-900">Page Orientation</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {ORIENTATION_OPTIONS.map((opt) => (
-                      <Button
-                        key={opt.id}
-                        size="sm"
-                        variant={orientation === opt.id ? 'primary' : 'secondary'}
-                        aria-pressed={orientation === opt.id}
-                        disabled={processing}
-                        onClick={() => {
-                          setOrientation(opt.id);
-                          clearGeneratedResult();
-                        }}
-                      >
-                        {opt.label}
-                      </Button>
-                    ))}
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-600">
-                    Auto matches portrait/landscape to each photo’s own aspect ratio.
-                  </p>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-slate-900">Page Margins</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {MARGIN_OPTIONS.map((opt) => (
-                      <Button
-                        key={opt.id}
-                        size="sm"
-                        variant={margin === opt.id ? 'primary' : 'secondary'}
-                        aria-pressed={margin === opt.id}
-                        disabled={processing}
-                        onClick={() => {
-                          setMargin(opt.id);
-                          clearGeneratedResult();
-                        }}
-                      >
-                        {opt.label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-slate-900">Image Fit Mode</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {FIT_MODE_OPTIONS.map((opt) => (
-                      <Button
-                        key={opt.id}
-                        size="sm"
-                        variant={fitMode === opt.id ? 'primary' : 'secondary'}
-                        aria-pressed={fitMode === opt.id}
-                        disabled={processing}
-                        onClick={() => {
-                          setFitMode(opt.id);
-                          clearGeneratedResult();
-                        }}
-                      >
-                        {opt.label}
-                      </Button>
-                    ))}
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-600">
-                    {fitMode === 'fill'
-                      ? 'Fill Page expands the image to cover the printable box and may center-crop overhanging edges.'
-                      : 'Fit to Page keeps 100% of the image intact with zero cropping.'}
-                  </p>
                 </div>
 
                 <div>
                   <p className="mb-1.5 text-xs font-semibold text-slate-900">
-                    Page &amp; Transparency Background
+                    {t.orientationLabel}
                   </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {BG_MODE_OPTIONS.map((opt) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {ORIENTATION_IDS.map((id) => (
                       <Button
-                        key={opt.id}
+                        key={id}
                         size="sm"
-                        variant={bgMode === opt.id ? 'primary' : 'secondary'}
-                        aria-pressed={bgMode === opt.id}
+                        variant={orientation === id ? 'primary' : 'secondary'}
+                        aria-pressed={orientation === id}
                         disabled={processing}
                         onClick={() => {
-                          setBgMode(opt.id);
+                          setOrientation(id);
                           clearGeneratedResult();
                         }}
                       >
-                        {opt.label}
+                        {t.orientations[id]}
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-600">{t.orientationHint}</p>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-slate-900">{t.marginLabel}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MARGIN_IDS.map((id) => (
+                      <Button
+                        key={id}
+                        size="sm"
+                        variant={margin === id ? 'primary' : 'secondary'}
+                        aria-pressed={margin === id}
+                        disabled={processing}
+                        onClick={() => {
+                          setMargin(id);
+                          clearGeneratedResult();
+                        }}
+                      >
+                        {t.margins[id]}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-slate-900">{t.fitModeLabel}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {FIT_MODE_IDS.map((id) => (
+                      <Button
+                        key={id}
+                        size="sm"
+                        variant={fitMode === id ? 'primary' : 'secondary'}
+                        aria-pressed={fitMode === id}
+                        disabled={processing}
+                        onClick={() => {
+                          setFitMode(id);
+                          clearGeneratedResult();
+                        }}
+                      >
+                        {t.fitModes[id]}
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-600">
+                    {fitMode === 'fill' ? t.fitHintFill : t.fitHintFit}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-slate-900">{t.backgroundLabel}</p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {BG_MODE_IDS.map((id) => (
+                      <Button
+                        key={id}
+                        size="sm"
+                        variant={bgMode === id ? 'primary' : 'secondary'}
+                        aria-pressed={bgMode === id}
+                        disabled={processing}
+                        onClick={() => {
+                          setBgMode(id);
+                          clearGeneratedResult();
+                        }}
+                      >
+                        {t.bgModes[id]}
                       </Button>
                     ))}
                     {bgMode === 'custom' && (
@@ -787,16 +828,19 @@ export default function Tool() {
                             setCustomBgHex(e.target.value);
                             clearGeneratedResult();
                           }}
-                          aria-label="Choose custom PDF background color"
+                          aria-label={t.customBgAria}
                           className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0"
                         />
-                        <span className="font-mono uppercase">{backgroundHex}</span>
+                        <span className="font-mono uppercase" dir="ltr">
+                          {backgroundHex}
+                        </span>
                       </label>
                     )}
                   </div>
                   <p className="mt-1 text-[11px] text-slate-600">
-                    Transparent PNG and WebP areas are composited onto {backgroundHex.toUpperCase()}{' '}
-                    in the PDF.
+                    {interpolateTemplate(t.backgroundHintTemplate, {
+                      hex: backgroundHex.toUpperCase(),
+                    })}
                   </p>
                 </div>
 
@@ -805,11 +849,12 @@ export default function Tool() {
                     htmlFor={outputNameId}
                     className="mb-1.5 block text-xs font-semibold text-slate-900"
                   >
-                    Output PDF Filename
+                    {t.outputFilenameLabel}
                   </label>
                   <input
                     id={outputNameId}
                     type="text"
+                    dir="ltr"
                     value={outputName}
                     disabled={processing}
                     onChange={(e) => setOutputName(e.target.value)}
@@ -828,10 +873,13 @@ export default function Tool() {
               >
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Building PDF...
+                    <Spinner size="sm" /> {t.buildingButton}
                   </span>
                 ) : (
-                  `Convert ${queue.length} Image${queue.length === 1 ? '' : 's'} to PDF`
+                  interpolateTemplate(
+                    queue.length === 1 ? t.convertButtonSingle : t.convertButtonPlural,
+                    { count: queue.length },
+                  )
                 )}
               </Button>
               <Button
@@ -839,7 +887,7 @@ export default function Tool() {
                 onClick={handleReset}
                 disabled={processing || validatingFiles}
               >
-                Reset
+                {t.resetButton}
               </Button>
             </div>
           </div>
@@ -848,13 +896,13 @@ export default function Tool() {
         {validatingFiles && (
           <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
             <Spinner size="sm" />
-            <span>Validating image signatures and decoding dimensions locally...</span>
+            <span>{t.validatingMessage}</span>
           </div>
         )}
 
         {error && (
           <div className="mt-4" data-testid="img-to-pdf-error">
-            <ErrorMessage title="Image to PDF notice">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -867,11 +915,9 @@ export default function Tool() {
               <div className="flex items-center gap-3">
                 <Spinner size="md" />
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{progress.message}</p>
+                  <p className="text-sm font-semibold text-slate-900">{localizedProgressMessage}</p>
                   <p className="text-xs text-slate-600">
-                    {progress.cancellable
-                      ? 'Processing locally in your browser memory.'
-                      : 'Writing final PDF structure (cannot be interrupted mid-write).'}
+                    {progress.cancellable ? t.progressCancellable : t.progressAtomic}
                   </p>
                 </div>
               </div>
@@ -881,18 +927,18 @@ export default function Tool() {
                 disabled={!progress.cancellable}
                 onClick={handleCancel}
               >
-                Cancel
+                {t.cancelButton}
               </Button>
             </div>
             <div className="mt-4">
               {progress.percent !== null ? (
-                <ProgressBar value={progress.percent} label={progress.message} />
+                <ProgressBar value={progress.percent} label={localizedProgressMessage} />
               ) : (
                 <div
                   className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
                   role="progressbar"
-                  aria-label={progress.message}
-                  aria-valuetext="In progress"
+                  aria-label={localizedProgressMessage}
+                  aria-valuetext={t.progressInProgress}
                 >
                   <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-600" />
                 </div>
@@ -908,38 +954,45 @@ export default function Tool() {
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900" dir="ltr">
                   {generated.result.outputName}
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-700">
-                  {generated.result.pageCount} page
-                  {generated.result.pageCount === 1 ? '' : 's'} · PDF size:{' '}
-                  {formatBytes(generated.result.outputSize)} (from{' '}
-                  {formatBytes(generated.result.inputTotalBytes)}) · Built in{' '}
-                  {generated.result.durationMs} ms
+                  {interpolateTemplate(t.resultStatsTemplate, {
+                    pageLabel: interpolateTemplate(
+                      generated.result.pageCount === 1 ? t.pageSingle : t.pagePlural,
+                      { count: generated.result.pageCount },
+                    ),
+                    outputSize: formatBytes(generated.result.outputSize),
+                    inputSize: formatBytes(generated.result.inputTotalBytes),
+                    ms: generated.result.durationMs,
+                  })}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={handleDownloadPdf}>Download PDF</Button>
+                <Button onClick={handleDownloadPdf}>{t.downloadPdfButton}</Button>
                 <Button variant="secondary" onClick={() => setShowPdfPreview((prev) => !prev)}>
-                  {showPdfPreview ? 'Hide PDF Preview' : 'Preview PDF'}
+                  {showPdfPreview ? t.hidePreviewButton : t.showPreviewButton}
                 </Button>
                 <Button variant="secondary" onClick={handleReset}>
-                  Convert New Batch
+                  {t.convertNewBatchButton}
                 </Button>
               </div>
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="mb-2 text-xs font-semibold text-slate-900">Generated Page Summary</p>
+              <p className="mb-2 text-xs font-semibold text-slate-900">{t.pageSummaryHeading}</p>
               <ul className="grid gap-1.5 text-xs text-slate-700 sm:grid-cols-2">
                 {generated.result.pageSummaries.map((page) => (
                   <li key={page.pageNumber} className="truncate">
-                    <span className="font-mono font-semibold text-slate-900">
+                    <span className="font-mono font-semibold text-slate-900" dir="ltr">
                       P{String(page.pageNumber).padStart(2, '0')}:
                     </span>{' '}
-                    {page.sourceName} ({Math.round(page.widthPt)}×{Math.round(page.heightPt)} pt ·{' '}
-                    {page.orientation})
+                    <span dir="ltr">{page.sourceName}</span> (
+                    <span dir="ltr">
+                      {Math.round(page.widthPt)}×{Math.round(page.heightPt)} pt
+                    </span>{' '}
+                    · {t.orientationNames[page.orientation]})
                   </li>
                 ))}
               </ul>
@@ -952,8 +1005,12 @@ export default function Tool() {
                 !navigator.pdfViewerEnabled ? (
                   <div className="rounded-lg border border-slate-200 bg-slate-100 p-4">
                     <p className="mb-3 text-xs font-semibold text-slate-800">
-                      Visual PDF Page Sheet Preview ({generated.visuals.length} page
-                      {generated.visuals.length === 1 ? '' : 's'})
+                      {interpolateTemplate(t.visualPreviewHeadingTemplate, {
+                        pageLabel: interpolateTemplate(
+                          generated.visuals.length === 1 ? t.pageSingle : t.pagePlural,
+                          { count: generated.visuals.length },
+                        ),
+                      })}
                     </p>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {generated.visuals.map((v) => {
@@ -978,7 +1035,10 @@ export default function Tool() {
                               {v.previewUrl && (
                                 <img
                                   src={v.previewUrl}
-                                  alt={`Page ${v.pageNumber} preview: ${v.sourceName}`}
+                                  alt={interpolateTemplate(t.pagePreviewAltTemplate, {
+                                    page: v.pageNumber,
+                                    name: v.sourceName,
+                                  })}
                                   className={`h-full w-full ${
                                     v.fitMode === 'fill' ? 'object-cover' : 'object-contain'
                                   }`}
@@ -986,8 +1046,10 @@ export default function Tool() {
                               )}
                             </div>
                             <p className="mt-1.5 w-full truncate text-center text-[11px] font-medium text-slate-700">
-                              Page {v.pageNumber} · {Math.round(v.widthPt)}×{Math.round(v.heightPt)}{' '}
-                              pt
+                              {interpolateTemplate(t.visualPageLabelTemplate, {
+                                page: v.pageNumber,
+                                dims: `${Math.round(v.widthPt)}×${Math.round(v.heightPt)}`,
+                              })}
                             </p>
                           </div>
                         );
@@ -997,14 +1059,13 @@ export default function Tool() {
                 ) : (
                   <>
                     <iframe
-                      title={`PDF preview for ${generated.result.outputName}`}
+                      title={interpolateTemplate(t.iframeTitleTemplate, {
+                        name: generated.result.outputName,
+                      })}
                       src={generated.previewUrl}
                       className="img-to-pdf-preview-frame"
                     />
-                    <p className="text-[11px] text-slate-600">
-                      If your browser blocks inline PDF embeds, use the Download PDF button above to
-                      open the file directly.
-                    </p>
+                    <p className="text-[11px] text-slate-600">{t.iframeFallbackNote}</p>
                   </>
                 )}
               </div>

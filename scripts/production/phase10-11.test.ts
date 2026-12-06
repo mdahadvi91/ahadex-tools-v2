@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { generateAuditReports } from '../reports/generate-audit-report';
 import { runPrebuildValidation } from './prebuild-validation';
 import { buildCloudflareRedirectsContent, runDeploymentValidation } from '../tasks/deployment';
+import { discoverPublishedRoutes } from '../utils/route-discovery';
 
 const tempDirs: string[] = [];
 
@@ -80,24 +81,35 @@ describe('Phase 10 prebuild validation & report generation', () => {
 });
 
 describe('Phase 11 Cloudflare Pages deployment config validation', () => {
-  it('generates canonical www->apex, legacy /tool/*, and trailing-slash 301 redirects without SPA catch-all', () => {
+  it('generates canonical www->apex, legacy /tool/*, and localized trailing-slash 301 redirects without SPA catch-all', () => {
     const content = buildCloudflareRedirectsContent([
       '/',
+      '/bn/',
+      '/ar/',
       '/about/',
+      '/bn/about/',
       '/image-compressor/',
       '/image-resizer/',
       '/pdf-compressor/',
       '/merge-pdf/',
+      '/bn/cv-maker/',
+      '/ar/cv-maker/',
     ]);
 
     expect(content).toContain('https://www.ahadex.online/* https://ahadex.online/:splat 301');
+    expect(content).toContain('/bn /bn/ 301');
+    expect(content).toContain('/ar /ar/ 301');
     expect(content).toContain('/about /about/ 301');
+    expect(content).toContain('/bn/about /bn/about/ 301');
     expect(content).toContain('/pdf-compressor /pdf-compressor/ 301');
+    expect(content).toContain('/bn/cv-maker /bn/cv-maker/ 301');
+    expect(content).toContain('/ar/cv-maker /ar/cv-maker/ 301');
     expect(content).toContain('/tool/image-compressor /image-compressor/ 301');
     expect(content).toContain('/tool/image-compressor/ /image-compressor/ 301');
     expect(content).toContain('/tool/image-resizer /image-resizer/ 301');
     expect(content).toContain('/tool/image-resizer/ /image-resizer/ 301');
     expect(content).not.toContain('/tool/about');
+    expect(content).not.toContain('/tool/bn');
     expect(content).not.toContain('/* /index.html 200');
   });
 
@@ -109,28 +121,14 @@ describe('Phase 11 Cloudflare Pages deployment config validation', () => {
     fs.writeFileSync(path.join(distFixture, 'robots.txt'), 'User-agent: *\nAllow: /\n', 'utf8');
     fs.writeFileSync(path.join(distFixture, 'sitemap.xml'), '<urlset />', 'utf8');
     fs.writeFileSync(path.join(distFixture, 'llms.txt'), '# AHADEX Tools\n', 'utf8');
+    fs.writeFileSync(path.join(distFixture, 'llms-full.txt'), '# AHADEX Tools Full\n', 'utf8');
 
     const validHeaders = fs.readFileSync(path.resolve('public/_headers'), 'utf8');
     fs.writeFileSync(path.join(distFixture, '_headers'), validHeaders, 'utf8');
+    const publishedRoutes = await discoverPublishedRoutes();
     fs.writeFileSync(
       path.join(distFixture, '_redirects'),
-      buildCloudflareRedirectsContent([
-        '/',
-        '/about/',
-        '/contact/',
-        '/privacy-policy/',
-        '/terms/',
-        '/disclaimer/',
-        '/cookie-policy/',
-        '/image-compressor/',
-        '/image-resizer/',
-        '/pdf-compressor/',
-        '/merge-pdf/',
-        '/split-pdf/',
-        '/cv-maker/',
-        '/remove-background/',
-        '/image-to-pdf/',
-      ]),
+      buildCloudflareRedirectsContent(publishedRoutes.map((route) => route.path)),
       'utf8',
     );
 

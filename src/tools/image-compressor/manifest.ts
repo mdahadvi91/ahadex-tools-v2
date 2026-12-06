@@ -11,6 +11,26 @@ export const manifest: ToolManifest = {
   title: 'Free Image Compressor - Compress JPG, PNG, WebP Without Uploading',
   description:
     'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Your files never leave your device. No signup, no upload, no tracking.',
+  locales: {
+    en: {
+      shortName: 'Image Compressor',
+      title: 'Free Image Compressor - Compress JPG, PNG, WebP Without Uploading',
+      description:
+        'Compress JPG, PNG, WebP, GIF and AVIF images in your browser. Your files never leave your device. No signup, no upload, no tracking.',
+    },
+    bn: {
+      shortName: 'ইমেজ কমপ্রেসর',
+      title: 'ফ্রি ইমেজ কমপ্রেসর - আপলোড ছাড়াই JPG, PNG, WebP ছোট করুন',
+      description:
+        'সরাসরি ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির ফাইল সাইজ কমান। কোনো আপলোড বা সাইনআপ নেই।',
+    },
+    ar: {
+      shortName: 'ضغط الصور',
+      title: 'ضغط الصور مجاناً - ضغط JPG وPNG وWebP بالمتصفح دون رفع',
+      description:
+        'اضغط صور JPG وPNG وWebP وGIF وAVIF داخل متصفحك مباشرة دون مغادرة ملفاتك لجهازك أو تسجيل حساب.',
+    },
+  },
   indexable: true,
   sitemap: true,
   status: 'live',

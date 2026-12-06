@@ -3,4 +3,5 @@
  */
 
 export * from './validation';
+export * from './unicode-pdf-renderer';
 export * from './pdf-generator';

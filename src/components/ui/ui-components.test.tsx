@@ -228,7 +228,7 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     flushSync(() => {
       setControlValue(mobileSearch, 'cv');
     });
-    expect(mobileMenu?.textContent).toContain('CV Builder');
+    expect(mobileMenu?.textContent).toContain('CV Maker');
   });
 
   it('filters AllToolsSection by category, resets unmatched searches, and preserves all 8 tools', () => {

@@ -3,47 +3,45 @@
  * Emits WebApplication, FAQPage, and BreadcrumbList schemas grounded in verified capabilities.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { IMAGE_TO_PDF_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/image-to-pdf/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/image-to-pdf/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = IMAGE_TO_PDF_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     '@id': `${pageUrl}#app`,
-    name: 'Image to PDF Converter',
-    description:
-      'Free browser-based Image to PDF converter powered by pdf-lib and native Canvas decoding. Combine up to 50 JPG, PNG, and WebP images into a custom-sized PDF locally.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    browserRequirements:
-      'Requires a modern browser with HTML5 Canvas, Blob, and JavaScript support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      'Convert multiple JPG, JPEG, PNG, and WebP images into one PDF locally',
-      'Drag-and-drop and keyboard-accessible page reordering',
-      'Page size options: A4, US Letter, Legal, and Fit to Image',
-      'Portrait, Landscape, and per-image Auto orientation',
-      'Configurable margins, Fit/Fill scaling, background color, and custom output filename',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -60,13 +58,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Image to PDF Converter',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

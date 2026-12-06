@@ -2,46 +2,45 @@
  * JSON-LD structured data for the Split PDF tool page.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { SPLIT_PDF_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/split-pdf/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/split-pdf/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = SPLIT_PDF_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     '@id': `${pageUrl}#app`,
-    name: 'Split PDF',
-    description:
-      'Free browser-based utility to extract custom page ranges or split every PDF page into separate documents locally without uploads.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern browser with Web File API support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      'Extract custom page ranges (e.g. 1-3, 5)',
-      'Split every page into individual PDFs',
-      'Instant page count detection',
-      'Lossless text and vector preservation',
-      'Zero uploads, zero watermarks, no signup',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -58,13 +57,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Split PDF',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

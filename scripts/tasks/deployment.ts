@@ -23,19 +23,29 @@ export function buildCloudflareRedirectsContent(
   explicitToolSlugs?: readonly string[],
 ): string {
   const canonicalDomain = SITE_CONFIG.domain;
-  const nonTrailingRedirects = routePaths
-    .filter((p) => p !== '/' && p.endsWith('/'))
-    .sort()
-    .map((p) => `${p.replace(/\/+$/, '')} ${p} 301`);
+  const nonTrailingRedirects = Array.from(
+    new Set(
+      routePaths
+        .filter((p) => p !== '/' && p.endsWith('/'))
+        .map((p) => `${p.replace(/\/+$/, '')} ${p} 301`),
+    ),
+  ).sort();
 
-  const toolSlugs = (
-    explicitToolSlugs ??
-    routePaths
-      .filter((p) => p !== '/' && p.endsWith('/') && !STATIC_ROUTE_PATHS.has(p))
-      .map((p) => p.replace(/^\/+|\/+$/g, ''))
-  )
-    .slice()
-    .sort();
+  const toolSlugs = Array.from(
+    new Set(
+      explicitToolSlugs ??
+        routePaths
+          .filter(
+            (p) =>
+              p !== '/' &&
+              p !== '/bn/' &&
+              p !== '/ar/' &&
+              p.endsWith('/') &&
+              !STATIC_ROUTE_PATHS.has(p.replace(/^\/(?:bn|ar)(?=\/)/, '')),
+          )
+          .map((p) => p.replace(/^\/(?:bn|ar)\//, '').replace(/^\/+|\/+$/g, '')),
+    ),
+  ).sort();
 
   const legacyToolRedirects = toolSlugs.flatMap((slug) => [
     `/tool/${slug} /${slug}/ 301`,
@@ -65,7 +75,7 @@ export async function generateDeploymentArtifacts(
   const publicDir = options.publicDir ?? resolveFromRoot('public');
   const distDir = options.distDir ?? resolveFromRoot('dist');
   const routes = await discoverPublishedRoutes(options.toolsRoot);
-  const toolSlugs = routes.filter((r) => r.kind === 'tool').map((r) => r.slug);
+  const toolSlugs = Array.from(new Set(routes.filter((r) => r.kind === 'tool').map((r) => r.slug)));
   const redirectsContent = buildCloudflareRedirectsContent(
     routes.map((r) => r.path),
     toolSlugs,
@@ -216,7 +226,7 @@ export async function runDeploymentValidation(
         });
       }
 
-      if (route.kind === 'tool') {
+      if (route.kind === 'tool' && route.locale === 'en') {
         for (const legacyPrefix of [`/tool/${route.slug}`, `/tool/${route.slug}/`]) {
           checkedCount++;
           const expectedLegacyRule = `${legacyPrefix} ${route.path} 301`;
@@ -235,7 +245,14 @@ export async function runDeploymentValidation(
 
   // 3. Validate essential static root deliverables in dist/ when present.
   if (fileExists(path.join(distDir, 'index.html'))) {
-    for (const requiredFile of ['404.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'llms.txt']) {
+    for (const requiredFile of [
+      '404.html',
+      'ads.txt',
+      'robots.txt',
+      'sitemap.xml',
+      'llms.txt',
+      'llms-full.txt',
+    ]) {
       checkedCount++;
       const p = path.join(distDir, requiredFile);
       if (!fileExists(p)) {

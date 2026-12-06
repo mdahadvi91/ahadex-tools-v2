@@ -1,16 +1,7 @@
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+
 export type ToolCategory = 'all' | 'image' | 'pdf' | 'document';
-
-interface CategoryTab {
-  key: ToolCategory;
-  label: string;
-}
-
-const TABS: CategoryTab[] = [
-  { key: 'all', label: 'All Tools' },
-  { key: 'image', label: 'Image Tools' },
-  { key: 'pdf', label: 'PDF Tools' },
-  { key: 'document', label: 'CV & Document' },
-];
 
 interface CategoryTabsProps {
   active: ToolCategory;
@@ -18,13 +9,23 @@ interface CategoryTabsProps {
 }
 
 export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
+  const { locale } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].toolsUi;
+
+  const tabs: { key: ToolCategory; label: string }[] = [
+    { key: 'all', label: t.categoryTabAll },
+    { key: 'image', label: t.categoryTabImage },
+    { key: 'pdf', label: t.categoryTabPdf },
+    { key: 'document', label: t.categoryTabDocument },
+  ];
+
   return (
     <div
       role="tablist"
-      aria-label="Tool categories"
+      aria-label={t.categoryTabsAria}
       className="flex flex-wrap items-center justify-center gap-2"
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = tab.key === active;
         return (
           <button

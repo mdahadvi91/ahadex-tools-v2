@@ -10,10 +10,16 @@ import ErrorMessage from '../../components/ui/ErrorMessage';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import {
+  formatLocalizedPolicyViolations,
+  interpolateTemplate,
+} from '../../i18n/translations/common';
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
 import { mergePdfBuffers } from './engine';
+import { MERGE_PDF_TRANSLATIONS } from './translations';
 
 interface QueuedPdf {
   id: string;
@@ -51,6 +57,9 @@ function sanitizeOutputFilename(raw: string): string {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = MERGE_PDF_TRANSLATIONS[locale].tool;
+
   const [queue, setQueue] = useState<QueuedPdf[]>([]);
   const [outputName, setOutputName] = useState('merged-document.pdf');
   const [processing, setProcessing] = useState(false);
@@ -67,7 +76,7 @@ export default function Tool() {
         const candidate = normalizePdfFile(raw);
         const check = validateSingleFile(candidate, 'pdf');
         if (!check.ok) {
-          setError(check.violations.map((v) => v.message).join(' '));
+          setError(formatLocalizedPolicyViolations(check.violations, locale));
           continue;
         }
         validFiles.push(candidate);
@@ -78,7 +87,7 @@ export default function Tool() {
       const combinedFiles = [...queue.map((q) => q.file), ...validFiles];
       const batchCheck = validateBatch(combinedFiles, 'pdf');
       if (!batchCheck.ok) {
-        setError(batchCheck.violations.map((v) => v.message).join(' '));
+        setError(formatLocalizedPolicyViolations(batchCheck.violations, locale));
         return;
       }
 
@@ -92,7 +101,7 @@ export default function Tool() {
       ]);
       setMerged(null);
     },
-    [queue],
+    [locale, queue],
   );
 
   const moveItem = useCallback((index: number, direction: -1 | 1) => {
@@ -121,7 +130,7 @@ export default function Tool() {
 
   const mergeAll = useCallback(async () => {
     if (queue.length < 2) {
-      setError('Please add at least 2 PDF files to combine.');
+      setError(t.minFilesError);
       return;
     }
 
@@ -156,15 +165,18 @@ export default function Tool() {
       });
 
       showToast(
-        `Combined ${result.sourceCount} PDFs (${result.totalPages} pages total).`,
+        interpolateTemplate(t.toastSuccessTemplate, {
+          sources: result.sourceCount,
+          pages: result.totalPages,
+        }),
         'success',
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not merge the selected PDF files.');
+      setError(locale === 'en' && err instanceof Error ? err.message : t.mergeFailedError);
     } finally {
       setProcessing(false);
     }
-  }, [outputName, queue]);
+  }, [locale, outputName, queue, t]);
 
   const downloadMerged = useCallback(() => {
     if (!merged) return;
@@ -179,12 +191,12 @@ export default function Tool() {
           multiple
           onChange={handleFiles}
           disabled={processing}
-          hint="Select 2 to 20 PDF files (up to 50 MB each, 200 MB batch max)"
+          hint={t.dropzoneHint}
         />
 
         {error && (
           <div className="mt-4">
-            <ErrorMessage title="Could not merge PDFs">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -192,7 +204,9 @@ export default function Tool() {
           <div className="mt-6 space-y-6">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-slate-900">
-                Merge order ({queue.length} file{queue.length === 1 ? '' : 's'})
+                {interpolateTemplate(queue.length === 1 ? t.mergeOrderSingle : t.mergeOrderPlural, {
+                  count: queue.length,
+                })}
               </h2>
               <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
                 {queue.map((item, idx) => (
@@ -202,12 +216,14 @@ export default function Tool() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-slate-900">
-                        <span className="mr-2 font-mono text-xs text-slate-600">
+                        <span className="me-2 font-mono text-xs text-slate-600 tabular-nums">
                           {String(idx + 1).padStart(2, '0')}.
                         </span>
-                        {item.file.name}
+                        <span dir="ltr">{item.file.name}</span>
                       </p>
-                      <p className="text-xs text-slate-600">{formatBytes(item.file.size)}</p>
+                      <p className="text-xs text-slate-600" dir="ltr">
+                        {formatBytes(item.file.size)}
+                      </p>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Button
@@ -216,7 +232,7 @@ export default function Tool() {
                         disabled={processing || idx === 0}
                         onClick={() => moveItem(idx, -1)}
                       >
-                        Up
+                        {t.moveUp}
                       </Button>
                       <Button
                         size="sm"
@@ -224,7 +240,7 @@ export default function Tool() {
                         disabled={processing || idx === queue.length - 1}
                         onClick={() => moveItem(idx, 1)}
                       >
-                        Down
+                        {t.moveDown}
                       </Button>
                       <Button
                         size="sm"
@@ -232,7 +248,7 @@ export default function Tool() {
                         disabled={processing}
                         onClick={() => removeItem(item.id)}
                       >
-                        Remove
+                        {t.remove}
                       </Button>
                     </div>
                   </li>
@@ -245,11 +261,12 @@ export default function Tool() {
                 htmlFor="merge-output-name"
                 className="block text-sm font-medium text-slate-900"
               >
-                Output filename
+                {t.outputFilenameLabel}
               </label>
               <input
                 id="merge-output-name"
                 type="text"
+                dir="ltr"
                 value={outputName}
                 onChange={(e) => setOutputName(e.target.value)}
                 disabled={processing}
@@ -260,7 +277,7 @@ export default function Tool() {
 
             {processing && (
               <div>
-                <ProgressBar value={progress} label="Combining PDFs" />
+                <ProgressBar value={progress} label={t.progressLabel} />
               </div>
             )}
 
@@ -268,14 +285,17 @@ export default function Tool() {
               <Button onClick={mergeAll} disabled={processing || queue.length < 2}>
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Merging PDFs...
+                    <Spinner size="sm" /> {t.mergingButton}
                   </span>
                 ) : (
-                  `Merge ${queue.length} PDF${queue.length === 1 ? '' : 's'}`
+                  interpolateTemplate(
+                    queue.length === 1 ? t.mergeButtonSingle : t.mergeButtonPlural,
+                    { count: queue.length },
+                  )
                 )}
               </Button>
               <Button variant="secondary" onClick={clearAll} disabled={processing}>
-                Clear
+                {t.clearButton}
               </Button>
             </div>
           </div>
@@ -285,14 +305,20 @@ export default function Tool() {
           <div className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">{merged.outputName}</h2>
+                <h2 className="text-sm font-semibold text-slate-900" dir="ltr">
+                  {merged.outputName}
+                </h2>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  {merged.totalPages} pages from {merged.sourceCount} documents · Combined size:{' '}
-                  {formatBytes(merged.outputSize)} (sources: {formatBytes(merged.inputTotalBytes)})
+                  {interpolateTemplate(t.resultSummaryTemplate, {
+                    pages: merged.totalPages,
+                    sources: merged.sourceCount,
+                    outputSize: formatBytes(merged.outputSize),
+                    inputSize: formatBytes(merged.inputTotalBytes),
+                  })}
                 </p>
               </div>
               <Button size="sm" onClick={downloadMerged}>
-                Download Merged PDF
+                {t.downloadButton}
               </Button>
             </div>
           </div>

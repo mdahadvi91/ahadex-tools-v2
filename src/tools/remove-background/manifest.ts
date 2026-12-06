@@ -11,6 +11,26 @@ export const manifest: ToolManifest = {
   title: 'Remove Image Background - Free AI Background Remover Tool',
   description:
     'Remove image backgrounds online with AI in your browser. Create transparent PNG cutouts from JPG, PNG, and WebP without server uploads.',
+  locales: {
+    en: {
+      shortName: 'Remove Image Background',
+      title: 'Remove Image Background - Free AI Background Remover Tool',
+      description:
+        'Remove image backgrounds online with AI in your browser. Create transparent PNG cutouts from JPG, PNG, and WebP without server uploads.',
+    },
+    bn: {
+      shortName: 'ব্যাকগ্রাউন্ড রিমুভার',
+      title: 'AI ছবির ব্যাকগ্রাউন্ড রিমুভার - ব্রাউজারে ফ্রি স্বচ্ছ PNG বানান',
+      description:
+        'আপলোড ছাড়াই আপনার ব্রাউজারে AI দিয়ে JPG, PNG ও WebP ছবির ব্যাকগ্রাউন্ড সরান এবং আসল স্বচ্ছ PNG ডাউনলোড করুন।',
+    },
+    ar: {
+      shortName: 'إزالة خلفية الصور',
+      title: 'إزالة خلفية الصور بالذكاء الاصطناعي مجاناً - PNG شفاف بالمتصفح',
+      description:
+        'أزل خلفية صور JPG وPNG وWebP بالذكاء الاصطناعي محلياً داخل متصفحك وصدّر صوراً شفافة بصيغة PNG دون رفع أي ملفات للخادم.',
+    },
+  },
   indexable: true,
   sitemap: true,
   status: 'live',

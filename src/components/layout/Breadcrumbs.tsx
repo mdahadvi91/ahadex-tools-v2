@@ -1,5 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import { getEnvironment } from '../../config/environment';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+import { getLocalizedRouteMeta } from '../../lib/tool-display';
+import { toolRoutes } from '../../router/route-registry';
 
 interface Crumb {
   label: string;
@@ -7,16 +11,29 @@ interface Crumb {
 }
 
 export default function Breadcrumbs() {
-  const location = useLocation();
-  const pathSegments = location.pathname.split('/').filter(Boolean);
+  useLocation();
+  const { basePath, locale, localizePath } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].breadcrumbs;
+  const pathSegments = basePath.split('/').filter(Boolean);
 
   if (pathSegments.length === 0) return null;
 
   const crumbs: Crumb[] = [
-    { label: 'Home', to: '/' },
+    { label: t.home, to: localizePath('/') },
     ...pathSegments.map((segment, index) => {
-      const to = `/${pathSegments.slice(0, index + 1).join('/')}/`;
-      const label = segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const candidateBasePath = `/${pathSegments.slice(0, index + 1).join('/')}/`;
+      const to = localizePath(candidateBasePath);
+      const staticMatch = Object.prototype.hasOwnProperty.call(t.staticSegments, segment)
+        ? t.staticSegments[segment as keyof typeof t.staticSegments]
+        : undefined;
+      const toolMatch = toolRoutes.find((r) => r.path === candidateBasePath);
+      const toolLabel = toolMatch
+        ? getLocalizedRouteMeta(toolMatch.meta, locale).shortName
+        : undefined;
+      const label =
+        staticMatch ??
+        toolLabel ??
+        segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       return index === pathSegments.length - 1 ? { label } : { label, to };
     }),
   ];
@@ -46,10 +63,10 @@ export default function Breadcrumbs() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+      <nav aria-label={t.ariaLabel} className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
           {crumbs.map((crumb, index) => (
-            <li key={crumb.label} className="flex items-center gap-1.5">
+            <li key={`${index}-${crumb.label}`} className="flex items-center gap-1.5">
               {index > 0 && <span aria-hidden="true">/</span>}
               {crumb.to ? (
                 <Link to={crumb.to} className="hover:text-slate-900 hover:underline">

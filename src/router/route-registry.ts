@@ -19,6 +19,7 @@ export const toolRoutes: AppRoute[] = Object.values(rawModules)
       path: mod.manifest.path,
       title: mod.manifest.title,
       description: mod.manifest.description,
+      locales: mod.manifest.locales,
       indexable: mod.manifest.indexable,
       sitemap: mod.manifest.sitemap,
     };

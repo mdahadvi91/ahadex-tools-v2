@@ -146,7 +146,7 @@ export const LIMITATIONS = {
   list: [
     'Auto-saved drafts stay inside localStorage on your current browser and device rather than syncing to cloud storage.',
     'Maximum portrait upload size is 10 MB (JPG, PNG, or WebP) so exported resume PDFs stay lightweight for job portals.',
-    'Standard PDF fonts normalize specialized emojis or non-Latin symbols into clean WinAnsi typography for universal viewer support.',
+    'English CVs export as selectable vector text via pdf-lib (WinAnsi fonts), while Bengali and Arabic CVs render via high-DPI local Unicode Canvas-to-PDF pages so complex ligatures and RTL text stay accurate without external font downloads.',
     'Multi-page overflow automatically adds continuation sheets in your chosen A4, Letter, or Legal dimensions when histories run long.',
   ],
 } as const;

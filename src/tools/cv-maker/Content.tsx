@@ -2,21 +2,19 @@
  * Long-form educational and reference content for the CV Maker page.
  */
 
-import {
-  HOW_IT_WORKS,
-  LIMITATIONS,
-  PRIVACY,
-  REFERENCES,
-  SECTIONS,
-  SUPPORTED_FORMATS,
-  USE_CASES,
-} from './content';
+import { Link } from 'react-router-dom';
+import { localizePath } from '../../i18n/config';
+import { useLocale } from '../../i18n/context';
 import FAQ from './FAQ';
+import { CV_MAKER_TRANSLATIONS } from './translations';
 
 export default function Content() {
+  const { locale } = useLocale();
+  const c = CV_MAKER_TRANSLATIONS[locale].content;
+
   return (
     <article className="mt-14 space-y-12">
-      {SECTIONS.map((section) => (
+      {c.sections.map((section) => (
         <section key={section.heading}>
           <h2 className="font-display text-2xl font-bold text-slate-900">{section.heading}</h2>
           {section.paragraphs.map((paragraph, index) => (
@@ -24,8 +22,8 @@ export default function Content() {
               {paragraph}
             </p>
           ))}
-          {'list' in section && section.list && (
-            <ul className="mt-4 list-disc space-y-2 pl-6 text-slate-700">
+          {section.list && (
+            <ul className="mt-4 list-disc space-y-2 ps-6 text-slate-700">
               {section.list.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -35,11 +33,9 @@ export default function Content() {
       ))}
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">
-          How to create and export your CV
-        </h2>
+        <h2 className="font-display text-2xl font-bold text-slate-900">{c.howItWorksHeading}</h2>
         <ol className="mt-6 space-y-4">
-          {HOW_IT_WORKS.map((step) => (
+          {c.howItWorks.map((step) => (
             <li key={step.step} className="flex gap-4">
               <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white tabular-nums">
                 {step.step}
@@ -54,9 +50,9 @@ export default function Content() {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">Common use cases</h2>
+        <h2 className="font-display text-2xl font-bold text-slate-900">{c.useCasesHeading}</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {USE_CASES.map((useCase) => (
+          {c.useCases.map((useCase) => (
             <li
               key={useCase.title}
               className="rounded-xl border border-[#e6e2d8] bg-white p-5 shadow-xs"
@@ -70,22 +66,28 @@ export default function Content() {
 
       <section>
         <h2 className="font-display text-2xl font-bold text-slate-900">
-          Supported formats and capabilities
+          {c.supportedFormatsHeading}
         </h2>
         <div className="mt-4 overflow-x-auto rounded-xl border border-[#e6e2d8] bg-white p-4">
           <table className="min-w-full divide-y divide-[#e6e2d8] text-sm">
             <thead>
-              <tr className="text-left text-slate-600">
-                <th className="py-2 pr-4 font-semibold">Component</th>
-                <th className="py-2 pr-4 font-semibold">Specification</th>
-                <th className="py-2 font-semibold">Behavior</th>
+              <tr className="text-start text-slate-600">
+                <th className="py-2 pe-4 text-start font-semibold">
+                  {c.supportedFormatsHeaders.component}
+                </th>
+                <th className="py-2 pe-4 text-start font-semibold">
+                  {c.supportedFormatsHeaders.specification}
+                </th>
+                <th className="py-2 text-start font-semibold">
+                  {c.supportedFormatsHeaders.behavior}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#f4f1ea] text-slate-700">
-              {SUPPORTED_FORMATS.map((fmt) => (
+              {c.supportedFormats.map((fmt) => (
                 <tr key={fmt.name}>
-                  <td className="py-2.5 pr-4 font-medium text-slate-900">{fmt.name}</td>
-                  <td className="py-2.5 pr-4 font-mono text-xs">{fmt.spec}</td>
+                  <td className="py-2.5 pe-4 font-medium text-slate-900">{fmt.name}</td>
+                  <td className="py-2.5 pe-4 font-mono text-xs">{fmt.spec}</td>
                   <td className="py-2.5">{fmt.behavior}</td>
                 </tr>
               ))}
@@ -95,8 +97,8 @@ export default function Content() {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">{PRIVACY.heading}</h2>
-        {PRIVACY.paragraphs.map((paragraph, index) => (
+        <h2 className="font-display text-2xl font-bold text-slate-900">{c.privacy.heading}</h2>
+        {c.privacy.paragraphs.map((paragraph, index) => (
           <p key={index} className="mt-3 leading-relaxed text-slate-700">
             {paragraph}
           </p>
@@ -104,9 +106,9 @@ export default function Content() {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">{LIMITATIONS.heading}</h2>
-        <ul className="mt-4 list-disc space-y-2 pl-6 text-slate-700">
-          {LIMITATIONS.list.map((item) => (
+        <h2 className="font-display text-2xl font-bold text-slate-900">{c.limitations.heading}</h2>
+        <ul className="mt-4 list-disc space-y-2 ps-6 text-slate-700">
+          {c.limitations.list.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
@@ -115,9 +117,9 @@ export default function Content() {
       <FAQ />
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">References</h2>
+        <h2 className="font-display text-2xl font-bold text-slate-900">{c.referencesHeading}</h2>
         <ul className="mt-4 space-y-3">
-          {REFERENCES.map((ref) => (
+          {c.references.map((ref) => (
             <li key={ref.url}>
               <a
                 href={ref.url}
@@ -127,11 +129,31 @@ export default function Content() {
               >
                 {ref.label}
               </a>
-              <span className="ml-2 text-sm text-slate-600">{ref.note}</span>
+              <span className="ms-2 text-sm text-slate-600">{ref.note}</span>
             </li>
           ))}
         </ul>
       </section>
+
+      {c.internalLinks.length > 0 && (
+        <section
+          aria-label={c.referencesHeading}
+          className="rounded-xl border border-[#e6e2d8] bg-white p-5"
+        >
+          <ul className="flex flex-wrap gap-3">
+            {c.internalLinks.map((link) => (
+              <li key={link.path}>
+                <Link
+                  to={localizePath(link.path, locale)}
+                  className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200 bg-[#faf8f5] px-3.5 py-1.5 text-sm font-medium text-brand-700 hover:border-brand-500 hover:underline"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

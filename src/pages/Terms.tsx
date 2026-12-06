@@ -1,105 +1,89 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import { useLocale } from '../i18n/context';
+import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 
 export default function Terms() {
+  const { locale, localizePath } = useLocale();
+  const t = LEGAL_TRANSLATIONS[locale].terms;
+
   return (
     <>
       <Breadcrumbs />
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Terms of Service
+          {t.h1}
         </h1>
-        <p className="mt-2 text-xs text-slate-600">Last updated: December 2026</p>
+        <p className="mt-2 text-xs text-slate-600">{t.lastUpdated}</p>
 
         <div className="mt-8 space-y-4 text-sm leading-relaxed text-slate-700">
           <p>
-            By accessing or using AHADEX Tools (
-            <span className="font-medium text-slate-900">https://ahadex.online</span>), you agree to
-            these Terms of Service. If you do not agree, please discontinue use of the site.
+            {t.introBeforeUrl}
+            <span dir="ltr" className="font-medium text-slate-900">
+              https://ahadex.online
+            </span>
+            {t.introAfterUrl}
           </p>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            1. Use of Service
-          </h2>
-          <p>
-            AHADEX Tools provides free, client-side browser utilities for image processing, PDF
-            manipulation, and CV building. You may use them for personal or commercial workflows,
-            subject to these terms.
-          </p>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s1Heading}</h2>
+          <p>{t.s1Body}</p>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            2. Acceptable Use
-          </h2>
-          <p>You agree not to use AHADEX Tools to:</p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Process files you do not have legal rights or permission to handle</li>
-            <li>Process illegal material, malware, or copyright-infringing content</li>
-            <li>Attempt to disrupt, scrape abusively, or exploit site infrastructure</li>
-            <li>Interfere with other visitors&apos; access to the service</li>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s2Heading}</h2>
+          <p>{t.s2Intro}</p>
+          <ul className="list-disc space-y-1 ps-5">
+            {t.s2Items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">3. No Warranty</h2>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s3Heading}</h2>
+          <p>{t.s3Body}</p>
+
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s4Heading}</h2>
           <p>
-            All tools are provided &quot;as is&quot; without warranties of any kind, express or
-            implied. We do not guarantee uninterrupted availability or fitness for a particular
-            regulatory or hiring purpose.
+            {t.s4BeforeCode}
+            <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
+              localStorage
+            </code>
+            {t.s4AfterCode}
           </p>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            4. Local Processing, Drafts &amp; Limitation of Liability
-          </h2>
-          <p>
-            AHADEX Tools executes operations locally inside your browser without storing your files
-            on remote servers. Any optional CV Maker draft saved in browser{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">localStorage</code> remains
-            solely on your device and may be lost if browser storage is cleared or inaccessible on
-            another device. We are not liable for data loss, file corruption, or consequential
-            damages; always export your finished files and retain backups of originals.
-          </p>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s5Heading}</h2>
+          <p>{t.s5Body}</p>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            5. Intellectual Property
-          </h2>
-          <p>
-            The AHADEX Tools brand, interface, and original documentation are protected under
-            applicable copyright law. Documents, images, and CVs you generate remain 100% yours.
-          </p>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s6Heading}</h2>
+          <p>{t.s6Body}</p>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            6. Changes to Service &amp; Terms
-          </h2>
+          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">{t.s7Heading}</h2>
           <p>
-            We may modify, add, or discontinue tools and update these terms as the site evolves.
-            Continued use after updates are posted constitutes acceptance of the revised terms.
-          </p>
-
-          <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
-            7. Contact &amp; Legal Notices
-          </h2>
-          <p>
-            For legal, copyright, or compliance inquiries regarding AHADEX Tools (
-            <span className="font-medium text-slate-900">https://ahadex.online</span>), contact{' '}
+            {t.s7BeforeUrl}
+            <span dir="ltr" className="font-medium text-slate-900">
+              https://ahadex.online
+            </span>
+            {t.s7BetweenUrlAndEmail1}
             <a
+              dir="ltr"
               href="mailto:legal@ahadex.online"
               className="text-slate-900 underline hover:text-slate-700"
             >
               legal@ahadex.online
-            </a>{' '}
-            or{' '}
+            </a>
+            {t.s7BetweenEmails}
             <a
+              dir="ltr"
               href="mailto:contact@ahadex.online"
               className="text-slate-900 underline hover:text-slate-700"
             >
               contact@ahadex.online
             </a>
-            , or reach us via the{' '}
+            {t.s7BetweenEmail2AndLink}
             <Link
-              to="/contact/"
+              to={localizePath('/contact/')}
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              Contact page
+              {t.s7LinkLabel}
             </Link>
-            .
+            {t.s7End}
           </p>
         </div>
       </div>

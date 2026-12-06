@@ -3,6 +3,9 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { STATIC_PAGE_ROUTES } from '../config/static-routes';
+import { LocaleProvider } from '../i18n/context';
+import { extractLocaleFromPath, localizePath, SUPPORTED_LOCALES } from '../i18n/config';
+import { getLocalizedStaticMeta, type StaticRouteSlug } from '../i18n/translations/home';
 import MainLayout from '../components/layout/MainLayout';
 import About from '../pages/About';
 import Contact from '../pages/Contact';
@@ -12,11 +15,13 @@ import Home from '../pages/Home';
 import NotFound from '../pages/NotFound';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import Terms from '../pages/Terms';
+import { getLocalizedRouteMeta } from '../lib/tool-display';
 import { applyRouteSeo } from '../platform/seo';
 import { toolRoutes } from '../router/route-registry';
 
 function isHomePathname(path: string): boolean {
-  return path === '/' || path === '';
+  const { basePath } = extractLocaleFromPath(path);
+  return basePath === '/';
 }
 
 function getRecordState(raw: unknown): Record<string, unknown> {
@@ -27,23 +32,42 @@ function RouteHeadSync() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const normalized = pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}/`;
-    const matchedTool = toolRoutes.find((r) => r.path === normalized);
+    const { locale, basePath } = extractLocaleFromPath(pathname);
+    const localizedRoutePath = localizePath(basePath, locale);
+
+    const matchedTool = toolRoutes.find((r) => r.path === basePath);
     if (matchedTool) {
-      applyRouteSeo(matchedTool.meta);
+      const localizedToolMeta = getLocalizedRouteMeta(matchedTool.meta, locale);
+      applyRouteSeo({
+        ...matchedTool.meta,
+        title: localizedToolMeta.title,
+        description: localizedToolMeta.description,
+        path: localizedRoutePath,
+      });
       return;
     }
 
-    const matchedStatic = STATIC_PAGE_ROUTES.find((r) => r.path === normalized);
+    const matchedStatic = STATIC_PAGE_ROUTES.find((r) => r.path === basePath);
     if (matchedStatic) {
+      const localizedMeta = getLocalizedStaticMeta(matchedStatic.slug as StaticRouteSlug, locale);
       applyRouteSeo({
-        path: matchedStatic.path,
-        title: matchedStatic.title,
-        description: matchedStatic.description,
+        path: localizedRoutePath,
+        title: localizedMeta.title,
+        description: localizedMeta.description,
         indexable: matchedStatic.indexable,
         sitemap: matchedStatic.sitemap,
       });
+      return;
     }
+
+    const notFoundMeta = getLocalizedStaticMeta('not-found', locale);
+    applyRouteSeo({
+      path: localizedRoutePath,
+      title: notFoundMeta.title,
+      description: notFoundMeta.description,
+      indexable: false,
+      sitemap: false,
+    });
   }, [pathname]);
 
   return null;
@@ -140,54 +164,89 @@ function ScrollAndBackGuard() {
   return null;
 }
 
+const STATIC_COMPONENTS = [
+  { slug: 'about', element: <About /> },
+  { slug: 'contact', element: <Contact /> },
+  { slug: 'privacy-policy', element: <PrivacyPolicy /> },
+  { slug: 'terms', element: <Terms /> },
+  { slug: 'disclaimer', element: <Disclaimer /> },
+  { slug: 'cookie-policy', element: <CookiePolicy /> },
+] as const;
+
 export function App() {
   return (
-    <MainLayout>
-      <RouteHeadSync />
-      <ScrollAndBackGuard />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        {toolRoutes.flatMap((route) => {
-          const Component = route.Component;
-          const withoutTrailing = route.path.replace(/\/$/, '');
-          const slug = withoutTrailing.replace(/^\//, '');
-          const routes = [<Route key={route.path} path={route.path} element={<Component />} />];
-          if (withoutTrailing && withoutTrailing !== route.path) {
-            routes.push(
-              <Route key={withoutTrailing} path={withoutTrailing} element={<Component />} />,
-            );
-          }
-          if (slug) {
-            routes.push(
+    <LocaleProvider>
+      <MainLayout>
+        <RouteHeadSync />
+        <ScrollAndBackGuard />
+        <Routes>
+          {SUPPORTED_LOCALES.flatMap((locale) => {
+            const prefix = locale === 'en' ? '' : `/${locale}`;
+            const homeRoutes =
+              locale === 'en'
+                ? [<Route key={`${locale}-home`} path="/" element={<Home />} />]
+                : [
+                    <Route key={`${locale}-home-noslash`} path={prefix} element={<Home />} />,
+                    <Route key={`${locale}-home-slash`} path={`${prefix}/`} element={<Home />} />,
+                  ];
+
+            const toolElements = toolRoutes.flatMap((route) => {
+              const Component = route.Component;
+              const localizedFull = localizePath(route.path, locale);
+              const withoutTrailing = localizedFull.replace(/\/$/, '');
+              const baseSlug = route.path.replace(/^\/+|\/+$/g, '');
+              const items = [
+                <Route
+                  key={`${locale}-${route.path}`}
+                  path={localizedFull}
+                  element={<Component />}
+                />,
+              ];
+              if (withoutTrailing && withoutTrailing !== localizedFull) {
+                items.push(
+                  <Route
+                    key={`${locale}-${withoutTrailing}`}
+                    path={withoutTrailing}
+                    element={<Component />}
+                  />,
+                );
+              }
+              if (locale === 'en' && baseSlug) {
+                items.push(
+                  <Route
+                    key={`legacy-tool-${baseSlug}`}
+                    path={`/tool/${baseSlug}`}
+                    element={<Navigate to={route.path} replace />}
+                  />,
+                  <Route
+                    key={`legacy-tool-${baseSlug}-slash`}
+                    path={`/tool/${baseSlug}/`}
+                    element={<Navigate to={route.path} replace />}
+                  />,
+                );
+              }
+              return items;
+            });
+
+            const staticElements = STATIC_COMPONENTS.flatMap((item) => [
               <Route
-                key={`legacy-tool-${slug}`}
-                path={`/tool/${slug}`}
-                element={<Navigate to={route.path} replace />}
+                key={`${locale}-${item.slug}-noslash`}
+                path={`${prefix}/${item.slug}`}
+                element={item.element}
               />,
               <Route
-                key={`legacy-tool-${slug}-slash`}
-                path={`/tool/${slug}/`}
-                element={<Navigate to={route.path} replace />}
+                key={`${locale}-${item.slug}-slash`}
+                path={`${prefix}/${item.slug}/`}
+                element={item.element}
               />,
-            );
-          }
-          return routes;
-        })}
-        <Route path="/about" element={<About />} />
-        <Route path="/about/" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/contact/" element={<Contact />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/privacy-policy/" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/terms/" element={<Terms />} />
-        <Route path="/disclaimer" element={<Disclaimer />} />
-        <Route path="/disclaimer/" element={<Disclaimer />} />
-        <Route path="/cookie-policy" element={<CookiePolicy />} />
-        <Route path="/cookie-policy/" element={<CookiePolicy />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </MainLayout>
+            ]);
+
+            return [...homeRoutes, ...toolElements, ...staticElements];
+          })}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </MainLayout>
+    </LocaleProvider>
   );
 }
 

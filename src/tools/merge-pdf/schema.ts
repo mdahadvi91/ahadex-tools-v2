@@ -2,46 +2,45 @@
  * JSON-LD structured data for the Merge PDF tool page.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { MERGE_PDF_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/merge-pdf/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/merge-pdf/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = MERGE_PDF_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     '@id': `${pageUrl}#app`,
-    name: 'Merge PDF',
-    description:
-      'Free browser-based tool to combine and reorder multiple PDF files locally on your device without server uploads.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern browser with Web File API support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      'Combine 2 to 20 PDF documents locally',
-      'Reorder documents prior to merging',
-      'Custom output filename support',
-      'Preserves text and vector fidelity',
-      'Zero uploads, zero watermarks, no signup',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -58,13 +57,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Merge PDF',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

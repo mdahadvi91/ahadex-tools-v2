@@ -1,0 +1,260 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SUPPORTED_LOCALES, type AppLocale } from '../../src/i18n/config';
+import { getLocalizedRouteMeta } from '../../src/lib/tool-display';
+import type { RouteMeta } from '../../src/router/route-types';
+import cvMakerManifest from '../../src/tools/cv-maker/manifest';
+import { buildSchema as buildCvMakerSchema } from '../../src/tools/cv-maker/schema';
+import { CV_MAKER_TRANSLATIONS } from '../../src/tools/cv-maker/translations';
+import imageCompressorManifest from '../../src/tools/image-compressor/manifest';
+import { buildSchema as buildImageCompressorSchema } from '../../src/tools/image-compressor/schema';
+import { IMAGE_COMPRESSOR_TRANSLATIONS } from '../../src/tools/image-compressor/translations';
+import imageResizerManifest from '../../src/tools/image-resizer/manifest';
+import { buildSchema as buildImageResizerSchema } from '../../src/tools/image-resizer/schema';
+import { IMAGE_RESIZER_TRANSLATIONS } from '../../src/tools/image-resizer/translations';
+import imageToPdfManifest from '../../src/tools/image-to-pdf/manifest';
+import { buildSchema as buildImageToPdfSchema } from '../../src/tools/image-to-pdf/schema';
+import { IMAGE_TO_PDF_TRANSLATIONS } from '../../src/tools/image-to-pdf/translations';
+import mergePdfManifest from '../../src/tools/merge-pdf/manifest';
+import { buildSchema as buildMergePdfSchema } from '../../src/tools/merge-pdf/schema';
+import { MERGE_PDF_TRANSLATIONS } from '../../src/tools/merge-pdf/translations';
+import pdfCompressorManifest from '../../src/tools/pdf-compressor/manifest';
+import { buildSchema as buildPdfCompressorSchema } from '../../src/tools/pdf-compressor/schema';
+import { PDF_COMPRESSOR_TRANSLATIONS } from '../../src/tools/pdf-compressor/translations';
+import removeBackgroundManifest from '../../src/tools/remove-background/manifest';
+import { buildSchema as buildRemoveBackgroundSchema } from '../../src/tools/remove-background/schema';
+import { REMOVE_BACKGROUND_TRANSLATIONS } from '../../src/tools/remove-background/translations';
+import splitPdfManifest from '../../src/tools/split-pdf/manifest';
+import { buildSchema as buildSplitPdfSchema } from '../../src/tools/split-pdf/schema';
+import { SPLIT_PDF_TRANSLATIONS } from '../../src/tools/split-pdf/translations';
+
+const BANNED_COPY_PATTERNS = [
+  /\bTODO\b/i,
+  /\bcoming soon\b/i,
+  /\blorem ipsum\b/i,
+  /\bworld's best\b/i,
+  /\brevolutionary\b/i,
+  /(?:^|\s)#1(?:\s|$)/,
+];
+
+const TOOLS_UNDER_TEST = [
+  {
+    slug: 'merge-pdf',
+    manifest: mergePdfManifest,
+    translations: MERGE_PDF_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildMergePdfSchema,
+  },
+  {
+    slug: 'split-pdf',
+    manifest: splitPdfManifest,
+    translations: SPLIT_PDF_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildSplitPdfSchema,
+  },
+  {
+    slug: 'pdf-compressor',
+    manifest: pdfCompressorManifest,
+    translations: PDF_COMPRESSOR_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildPdfCompressorSchema,
+  },
+  {
+    slug: 'image-compressor',
+    manifest: imageCompressorManifest,
+    translations: IMAGE_COMPRESSOR_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildImageCompressorSchema,
+  },
+  {
+    slug: 'image-resizer',
+    manifest: imageResizerManifest,
+    translations: IMAGE_RESIZER_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildImageResizerSchema,
+  },
+  {
+    slug: 'image-to-pdf',
+    manifest: imageToPdfManifest,
+    translations: IMAGE_TO_PDF_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildImageToPdfSchema,
+  },
+  {
+    slug: 'remove-background',
+    manifest: removeBackgroundManifest,
+    translations: REMOVE_BACKGROUND_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildRemoveBackgroundSchema,
+  },
+  {
+    slug: 'cv-maker',
+    manifest: cvMakerManifest,
+    translations: CV_MAKER_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildCvMakerSchema,
+  },
+] as const;
+
+function extractPlaceholders(value: string): string[] {
+  return [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+}
+
+function assertStructureAndValuesMatch(
+  baseValue: unknown,
+  candidateValue: unknown,
+  path: string,
+  locale: string,
+): void {
+  if (typeof baseValue === 'string') {
+    assert.equal(
+      typeof candidateValue,
+      'string',
+      `[${locale}] Expected string at ${path}, received ${typeof candidateValue}`,
+    );
+    const candidateStr = candidateValue as string;
+    assert.ok(candidateStr.trim().length > 0, `[${locale}] Empty string at ${path}`);
+    assert.deepEqual(
+      extractPlaceholders(candidateStr),
+      extractPlaceholders(baseValue),
+      `[${locale}] Placeholder mismatch at ${path}`,
+    );
+    return;
+  }
+
+  if (Array.isArray(baseValue)) {
+    assert.ok(Array.isArray(candidateValue), `[${locale}] Expected array at ${path}`);
+    const candidateArr = candidateValue as unknown[];
+    assert.equal(
+      candidateArr.length,
+      baseValue.length,
+      `[${locale}] Array length mismatch at ${path} (expected ${baseValue.length}, got ${candidateArr.length})`,
+    );
+    baseValue.forEach((item, index) => {
+      assertStructureAndValuesMatch(item, candidateArr[index], `${path}[${index}]`, locale);
+    });
+    return;
+  }
+
+  if (baseValue && typeof baseValue === 'object') {
+    assert.ok(
+      candidateValue && typeof candidateValue === 'object' && !Array.isArray(candidateValue),
+      `[${locale}] Expected object at ${path}`,
+    );
+    const baseRecord = baseValue as Record<string, unknown>;
+    const candRecord = candidateValue as Record<string, unknown>;
+    const baseKeys = Object.keys(baseRecord).sort();
+    const candKeys = Object.keys(candRecord).sort();
+    assert.deepEqual(candKeys, baseKeys, `[${locale}] Object keys mismatch at ${path}`);
+    for (const key of baseKeys) {
+      assertStructureAndValuesMatch(baseRecord[key], candRecord[key], `${path}.${key}`, locale);
+    }
+  }
+}
+
+function collectStrings(value: unknown, bucket: string[] = []): string[] {
+  if (typeof value === 'string') {
+    bucket.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, bucket);
+  } else if (value && typeof value === 'object') {
+    for (const entry of Object.values(value)) collectStrings(entry, bucket);
+  }
+  return bucket;
+}
+
+test('all 8 tool manifests provide complete EN, BN, and AR metadata', () => {
+  for (const tool of TOOLS_UNDER_TEST) {
+    assert.ok(tool.manifest.locales, `${tool.slug} should define locales`);
+    for (const locale of SUPPORTED_LOCALES) {
+      const entry = tool.manifest.locales?.[locale];
+      assert.ok(entry, `${tool.slug} missing locales.${locale}`);
+      assert.ok(entry.shortName.trim().length > 0, `${tool.slug}.${locale}.shortName empty`);
+      assert.ok(entry.title.trim().length > 0, `${tool.slug}.${locale}.title empty`);
+      assert.ok(entry.description.trim().length > 0, `${tool.slug}.${locale}.description empty`);
+    }
+    assert.match(tool.manifest.locales!.bn!.shortName, /[\u0980-\u09FF]/);
+    assert.match(tool.manifest.locales!.bn!.title, /[\u0980-\u09FF]/);
+    assert.match(tool.manifest.locales!.ar!.shortName, /[\u0600-\u06FF]/);
+    assert.match(tool.manifest.locales!.ar!.title, /[\u0600-\u06FF]/);
+
+    const routeMeta: RouteMeta = {
+      path: tool.manifest.path,
+      title: tool.manifest.title,
+      description: tool.manifest.description,
+      locales: tool.manifest.locales,
+      indexable: tool.manifest.indexable,
+      sitemap: tool.manifest.sitemap,
+    };
+    assert.equal(
+      getLocalizedRouteMeta(routeMeta, 'bn').shortName,
+      tool.manifest.locales!.bn!.shortName,
+    );
+    assert.equal(
+      getLocalizedRouteMeta(routeMeta, 'ar').shortName,
+      tool.manifest.locales!.ar!.shortName,
+    );
+  }
+});
+
+test('all 8 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
+  for (const tool of TOOLS_UNDER_TEST) {
+    for (const locale of SUPPORTED_LOCALES) {
+      assertStructureAndValuesMatch(
+        tool.translations.en,
+        tool.translations[locale],
+        `${tool.slug}.translations`,
+        locale,
+      );
+
+      const strings = collectStrings(tool.translations[locale]);
+      const joined = strings.join(' ');
+      assert.ok(
+        !joined.includes('undefined'),
+        `${tool.slug}.${locale} contains literal "undefined"`,
+      );
+      for (const pattern of BANNED_COPY_PATTERNS) {
+        assert.ok(
+          !pattern.test(joined),
+          `${tool.slug}.${locale} matched banned copy pattern ${pattern.source}`,
+        );
+      }
+    }
+
+    const bnJoined = collectStrings(tool.translations.bn).join(' ');
+    const arJoined = collectStrings(tool.translations.ar).join(' ');
+    const bnCharCount = (bnJoined.match(/[\u0980-\u09FF]/g) ?? []).length;
+    const arCharCount = (arJoined.match(/[\u0600-\u06FF]/g) ?? []).length;
+    assert.ok(bnCharCount >= 500, `${tool.slug}.bn lacks Bengali script (${bnCharCount} chars)`);
+    assert.ok(arCharCount >= 500, `${tool.slug}.ar lacks Arabic script (${arCharCount} chars)`);
+  }
+});
+
+test('all 8 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
+  const origin = 'https://ahadex.online';
+
+  for (const tool of TOOLS_UNDER_TEST) {
+    const defaultSchema = tool.buildSchema(origin);
+    const defaultWebApp = defaultSchema['@graph'][0] as Record<string, unknown>;
+    assert.equal(defaultWebApp.url, `${origin}${tool.manifest.path}`);
+    assert.equal(defaultWebApp.inLanguage, 'en');
+
+    const bnSchema = tool.buildSchema(origin, 'bn');
+    const bnWebApp = bnSchema['@graph'][0] as Record<string, unknown>;
+    const bnFaq = bnSchema['@graph'][1] as Record<string, unknown>;
+    const bnBreadcrumbs = bnSchema['@graph'][2] as {
+      itemListElement: Array<{ name: string; item: string }>;
+    };
+    assert.equal(bnWebApp.url, `${origin}/bn${tool.manifest.path}`);
+    assert.equal(bnWebApp.inLanguage, 'bn');
+    assert.equal(bnFaq.inLanguage, 'bn');
+    assert.equal(bnBreadcrumbs.itemListElement[0].item, `${origin}/bn/`);
+    assert.equal(bnBreadcrumbs.itemListElement[1].item, `${origin}/bn${tool.manifest.path}`);
+    assert.match(bnBreadcrumbs.itemListElement[1].name, /[\u0980-\u09FF]/);
+
+    const arSchema = tool.buildSchema(origin, 'ar');
+    const arWebApp = arSchema['@graph'][0] as Record<string, unknown>;
+    const arFaq = arSchema['@graph'][1] as Record<string, unknown>;
+    const arBreadcrumbs = arSchema['@graph'][2] as {
+      itemListElement: Array<{ name: string; item: string }>;
+    };
+    assert.equal(arWebApp.url, `${origin}/ar${tool.manifest.path}`);
+    assert.equal(arWebApp.inLanguage, 'ar');
+    assert.equal(arFaq.inLanguage, 'ar');
+    assert.equal(arBreadcrumbs.itemListElement[0].item, `${origin}/ar/`);
+    assert.equal(arBreadcrumbs.itemListElement[1].item, `${origin}/ar${tool.manifest.path}`);
+    assert.match(arBreadcrumbs.itemListElement[1].name, /[\u0600-\u06FF]/);
+  }
+});

@@ -13,7 +13,14 @@ import {
   type PDFPage,
 } from 'pdf-lib';
 import type { CvPageSize, CvPdfBuildInput, CvPdfBuildResult, CvTemplate } from '../types';
-import { extractInitials, sanitizePdfText, validateCvFormData, wrapTextLines } from './validation';
+import { renderUnicodeCvPagesToPngs } from './unicode-pdf-renderer';
+import {
+  cvHasNonWinAnsiText,
+  extractInitials,
+  sanitizePdfText,
+  validateCvFormData,
+  wrapTextLines,
+} from './validation';
 
 const PAGE_DIMENSIONS: Record<CvPageSize, readonly [number, number]> = {
   A4: [595.28, 841.89],
@@ -505,6 +512,16 @@ function drawExperienceAndEducationBlocks(
   }
 }
 
+function hasCanvas2dSupport(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return typeof canvas?.getContext === 'function' && canvas.getContext('2d') !== null;
+  } catch {
+    return false;
+  }
+}
+
 export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildResult> {
   const start = performance.now();
   const validation = validateCvFormData(input.data);
@@ -513,8 +530,40 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
   }
 
   const [pageWidth, pageHeight] = getPdfPageDimensions(input.pageSize);
+  const targetLang = input.cvLanguage ?? input.data.cvLanguage ?? 'en';
+  const requiresUnicode = targetLang !== 'en' || cvHasNonWinAnsiText(input.data);
+
+  if (requiresUnicode && hasCanvas2dSupport()) {
+    const doc = await PDFDocument.create();
+    const safeTitleName = sanitizePdfText(input.data.personal.fullName) || 'Curriculum Vitae';
+    doc.setTitle(`${safeTitleName} - Curriculum Vitae`);
+    doc.setCreator('AHADEX CV Maker (ahadex.online)');
+
+    const pngPages = await renderUnicodeCvPagesToPngs(input, pageWidth, pageHeight, targetLang);
+    for (const pngBytes of pngPages) {
+      const embedded = await doc.embedPng(pngBytes);
+      const pdfPage = doc.addPage([pageWidth, pageHeight]);
+      pdfPage.drawImage(embedded, {
+        x: 0,
+        y: 0,
+        width: pageWidth,
+        height: pageHeight,
+      });
+    }
+
+    const bytes = await doc.save({ useObjectStreams: true });
+    const durationMs = Math.max(1, Math.round(performance.now() - start));
+    return {
+      bytes,
+      pageCount: pngPages.length,
+      outputSize: bytes.byteLength,
+      durationMs,
+    };
+  }
+
   const doc = await PDFDocument.create();
-  doc.setTitle(`${sanitizePdfText(input.data.personal.fullName)} - Curriculum Vitae`);
+  const safeTitle = sanitizePdfText(input.data.personal.fullName) || 'Curriculum Vitae';
+  doc.setTitle(`${safeTitle} - Curriculum Vitae`);
   doc.setCreator('AHADEX CV Maker (ahadex.online)');
 
   const isSerif = input.template.fontStyle === 'serif';
@@ -552,7 +601,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
   const accent = hexToRgb(template.accentColor);
   const ink = rgb(0.08, 0.11, 0.16);
   const slate = rgb(0.32, 0.38, 0.46);
-  const fullName = sanitizePdfText(data.personal.fullName);
+  const fullName = sanitizePdfText(data.personal.fullName) || 'Curriculum Vitae';
   const headline = sanitizePdfText(data.personal.headline);
 
   const cursor = new PdfFlowCursor(doc, fonts, template, firstPage, pageWidth, pageHeight);
@@ -743,7 +792,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
 
     let titleX = marginX;
     if (isMonogram) {
-      const initials = extractInitials(fullName);
+      const initials = sanitizePdfText(extractInitials(fullName)) || 'CV';
       firstPage.drawRectangle({
         x: marginX,
         y: pageHeight - 84,

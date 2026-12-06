@@ -1,19 +1,23 @@
 import { Link } from 'react-router-dom';
-import { getShortToolName } from '../../lib/tool-display';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+import { getLocalizedRouteMeta } from '../../lib/tool-display';
 import { openConsentPreferences } from '../../platform/consent';
 import { toolRoutes } from '../../router/route-registry';
 
-const LEGAL_LINKS = [
-  { to: '/about/', label: 'About Us' },
-  { to: '/contact/', label: 'Contact Us' },
-  { to: '/privacy-policy/', label: 'Privacy Policy' },
-  { to: '/terms/', label: 'Terms of Service' },
-  { to: '/disclaimer/', label: 'Disclaimer' },
-  { to: '/cookie-policy/', label: 'Cookie Policy' },
-];
-
 export default function Footer() {
+  const { locale, localizePath } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale];
   const year = new Date().getFullYear();
+
+  const legalLinks = [
+    { to: '/about/', label: t.footer.aboutUs },
+    { to: '/contact/', label: t.footer.contactUs },
+    { to: '/privacy-policy/', label: t.footer.privacyPolicy },
+    { to: '/terms/', label: t.footer.termsOfService },
+    { to: '/disclaimer/', label: t.footer.disclaimer },
+    { to: '/cookie-policy/', label: t.footer.cookiePolicy },
+  ];
 
   return (
     <footer className="border-t border-[#e6e2d8] bg-[#f4f1ea] text-slate-600">
@@ -21,39 +25,40 @@ export default function Footer() {
         <div className="grid gap-8 md:grid-cols-3">
           <div>
             <Link
-              to="/"
+              to={localizePath('/')}
               className="inline-flex items-center gap-2.5 font-display text-base font-extrabold tracking-tight text-slate-900 no-underline"
             >
               <img
                 src="/brand-logo.png"
-                alt="AHADEX Tools logo"
+                alt={t.brand.logoAlt}
                 width={32}
                 height={32}
                 className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-900/10"
               />
               <span>
-                AHADEX{' '}
+                {t.brand.primary}{' '}
                 <span className="bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text font-bold text-transparent">
-                  Tools
+                  {t.brand.secondary}
                 </span>
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
-              Privacy-first browser utilities. Every image and PDF operation runs locally on your
-              device with zero server uploads.
+              {t.footer.tagline}
             </p>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold tracking-wide text-slate-900">Tools</h2>
+            <h2 className="text-xs font-semibold tracking-wide text-slate-900">
+              {t.footer.toolsHeading}
+            </h2>
             <ul className="mt-3 space-y-2">
               {toolRoutes.map((route) => (
                 <li key={route.path}>
                   <Link
-                    to={route.path}
+                    to={localizePath(route.path)}
                     className="text-sm text-slate-600 hover:text-brand-600 hover:underline"
                   >
-                    {getShortToolName(route.meta.title)}
+                    {getLocalizedRouteMeta(route.meta, locale).shortName}
                   </Link>
                 </li>
               ))}
@@ -62,13 +67,13 @@ export default function Footer() {
 
           <div>
             <h2 className="text-xs font-semibold tracking-wide text-slate-900">
-              Company &amp; Legal
+              {t.footer.legalHeading}
             </h2>
             <ul className="mt-3 space-y-2">
-              {LEGAL_LINKS.map((link) => (
+              {legalLinks.map((link) => (
                 <li key={link.to}>
                   <Link
-                    to={link.to}
+                    to={localizePath(link.to)}
                     className="text-sm text-slate-600 hover:text-brand-600 hover:underline"
                   >
                     {link.label}
@@ -81,7 +86,7 @@ export default function Footer() {
                   onClick={() => openConsentPreferences()}
                   className="text-sm text-slate-600 hover:text-brand-600 hover:underline"
                 >
-                  Privacy &amp; Cookie Settings
+                  {t.footer.privacyCookieSettings}
                 </button>
               </li>
             </ul>
@@ -89,8 +94,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#e6e2d8] pt-6 text-xs text-slate-600 sm:flex-row">
-          <p>© {year} AHADEX Tools. All rights reserved.</p>
-          <p>Client-side processing · Zero server file storage</p>
+          <p>
+            © {year} {t.footer.copyrightSuffix}
+          </p>
+          <p>{t.footer.processingBadge}</p>
         </div>
       </div>
     </footer>

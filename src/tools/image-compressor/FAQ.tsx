@@ -1,21 +1,24 @@
 /**
- * FAQ section. Uses <details>/<summary> for accessible disclosure
- * without JavaScript. Content comes from content.ts so validators
- * can inspect it.
+ * FAQ section for Image Compressor. Uses <details>/<summary> for accessible disclosure
+ * without JavaScript.
  */
 
-import { FAQ as FAQ_ITEMS } from './content';
+import { useLocale } from '../../i18n/context';
+import { IMAGE_COMPRESSOR_TRANSLATIONS } from './translations';
 
 export default function FAQ() {
+  const { locale } = useLocale();
+  const c = IMAGE_COMPRESSOR_TRANSLATIONS[locale].content;
+
   return (
     <section aria-labelledby="faq-heading" className="mt-16">
       <h2 id="faq-heading" className="text-2xl font-bold text-gray-900">
-        Frequently asked questions
+        {c.faqHeading}
       </h2>
       <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
-        {FAQ_ITEMS.map((item) => (
+        {c.faq.map((item) => (
           <details key={item.question} className="group py-4">
-            <summary className="flex cursor-pointer items-center justify-between font-semibold text-gray-900">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 text-start font-semibold text-gray-900">
               <span>{item.question}</span>
               <svg
                 width="20"
@@ -23,7 +26,7 @@ export default function FAQ() {
                 viewBox="0 0 20 20"
                 fill="none"
                 aria-hidden="true"
-                className="transition-transform group-open:rotate-180"
+                className="shrink-0 transition-transform group-open:rotate-180"
               >
                 <path
                   d="M5 8l5 5 5-5"

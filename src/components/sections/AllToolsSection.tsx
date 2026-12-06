@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS, interpolateTemplate } from '../../i18n/translations/common';
+import { HOME_TRANSLATIONS } from '../../i18n/translations/home';
 import { sortRoutesWithFavorites, useFavoriteTools } from '../../lib/favorites';
-import { detectToolCategory } from '../../lib/tool-display';
+import { detectToolCategory, getLocalizedRouteMeta } from '../../lib/tool-display';
 import { toolRoutes } from '../../router/route-registry';
 import CategoryTabs, { type ToolCategory } from '../tools/CategoryTabs';
 import ToolGrid from '../tools/ToolGrid';
 import ToolSearch from '../tools/ToolSearch';
 
 export default function AllToolsSection() {
+  const { locale } = useLocale();
+  const t = HOME_TRANSLATIONS[locale].allTools;
+  const toolsUi = COMMON_TRANSLATIONS[locale].toolsUi;
+
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ToolCategory>('all');
   const { favorites, isFavorite, toggleFavorite } = useFavoriteTools();
@@ -19,29 +26,45 @@ export default function AllToolsSection() {
         return false;
       }
       if (!q) return true;
+      const localized = getLocalizedRouteMeta(route.meta, locale);
       return (
+        localized.shortName.toLowerCase().includes(q) ||
+        localized.title.toLowerCase().includes(q) ||
+        localized.description.toLowerCase().includes(q) ||
         route.meta.title.toLowerCase().includes(q) ||
         route.meta.description.toLowerCase().includes(q) ||
         route.path.toLowerCase().includes(q)
       );
     });
     return sortRoutesWithFavorites(matched, favorites);
-  }, [query, category, favorites]);
+  }, [category, favorites, locale, query]);
 
   const handleReset = () => {
     setQuery('');
     setCategory('all');
   };
 
+  const localizedCategoryLabel =
+    category === 'all'
+      ? toolsUi.categoryTabAll
+      : category === 'image'
+        ? toolsUi.categoryTabImage
+        : category === 'pdf'
+          ? toolsUi.categoryTabPdf
+          : toolsUi.categoryTabDocument;
+
   return (
     <section id="tools" className="scroll-mt-24">
       <div className="flex flex-col items-center gap-4 text-center">
         <div className="flex flex-wrap items-baseline justify-center gap-2">
           <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            All Tools
+            {t.heading}
           </h2>
           <span className="text-xs font-medium text-slate-600 tabular-nums">
-            ({filteredRoutes.length} of {toolRoutes.length})
+            {interpolateTemplate(t.countTemplate, {
+              filtered: filteredRoutes.length,
+              total: toolRoutes.length,
+            })}
           </span>
         </div>
 
@@ -55,7 +78,9 @@ export default function AllToolsSection() {
       <div className="mt-6">
         <ToolGrid
           routes={filteredRoutes}
-          emptyMessage={`No tools matched "${query || category}".`}
+          emptyMessage={interpolateTemplate(t.noMatchTemplate, {
+            query: query || localizedCategoryLabel,
+          })}
           onResetFilters={handleReset}
           isFavorite={isFavorite}
           onToggleFavorite={toggleFavorite}

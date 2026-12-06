@@ -2,6 +2,8 @@
  * Domain types for the privacy-first AHADEX Free CV Builder & CV Maker tool.
  */
 
+import type { AppLocale } from '../../i18n/config';
+
 export type CvTemplateLayout =
   | 'left-sidebar'
   | 'right-sidebar'
@@ -80,6 +82,7 @@ export interface CvEducationItem {
 export interface CvFormData {
   templateId: string;
   professionId: string;
+  cvLanguage?: AppLocale;
   personal: CvPersonalDetails;
   summary: string;
   experiences: CvExperienceItem[];
@@ -123,6 +126,7 @@ export interface CvPdfBuildInput {
   readonly data: CvFormData;
   readonly template: CvTemplate;
   readonly pageSize?: CvPageSize;
+  readonly cvLanguage?: AppLocale;
   readonly photoBytes?: Uint8Array;
   readonly photoMime?: 'image/jpeg' | 'image/png';
 }

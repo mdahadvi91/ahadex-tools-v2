@@ -2,49 +2,46 @@
  * JSON-LD structured data for the Free CV Builder & CV Maker Online page.
  */
 
-import { FAQ } from './content';
+import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { CV_MAKER_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': ReadonlyArray<Record<string, unknown>>;
 }
 
-export function buildSchema(siteUrl: string): JsonLdGraph {
+export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGraph {
   const cleanOrigin = siteUrl.replace(/\/+$/, '');
-  const pageUrl = `${cleanOrigin}/cv-maker/`;
+  const homeUrl = `${cleanOrigin}${localizePath('/', locale)}`;
+  const pageUrl = `${cleanOrigin}${localizePath('/cv-maker/', locale)}`;
+  const descriptor = getLocaleDescriptor(locale);
+  const t = CV_MAKER_TRANSLATIONS[locale];
 
   const webApp = {
     '@type': 'WebApplication',
     additionalType: 'https://schema.org/SoftwareApplication',
     '@id': `${pageUrl}#app`,
-    name: 'Free CV Builder & CV Maker Online',
-    description:
-      'Mobile-first Free CV Builder and Resume Maker featuring 20 ready-made templates, 21 profession presets, live top-preview editing with hobbies, automatic browser draft saving, and A4, Letter, or Legal PDF export.',
+    name: t.schema.name,
+    description: t.schema.description,
     url: pageUrl,
+    inLanguage: descriptor.htmlLang,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any',
-    browserRequirements:
-      'Requires a modern mobile or desktop browser with JavaScript and Blob download support.',
+    browserRequirements: t.schema.browserRequirements,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    featureList: [
-      '20 distinct CV templates across 10 layout architectures pre-filled with complete Electrician demo data',
-      '21 trade, finishing, service, healthcare, and corporate professions (including Painter, Labour, Electrician, Plumber, Driver, Software Engineer) plus Custom Blank',
-      'Live top-preview editor with structured Name, Photo, Summary, Experience, Education, Skills, and Hobby sections',
-      'Automatic localStorage draft saving with one-tap Reset Draft control',
-      'Distraction-free final preview with A4, Letter, and Legal vector PDF export via pdf-lib',
-      'Zero server uploads, zero watermarks, no signup required',
-    ],
+    featureList: t.schema.featureList,
   };
 
   const faqPage = {
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: FAQ.map((item) => ({
+    inLanguage: descriptor.htmlLang,
+    mainEntity: t.content.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -61,13 +58,13 @@ export function buildSchema(siteUrl: string): JsonLdGraph {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${cleanOrigin}/`,
+        name: t.schema.breadcrumbHome,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'CV Maker',
+        name: t.schema.breadcrumbTool,
         item: pageUrl,
       },
     ],

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS, interpolateTemplate } from '../../i18n/translations/common';
 
 interface ShareToolCardProps {
   readonly title: string;
@@ -14,10 +16,14 @@ function normalizeShareUrl(routePath: string): string {
 }
 
 export default function ShareToolCard({ title, path, summary }: ShareToolCardProps) {
+  const { locale, localizePath } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].shareCard;
+  const brand = COMMON_TRANSLATIONS[locale].brand;
+  const brandFull = `${brand.primary} ${brand.secondary}`;
   const [copied, setCopied] = useState(false);
 
-  const shareUrl = normalizeShareUrl(path);
-  const shareText = `${title} on AHADEX Tools — ${summary}`;
+  const shareUrl = normalizeShareUrl(localizePath(path));
+  const shareText = `${title} — ${brandFull} — ${summary}`;
   const encodedUrl = encodeURIComponent(shareUrl);
   const encodedText = encodeURIComponent(shareText);
 
@@ -39,7 +45,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
     if (!canNativeShare) return;
     try {
       await navigator.share({
-        title: `${title} — AHADEX Tools`,
+        title: `${title} — ${brandFull}`,
         text: shareText,
         url: shareUrl,
       });
@@ -50,43 +56,52 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
 
   const channels = [
     {
-      label: 'WhatsApp',
+      label: t.whatsappLabel,
       href: `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`,
-      ariaLabel: `Share ${title} on WhatsApp`,
+      ariaLabel: interpolateTemplate(t.shareOnChannelTemplate, {
+        title,
+        channel: t.whatsappLabel,
+      }),
     },
     {
-      label: 'X / Twitter',
+      label: t.twitterLabel,
       href: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
-      ariaLabel: `Share ${title} on X / Twitter`,
+      ariaLabel: interpolateTemplate(t.shareOnChannelTemplate, {
+        title,
+        channel: t.twitterLabel,
+      }),
     },
     {
-      label: 'LinkedIn',
+      label: t.linkedinLabel,
       href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      ariaLabel: `Share ${title} on LinkedIn`,
+      ariaLabel: interpolateTemplate(t.shareOnChannelTemplate, {
+        title,
+        channel: t.linkedinLabel,
+      }),
     },
     {
-      label: 'Reddit',
+      label: t.redditLabel,
       href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodeURIComponent(
-        `${title} — Free Zero-Upload Browser Tool`,
+        `${title} — ${t.redditTitleSuffix}`,
       )}`,
-      ariaLabel: `Share ${title} on Reddit`,
+      ariaLabel: interpolateTemplate(t.shareOnChannelTemplate, {
+        title,
+        channel: t.redditLabel,
+      }),
     },
   ];
 
   return (
     <section
-      aria-label={`Share ${title}`}
+      aria-label={`${t.ariaPrefix} ${title}`}
       className="rounded-xl border border-[#e6e2d8] bg-[#f4f1ea]/80 p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-display text-sm font-bold text-slate-900">
-            Find this useful? Share {title}
+            {t.headingPrefix} {title}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Free, watermark-free, and 100% browser-based — share a direct link with teammates or
-            friends.
-          </p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">{t.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +111,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
               onClick={handleNativeShare}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-600 px-3.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-brand-700 active:scale-[0.98]"
             >
-              Share
+              {t.shareNative}
             </button>
           )}
 
@@ -105,7 +120,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
             onClick={handleCopy}
             className="inline-flex h-9 items-center justify-center rounded-lg border border-[#d5cfc2] bg-white px-3.5 text-xs font-semibold text-slate-800 whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#faf8f5] active:scale-[0.98]"
           >
-            {copied ? 'Link Copied' : 'Copy Link'}
+            {copied ? t.linkCopied : t.copyLink}
           </button>
 
           {channels.map((channel) => (

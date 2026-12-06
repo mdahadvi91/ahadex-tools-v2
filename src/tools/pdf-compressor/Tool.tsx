@@ -11,10 +11,16 @@ import FileList, { type FileListItem } from '../../components/ui/FileList';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import { useLocale } from '../../i18n/context';
+import {
+  formatLocalizedPolicyViolations,
+  interpolateTemplate,
+} from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
 import { compressPdfBuffer } from './engine';
+import { PDF_COMPRESSOR_TRANSLATIONS } from './translations';
 import { pdfSavingsPercent } from './types';
 
 interface CompressedPdfItem {
@@ -43,6 +49,9 @@ function normalizePdfFile(file: File): File {
 }
 
 export default function Tool() {
+  const { locale } = useLocale();
+  const t = PDF_COMPRESSOR_TRANSLATIONS[locale].tool;
+
   const [files, setFiles] = useState<File[]>([]);
   const [useObjectStreams, setUseObjectStreams] = useState(true);
   const [stripMetadata, setStripMetadata] = useState(true);
@@ -59,7 +68,7 @@ export default function Tool() {
         const candidate = normalizePdfFile(raw);
         const check = validateSingleFile(candidate, 'pdf');
         if (!check.ok) {
-          setError(check.violations.map((v) => v.message).join(' '));
+          setError(formatLocalizedPolicyViolations(check.violations, locale));
           continue;
         }
         valid.push(candidate);
@@ -69,14 +78,14 @@ export default function Tool() {
       const combined = [...files, ...valid];
       const batchCheck = validateBatch(combined, 'pdf');
       if (!batchCheck.ok) {
-        setError(batchCheck.violations.map((v) => v.message).join(' '));
+        setError(formatLocalizedPolicyViolations(batchCheck.violations, locale));
         return;
       }
 
       setFiles(combined);
       setResults([]);
     },
-    [files],
+    [files, locale],
   );
 
   const removeFile = useCallback((id: string) => {
@@ -122,7 +131,11 @@ export default function Tool() {
           blob,
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : `Could not optimize ${file.name}.`);
+        setError(
+          locale === 'en' && err instanceof Error
+            ? err.message
+            : interpolateTemplate(t.optimizeFailedError, { fileName: file.name }),
+        );
       }
       setProgress(Math.round(((i + 1) / files.length) * 100));
       if (i + 1 < files.length) {
@@ -134,11 +147,14 @@ export default function Tool() {
     setProcessing(false);
     if (nextResults.length > 0) {
       showToast(
-        `Optimized ${nextResults.length} PDF file${nextResults.length === 1 ? '' : 's'}.`,
+        interpolateTemplate(
+          nextResults.length === 1 ? t.toastSuccessSingle : t.toastSuccessPlural,
+          { count: nextResults.length },
+        ),
         'success',
       );
     }
-  }, [files, stripMetadata, useObjectStreams]);
+  }, [files, locale, stripMetadata, t, useObjectStreams]);
 
   const downloadOne = useCallback((item: CompressedPdfItem) => {
     triggerBlobDownload(item.blob, item.outputName);
@@ -163,12 +179,12 @@ export default function Tool() {
           multiple
           onChange={handleFiles}
           disabled={processing}
-          hint="PDF files up to 50 MB each (max 20 files)"
+          hint={t.dropzoneHint}
         />
 
         {error && (
           <div className="mt-4">
-            <ErrorMessage title="Could not optimize PDF">{error}</ErrorMessage>
+            <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
           </div>
         )}
 
@@ -176,7 +192,7 @@ export default function Tool() {
           <div className="mt-6 space-y-6">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-slate-900">
-                Selected PDFs ({files.length})
+                {interpolateTemplate(t.selectedHeading, { count: files.length })}
               </h2>
               <FileList files={fileItems} onRemove={removeFile} />
             </div>
@@ -192,10 +208,10 @@ export default function Tool() {
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-900">
-                    Compress object streams
+                    {t.compressStreamsTitle}
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-600">
-                    Packs PDF objects and cross-reference tables using compressed PDF 1.5 streams.
+                    {t.compressStreamsDesc}
                   </span>
                 </span>
               </label>
@@ -210,19 +226,16 @@ export default function Tool() {
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-900">
-                    Strip document metadata
+                    {t.stripMetadataTitle}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-600">
-                    Clears Author, Title, Creator, Producer, and Keyword fields for privacy and
-                    size.
-                  </span>
+                  <span className="mt-0.5 block text-xs text-slate-600">{t.stripMetadataDesc}</span>
                 </span>
               </label>
             </div>
 
             {processing && (
               <div>
-                <ProgressBar value={progress} label="Optimizing PDF structure" />
+                <ProgressBar value={progress} label={t.progressLabel} />
               </div>
             )}
 
@@ -230,18 +243,21 @@ export default function Tool() {
               <Button onClick={optimizeAll} disabled={processing || files.length === 0}>
                 {processing ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" /> Optimizing...
+                    <Spinner size="sm" /> {t.optimizingButton}
                   </span>
                 ) : (
-                  `Compress ${files.length} PDF${files.length === 1 ? '' : 's'}`
+                  interpolateTemplate(
+                    files.length === 1 ? t.compressButtonSingle : t.compressButtonPlural,
+                    { count: files.length },
+                  )
                 )}
               </Button>
               <Button variant="secondary" onClick={clearAll} disabled={processing}>
-                Clear
+                {t.clearButton}
               </Button>
               {results.length > 1 && (
                 <Button variant="secondary" onClick={downloadAll}>
-                  Download all ({results.length})
+                  {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
                 </Button>
               )}
             </div>
@@ -250,33 +266,38 @@ export default function Tool() {
 
         {results.length > 0 && (
           <div className="mt-8">
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Optimized PDFs</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">{t.optimizedHeading}</h2>
             <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
               {results.map((item) => {
                 const delta = pdfSavingsPercent(item.inputSize, item.outputSize);
                 const statusLabel =
                   delta > 0
-                    ? `${delta}% smaller`
+                    ? interpolateTemplate(t.statusSmallerTemplate, { percent: delta })
                     : delta === 0
-                      ? 'Already compact (0% change)'
-                      : `${Math.abs(delta)}% larger (already tightly packed)`;
+                      ? t.statusSame
+                      : interpolateTemplate(t.statusLargerTemplate, { percent: Math.abs(delta) });
                 return (
                   <li
                     key={item.id}
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">
+                      <p className="truncate text-sm font-medium text-slate-900" dir="ltr">
                         {item.outputName}
                       </p>
                       <p className="text-xs text-slate-600">
-                        {item.pageCount} page{item.pageCount === 1 ? '' : 's'} ·{' '}
-                        {formatBytes(item.inputSize)} → {formatBytes(item.outputSize)} ·{' '}
-                        {statusLabel}
+                        {interpolateTemplate(item.pageCount === 1 ? t.pageSingle : t.pagePlural, {
+                          count: item.pageCount,
+                        })}{' '}
+                        ·{' '}
+                        <span dir="ltr">
+                          {formatBytes(item.inputSize)} → {formatBytes(item.outputSize)}
+                        </span>{' '}
+                        · {statusLabel}
                       </p>
                     </div>
                     <Button size="sm" onClick={() => downloadOne(item)}>
-                      Download
+                      {t.downloadButton}
                     </Button>
                   </li>
                 );

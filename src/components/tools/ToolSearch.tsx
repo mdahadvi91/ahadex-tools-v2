@@ -1,17 +1,19 @@
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+
 interface ToolSearchProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
 }
 
-export default function ToolSearch({
-  value,
-  onChange,
-  placeholder = 'Search tools (e.g., compress, PDF, CV)...',
-}: ToolSearchProps) {
+export default function ToolSearch({ value, onChange, placeholder }: ToolSearchProps) {
+  const { locale } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].toolsUi;
+
   return (
     <div className="relative w-full">
-      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-600">
+      <span className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center ps-3.5 text-slate-600">
         <svg
           className="h-4 w-4"
           fill="none"
@@ -31,16 +33,16 @@ export default function ToolSearch({
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label="Search tools"
-        className="h-11 w-full rounded-xl border border-[#d5cfc2] bg-white/90 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
+        placeholder={placeholder ?? t.searchPlaceholder}
+        aria-label={t.searchAria}
+        className="h-11 w-full rounded-xl border border-[#d5cfc2] bg-white/90 ps-10 pe-10 text-sm text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="Clear search"
-          className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-600 hover:text-slate-900"
+          aria-label={t.clearSearchAria}
+          className="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-600 hover:text-slate-900"
         >
           <svg
             className="h-4 w-4"

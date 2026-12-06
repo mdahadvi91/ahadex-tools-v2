@@ -4,8 +4,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createBrandedOgPng } from '../images/generate-assets';
 import { readPngDimensions, runAssetValidation } from '../images/validate-assets';
+import { buildSitemapXml } from './generate-sitemap';
 import { runRobotsAndLlmsValidation } from './validate-robots';
 import { extractSitemapLocs, runSitemapValidation } from './validate-sitemap';
+import { discoverPublishedRoutes } from '../utils/route-discovery';
 
 describe('Phase 7 sitemap, robots, llms, and asset validators', () => {
   it('validates generated public/sitemap.xml, robots.txt, llms.txt, and asset integrity', async () => {
@@ -29,6 +31,21 @@ describe('Phase 7 sitemap, robots, llms, and asset validators', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('generates multilingual xhtml:link hreflang alternates across EN, BN, and AR routes', async () => {
+    const routes = await discoverPublishedRoutes();
+    const xml = buildSitemapXml(routes, '2026-12-05');
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(xml).toContain('<loc>https://ahadex.online/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/bn/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/ar/cv-maker/</loc>');
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />',
+    );
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/cv-maker/" />',
+    );
   });
 
   it('extracts <loc> entries cleanly from XML', () => {

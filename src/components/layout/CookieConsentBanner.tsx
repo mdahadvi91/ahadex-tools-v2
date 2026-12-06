@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
 import {
   getServerConsentSnapshot,
   OPEN_CONSENT_EVENT,
@@ -11,6 +13,9 @@ import {
 const subscribeNoop = () => () => {};
 
 export default function CookieConsentBanner() {
+  const { locale, localizePath } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].consent;
+
   const isHydrated = useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -56,19 +61,20 @@ export default function CookieConsentBanner() {
   return (
     <div
       role="region"
-      aria-label="Privacy and cookie preferences"
+      aria-label={t.regionAria}
       className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto border-t border-slate-300 bg-white px-4 py-4 shadow-xl sm:px-6"
     >
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-slate-900">Your Privacy Preferences</p>
+            <p className="text-sm font-semibold text-slate-900">{t.heading}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-700">
-              All files are processed locally in your browser with zero uploads. We store your
-              consent choice locally and keep optional analytics and advertising off unless enabled
-              by you and configured on this site.{' '}
-              <Link to="/cookie-policy/" className="font-medium text-slate-900 underline">
-                Cookie Policy
+              {t.bodyPrefix}{' '}
+              <Link
+                to={localizePath('/cookie-policy/')}
+                className="font-medium text-slate-900 underline"
+              >
+                {t.cookiePolicyLink}
               </Link>
               .
             </p>
@@ -81,7 +87,7 @@ export default function CookieConsentBanner() {
                 onClick={() => saveAndClose({ analytics: false, ads: false })}
                 className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
               >
-                Reject All
+                {t.rejectAll}
               </button>
               <button
                 type="button"
@@ -94,14 +100,14 @@ export default function CookieConsentBanner() {
                 }}
                 className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
               >
-                Customize
+                {t.customize}
               </button>
               <button
                 type="button"
                 onClick={() => saveAndClose({ analytics: true, ads: true })}
                 className="rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                Accept All
+                {t.acceptAll}
               </button>
             </div>
           )}
@@ -128,11 +134,10 @@ export default function CookieConsentBanner() {
                   />
                   <span>
                     <span className="block text-xs font-semibold text-slate-900">
-                      Essential Storage (Always Active)
+                      {t.essentialTitle}
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-700">
-                      Saves your privacy choice in browser localStorage. Files remain local on your
-                      device.
+                      {t.essentialDesc}
                     </span>
                   </span>
                 </label>
@@ -152,11 +157,10 @@ export default function CookieConsentBanner() {
                   />
                   <span>
                     <span className="block text-xs font-semibold text-slate-900">
-                      Optional Analytics
+                      {t.analyticsTitle}
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-700">
-                      Aggregate usage and UX metrics via Microsoft Clarity or Google Analytics only
-                      when configured and permitted—never filenames or file contents.
+                      {t.analyticsDesc}
                     </span>
                   </span>
                 </label>
@@ -172,11 +176,9 @@ export default function CookieConsentBanner() {
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900"
                   />
                   <span>
-                    <span className="block text-xs font-semibold text-slate-900">
-                      Optional Advertising
-                    </span>
+                    <span className="block text-xs font-semibold text-slate-900">{t.adsTitle}</span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-700">
-                      Enables Google AdSense slots only once configured, approved, and consented to.
+                      {t.adsDesc}
                     </span>
                   </span>
                 </label>
@@ -193,7 +195,7 @@ export default function CookieConsentBanner() {
                   }}
                   className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                 >
-                  Cancel
+                  {t.cancel}
                 </button>
               )}
               <button
@@ -201,21 +203,21 @@ export default function CookieConsentBanner() {
                 onClick={() => saveAndClose({ analytics: false, ads: false })}
                 className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
               >
-                Reject All
+                {t.rejectAll}
               </button>
               <button
                 type="button"
                 onClick={() => saveAndClose({ analytics: draftAnalytics, ads: draftAds })}
                 className="rounded-md border border-slate-900 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-100"
               >
-                Save Preferences
+                {t.savePreferences}
               </button>
               <button
                 type="button"
                 onClick={() => saveAndClose({ analytics: true, ads: true })}
                 className="rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                Accept All
+                {t.acceptAll}
               </button>
             </div>
           </div>

@@ -132,8 +132,23 @@ export async function runRobotsAndLlmsValidation(
 
     const llmsFullPath = path.join(path.dirname(llmsPath), 'llms-full.txt');
     checkedCount++;
-    if (fileExists(llmsFullPath)) {
+    if (!fileExists(llmsFullPath)) {
+      issues.push({
+        code: 'LLMS_FULL_MISSING',
+        severity: 'critical',
+        target: llmsFullPath,
+        message: 'llms-full.txt is missing alongside llms.txt.',
+      });
+    } else {
       const llmsFull = readTextFile(llmsFullPath);
+      if (llmsFull.includes('/tools/') || llmsFull.includes('www.')) {
+        issues.push({
+          code: 'LLMS_FULL_STALE_PATHS',
+          severity: 'critical',
+          target: llmsFullPath,
+          message: 'llms-full.txt contains deprecated /tools/ or www. URLs.',
+        });
+      }
       for (const tool of liveTools) {
         checkedCount++;
         if (!llmsFull.includes(tool.canonicalUrl)) {

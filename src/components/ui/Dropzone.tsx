@@ -11,6 +11,8 @@
  */
 
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useLocale } from '../../i18n/context';
+import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
 
 interface DropzoneProps {
   accept?: string;
@@ -29,6 +31,9 @@ export default function Dropzone({
   hint,
   className = '',
 }: DropzoneProps) {
+  const { locale } = useLocale();
+  const t = COMMON_TRANSLATIONS[locale].fileUi;
+
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const [dragging, setDragging] = useState(false);
@@ -113,7 +118,7 @@ export default function Dropzone({
         </svg>
 
         <span className="text-sm font-medium text-gray-900">
-          Drop {multiple ? 'files' : 'a file'} here, or click to browse
+          {multiple ? t.dropMultiple : t.dropSingle}
         </span>
 
         {hint && (
@@ -126,7 +131,7 @@ export default function Dropzone({
       <input
         ref={inputRef}
         type="file"
-        aria-label={multiple ? 'Choose files to upload' : 'Choose a file to upload'}
+        aria-label={multiple ? t.chooseMultipleAria : t.chooseSingleAria}
         accept={accept}
         multiple={multiple}
         disabled={disabled}
