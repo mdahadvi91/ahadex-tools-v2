@@ -1,0 +1,10 @@
+/**
+ * Tool-local scoped stylesheet for Image Metadata & EXIF Remover.
+ */
+
+@import 'tailwindcss';
+@reference "tailwindcss";
+
+.imr-dropzone-active {
+  @apply border-emerald-600 bg-emerald-50/60;
+}

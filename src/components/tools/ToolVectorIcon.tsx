@@ -32,6 +32,7 @@ const TONE_CLASSES: Record<ToolVisualKind, string> = {
   cv: 'bg-teal-600/10 text-teal-700 border-teal-200/80',
   'remove-bg': 'bg-violet-600/10 text-violet-600 border-violet-200/80',
   'image-to-pdf': 'bg-teal-600/10 text-teal-600 border-teal-200/80',
+  'metadata-remover': 'bg-emerald-600/10 text-emerald-700 border-emerald-200/80',
   image: 'bg-sky-500/10 text-sky-600 border-sky-200/80',
   pdf: 'bg-emerald-600/10 text-emerald-600 border-emerald-200/80',
 };
@@ -221,6 +222,22 @@ export default function ToolVectorIcon({ kind, size = 'md' }: ToolVectorIconProp
               strokeLinejoin="round"
               d="M4 13V6a2 2 0 012-2h6a2 2 0 012 2v3m-2 12h7a2 2 0 002-2v-8a2 2 0 00-2-2h-7a2 2 0 00-2 2v8a2 2 0 002 2zm3-7h4m-4 3h3"
             />
+          </>
+        )}
+        {kind === 'metadata-remover' && (
+          <>
+            <path
+              d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"
+              fill="currentColor"
+              fillOpacity="0.16"
+              stroke="none"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"
+            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 12l1.8 1.8 3.4-3.6" />
           </>
         )}
         {kind === 'image' && (

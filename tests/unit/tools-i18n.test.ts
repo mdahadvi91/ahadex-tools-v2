@@ -9,6 +9,9 @@ import { CV_MAKER_TRANSLATIONS } from '../../src/tools/cv-maker/translations';
 import imageCompressorManifest from '../../src/tools/image-compressor/manifest';
 import { buildSchema as buildImageCompressorSchema } from '../../src/tools/image-compressor/schema';
 import { IMAGE_COMPRESSOR_TRANSLATIONS } from '../../src/tools/image-compressor/translations';
+import imageMetadataRemoverManifest from '../../src/tools/image-metadata-remover/manifest';
+import { buildSchema as buildImageMetadataRemoverSchema } from '../../src/tools/image-metadata-remover/schema';
+import { IMAGE_METADATA_REMOVER_TRANSLATIONS } from '../../src/tools/image-metadata-remover/translations';
 import imageResizerManifest from '../../src/tools/image-resizer/manifest';
 import { buildSchema as buildImageResizerSchema } from '../../src/tools/image-resizer/schema';
 import { IMAGE_RESIZER_TRANSLATIONS } from '../../src/tools/image-resizer/translations';
@@ -85,6 +88,12 @@ const TOOLS_UNDER_TEST = [
     manifest: cvMakerManifest,
     translations: CV_MAKER_TRANSLATIONS as Record<AppLocale, unknown>,
     buildSchema: buildCvMakerSchema,
+  },
+  {
+    slug: 'image-metadata-remover',
+    manifest: imageMetadataRemoverManifest,
+    translations: IMAGE_METADATA_REMOVER_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildImageMetadataRemoverSchema,
   },
 ] as const;
 

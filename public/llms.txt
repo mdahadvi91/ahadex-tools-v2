@@ -32,6 +32,8 @@
   - Multilingual editions: Bengali https://ahadex.online/bn/remove-background/ | Arabic https://ahadex.online/ar/remove-background/
 - [Image to PDF Converter – Convert Images to PDF Free | AHADEX](https://ahadex.online/image-to-pdf/): Convert JPG, PNG, and WebP images into a multi-page PDF locally in your browser. Reorder photos, choose page size and margins, and save cleanly.
   - Multilingual editions: Bengali https://ahadex.online/bn/image-to-pdf/ | Arabic https://ahadex.online/ar/image-to-pdf/
+- [Image Metadata & EXIF Remover – Strip GPS & Photo Info Free](https://ahadex.online/image-metadata-remover/): Inspect and remove EXIF, GPS location, camera tags, XMP, and text chunks from JPG, PNG, and WebP photos locally in your browser without server uploads.
+  - Multilingual editions: Bengali https://ahadex.online/bn/image-metadata-remover/ | Arabic https://ahadex.online/ar/image-metadata-remover/
 
 ## Trust, Privacy & Policy Pages
 - [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)

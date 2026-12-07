@@ -4,10 +4,10 @@ import { injectPrerenderedDocument } from './generate-prerender';
 import { routeToDistHtmlPath, runRouteValidation } from '../validation/validate-routes';
 
 describe('Phase 6 discovery and route validation', () => {
-  it('discovers all 8 live tools and 7 static pages across EN, BN, and AR (45 routes total)', async () => {
+  it('discovers all 9 live tools and 7 static pages across EN, BN, and AR (48 routes total)', async () => {
     const snapshot = await collectDiscoverySnapshot();
-    expect(snapshot.liveToolsCount).toBe(8);
-    expect(snapshot.routesCount).toBe(45);
+    expect(snapshot.liveToolsCount).toBe(9);
+    expect(snapshot.routesCount).toBe(48);
     expect(snapshot.routes.map((r) => r.path)).toEqual(
       expect.arrayContaining([
         '/',
@@ -27,6 +27,9 @@ describe('Phase 6 discovery and route validation', () => {
         '/ar/cv-maker/',
         '/remove-background/',
         '/image-to-pdf/',
+        '/image-metadata-remover/',
+        '/bn/image-metadata-remover/',
+        '/ar/image-metadata-remover/',
       ]),
     );
   });

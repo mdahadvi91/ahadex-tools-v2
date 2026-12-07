@@ -6,6 +6,8 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /tool/cv-maker/ /cv-maker/ 301
 /tool/image-compressor /image-compressor/ 301
 /tool/image-compressor/ /image-compressor/ 301
+/tool/image-metadata-remover /image-metadata-remover/ 301
+/tool/image-metadata-remover/ /image-metadata-remover/ 301
 /tool/image-resizer /image-resizer/ 301
 /tool/image-resizer/ /image-resizer/ 301
 /tool/image-to-pdf /image-to-pdf/ 301
@@ -28,6 +30,7 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /ar/cv-maker /ar/cv-maker/ 301
 /ar/disclaimer /ar/disclaimer/ 301
 /ar/image-compressor /ar/image-compressor/ 301
+/ar/image-metadata-remover /ar/image-metadata-remover/ 301
 /ar/image-resizer /ar/image-resizer/ 301
 /ar/image-to-pdf /ar/image-to-pdf/ 301
 /ar/merge-pdf /ar/merge-pdf/ 301
@@ -43,6 +46,7 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /bn/cv-maker /bn/cv-maker/ 301
 /bn/disclaimer /bn/disclaimer/ 301
 /bn/image-compressor /bn/image-compressor/ 301
+/bn/image-metadata-remover /bn/image-metadata-remover/ 301
 /bn/image-resizer /bn/image-resizer/ 301
 /bn/image-to-pdf /bn/image-to-pdf/ 301
 /bn/merge-pdf /bn/merge-pdf/ 301
@@ -56,6 +60,7 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /cv-maker /cv-maker/ 301
 /disclaimer /disclaimer/ 301
 /image-compressor /image-compressor/ 301
+/image-metadata-remover /image-metadata-remover/ 301
 /image-resizer /image-resizer/ 301
 /image-to-pdf /image-to-pdf/ 301
 /merge-pdf /merge-pdf/ 301

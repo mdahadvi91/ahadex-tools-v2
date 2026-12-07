@@ -17,6 +17,7 @@ const ROUTES = [
   '/cv-maker/',
   '/remove-background/',
   '/image-to-pdf/',
+  '/image-metadata-remover/',
 ] as const;
 
 test.describe('WCAG 2.2 A/AA accessibility', () => {

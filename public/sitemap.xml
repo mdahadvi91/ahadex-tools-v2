@@ -91,6 +91,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ahadex.online/image-metadata-remover/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-metadata-remover/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/image-metadata-remover/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-metadata-remover/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/image-metadata-remover/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/image-metadata-remover/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/image-metadata-remover/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ahadex.online/image-resizer/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/image-resizer/" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/image-resizer/" />

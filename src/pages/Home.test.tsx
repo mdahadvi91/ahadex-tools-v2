@@ -102,6 +102,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(bnHomeHtml).toContain('ইমেজ থেকে PDF');
     expect(bnHomeHtml).toContain('ব্যাকগ্রাউন্ড রিমুভার');
     expect(bnHomeHtml).toContain('CV মেকার');
+    expect(bnHomeHtml).toContain('EXIF রিমুভার');
 
     const arHomeHtml = render('/ar/');
     expect(arHomeHtml).toContain('دمج ملفات PDF');
@@ -112,6 +113,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arHomeHtml).toContain('تحويل الصور إلى PDF');
     expect(arHomeHtml).toContain('إزالة خلفية الصور');
     expect(arHomeHtml).toContain('صانع السيرة الذاتية');
+    expect(arHomeHtml).toContain('إزالة بيانات EXIF');
 
     const localizedToolExpectations = [
       {
@@ -185,6 +187,15 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
         arH1: 'صانع السيرة الذاتية الاحترافي مجاناً',
         arFaqHeading: 'الأسئلة الشائعة',
         arInternalHref: 'href="/ar/merge-pdf/"',
+      },
+      {
+        slug: 'image-metadata-remover',
+        bnH1: 'ফ্রি ইমেজ মেটাডাটা ও EXIF রিমুভার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
+        bnInternalHref: 'href="/bn/image-compressor/"',
+        arH1: 'أداة إزالة بيانات الصور و EXIF مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-compressor/"',
       },
     ] as const;
 

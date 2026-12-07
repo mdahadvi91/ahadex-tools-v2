@@ -240,3 +240,32 @@
     A: Fit to Page keeps the entire image visible inside your margins while preserving its original aspect ratio. Fill Page scales and center-crops overhanging edges so the image fills the full printable box without blank strips.
   - Q: What does Auto orientation do?
     A: When Page Orientation is set to Auto, the converter checks each image’s width and height individually—applying Landscape pages to wide photos and Portrait pages to tall photos within the same PDF.
+
+## Free Image Metadata & EXIF Remover
+- English URL: https://ahadex.online/image-metadata-remover/
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-metadata-remover/ — ইমেজ মেটাডাটা ও EXIF রিমুভার - ছবি থেকে GPS ও ক্যামেরা তথ্য মুছুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-metadata-remover/ — أداة إزالة بيانات الصور و EXIF - حذف الموقع الجغرافي مجاناً
+- Primary Topic: image metadata remover
+- Related Capabilities: exif remover, remove metadata from image, remove exif data online, remove image metadata online, exif data remover online, photo metadata remover, remove metadata from photos, remove image location data, remove gps data from photo, remove photo information online
+- Summary: AHADEX Image Metadata & EXIF Remover inspects embedded GPS coordinates, camera EXIF tags, timestamps, XMP, IPTC, and PNG text chunks directly inside your browser and strips them losslessly from JPG, PNG, and WebP files without uploading images to any server.
+- Workflow:
+  1. Drop Photos & Inspect Live Metadata: Select up to 30 JPG, PNG, or WebP files. Your browser scans binary headers immediately and flags GPS coordinates, camera models, dates, XMP, and text chunks.
+  2. Filter Tags & Choose Cleaning Preferences: Review extracted values across GPS, camera, software, or color tabs. Decide whether to keep ICC color profiles and whether to bake rotated portrait orientation.
+  3. Strip & Download Verified Clean Images: Click Remove Metadata to scrub segments locally, verify that tracking tags dropped to zero, and save individual clean photos or one batch ZIP archive.
+- Supported Limits & Constraints:
+  - Supported containers are binary JPG/JPEG, PNG, and WebP up to 25 MB per file (30 files / 150 MB max per batch).
+  - Apple HEIC/HEIF, camera RAW formats (CR2, NEF, ARW, DNG), GIF, TIFF, AVIF, PDF, and SVG files are not supported here.
+  - Proprietary camera MakerNote sub-IFDs inside unknown JPEG APPn blocks are removed as whole APPn segments without individual tag decoding; undocumented private chunks outside standard eXIf/tEXt/zTXt/iTXt/tIME/EXIF/XMP/ICCP are not modified.
+  - Watermark text, visible timestamps, or steganographic signals embedded in image pixel arrays cannot be removed by header stripping.
+  - If you enable "Auto-fix rotated orientation" on a rotated smartphone JPEG (Orientation > 1), the tool re-encodes that single image at high quality (0.94 JPEG) so portrait alignment stays upright after removing the Orientation tag.
+- Frequently Asked Questions:
+  - Q: Does removing EXIF data reduce image quality?
+    A: No—by default, AHADEX removes JPEG APP1/APP13/COM markers, PNG metadata chunks, and WebP EXIF/XMP chunks at the container level without decompressing or re-encoding pixels. Your visible scan stream remains un-recompressed, except when a rotated smartphone JPEG needs pixel orientation baking.
+  - Q: Can this tool detect and remove GPS location coordinates from photos?
+    A: Yes. The binary TIFF/GPS parser reads GPS IFD tags inside JPEG APP1 EXIF, PNG eXIf, and WebP EXIF chunks, converts DMS coordinates into readable decimal latitude/longitude, highlights the location risk, and deletes the entire GPS IFD directory cleanly.
+  - Q: Are my photos uploaded to AHADEX servers during inspection or removal?
+    A: Never. Every inspection and metadata removal step runs locally in your browser using JavaScript typed arrays. You can inspect the network panel and confirm zero image payloads are transmitted.
+  - Q: Should I keep ICC color profiles when stripping metadata?
+    A: If you work with wide-gamut Display P3 or print-calibrated photos, keeping the ICC color profile preserves accurate tones across monitors. ICC profiles do not contain GPS coordinates, camera serial numbers, or personal names. Uncheck the option if you want absolute zero extra segments.
+  - Q: Why does a cleaned portrait photo sometimes look sideways in other tools?
+    A: Many phones store portrait photos rotated 90 degrees sideways in pixels and rely on an EXIF Orientation tag (for example, value 6) to rotate them on display. Deleting that tag without baking orientation makes older viewers show the raw sideways pixels. Keeping "Auto-fix rotated orientation" enabled avoids that issue automatically.
