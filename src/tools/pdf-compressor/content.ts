@@ -100,6 +100,19 @@ export const SECTIONS: readonly ContentSection[] = [
       'Also, if an already-optimized PDF contains a large high-resolution scan that makes up 98% of its byte weight, structural re-serialization alone may produce minimal savings or slightly vary by a few kilobytes. In those cases, you can review the exact before-and-after byte count right in the results list before choosing whether to download.',
     ],
   },
+  {
+    heading: 'Troubleshooting common compression issues',
+    paragraphs: [
+      'When a PDF shrinks less than expected or stops at validation, the cause is almost always full-page scanned bitmap images, document encryption, or the 50 MB tab-safety threshold.',
+      'Checking the result delta badge tells you immediately whether structural optimization saved space or whether pre-compressing source images first would be more effective.',
+    ],
+    list: [
+      'Scanned PDF shrank very little: structural compression does not downsample embedded JPEG photos; compress source scans with Image Compressor before building a PDF.',
+      'Result reads 0% or slightly larger: tiny 1-page PDFs already use compact cross-references; keep your original file when byte savings are zero.',
+      'Password-protected PDF rejected: remove opening encryption before loading the document so object streams can be rewritten.',
+      'Large batch blocked over 200 MB: process large document archives in smaller batches under 20 files.',
+    ],
+  },
 ];
 
 export const HOW_IT_WORKS = [
@@ -226,6 +239,7 @@ export const REFERENCES: readonly Reference[] = [
 export const INTERNAL_LINKS: readonly InternalLink[] = [
   { label: 'Merge PDF', path: '/merge-pdf/' },
   { label: 'Split PDF', path: '/split-pdf/' },
+  { label: 'Image to PDF', path: '/image-to-pdf/' },
   { label: 'Image Compressor', path: '/image-compressor/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
 ];

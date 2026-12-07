@@ -2,12 +2,13 @@
  * Long-form educational and reference content for the Merge PDF page.
  */
 
+import { Link } from 'react-router-dom';
 import { useLocale } from '../../i18n/context';
 import FAQ from './FAQ';
 import { MERGE_PDF_TRANSLATIONS } from './translations';
 
 export default function Content() {
-  const { locale } = useLocale();
+  const { locale, localizePath } = useLocale();
   const c = MERGE_PDF_TRANSLATIONS[locale].content;
 
   return (
@@ -113,6 +114,26 @@ export default function Content() {
       </section>
 
       <FAQ />
+
+      {c.internalLinks.length > 0 && (
+        <section>
+          <h2 className="font-display text-2xl font-bold text-slate-900">
+            {c.relatedWorkflowsHeading}
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {c.internalLinks.map((link) => (
+              <li key={link.path}>
+                <Link
+                  to={localizePath(link.path)}
+                  className="inline-flex items-center rounded-lg border border-[#e6e2d8] bg-white px-4 py-2 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-50"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2 className="font-display text-2xl font-bold text-slate-900">{c.referencesHeading}</h2>

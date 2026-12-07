@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/merge-pdf/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -58,6 +59,7 @@ export interface MergePdfTranslations {
     readonly toastSuccessTemplate: string;
     readonly resultSummaryTemplate: string;
     readonly downloadButton: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: readonly ContentSection[];
@@ -94,6 +96,7 @@ export interface MergePdfTranslations {
     readonly faq: readonly FAQItem[];
     readonly referencesHeading: string;
     readonly references: readonly Reference[];
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: readonly InternalLink[];
   };
   readonly schema: {
@@ -151,6 +154,10 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       resultSummaryTemplate:
         '{pages} pages from {sources} documents · Combined size: {outputSize} (sources: {inputSize})',
       downloadButton: 'Download Merged PDF',
+      nextWorkflowLinks: [
+        { label: 'Compress PDF', path: '/pdf-compressor/', hint: 'Clean object metadata' },
+        { label: 'Split PDF', path: '/split-pdf/', hint: 'Extract specific pages' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -177,6 +184,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Next steps & related tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -244,6 +252,10 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       resultSummaryTemplate:
         '{sources}টি ডকুমেন্ট থেকে {pages} পৃষ্ঠা · মোট সাইজ: {outputSize} (উৎস ফাইলসমূহ: {inputSize})',
       downloadButton: 'মার্জ করা PDF ডাউনলোড করুন',
+      nextWorkflowLinks: [
+        { label: 'PDF কমপ্রেস করুন', path: '/pdf-compressor/', hint: 'বাড়তি মেটাডেটা মুছুন' },
+        { label: 'PDF স্প্লিট করুন', path: '/split-pdf/', hint: 'নির্দিষ্ট পাতা আলাদা করুন' },
+      ],
     },
     content: {
       sections: [
@@ -296,6 +308,19 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
           paragraphs: [
             'ব্রাউজার ট্যাবের স্থিতিশীলতা বজায় রাখতে প্রতিটি উৎস PDF সর্বোচ্চ ৫০ MB এবং একটি ব্যাচে সর্বোচ্চ ২০টি ফাইল (মোট ২০০ MB) অনুমোদিত। ওপেন পাসওয়ার্ড বা কঠোর কপি-প্রতিরোধে এনক্রিপ্ট করা ডকুমেন্ট আনলক না করা পর্যন্ত মার্জ করা যায় না।',
             'একটি একক PDF ফাইলে যুক্ত ডিজিটাল ক্রিপ্টোগ্রাফিক স্বাক্ষর নতুন কন্টেইনারে যুক্ত করলে অকার্যকর হয়ে যায়, কারণ বাইট স্ট্রিম বদলালে ফাইলের হ্যাশ পরিবর্তিত হয়। সাধারণ স্বাক্ষর বা স্ক্যান করা পাতার ক্ষেত্রে মার্জ নির্বিঘ্নে কাজ করে।',
+          ],
+        },
+        {
+          heading: 'সাধারণ মার্জিং সমস্যার সমাধান',
+          paragraphs: [
+            'তালিকার কোনো একটি ফাইল পাসওয়ার্ড-সুরক্ষিত থাকলে, একক ফাইলের ৫০ MB সীমা ছাড়ালে বা নষ্ট ক্রস-রেফারেন্স টেবিল থাকলে মার্জ আটকে যেতে পারে।',
+            'আগে থেকেই ফাইলের পাসওয়ার্ড ও ব্যাচের মোট সাইজ যাচাই করে নিলে চাকরি, ভিসা বা ট্যাক্সের নথিপত্র নির্বিঘ্নে জোড়া দেওয়া যায়।',
+          ],
+          list: [
+            'এনক্রিপশন ত্রুটি দেখালে: কিউয়ে যোগ করার আগে পাসওয়ার্ড-সুরক্ষিত PDF আনলক করে নিন।',
+            'পাতার প্রস্থ ভিন্ন দেখালে: A4, লেটার ও ল্যান্ডস্কেপ পাতা মূল মাপেই থাকে; অভিন্ন মাপ চাইলে এক্সপোর্টের আগেই সমান করুন।',
+            'ব্যাচ সাইজ সতর্কতা দেখালে: প্রতি ধাপে সর্বোচ্চ ২০টি ফাইল (মোট ২০০ MB) রেখে বড় সংগ্রহ দুই ধাপে মার্জ করুন।',
+            'চূড়ান্ত ফাইল বড় মনে হলে: মার্জ করা ফাইলটি PDF কমপ্রেসরে চালিয়ে অপ্রয়োজনীয় অবজেক্ট মেটাডেটা পরিষ্কার করুন।',
           ],
         },
       ],
@@ -423,10 +448,12 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
           note: 'ব্রাউজারে লোকাল PDF সংযুক্তির সময় ব্যবহৃত বাইনারি মেমোরি বাফার।',
         },
       ],
+      relatedWorkflowsHeading: 'পরবর্তী ধাপ ও সম্পর্কিত টুলস',
       internalLinks: [
         { label: 'PDF স্প্লিট করুন', path: '/split-pdf/' },
         { label: 'PDF কমপ্রেসর', path: '/pdf-compressor/' },
-        { label: 'ইমেজ কমপ্রেসর', path: '/image-compressor/' },
+        { label: 'ইমেজ থেকে PDF', path: '/image-to-pdf/' },
+        { label: 'AHADEX টুলস সম্পর্কে', path: '/about/' },
         { label: 'প্রাইভেসি পলিসি', path: '/privacy-policy/' },
       ],
     },
@@ -487,6 +514,10 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       resultSummaryTemplate:
         '{pages} صفحة من {sources} مستندات · الحجم المدمج: {outputSize} (المصادر: {inputSize})',
       downloadButton: 'تنزيل ملف PDF المدمج',
+      nextWorkflowLinks: [
+        { label: 'ضغط ملف PDF', path: '/pdf-compressor/', hint: 'إزالة بيانات التعريف الزائدة' },
+        { label: 'تقسيم ملف PDF', path: '/split-pdf/', hint: 'استخراج صفحات محددة' },
+      ],
     },
     content: {
       sections: [
@@ -539,6 +570,19 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
           paragraphs: [
             'للحفاظ على استقرار علامة تبويب المتصفح، يُسمح بحد أقصى 50 ميجابايت لكل ملف PDF و20 ملفاً في الدفعة الواحدة بإجمالي 200 ميجابايت. ولا يمكن دمج المستندات المحمية بكلمة مرور فتح أو قيود نسخ مشددة قبل فك تشفيرها.',
             'تفقد التوقيعات الرقمية التشفيرية المرتبطة بملف PDF فردي صلاحيتها عند دمجها في حاوية جديدة لأن تعديل تدفق البايتات يغير بصمة الملف. أما التوقيعات المصوّرة أو الصفحات الممسوحة ضوئياً فتُنسخ بسلاسة تامة.',
+          ],
+        },
+        {
+          heading: 'حل مشكلات الدمج الشائعة',
+          paragraphs: [
+            'تحدث معظم أخطاء الدمج عندما يكون أحد الملفات محمياً بكلمة مرور، أو يتجاوز حد 50 ميجابايت للملف الواحد، أو يضم جدول إسناد تالفاً.',
+            'يساعد التحقق من أذونات كل ملف وحدود الدفعة مسبقاً على دمج ملفات الوظائف والتأشيرات والفواتير بسلاسة.',
+          ],
+          list: [
+            'توقف الدمج بسبب التشفير: افتح قفل ملف PDF المحمي بكلمة مرور أو قيود النسخ قبل إضافته للقائمة.',
+            'اختلاف عرض الصفحات في الناتج: تحتفظ صفحات A4 وLetter والصفحات العرضية بمقاسها الأصلي في الملف المدمج.',
+            'تنبيه حجم الدفعة: التزم بحد 20 ملفاً و200 ميجابايت للدفعة الواحدة، أو ادمج الملفات الكبيرة على مرحلتين.',
+            'الملف الناتج يبدو ثقيلاً: مرّر المستند المدمج عبر أداة ضغط PDF لتنظيف بيانات التعريف المكررة.',
           ],
         },
       ],
@@ -666,10 +710,12 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
           note: 'مخازن الذاكرة الثنائية المستخدمة أثناء دمج PDF محلياً في المتصفح.',
         },
       ],
+      relatedWorkflowsHeading: 'الخطوات التالية والأدوات المرتبطة',
       internalLinks: [
         { label: 'تقسيم PDF', path: '/split-pdf/' },
         { label: 'ضغط PDF', path: '/pdf-compressor/' },
-        { label: 'ضغط الصور', path: '/image-compressor/' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/' },
+        { label: 'عن أدوات AHADEX', path: '/about/' },
         { label: 'سياسة الخصوصية', path: '/privacy-policy/' },
       ],
     },

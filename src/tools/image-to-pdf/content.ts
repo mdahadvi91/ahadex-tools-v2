@@ -65,6 +65,19 @@ export const SECTIONS = [
       'Standard upright JPEGs in Fit mode are embedded directly without unnecessary JPEG re-encoding, preserving original compression quality. To prevent browser tabs from running out of memory on mobile devices, single files are capped at 20 MB, dimensions at 8192 × 8192 pixels (25 MP), and batches at 50 images (200 MB combined).',
     ],
   },
+  {
+    heading: 'Troubleshooting common conversion issues',
+    paragraphs: [
+      'Most PDF layout surprises come from smartphone EXIF orientation tags, transparent PNG backdrops, or oversized multi-megapixel batches exceeding browser memory caps.',
+      'Checking each setting below resolves common conversion problems cleanly before rebuilding your PDF.',
+    ],
+    list: [
+      'Photo rotated sideways in preview or output: keep Auto orientation enabled or ensure the source photo has valid EXIF orientation metadata before uploading.',
+      'Transparent logo turned white or black: switch Page & Transparency Background from White to Light Gray, Black, or a Custom hex shade that fits your layout.',
+      'Image rejected before queue starts: verify the file is authentic JPG, PNG, or WebP under 20 MB and within 8192 × 8192 px (25 MP), and keep batches at 50 images or fewer.',
+      'Inline PDF preview appears blank in a restricted browser: click Download PDF directly to open the generated document in your system PDF viewer.',
+    ],
+  },
 ] as const;
 
 export const HOW_IT_WORKS = [

@@ -109,6 +109,18 @@ export const SECTIONS: readonly ContentSection[] = [
       'The maximum input size is 25 MB per image, and the maximum decoded pixel count is 25 megapixels. These limits protect browser memory. Files above these limits fail before processing begins.',
     ],
   },
+  {
+    heading: 'Troubleshooting common compression issues',
+    paragraphs: [
+      'If a PNG file grows after compression, switch the output format to WebP (with transparency) or JPEG (without transparency), because lossless PNG re-encoding cannot discard detail to save bytes.',
+      'If an image looks soft around text or logos, increase quality above 85% or choose PNG/WebP instead of JPEG. When aiming for strict portal limits such as 100 KB or 200 KB, combine JPEG/WebP with a max dimension cap like 1280 px or 1600 px.',
+    ],
+    list: [
+      'File exceeds 25 MB or 25 MP: resize or crop it slightly first before batch compression.',
+      'Transparent background turns black: select WebP or PNG instead of JPEG, which has no alpha channel.',
+      'Animated GIF becomes still: use the tool for single-frame thumbnails; animated output is not supported.',
+    ],
+  },
 ];
 
 export const HOW_IT_WORKS = [
@@ -279,6 +291,8 @@ export const REFERENCES: readonly Reference[] = [
 
 export const INTERNAL_LINKS: readonly InternalLink[] = [
   { label: 'Image Resizer', path: '/image-resizer/' },
+  { label: 'Image to PDF Converter', path: '/image-to-pdf/' },
+  { label: 'AI Background Remover', path: '/remove-background/' },
   { label: 'About AHADEX Tools', path: '/about/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
 ];

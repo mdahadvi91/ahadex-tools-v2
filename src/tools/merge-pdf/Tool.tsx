@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useState } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -321,6 +322,7 @@ export default function Tool() {
                 {t.downloadButton}
               </Button>
             </div>
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

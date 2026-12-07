@@ -132,6 +132,8 @@ export interface CommonTranslationDictionary {
     readonly chooseSingleAria: string;
     readonly remove: string;
     readonly progressFallbackAria: string;
+    readonly downloadZipTemplate: string;
+    readonly nextStepsHeading: string;
     readonly statuses: {
       readonly pending: string;
       readonly processing: string;
@@ -288,6 +290,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       chooseSingleAria: 'Choose a file to upload',
       remove: 'Remove',
       progressFallbackAria: 'Progress',
+      downloadZipTemplate: 'Download ZIP ({count})',
+      nextStepsHeading: 'Continue with another tool',
       statuses: {
         pending: 'pending',
         processing: 'processing',
@@ -442,6 +446,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       chooseSingleAria: 'প্রসেস করার জন্য একটি ফাইল বাছাই করুন',
       remove: 'সরান',
       progressFallbackAria: 'অগ্রগতি',
+      downloadZipTemplate: 'ZIP ডাউনলোড ({count})',
+      nextStepsHeading: 'পরবর্তী কাজের জন্য অন্য টুল ব্যবহার করুন',
       statuses: {
         pending: 'অপেক্ষমাণ',
         processing: 'প্রসেসিং চলছে',
@@ -594,6 +600,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       chooseSingleAria: 'اختر ملفاً للمعالجة',
       remove: 'إزالة',
       progressFallbackAria: 'التقدم',
+      downloadZipTemplate: 'تنزيل ملف ZIP ({count})',
+      nextStepsHeading: 'أكمل العمل بأداة أخرى',
       statuses: {
         pending: 'قيد الانتظار',
         processing: 'جارٍ المعالجة',

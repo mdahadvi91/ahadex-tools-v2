@@ -114,6 +114,19 @@ export const SECTIONS: readonly ContentSection[] = [
       'The output format defaults to the input format. GIF animation is not preserved; only the first frame is used.',
     ],
   },
+  {
+    heading: 'Troubleshooting common resizing issues',
+    paragraphs: [
+      'Most unexpected resize results come from upscaling low-resolution originals, mismatching aspect ratios when unlocking width and height, or losing PNG alpha channels by exporting to JPEG.',
+      'Checking your target dimensions against the original image ratio and matching the output format to the platform requirement usually fixes the problem in one pass.',
+    ],
+    list: [
+      'Result looks blurry or pixelated: avoid enlarging images past 100% of their original width; canvas interpolation cannot invent new sharp edges.',
+      'Subject looks stretched or squashed: enable "Maintain aspect ratio" so height scales automatically from width, or crop before resizing.',
+      'Transparent background turned white: switch output format from JPEG to WebP or PNG to preserve alpha transparency.',
+      'File rejected before resizing: stay under 25 MB per file and 25 megapixels decoded, or trim oversized exports one image at a time.',
+    ],
+  },
 ];
 
 export const HOW_IT_WORKS = [
@@ -286,6 +299,8 @@ export const REFERENCES: readonly Reference[] = [
 
 export const INTERNAL_LINKS: readonly InternalLink[] = [
   { label: 'Image Compressor', path: '/image-compressor/' },
+  { label: 'Image to PDF', path: '/image-to-pdf/' },
+  { label: 'Remove Background', path: '/remove-background/' },
   { label: 'About AHADEX Tools', path: '/about/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
 ];

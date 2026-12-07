@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/image-to-pdf/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -120,6 +121,7 @@ export interface ImageToPdfTranslations {
     readonly pagePreviewAltTemplate: string;
     readonly iframeTitleTemplate: string;
     readonly iframeFallbackNote: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: ReadonlyArray<{
@@ -348,6 +350,11 @@ export const IMAGE_TO_PDF_TRANSLATIONS: Record<AppLocale, ImageToPdfTranslations
       iframeTitleTemplate: 'PDF preview for {name}',
       iframeFallbackNote:
         'If your browser blocks inline PDF embeds, use the Download PDF button above to open the file directly.',
+      nextWorkflowLinks: [
+        { label: 'Compress PDF', path: '/pdf-compressor/', hint: 'Shrink PDF file size' },
+        { label: 'Merge PDF', path: '/merge-pdf/', hint: 'Combine with other PDFs' },
+        { label: 'Compress Images', path: '/image-compressor/', hint: 'Pre-shrink photos first' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -554,6 +561,11 @@ export const IMAGE_TO_PDF_TRANSLATIONS: Record<AppLocale, ImageToPdfTranslations
       iframeTitleTemplate: '{name}-এর PDF প্রিভিউ',
       iframeFallbackNote:
         'আপনার ব্রাউজারে ইনলাইন PDF প্রিভিউ না দেখালে উপরের PDF ডাউনলোড করুন বোতামে ক্লিক করে ফাইলটি খুলুন।',
+      nextWorkflowLinks: [
+        { label: 'PDF কমপ্রেসর', path: '/pdf-compressor/', hint: 'PDF সাইজ কমান' },
+        { label: 'PDF মার্জ করুন', path: '/merge-pdf/', hint: 'অন্য PDF-এর সাথে যুক্ত করুন' },
+        { label: 'ইমেজ কমপ্রেসর', path: '/image-compressor/', hint: 'ছবির সাইজ আগেই কমান' },
+      ],
     },
     content: {
       sections: [
@@ -603,6 +615,19 @@ export const IMAGE_TO_PDF_TRANSLATIONS: Record<AppLocale, ImageToPdfTranslations
           paragraphs: [
             'স্মার্টফোন অনেক সময় খাড়া ছবিকেও ফাইলের ভেতর আড়াআড়ি সংরক্ষণ করে EXIF ওরিয়েন্টেশন ট্যাগ দিয়ে ঘুরিয়ে দেখায়। আমাদের কনভার্টার EXIF তথ্য পড়ে সোজা দিক অনুযায়ী ছবিটি PDF-এ বসায়।',
             'সঠিক দিকে থাকা সাধারণ JPEG ছবি Fit মোডে পুনরায় এনকোড না করেই সরাসরি এমবেড হয় বলে মূল মান অক্ষুণ্ণ থাকে। মোবাইল ডিভাইসে মেমোরি সুরক্ষিত রাখতে প্রতি ছবি সর্বোচ্চ ২০ MB, মাপ ৮১৯২×৮১৯২ পিক্সেল (২৫ MP) এবং এক ব্যাচে সর্বোচ্চ ৫০টি ছবি (মোট ২০০ MB) সীমা নির্ধারিত রয়েছে।',
+          ],
+        },
+        {
+          heading: 'সাধারণ রূপান্তর সমস্যার সমাধান',
+          paragraphs: [
+            'PDF বানানোর সময় বেশিরভাগ অপ্রত্যাশিত ফল আসে মোবাইলের EXIF রোটেশন, স্বচ্ছ PNG ব্যাকগ্রাউন্ড অথবা মেমোরি সীমার চেয়ে বড় ছবি বাছাই করার কারণে।',
+            'নিচের বিষয়গুলো পরীক্ষা করলে পুনরায় PDF বানানোর আগেই সাধারণ সমস্যা দূর করা যায়।',
+          ],
+          list: [
+            'ছবি প্রিভিউ বা PDF-এ কাত হয়ে থাকলে: ওরিয়েন্টেশন স্বয়ংক্রিয় (Auto) রাখুন বা সঠিক EXIF রোটেশনসহ ছবি আপলোড করুন।',
+            'স্বচ্ছ লোগো সাদা বা কালো দেখালে: পেজ ও স্বচ্ছ অংশের ব্যাকগ্রাউন্ড সেটিংস থেকে সাদা বদলে হালকা ধূসর, কালো বা কাস্টম হেক্স রঙ বেছে নিন।',
+            'তালিকায় ছবি গ্রহণ না করলে: ছবিটি আসল JPG, PNG বা WebP এবং ২০ MB ও ৮১৯২×৮১৯২ পিক্সেলের (২৫ MP) ভেতর আছে কি না দেখুন এবং একসাথে ৫০টির কম ছবি দিন।',
+            'ব্রাউজারে ইনলাইন PDF প্রিভিউ না খুললে: সরাসরি PDF ডাউনলোড করুন বোতামে ক্লিক করে ডিভাইসের PDF ভিউয়ারে ফাইলটি দেখুন।',
           ],
         },
       ],
@@ -944,6 +969,11 @@ export const IMAGE_TO_PDF_TRANSLATIONS: Record<AppLocale, ImageToPdfTranslations
       iframeTitleTemplate: 'معاينة PDF للملف {name}',
       iframeFallbackNote:
         'إذا حظر متصفحك عرض ملفات PDF المضمنة، استخدم زر تنزيل PDF أعلاه لفتح الملف مباشرة.',
+      nextWorkflowLinks: [
+        { label: 'ضغط ملفات PDF', path: '/pdf-compressor/', hint: 'تقليل حجم ملف PDF' },
+        { label: 'دمج ملفات PDF', path: '/merge-pdf/', hint: 'دمجه مع ملفات أخرى' },
+        { label: 'ضغط الصور', path: '/image-compressor/', hint: 'تصغير الصور مسبقاً' },
+      ],
     },
     content: {
       sections: [
@@ -993,6 +1023,19 @@ export const IMAGE_TO_PDF_TRANSLATIONS: Record<AppLocale, ImageToPdfTranslations
           paragraphs: [
             'تخزّن الهواتف الذكية أحياناً الصور العمودية أفقياً في بيانات JPEG الخام وتعتمد على وسم EXIF لتدويرها عند العرض. يفحص المحول ترويسات EXIF ويحترم اتجاه الكاميرا فتظهر صورك معتدلة داخل PDF.',
             'تُضمّن صور JPEG المعتدلة في وضع الملاءمة مباشرة دون إعادة ترميز للحفاظ على الجودة الأصلية. ولضمان استقرار المتصفح، يُحدد الحد الأقصى عند 20 ميجابايت لكل صورة و8192×8192 بكسل (25 ميجابكسل) و50 صورة (200 ميجابايت إجمالاً).',
+          ],
+        },
+        {
+          heading: 'حل مشكلات التحويل الشائعة',
+          paragraphs: [
+            'تنشأ معظم مفاجآت تخطيط PDF من وسوم اتجاه الكاميرا EXIF في الهواتف، أو خلفية صور PNG الشفافة، أو الدفعات التي تتجاوز حد الذاكرة المتاحة.',
+            'يساعد التحقق من النقاط التالية على حل المشكلات الشائعة بسهولة قبل إعادة إنشاء ملف PDF.',
+          ],
+          list: [
+            'ظهور الصورة مائلة في المعاينة أو النتيجة: أبقِ الاتجاه على الوضع التلقائي (Auto) وتأكد من سلامة بيانات EXIF قبل الرفع.',
+            'تحوّل خلفية الشعار الشفاف إلى أبيض أو أسود: غيّر خيار لون خلفية الصفحة والشفافية إلى رمادي فاتح أو أسود أو لون مخصص.',
+            'رفض الصورة قبل بدء القائمة: تأكد أن الملف بصيغة JPG أو PNG أو WebP حقيقية وأقل من 20 ميجابايت وضمن 8192×8192 بكسل وبحد أقصى 50 صورة.',
+            'عدم ظهور معاينة PDF المضمنة داخل المتصفح: اضغط على زر تنزيل PDF مباشرة لفتح الملف عبر عارض PDF في جهازك.',
           ],
         },
       ],

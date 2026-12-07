@@ -71,6 +71,11 @@ export interface ImageCompressorTranslations {
     readonly downloadButton: string;
     readonly toastSuccessSingle: string;
     readonly toastSuccessPlural: string;
+    readonly nextWorkflowLinks: ReadonlyArray<{
+      readonly label: string;
+      readonly path: string;
+      readonly hint?: string;
+    }>;
   };
   readonly content: {
     readonly sections: readonly ContentSection[];
@@ -107,6 +112,7 @@ export interface ImageCompressorTranslations {
     readonly faq: readonly FAQItem[];
     readonly referencesHeading: string;
     readonly references: readonly Reference[];
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: readonly InternalLink[];
   };
   readonly schema: {
@@ -169,6 +175,10 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
       downloadButton: 'Download',
       toastSuccessSingle: 'Compressed {count} file.',
       toastSuccessPlural: 'Compressed {count} files.',
+      nextWorkflowLinks: [
+        { label: 'Resize Dimensions', path: '/image-resizer/', hint: 'Exact pixels' },
+        { label: 'Convert to PDF', path: '/image-to-pdf/', hint: 'Combine into one PDF' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -195,6 +205,7 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Next steps & related tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -264,6 +275,10 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
       downloadButton: 'ডাউনলোড',
       toastSuccessSingle: '{count}টি ফাইল কমপ্রেস হয়েছে।',
       toastSuccessPlural: '{count}টি ফাইল কমপ্রেস হয়েছে।',
+      nextWorkflowLinks: [
+        { label: 'ছবির মাপ পরিবর্তন করুন', path: '/image-resizer/', hint: 'নির্দিষ্ট পিক্সেল' },
+        { label: 'ছবি থেকে PDF বানান', path: '/image-to-pdf/', hint: 'এক ফাইলে সাজান' },
+      ],
     },
     content: {
       sections: [
@@ -324,6 +339,18 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
             'কম্প্রেশন আগে থেকে নষ্ট হওয়া ছবির মান ফিরিয়ে আনতে পারে না। ইতিমধ্যেই কমপ্রেস করা JPEG পুনরায় কমপ্রেস করলে মান আরও কমতে বা বিরল ক্ষেত্রে ফাইল বড় হতে পারে।',
             'PNG সম্পূর্ণ মান অক্ষুণ্ণ রাখে। আগে থেকেই ভালোভাবে কমপ্রেস করা PNG পুনরায় এনকোড করলে ফাইল বড় হতে পারে; ছোট সাইজ চাইলে স্বচ্ছতার জন্য WebP বা স্বচ্ছতাবিহীন ছবির জন্য JPEG বেছে নিন।',
             'সর্বোচ্চ ইনপুট সাইজ প্রতি ছবিতে ২৫ MB এবং সর্বোচ্চ ডিকোডেড পিক্সেল ২৫ মেগাপিক্সেল। ব্রাউজার মেমোরি সুরক্ষিত রাখতে এর বেশি সীমার ফাইল প্রসেসিংয়ের আগেই আটকানো হয়।',
+          ],
+        },
+        {
+          heading: 'কম্প্রেশন সংক্রান্ত সাধারণ সমস্যার সমাধান',
+          paragraphs: [
+            'কমপ্রেস করার পর PNG ফাইলের সাইজ বড় দেখালে আউটপুট ফরম্যাট হিসেবে WebP (স্বচ্ছ ব্যাকগ্রাউন্ডের জন্য) অথবা JPEG (স্বচ্ছতা ছাড়া ছবির জন্য) বেছে নিন।',
+            'অনলাইন চাকরির আবেদন, পাসপোর্ট বা ভর্তি ফর্মের ১০০ KB বা ২০০ KB সীমা পূরণ করতে JPEG/WebP-এর পাশাপাশি সর্বোচ্চ মাত্রা ১২৮০ বা ১৬০০ পিক্সেল সেট করুন।',
+          ],
+          list: [
+            'ফাইল ২৫ MB-এর বেশি হলে আগে ইমেজ রিসাইজার দিয়ে মাপ কমিয়ে নিন।',
+            'স্বচ্ছ ব্যাকগ্রাউন্ড কালো দেখালে JPEG-এর বদলে WebP বা PNG নির্বাচন করুন।',
+            'অ্যানিমেটেড GIF কেবল প্রথম ফ্রেম হিসেবে সেভ হয়—অ্যানিমেশন ধরে রাখা যায় না।',
           ],
         },
       ],
@@ -503,8 +530,11 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
           note: 'WebP ও JPEG ফাইলের সাইজ তুলনা নিয়ে গুগলের গবেষণা।',
         },
       ],
+      relatedWorkflowsHeading: 'পরবর্তী কাজের জন্য সহায়ক লিংক',
       internalLinks: [
         { label: 'ইমেজ রিসাইজার', path: '/image-resizer/' },
+        { label: 'ইমেজ থেকে PDF রূপান্তরকারী', path: '/image-to-pdf/' },
+        { label: 'AI ব্যাকগ্রাউন্ড রিমুভার', path: '/remove-background/' },
         { label: 'AHADEX টুলস সম্পর্কে', path: '/about/' },
         { label: 'প্রাইভেসি পলিসি', path: '/privacy-policy/' },
       ],
@@ -583,6 +613,10 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
       downloadButton: 'تنزيل',
       toastSuccessSingle: 'تم ضغط ملف واحد ({count}).',
       toastSuccessPlural: 'تم ضغط {count} ملفات.',
+      nextWorkflowLinks: [
+        { label: 'تغيير أبعاد الصور', path: '/image-resizer/', hint: 'أبعاد محددة' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/', hint: 'جمع في ملف واحد' },
+      ],
     },
     content: {
       sections: [
@@ -641,6 +675,18 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
             'لا يمكن للضغط استعادة الجودة المفقودة مسبقاً، وقد يؤدي إعادة ضغط صورة JPEG مضغوطة أصلاً إلى تراجع الوضوح أو زيادة الحجم في حالات نادرة.',
             'تنسيق PNG بدون فقدان؛ لذا قد يزداد حجم الملف إذا كان مضغوطاً بكفاءة عالية مسبقاً. للحصول على حجم أصغر استخدم WebP للشفافية أو JPEG لغيرها.',
             'الحد الأقصى لحجم الصورة المدخلة هو 25 ميجابايت وبحد أقصى 25 ميجابكسل لحماية ذاكرة المتصفح.',
+          ],
+        },
+        {
+          heading: 'حل مشكلات ضغط الصور الشائعة',
+          paragraphs: [
+            'إذا زاد حجم ملف PNG بعد الضغط، فحوّل تنسيق الإخراج إلى WebP (عند الحاجة للشفافية) أو JPEG (للصور الفوتوغرافية) لأن PNG يحفظ كل بكسل دون فقدان.',
+            'للوفاء بحدود منصات التوظيف أو التأشيرات مثل 100 أو 200 كيلوبايت، اجمع بين تنسيق JPEG أو WebP وتحديد البُعد الأقصى عند 1280 أو 1600 بكسل.',
+          ],
+          list: [
+            'عند تجاوز 25 ميجابايت: صغّر أبعاد الصورة أولاً عبر أداة تغيير الحجم.',
+            'عند تحول الخلفية الشفافة للون أسود: اختر WebP أو PNG بدلاً من JPEG.',
+            'ملفات GIF المتحركة تُخرج إطاراً ثابتاً واحداً فقط ولا تحفظ الحركة.',
           ],
         },
       ],
@@ -817,8 +863,11 @@ export const IMAGE_COMPRESSOR_TRANSLATIONS: Record<AppLocale, ImageCompressorTra
           note: 'دراسة تقارن أحجام WebP مقابل JPEG.',
         },
       ],
+      relatedWorkflowsHeading: 'الخطوة التالية وأدوات ذات صلة',
       internalLinks: [
         { label: 'تغيير حجم الصور', path: '/image-resizer/' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/' },
+        { label: 'إزالة خلفية الصور', path: '/remove-background/' },
         { label: 'عن أدوات AHADEX', path: '/about/' },
         { label: 'سياسة الخصوصية', path: '/privacy-policy/' },
       ],

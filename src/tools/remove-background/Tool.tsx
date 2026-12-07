@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -690,6 +691,8 @@ export default function Tool() {
                 </Button>
               </div>
             </div>
+
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

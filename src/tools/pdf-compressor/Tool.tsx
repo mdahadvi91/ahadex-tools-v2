@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -13,11 +14,13 @@ import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
 import { useLocale } from '../../i18n/context';
 import {
+  COMMON_TRANSLATIONS,
   formatLocalizedPolicyViolations,
   interpolateTemplate,
 } from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
+import { buildZipBlobFromItems } from '../../lib/zip-store';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
 import { PDF_COMPRESSOR_TRANSLATIONS } from './translations';
 import { pdfSavingsPercent } from './types';
@@ -50,11 +53,13 @@ function normalizePdfFile(file: File): File {
 export default function Tool() {
   const { locale } = useLocale();
   const t = PDF_COMPRESSOR_TRANSLATIONS[locale].tool;
+  const commonFileUi = COMMON_TRANSLATIONS[locale].fileUi;
 
   const [files, setFiles] = useState<File[]>([]);
   const [useObjectStreams, setUseObjectStreams] = useState(true);
   const [stripMetadata, setStripMetadata] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [packingZip, setPackingZip] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<CompressedPdfItem[]>([]);
@@ -166,6 +171,19 @@ export default function Tool() {
     );
   }, [results]);
 
+  const downloadZip = useCallback(async () => {
+    if (results.length === 0 || packingZip) return;
+    setPackingZip(true);
+    try {
+      const zipBlob = await buildZipBlobFromItems(
+        results.map((item) => ({ blob: item.blob, fileName: item.outputName })),
+      );
+      triggerBlobDownload(zipBlob, 'ahadex-compressed-pdfs.zip');
+    } finally {
+      setPackingZip(false);
+    }
+  }, [packingZip, results]);
+
   const fileItems: FileListItem[] = useMemo(
     () => files.map((file, i) => ({ id: `pdf-${i}`, name: file.name, size: file.size })),
     [files],
@@ -256,9 +274,16 @@ export default function Tool() {
                 {t.clearButton}
               </Button>
               {results.length > 1 && (
-                <Button variant="secondary" onClick={downloadAll}>
-                  {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
-                </Button>
+                <>
+                  <Button variant="secondary" onClick={downloadAll}>
+                    {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
+                  </Button>
+                  <Button variant="secondary" onClick={downloadZip} disabled={packingZip}>
+                    {interpolateTemplate(commonFileUi.downloadZipTemplate, {
+                      count: results.length,
+                    })}
+                  </Button>
+                </>
               )}
             </div>
           </div>
@@ -303,6 +328,7 @@ export default function Tool() {
                 );
               })}
             </ul>
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

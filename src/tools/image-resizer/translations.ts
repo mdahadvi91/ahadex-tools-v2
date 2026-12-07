@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/image-resizer/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -74,6 +75,7 @@ export interface ImageResizerTranslations {
     readonly downloadButton: string;
     readonly toastSuccessSingle: string;
     readonly toastSuccessPlural: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: readonly ContentSection[];
@@ -110,6 +112,7 @@ export interface ImageResizerTranslations {
     readonly faq: readonly FAQItem[];
     readonly referencesHeading: string;
     readonly references: readonly Reference[];
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: readonly InternalLink[];
   };
   readonly schema: {
@@ -182,6 +185,11 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
       downloadButton: 'Download',
       toastSuccessSingle: 'Resized {count} file.',
       toastSuccessPlural: 'Resized {count} files.',
+      nextWorkflowLinks: [
+        { label: 'Compress Image', path: '/image-compressor/', hint: 'Shrink file size further' },
+        { label: 'Remove Background', path: '/remove-background/', hint: 'Transparent cutout' },
+        { label: 'Convert to PDF', path: '/image-to-pdf/', hint: 'Combine into one PDF' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -208,6 +216,7 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Next steps & related tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -293,6 +302,11 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
       downloadButton: 'ডাউনলোড',
       toastSuccessSingle: '{count}টি ফাইল রিসাইজ হয়েছে।',
       toastSuccessPlural: '{count}টি ফাইল রিসাইজ হয়েছে।',
+      nextWorkflowLinks: [
+        { label: 'ইমেজ কমপ্রেস করুন', path: '/image-compressor/', hint: 'ফাইল সাইজ আরও কমান' },
+        { label: 'ব্যাকগ্রাউন্ড সরান', path: '/remove-background/', hint: 'স্বচ্ছ PNG কাটআউট' },
+        { label: 'PDF-এ রূপান্তর', path: '/image-to-pdf/', hint: 'এক ফাইলে সাজান' },
+      ],
     },
     content: {
       sections: [
@@ -358,6 +372,19 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
             'ছবি বড় করলে মূলে না থাকা সূক্ষ্ম বিবরণ তৈরি হয় না; ঝাপসা ছবি বড় করলে ঝাপসাই থাকে।',
             'সর্বোচ্চ ইনপুট সাইজ প্রতি ছবিতে ২৫ MB এবং সর্বোচ্চ ডিকোডেড পিক্সেল ২৫ মেগাপিক্সেল। মেমোরি সুরক্ষিত রাখতে এর বেশি বড় ফাইল প্রক্রিয়াজাত করা হয় না।',
             'GIF অ্যানিমেশন সংরক্ষিত থাকে না; কেবল প্রথম ফ্রেমটি ব্যবহার করা হয়।',
+          ],
+        },
+        {
+          heading: 'সাধারণ রিসাইজ সমস্যার সমাধান',
+          paragraphs: [
+            'ছোট ছবি বড় করা, প্রস্থ-উচ্চতার আনুপাতিক লক বন্ধ রেখে আলাদা মাপ দেওয়া অথবা স্বচ্ছ PNG-কে JPEG হিসেবে সেভ করলে অপ্রত্যাশিত ফল দেখা দেয়।',
+            'মূল ছবির অনুপাতের সঙ্গে লক্ষ্যমাত্রার মাপ ও ফরম্যাট মিলিয়ে নিলে অধিকাংশ সমস্যাই সমাধান হয়।',
+          ],
+          list: [
+            'রিসাইজ করা ছবি ঝাপসা বা পিক্সেলেটেড হলে: মূল প্রস্থের চেয়ে বড় করা এড়িয়ে চলুন, কারণ ক্যানভাস নতুন বিবরণ তৈরি করতে পারে না।',
+            'ছবি চ্যাপ্টা বা লম্বাটে দেখালে: "আনুপাতিক মাপ বজায় রাখুন" অপশনটি চালু রাখুন যাতে উচ্চতা স্বয়ংক্রিয়ভাবে হিসাব হয়।',
+            'স্বচ্ছ ব্যাকগ্রাউন্ড সাদা হয়ে গেলে: আউটপুট ফরম্যাট JPEG-এর বদলে PNG বা WebP নির্বাচন করুন।',
+            'ফাইল গ্রহণ না করলে: ফাইলটি ২৫ MB ও ২৫ মেগাপিক্সেলের কম কিনা নিশ্চিত করুন এবং অতিরিক্ত বড় ছবি আলাদাভাবে রিসাইজ করুন।',
           ],
         },
       ],
@@ -537,8 +564,11 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
           note: 'রিসাইজারে ব্যবহৃত ডিকোডেড ছবির ডেটা ফরম্যাট।',
         },
       ],
+      relatedWorkflowsHeading: 'পরবর্তী ধাপ ও সম্পর্কিত টুলস',
       internalLinks: [
         { label: 'ইমেজ কমপ্রেসর', path: '/image-compressor/' },
+        { label: 'ইমেজ থেকে PDF', path: '/image-to-pdf/' },
+        { label: 'ব্যাকগ্রাউন্ড রিমুভার', path: '/remove-background/' },
         { label: 'AHADEX টুলস সম্পর্কে', path: '/about/' },
         { label: 'প্রাইভেসি পলিসি', path: '/privacy-policy/' },
       ],
@@ -629,6 +659,11 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
       downloadButton: 'تنزيل',
       toastSuccessSingle: 'تم تغيير حجم ملف واحد ({count}).',
       toastSuccessPlural: 'تم تغيير حجم {count} ملفات.',
+      nextWorkflowLinks: [
+        { label: 'ضغط الصور', path: '/image-compressor/', hint: 'تقليص حجم الملف' },
+        { label: 'إزالة الخلفية', path: '/remove-background/', hint: 'تفريغ شفافية PNG' },
+        { label: 'تحويل إلى PDF', path: '/image-to-pdf/', hint: 'دمج الصور في ملف' },
+      ],
     },
     content: {
       sections: [
@@ -694,6 +729,19 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
             'التكبير لا يخلق تفاصيل غير موجودة أصلاً؛ فالصورة الضبابية تبقى ضبابية بعد التكبير.',
             'الحد الأقصى لحجم الإدخال هو 25 ميجابايت للصورة وبحد أقصى 25 ميجابكسل لحماية ذاكرة المتصفح.',
             'تنسيق GIF لا يحتفظ بالحركة؛ يُستخدم الإطار الأول فقط.',
+          ],
+        },
+        {
+          heading: 'حل مشكلات تغيير الحجم الشائعة',
+          paragraphs: [
+            'تحدث معظم النتائج غير المتوقعة عند تكبير صورة صغيرة عن أصلها، أو فك قفل النسبة مع إدخال أبعاد متضاربة، أو تصدير صورة PNG شفافة بصيغة JPEG.',
+            'يساعد التحقق من نسبة الأبعاد الأصلية واختيار تنسيق الإخراج المناسب للمنصة في حل هذه الحالات بسرعة.',
+          ],
+          list: [
+            'الصورة تبدو ضبابية أو مبكسلة: تجنّب التكبير فوق 100% من العرض الأصلي لأن Canvas لا يستطيع ابتكار تفاصيل غير موجودة.',
+            'الصورة ممدودة أو مضغوطة: فعّل خيار الحفاظ على نسبة العرض إلى الارتفاع ليُحسب البُعد الثاني تلقائياً.',
+            'تحوّل الخلفية الشفافة إلى بيضاء: بدّل تنسيق الإخراج من JPEG إلى WebP أو PNG لحفظ قناة الشفافية.',
+            'رفض الملف قبل المعالجة: تأكد من بقاء كل صورة ضمن حد 25 ميجابايت و25 ميجابكسل مفكوكة.',
           ],
         },
       ],
@@ -871,8 +919,11 @@ export const IMAGE_RESIZER_TRANSLATIONS: Record<AppLocale, ImageResizerTranslati
           note: 'تنسيق الصورة المفكوكة المستخدم في أداة تغيير الحجم.',
         },
       ],
+      relatedWorkflowsHeading: 'الخطوات التالية والأدوات المرتبطة',
       internalLinks: [
         { label: 'ضغط الصور', path: '/image-compressor/' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/' },
+        { label: 'إزالة الخلفية', path: '/remove-background/' },
         { label: 'عن أدوات AHADEX', path: '/about/' },
         { label: 'سياسة الخصوصية', path: '/privacy-policy/' },
       ],

@@ -93,6 +93,19 @@ export const SECTIONS: readonly ContentSection[] = [
       'Digital cryptographic signatures anchored to an individual PDF file become invalid if that document is combined into a new container, because altering the byte stream modifies the document hash. For routine signatures or visual scans, pages copy cleanly.',
     ],
   },
+  {
+    heading: 'Troubleshooting common merging issues',
+    paragraphs: [
+      'Most merge errors happen when one file in the batch is password-protected, exceeds the 50 MB single-file memory policy, or uses non-standard PDF cross-reference tables.',
+      'Checking individual PDF permissions and batch totals beforehand keeps combining smooth for multi-file job, tax, or visa packets.',
+    ],
+    list: [
+      'Merge blocked by encryption error: remove open or owner restrictions on the locked PDF before adding it to the queue.',
+      'Mixed page widths in output: A4, Letter, and landscape pages keep their original size; open Split or export uniformly if identical sizing is required.',
+      'Batch size warning: keep up to 20 PDFs and 200 MB combined; merge larger archives in two passes.',
+      'Output feels heavier than expected: pass the merged file through PDF Compressor to clean duplicate object metadata.',
+    ],
+  },
 ];
 
 export const HOW_IT_WORKS = [
@@ -218,6 +231,7 @@ export const REFERENCES: readonly Reference[] = [
 export const INTERNAL_LINKS: readonly InternalLink[] = [
   { label: 'Split PDF', path: '/split-pdf/' },
   { label: 'PDF Compressor', path: '/pdf-compressor/' },
-  { label: 'Image Compressor', path: '/image-compressor/' },
+  { label: 'Image to PDF', path: '/image-to-pdf/' },
+  { label: 'About AHADEX Tools', path: '/about/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
 ];

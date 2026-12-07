@@ -19,6 +19,7 @@ import {
   type ChangeEvent,
   type DragEvent,
 } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -1068,6 +1069,8 @@ export default function Tool() {
                 )}
               </div>
             )}
+
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

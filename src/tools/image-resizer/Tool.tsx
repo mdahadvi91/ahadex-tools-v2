@@ -3,6 +3,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -12,10 +13,12 @@ import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
 import { useLocale } from '../../i18n/context';
 import {
+  COMMON_TRANSLATIONS,
   formatLocalizedPolicyViolations,
   interpolateTemplate,
 } from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
+import { buildZipBlobFromItems } from '../../lib/zip-store';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { createEngine, type ImageResizerEngine } from './engine';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
@@ -30,6 +33,7 @@ interface ProcessedItem {
   originalDims: { width: number; height: number };
   outputDims: { width: number; height: number };
   blob: Blob;
+  previewUrl: string;
   outputName: string;
 }
 
@@ -44,6 +48,7 @@ function sanitizeName(name: string, format: OutputFormat): string {
 export default function Tool() {
   const { locale } = useLocale();
   const t = IMAGE_RESIZER_TRANSLATIONS[locale].tool;
+  const commonFileUi = COMMON_TRANSLATIONS[locale].fileUi;
 
   const engineRef = useRef<ImageResizerEngine | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -55,6 +60,7 @@ export default function Tool() {
   const [format, setFormat] = useState<OutputFormat>('webp');
   const [quality, setQuality] = useState<number>(0.85);
   const [processing, setProcessing] = useState(false);
+  const [packingZip, setPackingZip] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<ProcessedItem[]>([]);
@@ -66,6 +72,14 @@ export default function Tool() {
       engineRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      for (const item of results) {
+        URL.revokeObjectURL(item.previewUrl);
+      }
+    };
+  }, [results]);
 
   const handleFiles = useCallback(
     (incoming: File[]) => {
@@ -152,6 +166,7 @@ export default function Tool() {
           originalDims: result.originalDimensions,
           outputDims: result.outputDimensions,
           blob,
+          previewUrl: URL.createObjectURL(blob),
           outputName: sanitizeName(file.name, format),
         });
       } catch (err) {
@@ -185,6 +200,19 @@ export default function Tool() {
       results.map((item) => ({ blob: item.blob, fileName: item.outputName })),
     );
   }, [results]);
+
+  const downloadZip = useCallback(async () => {
+    if (results.length === 0 || packingZip) return;
+    setPackingZip(true);
+    try {
+      const zipBlob = await buildZipBlobFromItems(
+        results.map((item) => ({ blob: item.blob, fileName: item.outputName })),
+      );
+      triggerBlobDownload(zipBlob, 'ahadex-resized-images.zip');
+    } finally {
+      setPackingZip(false);
+    }
+  }, [packingZip, results]);
 
   const fileItems: FileListItem[] = files.map((f, i) => ({
     id: `f-${i}`,
@@ -413,6 +441,11 @@ export default function Tool() {
                   {interpolateTemplate(t.downloadAllTemplate, { count: results.length })}
                 </Button>
               )}
+              {results.length > 1 && (
+                <Button variant="secondary" onClick={downloadZip} disabled={packingZip}>
+                  {interpolateTemplate(commonFileUi.downloadZipTemplate, { count: results.length })}
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -424,23 +457,30 @@ export default function Tool() {
               {results.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 px-3 py-3"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-900" dir="ltr">
-                      {item.outputName}
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      <span dir="ltr">
-                        {interpolateTemplate(t.dimensionsTransitionTemplate, {
-                          origW: item.originalDims.width,
-                          origH: item.originalDims.height,
-                          outW: item.outputDims.width,
-                          outH: item.outputDims.height,
-                        })}
-                      </span>{' '}
-                      · <span dir="ltr">{formatBytes(item.outputSize)}</span>
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={item.previewUrl}
+                      alt={item.outputName}
+                      className="h-11 w-11 shrink-0 rounded-md border border-[#e6e2d8] bg-slate-50 object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-900" dir="ltr">
+                        {item.outputName}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        <span dir="ltr">
+                          {interpolateTemplate(t.dimensionsTransitionTemplate, {
+                            origW: item.originalDims.width,
+                            origH: item.originalDims.height,
+                            outW: item.outputDims.width,
+                            outH: item.outputDims.height,
+                          })}
+                        </span>{' '}
+                        · <span dir="ltr">{formatBytes(item.outputSize)}</span>
+                      </p>
+                    </div>
                   </div>
                   <Button size="sm" onClick={() => downloadOne(item)}>
                     {t.downloadButton}
@@ -448,6 +488,7 @@ export default function Tool() {
                 </li>
               ))}
             </ul>
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

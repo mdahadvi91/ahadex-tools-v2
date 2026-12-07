@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useState } from 'react';
+import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -12,11 +13,13 @@ import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
 import { useLocale } from '../../i18n/context';
 import {
+  COMMON_TRANSLATIONS,
   formatLocalizedPolicyViolations,
   interpolateTemplate,
 } from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
+import { buildZipBlobFromItems } from '../../lib/zip-store';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { SPLIT_PDF_TRANSLATIONS } from './translations';
 import type { SplitMode } from './types';
@@ -46,12 +49,14 @@ function normalizePdfFile(file: File): File {
 export default function Tool() {
   const { locale } = useLocale();
   const t = SPLIT_PDF_TRANSLATIONS[locale].tool;
+  const commonFileUi = COMMON_TRANSLATIONS[locale].fileUi;
 
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [mode, setMode] = useState<SplitMode>('extract-range');
   const [rangeInput, setRangeInput] = useState('1');
   const [processing, setProcessing] = useState(false);
+  const [packingZip, setPackingZip] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [chunks, setChunks] = useState<OutputPdfChunk[]>([]);
@@ -152,6 +157,19 @@ export default function Tool() {
       chunks.map((chunk) => ({ blob: chunk.blob, fileName: chunk.outputName })),
     );
   }, [chunks]);
+
+  const downloadZip = useCallback(async () => {
+    if (chunks.length === 0 || packingZip) return;
+    setPackingZip(true);
+    try {
+      const zipBlob = await buildZipBlobFromItems(
+        chunks.map((chunk) => ({ blob: chunk.blob, fileName: chunk.outputName })),
+      );
+      triggerBlobDownload(zipBlob, 'ahadex-split-pdfs.zip');
+    } finally {
+      setPackingZip(false);
+    }
+  }, [chunks, packingZip]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
@@ -279,9 +297,16 @@ export default function Tool() {
                 )}
               </Button>
               {chunks.length > 1 && (
-                <Button variant="secondary" onClick={downloadAll}>
-                  {interpolateTemplate(t.downloadAllTemplate, { count: chunks.length })}
-                </Button>
+                <>
+                  <Button variant="secondary" onClick={downloadAll}>
+                    {interpolateTemplate(t.downloadAllTemplate, { count: chunks.length })}
+                  </Button>
+                  <Button variant="secondary" onClick={downloadZip} disabled={packingZip}>
+                    {interpolateTemplate(commonFileUi.downloadZipTemplate, {
+                      count: chunks.length,
+                    })}
+                  </Button>
+                </>
               )}
             </div>
           </div>
@@ -328,6 +353,7 @@ export default function Tool() {
                 );
               })}
             </ul>
+            <ToolNextWorkflow links={t.nextWorkflowLinks} />
           </div>
         )}
       </div>

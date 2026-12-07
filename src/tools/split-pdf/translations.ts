@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/split-pdf/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -66,6 +67,7 @@ export interface SplitPdfTranslations {
     readonly downloadButton: string;
     readonly toastCreatedSingle: string;
     readonly toastCreatedPlural: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: readonly ContentSection[];
@@ -102,6 +104,7 @@ export interface SplitPdfTranslations {
     readonly faq: readonly FAQItem[];
     readonly referencesHeading: string;
     readonly references: readonly Reference[];
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: readonly InternalLink[];
   };
   readonly schema: {
@@ -162,6 +165,10 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       downloadButton: 'Download',
       toastCreatedSingle: 'Created {count} PDF file.',
       toastCreatedPlural: 'Created {count} PDF files.',
+      nextWorkflowLinks: [
+        { label: 'Merge PDF', path: '/merge-pdf/', hint: 'Recombine extracted pages' },
+        { label: 'Compress PDF', path: '/pdf-compressor/', hint: 'Shrink output size' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -188,6 +195,7 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Next steps & related tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -255,6 +263,10 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       downloadButton: 'ডাউনলোড',
       toastCreatedSingle: '{count}টি PDF ফাইল তৈরি হয়েছে।',
       toastCreatedPlural: '{count}টি PDF ফাইল তৈরি হয়েছে।',
+      nextWorkflowLinks: [
+        { label: 'PDF মার্জ করুন', path: '/merge-pdf/', hint: 'আলাদা পাতাগুলো জোড়া দিন' },
+        { label: 'PDF কমপ্রেস করুন', path: '/pdf-compressor/', hint: 'ফাইলের ওজন কমান' },
+      ],
     },
     content: {
       sections: [
@@ -307,6 +319,19 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
           paragraphs: [
             'PDF স্প্লিট সর্বোচ্চ ৫০ MB পর্যন্ত পাসওয়ার্ডবিহীন স্ট্যান্ডার্ড PDF সমর্থন করে। পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্টেড PDF আনলক না করা পর্যন্ত পাতা কপি করা যায় না।',
             'খুব বড় ডকুমেন্টে (যেমন ১০০+ পৃষ্ঠা) সব পাতা একসাথে ডাউনলোড করলে ব্রাউজার একাধিক ডাউনলোডের অনুমতি চাইতে পারে; যেকোনো পৃষ্ঠার পাশের ডাউনলোড বোতাম সবসময় নির্ভরযোগ্যভাবে কাজ করে।',
+          ],
+        },
+        {
+          heading: 'সাধারণ স্প্লিটিং সমস্যার সমাধান',
+          paragraphs: [
+            'পৃষ্ঠার রেঞ্জ মোট পাতার চেয়ে বেশি হলে, উল্টো রেঞ্জ দিলে বা ফাইল পাসওয়ার্ড-সুরক্ষিত থাকলে স্প্লিট ত্রুটি দেখা দেয়।',
+            'ফাইলের কার্ডে প্রদর্শিত মোট পৃষ্ঠা সংখ্যা দেখে রেঞ্জ ঠিক করা এবং একাধিক ফাইলের জন্য ZIP ডাউনলোড ব্যবহার করলে কাজ দ্রুত শেষ হয়।',
+          ],
+          list: [
+            'অকার্যকর পৃষ্ঠা রেঞ্জ ত্রুটি: "8-3" বা শূন্যের বদলে ১-ভিত্তিক ঊর্ধ্বক্রম রেঞ্জ যেমন "1-3, 5" লিখুন।',
+            'পাসওয়ার্ড-সুরক্ষিত PDF প্রত্যাখ্যাত হলে: স্প্লিট করার আগে এনক্রিপ্টেড ফাইল আনলক করে নিন।',
+            'ব্রাউজার একাধিক ডাউনলোড আটকে দিলে: সব পাতা এক ফাইলে পেতে "ZIP ডাউনলোড" বোতাম ব্যবহার করুন।',
+            '৫০ MB সীমা অতিক্রম করলে: বড় ডকুমেন্ট লোকালি ছোট অংশে ভাগ করে প্রসেস করুন।',
           ],
         },
       ],
@@ -434,9 +459,11 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
           note: 'আলাদা করা PDF ফাইলগুলো তাৎক্ষণিক ব্রাউজার ডাউনলোডের জন্য ব্যবহৃত হয়।',
         },
       ],
+      relatedWorkflowsHeading: 'পরবর্তী ধাপ ও সম্পর্কিত টুলস',
       internalLinks: [
         { label: 'PDF মার্জ করুন', path: '/merge-pdf/' },
         { label: 'PDF কমপ্রেসর', path: '/pdf-compressor/' },
+        { label: 'ইমেজ থেকে PDF', path: '/image-to-pdf/' },
         { label: 'ইমেজ রিসাইজার', path: '/image-resizer/' },
         { label: 'প্রাইভেসি পলিসি', path: '/privacy-policy/' },
       ],
@@ -506,6 +533,10 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       downloadButton: 'تنزيل',
       toastCreatedSingle: 'تم إنشاء ملف PDF ({count}).',
       toastCreatedPlural: 'تم إنشاء {count} ملفات PDF.',
+      nextWorkflowLinks: [
+        { label: 'دمج ملفات PDF', path: '/merge-pdf/', hint: 'تجميع الصفحات المستخرجة' },
+        { label: 'ضغط ملف PDF', path: '/pdf-compressor/', hint: 'تصغير حجم الملف الناتج' },
+      ],
     },
     content: {
       sections: [
@@ -558,6 +589,19 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
           paragraphs: [
             'تدعم أداة تقسيم PDF الملفات القياسية غير المشفرة حتى حجم 50 ميجابايت. ولا يمكن نسخ أشجار صفحات الملفات المحمية بكلمة مرور قبل إزالة الحماية.',
             'عند تقسيم كل صفحة من مستند كبير جداً (مثل 100 صفحة فأكثر)، قد يطلب المتصفح إذناً لتنزيل ملفات متعددة تلقائياً؛ بينما تعمل أزرار التنزيل الفردية بجانب كل صفحة بموثوقية دائمة.',
+          ],
+        },
+        {
+          heading: 'حل مشكلات تقسيم PDF الشائعة',
+          paragraphs: [
+            'تحدث معظم أخطاء التقسيم عندما يتجاوز نطاق الصفحات إجمالي المستند، أو يحتوي على حدود معكوسة، أو يكون الملف محمياً بكلمة مرور.',
+            'مراجعة عدد الصفحات الظاهر في بطاقة الملف واستخدام خيار تنزيل ZIP للمخرجات المتعددة يحل أغلب العقبات فوراً.',
+          ],
+          list: [
+            'خطأ نطاق الصفحات غير صالح: استخدم أرقاماً تصاعدية تبدأ من 1 مثل "1-3, 5" وتجنّب الصيغ المعكوسة مثل "8-3".',
+            'رفض الملف المحمي بكلمة مرور: افتح قفل التشفير أولاً ليتمكن المتصفح من قراءة شجرة الصفحات.',
+            'حظر التنزيلات المتعددة بالمتصفح: اضغط على زر تنزيل ZIP لحفظ جميع الصفحات المقسمة في أرشيف واحد.',
+            'الملف يتجاوز 50 ميجابايت: قسّم المستند الضخم إلى أجزاء أصغر قبل معالجته هنا.',
           ],
         },
       ],
@@ -684,9 +728,11 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
           note: 'تُستخدم لتوفير ملفات PDF المستخرجة للتنزيل الفوري عبر المتصفح.',
         },
       ],
+      relatedWorkflowsHeading: 'الخطوات التالية والأدوات المرتبطة',
       internalLinks: [
         { label: 'دمج ملفات PDF', path: '/merge-pdf/' },
         { label: 'ضغط ملفات PDF', path: '/pdf-compressor/' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/' },
         { label: 'تغيير حجم الصور', path: '/image-resizer/' },
         { label: 'سياسة الخصوصية', path: '/privacy-policy/' },
       ],

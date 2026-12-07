@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/pdf-compressor/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -63,6 +64,7 @@ export interface PdfCompressorTranslations {
     readonly downloadButton: string;
     readonly toastSuccessSingle: string;
     readonly toastSuccessPlural: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: readonly ContentSection[];
@@ -99,6 +101,7 @@ export interface PdfCompressorTranslations {
     readonly faq: readonly FAQItem[];
     readonly referencesHeading: string;
     readonly references: readonly Reference[];
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: readonly InternalLink[];
   };
   readonly schema: {
@@ -158,6 +161,10 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       downloadButton: 'Download',
       toastSuccessSingle: 'Optimized {count} PDF file.',
       toastSuccessPlural: 'Optimized {count} PDF files.',
+      nextWorkflowLinks: [
+        { label: 'Merge PDF', path: '/merge-pdf/', hint: 'Combine optimized files' },
+        { label: 'Split PDF', path: '/split-pdf/', hint: 'Extract specific pages' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -184,6 +191,7 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Next steps & related tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -253,6 +261,10 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       downloadButton: 'ডাউনলোড',
       toastSuccessSingle: '{count}টি PDF ফাইল অপ্টিমাইজ হয়েছে।',
       toastSuccessPlural: '{count}টি PDF ফাইল অপ্টিমাইজ হয়েছে।',
+      nextWorkflowLinks: [
+        { label: 'PDF মার্জ করুন', path: '/merge-pdf/', hint: 'ফাইলগুলো একত্রিত করুন' },
+        { label: 'PDF স্প্লিট করুন', path: '/split-pdf/', hint: 'নির্দিষ্ট পাতা আলাদা করুন' },
+      ],
     },
     content: {
       sections: [
@@ -311,6 +323,19 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
             'ব্রাউজার-ভিত্তিক PDF অপ্টিমাইজেশন ট্যাবের মেমোরি ও PDF মানদণ্ডের মধ্যে কাজ করে। সীমাগুলো জানা থাকলে অপ্রত্যাশিত ফলাফল এড়ানো যায়।',
             'পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্টেড PDF আগে আনলক না করলে পুনর্গঠন করা যায় না। ব্রাউজার স্থিতিশীল রাখতে ৫০ MB-এর বড় একক ফাইল বা মোট ২০০ MB-এর বেশি ব্যাচ অনুমোদিত নয়।',
             'এছাড়া কোনো ফাইলের ৯৮% জায়গা জুড়ে যদি আগে থেকেই সংকুচিত স্ক্যান করা ছবি থাকে, তবে কাঠামোগত পুনর্গঠনে সাইজ খুব সামান্য কমতে বা কয়েক শত বাইট বাড়তে পারে; ডাউনলোডের আগেই ফলাফল কার্ডে প্রকৃত সাইজ তুলনা করে দেখতে পারবেন।',
+          ],
+        },
+        {
+          heading: 'সাধারণ কম্প্রেশন সমস্যার সমাধান',
+          paragraphs: [
+            'আউটপুট প্রত্যাশার চেয়ে কম ছোট হলে বা যাচাইয়ে আটকে গেলে সাধারণত পূর্ণ-পৃষ্ঠার স্ক্যান ছবি, এনক্রিপশন বা ৫০ MB ফাইল সীমা এর মূল কারণ হয়।',
+            'ফলাফল কার্ডের শতাংশ দেখেই বুঝতে পারবেন কাঠামোগত অপ্টিমাইজেশন কার্যকর হয়েছে নাকি মূল ছবিগুলো আগেই কমপ্রেস করা প্রয়োজন।',
+          ],
+          list: [
+            'স্ক্যান করা PDF খুব কম ছোট হলে: স্ট্রাকচারাল কম্প্রেশন এমবেডেড ছবির মান কমায় না; PDF তৈরির আগে ইমেজ কমপ্রেসর দিয়ে স্ক্যান ছবি ছোট করুন।',
+            'ফলাফল ০% বা সামান্য বড় দেখালে: ছোট এক-পৃষ্ঠার PDF আগেই সংকুচিত থাকে; সঞ্চয় না হলে মূল ফাইলই রাখুন।',
+            'পাসওয়ার্ড-সুরক্ষিত PDF বাতিল হলে: অবজেক্ট স্ট্রিম পুনর্লিখনের আগে ওপেন পাসওয়ার্ড সরিয়ে নিন।',
+            '২০০ MB ব্যাচ সীমা অতিক্রম করলে: বড় সংগ্রহ ২০টির কম ফাইল করে একাধিক ধাপে প্রসেস করুন।',
           ],
         },
       ],
@@ -438,9 +463,11 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
           note: 'লোকাল মেমোরিতে নিরাপদভাবে PDF পড়ার জন্য ব্যবহৃত ব্রাউজার API।',
         },
       ],
+      relatedWorkflowsHeading: 'পরবর্তী ধাপ ও সম্পর্কিত টুলস',
       internalLinks: [
         { label: 'PDF মার্জ করুন', path: '/merge-pdf/' },
         { label: 'PDF স্প্লিট করুন', path: '/split-pdf/' },
+        { label: 'ইমেজ থেকে PDF', path: '/image-to-pdf/' },
         { label: 'ইমেজ কমপ্রেসর', path: '/image-compressor/' },
         { label: 'প্রাইভেসি পলিসি', path: '/privacy-policy/' },
       ],
@@ -513,6 +540,10 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       downloadButton: 'تنزيل',
       toastSuccessSingle: 'تم تحسين ملف PDF ({count}).',
       toastSuccessPlural: 'تم تحسين {count} ملفات PDF.',
+      nextWorkflowLinks: [
+        { label: 'دمج ملفات PDF', path: '/merge-pdf/', hint: 'تجميع الملفات المحسنة' },
+        { label: 'تقسيم ملف PDF', path: '/split-pdf/', hint: 'استخراج صفحات محددة' },
+      ],
     },
     content: {
       sections: [
@@ -571,6 +602,19 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
             'يعمل تحسين PDF داخل المتصفح ضمن حدود ذاكرة التبويب ومواصفات تنسيق PDF، وفهم هذه الحدود يمنع أي مفاجآت في المستندات غير المعتادة.',
             'لا يمكن فك تشفير الملفات المحمية بكلمة مرور أو إعادة حفظها قبل إزالة الحماية. وتُمنع الملفات الأكبر من 50 ميجابايت أو الدفعات التي تتجاوز 200 ميجابايت حفاظاً على استقرار المتصفح.',
             'كذلك إذا احتوى ملف محسّن مسبقاً على مسح ضوئي عالي الدقة يشكل 98% من وزنه، فقد يحقق إعادة التسلسل الهيكلي وفراً طفيفاً أو اختلافاً ببضع مئات من البايتات؛ ويمكنك مقارنة الحجم قبل وبعد التنزيل في بطاقة النتائج.',
+          ],
+        },
+        {
+          heading: 'حل مشكلات ضغط PDF الشائعة',
+          paragraphs: [
+            'عندما ينكمش ملف PDF بنسبة أقل من المتوقع أو يتوقف عند التحقق، يكون السبب غالباً وجود صور ممسوحة ضوئياً كاملة الصفحة أو تشفير كلمة مرور أو تجاوز حد 50 ميجابايت.',
+            'توضح نسبة التوفير في بطاقة النتيجة فوراً ما إذا كان التحسين الهيكلي كافياً أم أن ضغط الصور المصدرية أولاً أنسب.',
+          ],
+          list: [
+            'ملف PDF الممسوح ضوئياً قلّ قليلاً فقط: التحسين الهيكلي يحفظ الصور دون تغيير؛ اضغط الصور أولاً بأداة ضغط الصور قبل تحويلها لـ PDF.',
+            'النتيجة 0% أو أكبر قليلاً: الملفات الصغيرة مضغوطة مسبقاً؛ احتفظ بالملف الأصلي إذا لم ينخفض الحجم.',
+            'رفض الملف المحمي بكلمة مرور: أزل قفل الحماية قبل التحميل لإعادة بناء تدفقات الكائنات.',
+            'تجاوز حد الدفعة 200 ميجابايت: قسّم الأرشيفات الكبيرة إلى دفعات أصغر تحت 20 ملفاً.',
           ],
         },
       ],
@@ -698,9 +742,11 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
           note: 'واجهة برمجة المتصفح المستخدمة لقراءة ملفات PDF المحلية داخل الذاكرة حصرياً.',
         },
       ],
+      relatedWorkflowsHeading: 'الخطوات التالية والأدوات المرتبطة',
       internalLinks: [
         { label: 'دمج ملفات PDF', path: '/merge-pdf/' },
         { label: 'تقسيم ملف PDF', path: '/split-pdf/' },
+        { label: 'تحويل الصور إلى PDF', path: '/image-to-pdf/' },
         { label: 'ضغط الصور', path: '/image-compressor/' },
         { label: 'سياسة الخصوصية', path: '/privacy-policy/' },
       ],

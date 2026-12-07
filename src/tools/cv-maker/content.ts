@@ -71,6 +71,19 @@ export const SECTIONS = [
       'Because drafts stay inside browser localStorage without user accounts, saved data remains local to your current phone or computer rather than syncing across devices. If you also need to attach scanned trade licenses or trim attachment size, combine this builder with Merge PDF or PDF Compressor.',
     ],
   },
+  {
+    heading: 'Troubleshooting common CV builder issues',
+    paragraphs: [
+      'Most CV builder questions involve text selectability in non-Latin exports, portrait image validation, or locating previously saved localStorage drafts.',
+      'Checking the solutions below resolves export and draft issues cleanly directly inside your browser.',
+    ],
+    list: [
+      'Bengali or Arabic 1-click PDF text cannot be copied or searched: that export encodes high-DPI image pages to preserve ligatures and RTL layout—click Print / Save Searchable PDF for selectable ATS text.',
+      'Portrait photo rejected on upload: verify the photo is a genuine JPG, PNG, or WebP file under 10 MB before uploading.',
+      'Previous draft did not load automatically: CV Builder opens fresh by default, so check Recent Use — Previous Saved CVs at the top of the template gallery to resume or remove older drafts.',
+      'Need to attach certificates or shrink a photo-heavy PDF: combine files with Merge PDF or trim output size with PDF Compressor.',
+    ],
+  },
 ] as const;
 
 export const HOW_IT_WORKS = [

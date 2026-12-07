@@ -93,6 +93,19 @@ export const SECTIONS: readonly ContentSection[] = [
       'When splitting every page of a very large document (for example, 100+ pages), browsers may prompt for permission to download multiple files automatically; using the individual download buttons next to any page always works reliably.',
     ],
   },
+  {
+    heading: 'Troubleshooting common splitting issues',
+    paragraphs: [
+      'Most split errors occur when entered page ranges exceed the document page count, contain reversed bounds, or target an encrypted PDF whose page dictionary cannot be read.',
+      'Validating the detected page total right below the uploaded file card and switching to ZIP download for multi-page bursts keeps extraction reliable.',
+    ],
+    list: [
+      'Invalid page range error: write 1-based ascending ranges like "1-3, 5" instead of reversed pairs like "8-3" or zero.',
+      'Password-protected PDF rejected: unlock encrypted PDFs beforehand so pdf-lib can read individual page trees.',
+      'Browser blocks multiple rapid downloads: click Download ZIP to save all split pages inside one clean archive.',
+      'File over 50 MB refused: split oversized documents locally with a desktop reader before trimming sections here.',
+    ],
+  },
 ];
 
 export const HOW_IT_WORKS = [
@@ -218,6 +231,7 @@ export const REFERENCES: readonly Reference[] = [
 export const INTERNAL_LINKS: readonly InternalLink[] = [
   { label: 'Merge PDF', path: '/merge-pdf/' },
   { label: 'PDF Compressor', path: '/pdf-compressor/' },
+  { label: 'Image to PDF', path: '/image-to-pdf/' },
   { label: 'Image Resizer', path: '/image-resizer/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
 ];

@@ -3,6 +3,7 @@
  * Kept strictly inside src/tools/remove-background/ to preserve tool independence.
  */
 
+import type { WorkflowNextLink } from '../../components/tools/ToolNextWorkflow';
 import type { AppLocale } from '../../i18n/config';
 import {
   DIRECT_ANSWER,
@@ -75,6 +76,7 @@ export interface RemoveBackgroundTranslations {
     readonly cutoutCardHeading: string;
     readonly cutoutThumbAlt: string;
     readonly resetButton: string;
+    readonly nextWorkflowLinks: readonly WorkflowNextLink[];
   };
   readonly content: {
     readonly sections: readonly {
@@ -252,6 +254,19 @@ export const REMOVE_BACKGROUND_TRANSLATIONS: Record<AppLocale, RemoveBackgroundT
       cutoutCardHeading: 'Background Removed (Transparent PNG)',
       cutoutThumbAlt: 'Processed transparent PNG thumbnail',
       resetButton: 'Reset',
+      nextWorkflowLinks: [
+        {
+          label: 'Compress Image',
+          path: '/image-compressor/',
+          hint: 'Shrink transparent PNG size',
+        },
+        {
+          label: 'Resize Image',
+          path: '/image-resizer/',
+          hint: 'Match store or avatar dimensions',
+        },
+        { label: 'Image to PDF', path: '/image-to-pdf/', hint: 'Place cutouts onto PDF pages' },
+      ],
     },
     content: {
       sections: SECTIONS,
@@ -408,6 +423,11 @@ export const REMOVE_BACKGROUND_TRANSLATIONS: Record<AppLocale, RemoveBackgroundT
       cutoutCardHeading: 'ব্যাকগ্রাউন্ড সরানো (স্বচ্ছ PNG)',
       cutoutThumbAlt: 'স্বচ্ছ PNG থাম্বনেইল',
       resetButton: 'রিসেট করুন',
+      nextWorkflowLinks: [
+        { label: 'ইমেজ কমপ্রেসর', path: '/image-compressor/', hint: 'স্বচ্ছ PNG ফাইল সাইজ কমান' },
+        { label: 'ইমেজ রিসাইজার', path: '/image-resizer/', hint: 'দোকান বা প্রোফাইল মাপ ঠিক করুন' },
+        { label: 'ইমেজ থেকে PDF', path: '/image-to-pdf/', hint: 'কাটআউট ছবি দিয়ে PDF বানান' },
+      ],
     },
     content: {
       sections: [
@@ -745,6 +765,19 @@ export const REMOVE_BACKGROUND_TRANSLATIONS: Record<AppLocale, RemoveBackgroundT
       cutoutCardHeading: 'بعد إزالة الخلفية (PNG شفاف)',
       cutoutThumbAlt: 'مصغّرة صورة PNG الشفافة',
       resetButton: 'إعادة ضبط',
+      nextWorkflowLinks: [
+        { label: 'ضغط الصور', path: '/image-compressor/', hint: 'تقليل حجم PNG الشفاف' },
+        {
+          label: 'تغيير حجم الصور',
+          path: '/image-resizer/',
+          hint: 'ضبط مقاس المتجر أو الملف الشخصي',
+        },
+        {
+          label: 'تحويل الصور إلى PDF',
+          path: '/image-to-pdf/',
+          hint: 'تحويل الصور المعزولة إلى PDF',
+        },
+      ],
     },
     content: {
       sections: [
