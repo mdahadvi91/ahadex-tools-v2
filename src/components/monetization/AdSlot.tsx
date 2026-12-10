@@ -1,8 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
+  getExternalTcfServerSnapshot,
   getServerConsentSnapshot,
+  inspectExternalTcfCmp,
   readConsentState,
   subscribeConsent,
+  subscribeExternalTcfCmp,
 } from '../../platform/consent';
 import { getAdSlotEligibility, type AdSlotPosition } from '../../platform/monetization';
 import {
@@ -53,7 +56,7 @@ function AdSlotUnit({ slot, publisherId, adUnitId }: AdSlotUnitProps) {
 
 /**
  * Policy-compliant, zero-CLS responsive manual AdSense slot.
- * Renders nothing unless AdSense publisher ID, user ad consent (or certified CMP),
+ * Renders nothing unless AdSense publisher ID, user ad consent (or verified TCF CMP grant),
  * and a valid numeric manual Ad Unit ID (`data-ad-slot`) are all active.
  * Auto Ads works via `AdSenseManager` alone without emitting incomplete `<ins>` tags.
  * Isolating initialization inside `<AdSlotUnit>` guarantees clean re-initialization
@@ -61,6 +64,11 @@ function AdSlotUnit({ slot, publisherId, adUnitId }: AdSlotUnitProps) {
  */
 export default function AdSlot({ slot, adUnitId }: AdSlotProps) {
   useSyncExternalStore(subscribeConsent, readConsentState, getServerConsentSnapshot);
+  useSyncExternalStore(
+    subscribeExternalTcfCmp,
+    inspectExternalTcfCmp,
+    getExternalTcfServerSnapshot,
+  );
   const eligibility = getAdSlotEligibility({ slot, adUnitId });
 
   const shouldRender =

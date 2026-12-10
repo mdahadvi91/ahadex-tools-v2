@@ -3,7 +3,7 @@
  */
 
 import { getEnvironment } from '../../config/environment';
-import { hasAdsConsent, hasExternalTcfCmp } from '../consent';
+import { hasAdsConsent, hasExternalTcfAdsConsent, hasExternalTcfCmp } from '../consent';
 
 export type AdSlotPosition = 'home-mid' | 'tool-below-workspace';
 
@@ -41,7 +41,8 @@ export function getAdSlotEligibility(options?: {
 }): AdSlotEligibility {
   const env = getEnvironment();
   const adUnitId = resolveManualAdUnitId(options?.slot, options?.adUnitId);
-  const cmpManaged = env.adsenseCmpManaged || hasExternalTcfCmp();
+  const cmpManaged = hasExternalTcfCmp();
+  const consentGranted = cmpManaged ? hasExternalTcfAdsConsent() : hasAdsConsent();
 
   if (!env.adsensePublisherId) {
     return {
@@ -53,7 +54,7 @@ export function getAdSlotEligibility(options?: {
     };
   }
 
-  if (!cmpManaged && !hasAdsConsent()) {
+  if (!consentGranted) {
     return {
       enabled: false,
       publisherId: env.adsensePublisherId,

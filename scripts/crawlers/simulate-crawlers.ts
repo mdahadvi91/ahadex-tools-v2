@@ -49,6 +49,12 @@ export const CRAWLER_PROFILES: readonly CrawlerProfile[] = [
     category: 'search',
   },
   {
+    name: 'Mediapartners-Google',
+    agentMatch: 'Mediapartners-Google',
+    userAgent: 'Mediapartners-Google',
+    category: 'search',
+  },
+  {
     name: 'Bingbot',
     agentMatch: 'Bingbot',
     userAgent: 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
@@ -826,6 +832,7 @@ export async function runCrawlerSimulation(
       const robotsBlocked404 = !isAllowedByRobots(parsedRobots, profile.agentMatch, '/404.html');
       let failedRequests = 0;
 
+      const isAdCrawler = profile.agentMatch === 'Mediapartners-Google';
       if (!robotsAllowedHome) {
         issues.push({
           code: 'CRAWLER_BLOCKED_BY_ROBOTS',
@@ -834,7 +841,7 @@ export async function runCrawlerSimulation(
           message: `${profile.name} is disallowed from "/" in robots.txt.`,
         });
       }
-      if (!robotsBlocked404) {
+      if (!robotsBlocked404 && !isAdCrawler) {
         issues.push({
           code: 'CRAWLER_404_NOT_DISALLOWED',
           severity: 'warning',

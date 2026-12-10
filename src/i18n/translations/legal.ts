@@ -323,7 +323,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'We wanted practical image, PDF, and CV creation tools that work cleanly without forcing account signups, uploading sensitive documents to unknown servers, or locking basic exports behind paywalls and watermarks.',
       howWorksHeading: 'How It Works',
       howWorksBeforeOnnx:
-        'When you open an AHADEX utility, all processing executes inside your browser tab: image compression and resizing run via the Canvas API in isolated Web Workers, AI background removal executes client-side WebAssembly inference via ',
+        'When you open an AHADEX utility, all processing executes inside your browser tab: image compression and resizing run via the Canvas API in isolated Web Workers, binary EXIF/XMP metadata stripping parses local file chunks in memory, AI background removal and local face-aware photo blurring execute client-side WebAssembly inference via ',
       howWorksMidPdfLib:
         ', and PDF compression, merging, splitting, image-to-PDF conversion, and CV PDF generation use ',
       howWorksAfterPdfLib: ' directly in local memory.',
@@ -425,7 +425,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s1Strong:
         'We do not receive, upload, store, or inspect any files you process using our tools.',
       s1BeforePdfLib:
-        ' Image compression, image resizing, AI background removal (via local WebAssembly), PDF manipulation (via client-side ',
+        ' Image compression, image resizing, binary EXIF/GPS metadata removal, AI background removal and local AI face/object photo blurring (via client-side WebAssembly), PDF manipulation (via client-side ',
       s1AfterPdfLib:
         '), and CV PDF generation run exclusively inside your browser memory and Web Workers. Your source files and generated outputs remain strictly on your device.',
       s2HeadingPrefix: '2. Browser Storage (',
@@ -657,7 +657,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. Optional Advertising Cookies (Disabled by Default)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND you explicitly enable optional advertising consent (or an external Google-certified IAB TCF v2.2 CMP is active via AdSense Privacy & Messaging). Note that our built-in preference banner emits Google Consent Mode v2 signals and controls local script loading, and is not itself a Google-certified IAB TCF CMP—serving personalized ads to users in the EEA, UK, or Switzerland requires enabling a Google-certified CMP. Manage personalization via ',
+        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND you explicitly enable optional advertising consent (or a live, verified Google-certified IAB TCF v2.2 CMP confirms loaded status and advertising consent via window.__tcfapi). Environment flags never bypass advertising consent on their own. Note that our built-in preference banner emits Google Consent Mode v2 signals and controls local script loading, and is not itself a Google-certified IAB TCF CMP—serving personalized ads to users in the EEA, UK, or Switzerland requires enabling a Google-certified CMP. Manage personalization via ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' or ',
       c3Link2Label: 'aboutads.info',
@@ -708,7 +708,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'আমাদের লক্ষ্য ছিল এমন কার্যকর ইমেজ, পিডিএফ ও সিভি তৈরির টুল সরবরাহ করা, যেখানে অ্যাকাউন্ট খোলা, সংবেদনশীল ফাইল অচেনা সার্ভারে পাঠানো বা সাধারণ ফাইল ডাউনলোডে পেওয়াল ও ওয়াটারমার্কের কোনো ঝামেলা থাকবে না।',
       howWorksHeading: 'এটি কীভাবে কাজ করে',
       howWorksBeforeOnnx:
-        'আপনি যখন AHADEX-এর কোনো টুল চালু করেন, তখন সব কাজ আপনার ব্রাউজার ট্যাবের ভেতরেই হয়: বিচ্ছিন্ন Web Workers-এ Canvas API দিয়ে ছবি কম্প্রেস ও রিসাইজ হয়, AI ব্যাকগ্রাউন্ড রিমুভাল চলে লোকাল WebAssembly ইঞ্জিনে (',
+        'আপনি যখন AHADEX-এর কোনো টুল চালু করেন, তখন সব কাজ আপনার ব্রাউজার ট্যাবের ভেতরেই হয়: বিচ্ছিন্ন Web Workers-এ Canvas API দিয়ে ছবি কম্প্রেস ও রিসাইজ হয়, লোকাল মেমোরিতে বাইনারি EXIF/XMP মেটাডেটা পরিষ্কার হয় এবং AI ব্যাকগ্রাউন্ড রিমুভাল ও লোকাল ফেস-অ্যাওয়্যার ফটো ব্লারিং চলে WebAssembly ইঞ্জিনে (',
       howWorksMidPdfLib: '), এবং পিডিএফ কম্প্রেশন, মার্জ, স্প্লিট, ইমেজ-টু-পিডিএফ ও সিভি পিডিএফ তৈরি হয় ',
       howWorksAfterPdfLib: ' দিয়ে সরাসরি লোকাল মেমোরিতে।',
       storageHeading: 'লোকাল স্টোরেজ ও সিভি মেকারের স্বচ্ছতা',
@@ -808,7 +808,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s1Strong:
         'আমাদের টুল ব্যবহার করে আপনি যে ফাইলগুলো প্রসেস করেন, আমরা তার কোনোটিই গ্রহণ, আপলোড, সংরক্ষণ বা পরিদর্শন করি না।',
       s1BeforePdfLib:
-        ' ছবি কম্প্রেস করা, ছবি রিসাইজ করা, AI ব্যাকগ্রাউন্ড রিমুভাল (লোকাল WebAssembly দিয়ে), পিডিএফ সম্পাদনা (ক্লায়েন্ট-সাইড ',
+        ' ছবি কম্প্রেস করা, ছবি রিসাইজ করা, EXIF/GPS মেটাডেটা অপসারণ, AI ব্যাকগ্রাউন্ড রিমুভাল ও লোকাল AI ফেস/অবজেক্ট ফটো ব্লারিং (লোকাল WebAssembly দিয়ে), পিডিএফ সম্পাদনা (ক্লায়েন্ট-সাইড ',
       s1AfterPdfLib:
         ' দিয়ে) এবং সিভি পিডিএফ তৈরি—সবই একান্তভাবে আপনার ব্রাউজার মেমোরি ও Web Workers-এ চলে। আপনার মূল ফাইল এবং তৈরি হওয়া আউটপুট সম্পূর্ণভাবে আপনার ডিভাইসেই থাকে।',
       s2HeadingPrefix: '২. ব্রাউজার স্টোরেজ (',
@@ -1036,7 +1036,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '৩. ঐচ্ছিক বিজ্ঞাপন কুকি (ডিফল্টভাবে বন্ধ)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং আপনি ঐচ্ছিক বিজ্ঞাপনে সম্মতি দেন (অথবা Google-certified IAB TCF v2.2 CMP সক্রিয় থাকে)। আমাদের বিল্ট-ইন সম্মতি ব্যানারটি Google Consent Mode v2 সিগন্যাল ও লোকাল স্ক্রিপ্ট নিয়ন্ত্রণ করে, তবে এটি নিজে Google-certified IAB TCF CMP নয়—EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে পার্সোনালাইজড বিজ্ঞাপনের জন্য Google-certified CMP সক্রিয় করা আবশ্যক। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
+        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং আপনি ঐচ্ছিক বিজ্ঞাপনে সম্মতি দেন (অথবা যাচাইকৃত সক্রিয় Google-certified IAB TCF v2.2 CMP window.__tcfapi-এর মাধ্যমে লোড ও বিজ্ঞাপন সম্মতি নিশ্চিত করে)। কোনো এনভায়রনমেন্ট ফ্ল্যাগ এককভাবে সম্মতি বাইপাস করে না। আমাদের বিল্ট-ইন সম্মতি ব্যানারটি Google Consent Mode v2 সিগন্যাল ও লোকাল স্ক্রিপ্ট নিয়ন্ত্রণ করে, তবে এটি নিজে Google-certified IAB TCF CMP নয়—EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে পার্সোনালাইজড বিজ্ঞাপনের জন্য Google-certified CMP সক্রিয় করা আবশ্যক। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' অথবা ',
       c3Link2Label: 'aboutads.info',
@@ -1086,7 +1086,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'أردنا توفير أدوات عملية للصور وملفات PDF وبناء السيرة الذاتية تعمل بسلاسة دون فرض إنشاء حساب، ودون رفع المستندات الحساسة إلى خوادم مجهولة، ودون حجب النتائج خلف اشتراكات أو علامات مائية.',
       howWorksHeading: 'كيف تعمل الأدوات',
       howWorksBeforeOnnx:
-        'عند فتح أي أداة في AHADEX، تتم المعالجة بالكامل داخل تبويب المتصفح: ضغط الصور وتغيير أبعادها عبر Canvas API داخل Web Workers معزولة، وإزالة الخلفية بالذكاء الاصطناعي محلياً عبر WebAssembly باستخدام ',
+        'عند فتح أي أداة في AHADEX، تتم المعالجة بالكامل داخل تبويب المتصفح: ضغط الصور وتغيير أبعادها عبر Canvas API داخل Web Workers معزولة، وإزالة بيانات EXIF/XMP الثنائية في الذاكرة المحلية، وإزالة الخلفية وتمويه الوجوه والعناصر بالذكاء الاصطناعي محلياً عبر WebAssembly باستخدام ',
       howWorksMidPdfLib:
         '، بينما تعمل أدوات ضغط PDF والدمج والتقسيم وتحويل الصور إلى PDF وتوليد السيرة الذاتية باستخدام ',
       howWorksAfterPdfLib: ' مباشرة في الذاكرة المحلية.',
@@ -1187,7 +1187,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s1Heading: '1. الملفات التي تعالجها (دون رفع إلى الخادم)',
       s1Strong: 'نحن لا نستقبل ولا نرفع ولا نخزن ولا نفحص أي ملفات تعالجها عبر أدواتنا.',
       s1BeforePdfLib:
-        ' يتم ضغط الصور وتغيير أبعادها وإزالة الخلفية بالذكاء الاصطناعي (عبر WebAssembly محلياً) ومعالجة ملفات PDF (عبر ',
+        ' يتم ضغط الصور وتغيير أبعادها، وإزالة بيانات EXIF/GPS، وإزالة الخلفية وتمويه الوجوه والعناصر بالذكاء الاصطناعي (عبر WebAssembly محلياً)، ومعالجة ملفات PDF (عبر ',
       s1AfterPdfLib:
         ' من جانب العميل) وتوليد السيرة الذاتية حصرياً داخل ذاكرة متصفحك و Web Workers. وتبقى ملفاتك الأصلية والمخرجات على جهازك فقط.',
       s2HeadingPrefix: '2. تخزين المتصفح (',
@@ -1409,7 +1409,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. ملفات ارتباط الإعلانات الاختيارية (معطلة افتراضياً)',
       c3BeforeCode: 'لا يتم تحميل Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') إلا إذا توفر معرف ناشر موثق ووافقت على الإعلانات الاختيارية (أو كانت هناك منصة CMP معتمدة من Google متوافقة مع IAB TCF v2.2). يرسل شريط التفضيلات المدمج إشارات Google Consent Mode v2 ويتحكم في تحميل النصوص البرمجية محلياً، لكنه ليس منصة IAB TCF CMP معتمدة من Google؛ لذا يتطلب عرض الإعلانات المخصصة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تفعيل منصة CMP معتمدة. تحكم بالتخصيص عبر ',
+        ') إلا إذا توفر معرف ناشر موثق ووافقت على الإعلانات الاختيارية (أو تأكد تحميل منصة CMP معتمدة من Google متوافقة مع IAB TCF v2.2 ومنحها موافقة الإعلانات عبر window.__tcfapi). لا تتجاوز أي إعدادات بيئة وحدها موافقة المستخدم. يرسل شريط التفضيلات المدمج إشارات Google Consent Mode v2 ويتحكم في تحميل النصوص البرمجية محلياً، لكنه ليس منصة IAB TCF CMP معتمدة من Google؛ لذا يتطلب عرض الإعلانات المخصصة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تفعيل منصة CMP معتمدة. تحكم بالتخصيص عبر ',
       c3Link1Label: 'إعدادات إعلانات Google',
       c3BetweenLinks: ' أو ',
       c3Link2Label: 'aboutads.info',

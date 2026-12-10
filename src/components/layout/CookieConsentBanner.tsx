@@ -2,14 +2,15 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../../i18n/context';
 import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
-import { getEnvironment } from '../../config/environment';
 import {
   ensureGoogleConsentDefaultInitialized,
+  getExternalTcfServerSnapshot,
   getServerConsentSnapshot,
-  hasExternalTcfCmp,
+  inspectExternalTcfCmp,
   OPEN_CONSENT_EVENT,
   readConsentState,
   subscribeConsent,
+  subscribeExternalTcfCmp,
   writeConsentState,
 } from '../../platform/consent';
 
@@ -28,6 +29,11 @@ export default function CookieConsentBanner() {
     subscribeConsent,
     readConsentState,
     getServerConsentSnapshot,
+  );
+  const externalTcf = useSyncExternalStore(
+    subscribeExternalTcfCmp,
+    inspectExternalTcfCmp,
+    getExternalTcfServerSnapshot,
   );
 
   const [manualOpen, setManualOpen] = useState(false);
@@ -52,8 +58,7 @@ export default function CookieConsentBanner() {
     };
   }, []);
 
-  const env = getEnvironment();
-  const cmpManagedExternally = isHydrated && (env.adsenseCmpManaged || hasExternalTcfCmp());
+  const cmpManagedExternally = isHydrated && externalTcf.verified;
   const hasSavedChoice = consent.updatedAt !== null;
   const visible = isHydrated && ((!cmpManagedExternally && !hasSavedChoice) || manualOpen);
 

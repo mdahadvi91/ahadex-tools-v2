@@ -58,7 +58,7 @@ export default function PopularTools() {
                   </span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-700">
-                  {localizedMeta.description}
+                  {t.highlights[route.slug] ?? localizedMeta.description}
                 </p>
               </div>
               <span

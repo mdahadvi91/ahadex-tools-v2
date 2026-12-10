@@ -86,11 +86,77 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
     expect(ensureAdSenseScriptLoaded()).toBe(false);
   });
 
-  it('allows AdSense loading when managed by an external Google-certified CMP', () => {
+  it('does NOT allow AdSense when VITE_ADSENSE_CMP_MANAGED=true without a live verified TCF CMP', () => {
     process.env.VITE_ADSENSE_PUBLISHER_ID = 'ca-pub-1234567890123456';
     process.env.VITE_ADSENSE_SLOT_HOME_MID = '9876543210';
     process.env.VITE_ADSENSE_CMP_MANAGED = 'true';
     resetEnvironmentCacheForTesting();
+
+    const unverifiedEligibility = getAdSlotEligibility({ slot: 'home-mid' });
+    expect(unverifiedEligibility).toEqual({
+      enabled: false,
+      publisherId: 'ca-pub-1234567890123456',
+      adUnitId: '9876543210',
+      cmpManaged: false,
+      reason: 'consent_not_granted',
+    });
+    expect(ensureAdSenseScriptLoaded()).toBe(false);
+  });
+
+  it('allows AdSense only when a verified external TCF CMP is active and grants advertising consent', () => {
+    process.env.VITE_ADSENSE_PUBLISHER_ID = 'ca-pub-1234567890123456';
+    process.env.VITE_ADSENSE_SLOT_HOME_MID = '9876543210';
+    resetEnvironmentCacheForTesting();
+
+    // Active CMP where visitor rejected Purpose 1 / Google vendor 755 -> remains blocked
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
+      } else if (command === 'getTCData' && cb) {
+        cb(
+          {
+            gdprApplies: true,
+            purpose: { consents: { '1': false } },
+            vendor: { consents: { '755': false } },
+          },
+          true,
+        );
+      }
+    };
+
+    const deniedByCmp = getAdSlotEligibility({ slot: 'home-mid' });
+    expect(deniedByCmp).toEqual({
+      enabled: false,
+      publisherId: 'ca-pub-1234567890123456',
+      adUnitId: '9876543210',
+      cmpManaged: true,
+      reason: 'consent_not_granted',
+    });
+    expect(ensureAdSenseScriptLoaded()).toBe(false);
+
+    // Visitor grants Purpose 1 and Google Vendor 755 via verified CMP -> allowed
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
+      } else if (command === 'getTCData' && cb) {
+        cb(
+          {
+            gdprApplies: true,
+            purpose: { consents: { '1': true } },
+            vendor: { consents: { '755': true } },
+          },
+          true,
+        );
+      }
+    };
 
     const cmpEligibility = getAdSlotEligibility({ slot: 'home-mid' });
     expect(cmpEligibility).toEqual({

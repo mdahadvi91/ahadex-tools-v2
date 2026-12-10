@@ -33,6 +33,7 @@ export interface HomeTranslationDictionary {
     readonly heading: string;
     readonly subheading: string;
     readonly browseDirectory: string;
+    readonly highlights: Readonly<Record<string, string>>;
   };
   readonly categories: {
     readonly heading: string;
@@ -237,7 +238,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     hero: {
       h1: 'Fast, Privacy-First Online File Tools',
       subtitle:
-        'Every tool you need to compress and resize images or merge, split, and optimize PDFs—100% free and processed locally in your browser with zero server uploads.',
+        'Compress, resize, blur faces, strip EXIF tags, remove backgrounds, build CVs, and merge or split PDFs—100% free and processed locally in your browser with zero server uploads.',
       badgeClientSide: '100% Client-Side',
       badgeZeroUpload: '0 Bytes Uploaded',
       badgeNoSignup: 'No Signup Required',
@@ -251,6 +252,16 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       heading: 'Popular Tools',
       subheading: 'Quick-start workflows for everyday image optimization and PDF preparation',
       browseDirectory: 'Browse directory ↑',
+      highlights: {
+        'image-compressor':
+          'Shrink photo file weights with live side-by-side quality preview and batch ZIP export.',
+        'image-resizer':
+          'Lock aspect ratios or crop to exact social and ID pixel sizes without quality drift.',
+        'pdf-compressor':
+          'Reduce bloated PDF reports for email attachments and web portals in local browser memory.',
+        'merge-pdf':
+          'Drag, reorder pages across multiple PDFs, and combine them into one crisp document.',
+      },
     },
     categories: {
       heading: 'Browse by Category',
@@ -259,14 +270,14 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       toolPlural: 'tools',
       items: {
         image: {
-          title: 'Image Optimization & Sizing',
+          title: 'Image Optimization, Privacy & AI',
           description:
-            'Compress and resize JPG, PNG, WebP, GIF, and AVIF files directly inside your browser.',
+            'Compress, resize, strip EXIF/GPS metadata, blur faces, or remove image backgrounds locally.',
         },
         pdf: {
           title: 'PDF Document Utilities',
           description:
-            'Compress, merge, and split PDF documents locally without uploading to servers.',
+            'Compress, merge, split PDFs, or turn photos into clean multi-page PDF documents.',
         },
         document: {
           title: 'CV & Resume Builders',
@@ -417,7 +428,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     hero: {
       h1: 'দ্রুত ও প্রাইভেসি-প্রথম অনলাইন ফাইল টুলস',
       subtitle:
-        'ছবি কম্প্রেস ও রিসাইজ করা কিংবা পিডিএফ মার্জ, স্প্লিট এবং অপ্টিমাইজ করার প্রয়োজনীয় প্রতিটি টুল—১০০% ফ্রি এবং কোনো সার্ভার আপলোড ছাড়াই সরাসরি আপনার ব্রাউজারে প্রসেস হয়।',
+        'ছবি কম্প্রেস, রিসাইজ, ফেস ব্লার, EXIF রিমুভ, ব্যাকগ্রাউন্ড রিমুভ, সিভি তৈরি এবং পিডিএফ মার্জ বা স্প্লিট করার প্রয়োজনীয় সব টুল—১০০% ফ্রি এবং সরাসরি আপনার ব্রাউজারে প্রসেস হয়।',
       badgeClientSide: '১০০% ক্লায়েন্ট-সাইড',
       badgeZeroUpload: '০ বাইট আপলোড',
       badgeNoSignup: 'সাইন-আপ ছাড়াই ব্যবহারযোগ্য',
@@ -431,6 +442,15 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       heading: 'জনপ্রিয় টুলস',
       subheading: 'দৈনন্দিন ছবি অপ্টিমাইজেশন ও পিডিএফ প্রস্তুতির দ্রুত সমাধান',
       browseDirectory: 'সব টুলস তালিকা ↑',
+      highlights: {
+        'image-compressor':
+          'আগে-পরে মানের তুলনা দেখে একসাথে একাধিক ছবির সাইজ কমিয়ে দ্রুত ZIP-এ ডাউনলোড করুন।',
+        'image-resizer':
+          'অ্যাস্পেক্ট রেশিও ঠিক রেখে সোশ্যাল মিডিয়া বা আইডি কার্ডের নিখুঁত পিক্সেল মাপে রিসাইজ করুন।',
+        'pdf-compressor':
+          'ইমেইল অ্যাটাচমেন্ট বা সরকারি পোর্টালের জন্য বড় পিডিএফ ফাইল সহজেই হালকা করে নিন।',
+        'merge-pdf': 'একাধিক পিডিএফ ফাইলের পাতা সাজিয়ে মুহূর্তেই একত্রে একটি পরিপাটি ডকুমেন্টে যুক্ত করুন।',
+      },
     },
     categories: {
       heading: 'ক্যাটাগরি অনুযায়ী দেখুন',
@@ -439,13 +459,14 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       toolPlural: 'টি টুলস',
       items: {
         image: {
-          title: 'ছবি অপ্টিমাইজেশন ও রিসাইজিং',
+          title: 'ছবি অপ্টিমাইজেশন, প্রাইভেসি ও AI',
           description:
-            'সরাসরি আপনার ব্রাউজারের ভেতরেই JPG, PNG, WebP, GIF ও AVIF ছবি কম্প্রেস এবং রিসাইজ করুন।',
+            'ব্রাউজারের ভেতরেই ছবি কম্প্রেস, রিসাইজ, EXIF/GPS অপসারণ, মুখ ব্লার এবং ব্যাকগ্রাউন্ড রিমুভ করুন।',
         },
         pdf: {
           title: 'পিডিএফ ডকুমেন্ট ইউটিলিটি',
-          description: 'সার্ভারে আপলোড না করেই সম্পূর্ণ লোকালি পিডিএফ ফাইল কম্প্রেস, মার্জ এবং স্প্লিট করুন।',
+          description:
+            'সার্ভারে আপলোড না করেই পিডিএফ কম্প্রেস, মার্জ, স্প্লিট ও ছবি থেকে পিডিএফ তৈরি করুন।',
         },
         document: {
           title: 'সিভি ও রেজুমে বিল্ডার',
@@ -595,7 +616,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     hero: {
       h1: 'أدوات ملفات سريعة عبر الإنترنت تحفظ خصوصيتك أولاً',
       subtitle:
-        'كل أداة تحتاجها لضغط الصور وتغيير أبعادها أو دمج ملفات PDF وتقسيمها وتحسينها—مجانية 100% وتتم معالجتها محلياً في متصفحك دون رفع أي ملفات إلى الخادم.',
+        'اضغط الصور وغيّر أبعادها وموّه الوجوه وأزل بيانات EXIF وخلفيات الصور، أو أنشئ سيرتك الذاتية وادمج وقسم ملفات PDF—مجانية 100% وتعمل محلياً في متصفحك دون رفع أي ملفات.',
       badgeClientSide: 'معالجة محلية 100%',
       badgeZeroUpload: '0 بايت مرفوع للخادم',
       badgeNoSignup: 'دون تسجيل حساب',
@@ -609,6 +630,15 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       heading: 'الأدوات الشائعة',
       subheading: 'مسارات عمل سريعة لتحسين الصور اليومية وتجهيز مستندات PDF',
       browseDirectory: 'استعرض الدليل ↑',
+      highlights: {
+        'image-compressor':
+          'قلّص حجم الصور مع مقارنة الجودة مباشرة قبل الحفظ وتنزيل الدفعات في ملف ZIP.',
+        'image-resizer':
+          'اضبط الأبعاد بالبكسل مع الحفاظ على التناسب لمنصات التواصل والنماذج الرسمية.',
+        'pdf-compressor':
+          'خفّض حجم تقارير PDF الكبيرة لتلائم البريد الإلكتروني وبوابات التقديم بسهولة.',
+        'merge-pdf': 'رتّب الملفات واسحب الصفحات لدمج عدة مستندات PDF في ملف واحد منظم.',
+      },
     },
     categories: {
       heading: 'التصفح حسب التصنيف',
@@ -617,13 +647,14 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
       toolPlural: 'أدوات',
       items: {
         image: {
-          title: 'تحسين الصور وتغيير الأبعاد',
+          title: 'تحسين الصور والخصوصية والذكاء الاصطناعي',
           description:
-            'اضغط ملفات JPG و PNG و WebP و GIF و AVIF وغيّر أبعادها أو أزل خلفيتها مباشرة داخل متصفحك.',
+            'اضغط الصور وغيّر أبعادها وأزل بيانات EXIF/GPS وموّه الوجوه أو أزل الخلفية محلياً في متصفحك.',
         },
         pdf: {
           title: 'أدوات مستندات PDF',
-          description: 'اضغط مستندات PDF وادمجها وقسمها محلياً على جهازك دون رفعها إلى أي خادم.',
+          description:
+            'اضغط مستندات PDF وادمجها وقسمها أو حوّل الصور إلى ملفات PDF متعددة الصفحات محلياً.',
         },
         document: {
           title: 'منشئ السيرة الذاتية والمستندات',

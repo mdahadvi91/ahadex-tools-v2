@@ -3,11 +3,17 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { openConsentPreferences, readConsentState } from '../../platform/consent';
+import { resetEnvironmentCacheForTesting } from '../../config/environment';
+import {
+  openConsentPreferences,
+  readConsentState,
+  resetConsentState,
+} from '../../platform/consent';
 import CookieConsentBanner from './CookieConsentBanner';
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
+const originalCmpManaged = process.env.VITE_ADSENSE_CMP_MANAGED;
 
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -40,6 +46,10 @@ function findButtonByText(rootEl: HTMLElement, text: string): HTMLButtonElement 
 describe('CookieConsentBanner', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    resetConsentState();
+    delete process.env.VITE_ADSENSE_CMP_MANAGED;
+    delete (window as Window & { __tcfapi?: unknown }).__tcfapi;
+    resetEnvironmentCacheForTesting();
   });
 
   afterEach(() => {
@@ -53,6 +63,12 @@ describe('CookieConsentBanner', () => {
       container.remove();
       container = null;
     }
+    window.localStorage.clear();
+    resetConsentState();
+    delete (window as Window & { __tcfapi?: unknown }).__tcfapi;
+    if (originalCmpManaged === undefined) delete process.env.VITE_ADSENSE_CMP_MANAGED;
+    else process.env.VITE_ADSENSE_CMP_MANAGED = originalCmpManaged;
+    resetEnvironmentCacheForTesting();
   });
 
   it('renders nothing during SSR so client hydration matches initial markup cleanly', () => {
@@ -62,6 +78,32 @@ describe('CookieConsentBanner', () => {
       </MemoryRouter>,
     );
     expect(ssrHtml).toBe('');
+  });
+
+  it('keeps custom consent banner visible when VITE_ADSENSE_CMP_MANAGED=true without a verified active external TCF CMP', async () => {
+    process.env.VITE_ADSENSE_CMP_MANAGED = 'true';
+    resetEnvironmentCacheForTesting();
+
+    const host = await mountBanner();
+    expect(host.querySelector('[role="region"]')).not.toBeNull();
+    expect(host.textContent).toContain('Your Privacy Preferences');
+  });
+
+  it('hides custom consent banner only when a verified external TCF CMP responds loaded', async () => {
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
+      } else if (command === 'getTCData' && cb) {
+        cb({ gdprApplies: true, purpose: { consents: { '1': false } } }, true);
+      }
+    };
+
+    const host = await mountBanner();
+    expect(host.querySelector('[role="region"]')).toBeNull();
   });
 
   it('opens granular preferences on Customize without saving prematurely, then saves exact selections', async () => {

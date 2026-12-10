@@ -20,6 +20,8 @@ export interface GoogleConsentModePayload {
 const STORAGE_KEY = 'ahadex_consent_v1';
 export const CONSENT_CHANGE_EVENT = 'ahadex:consent-change';
 export const OPEN_CONSENT_EVENT = 'ahadex:open-consent';
+export const EXTERNAL_TCF_CHANGE_EVENT = 'ahadex:external-tcf-change';
+const GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID = '755';
 
 const DEFAULT_CONSENT: ConsentState = Object.freeze({
   analytics: false,
@@ -27,9 +29,44 @@ const DEFAULT_CONSENT: ConsentState = Object.freeze({
   updatedAt: null,
 });
 
+export interface ExternalTcfCmpStatus {
+  readonly verified: boolean;
+  readonly adsConsentGranted: boolean;
+  readonly cmpId: number | null;
+  readonly gdprApplies: boolean | null;
+}
+
+const UNVERIFIED_TCF_STATUS: ExternalTcfCmpStatus = Object.freeze({
+  verified: false,
+  adsConsentGranted: false,
+  cmpId: null,
+  gdprApplies: null,
+});
+
 let cachedRaw: string | null | undefined;
 let cachedSnapshot: ConsentState = DEFAULT_CONSENT;
 let consentDefaultInitialized = false;
+let registeredTcfApiRef: ((...args: unknown[]) => void) | null = null;
+let lastExternalTcfSnapshot: ExternalTcfCmpStatus = UNVERIFIED_TCF_STATUS;
+
+interface TcfPingPayload {
+  cmpLoaded?: unknown;
+  cmpStatus?: unknown;
+  cmpId?: unknown;
+  gdprApplies?: unknown;
+}
+
+interface TcfTcDataPayload {
+  gdprApplies?: unknown;
+  cmpStatus?: unknown;
+  eventStatus?: unknown;
+  purpose?: {
+    consents?: Record<string, unknown>;
+  };
+  vendor?: {
+    consents?: Record<string, unknown>;
+  };
+}
 
 type ConsentWindow = Window & {
   dataLayer?: unknown[];
@@ -94,9 +131,171 @@ export function syncGoogleConsentMode(state: Pick<ConsentState, 'analytics' | 'a
   gtag('consent', 'update', buildGoogleConsentModePayload(state));
 }
 
-export function hasExternalTcfCmp(): boolean {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function evaluateTcfAdsConsent(
+  tcData: TcfTcDataPayload | null,
+  pingGdprApplies: boolean | null,
+): { readonly granted: boolean; readonly gdprApplies: boolean | null } {
+  if (tcData && isPlainObject(tcData)) {
+    const gdprApplies =
+      typeof tcData.gdprApplies === 'boolean' ? tcData.gdprApplies : pingGdprApplies;
+
+    if (gdprApplies === false) {
+      return { granted: true, gdprApplies: false };
+    }
+
+    const purposeConsents =
+      isPlainObject(tcData.purpose) && isPlainObject(tcData.purpose.consents)
+        ? tcData.purpose.consents
+        : null;
+    const hasPurposeOne = Boolean(purposeConsents && purposeConsents['1'] === true);
+    if (!hasPurposeOne) {
+      return { granted: false, gdprApplies };
+    }
+
+    const vendorConsents =
+      isPlainObject(tcData.vendor) && isPlainObject(tcData.vendor.consents)
+        ? tcData.vendor.consents
+        : null;
+    if (vendorConsents) {
+      return {
+        granted: vendorConsents[GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID] === true,
+        gdprApplies,
+      };
+    }
+
+    return { granted: true, gdprApplies };
+  }
+
+  if (pingGdprApplies === false) {
+    return { granted: true, gdprApplies: false };
+  }
+
+  return { granted: false, gdprApplies: pingGdprApplies };
+}
+
+function attachExternalTcfListener(win: ConsentWindow): void {
+  const tcfApi = win.__tcfapi;
+  if (typeof tcfApi !== 'function' || registeredTcfApiRef === tcfApi) {
+    return;
+  }
+  registeredTcfApiRef = tcfApi;
+  try {
+    tcfApi('addEventListener', 2, () => {
+      try {
+        window.dispatchEvent(new CustomEvent(EXTERNAL_TCF_CHANGE_EVENT));
+      } catch {
+        // Ignore event dispatch errors in restricted environments
+      }
+    });
+  } catch {
+    // Ignore CMP listener registration errors cleanly
+  }
+}
+
+export function inspectExternalTcfCmp(): ExternalTcfCmpStatus {
   const win = getConsentWindow();
-  return Boolean(win && typeof win.__tcfapi === 'function');
+  if (!win || typeof win.__tcfapi !== 'function') {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  let pingPayload: TcfPingPayload | null = null;
+  try {
+    win.__tcfapi('ping', 2, (res: unknown) => {
+      if (isPlainObject(res)) {
+        pingPayload = res as TcfPingPayload;
+      }
+    });
+  } catch {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  const resolvedPing = pingPayload as TcfPingPayload | null;
+  if (!resolvedPing) {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  const cmpId =
+    typeof resolvedPing.cmpId === 'number' &&
+    Number.isInteger(resolvedPing.cmpId) &&
+    resolvedPing.cmpId > 0
+      ? resolvedPing.cmpId
+      : null;
+
+  const isLoaded =
+    resolvedPing.cmpLoaded === true && resolvedPing.cmpStatus === 'loaded' && cmpId !== null;
+
+  if (!isLoaded) {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  const pingGdprApplies =
+    typeof resolvedPing.gdprApplies === 'boolean' ? resolvedPing.gdprApplies : null;
+
+  let tcDataPayload: TcfTcDataPayload | null = null;
+  let tcDataSuccess = false;
+  try {
+    win.__tcfapi('getTCData', 2, (data: unknown, success: unknown) => {
+      if (success !== false && isPlainObject(data)) {
+        tcDataSuccess = true;
+        tcDataPayload = data as TcfTcDataPayload;
+      }
+    });
+  } catch {
+    tcDataSuccess = false;
+    tcDataPayload = null;
+  }
+
+  attachExternalTcfListener(win);
+
+  const evaluated = evaluateTcfAdsConsent(tcDataSuccess ? tcDataPayload : null, pingGdprApplies);
+  if (
+    lastExternalTcfSnapshot.verified === true &&
+    lastExternalTcfSnapshot.adsConsentGranted === evaluated.granted &&
+    lastExternalTcfSnapshot.cmpId === cmpId &&
+    lastExternalTcfSnapshot.gdprApplies === evaluated.gdprApplies
+  ) {
+    return lastExternalTcfSnapshot;
+  }
+
+  lastExternalTcfSnapshot = Object.freeze({
+    verified: true,
+    adsConsentGranted: evaluated.granted,
+    cmpId,
+    gdprApplies: evaluated.gdprApplies,
+  });
+  return lastExternalTcfSnapshot;
+}
+
+export function hasExternalTcfCmp(): boolean {
+  return inspectExternalTcfCmp().verified;
+}
+
+export function hasExternalTcfAdsConsent(): boolean {
+  const status = inspectExternalTcfCmp();
+  return status.verified && status.adsConsentGranted;
+}
+
+export function getExternalTcfServerSnapshot(): ExternalTcfCmpStatus {
+  return UNVERIFIED_TCF_STATUS;
+}
+
+export function subscribeExternalTcfCmp(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') {
+    return () => {};
+  }
+  const handleChange = () => onStoreChange();
+  window.addEventListener(EXTERNAL_TCF_CHANGE_EVENT, handleChange);
+  return () => {
+    window.removeEventListener(EXTERNAL_TCF_CHANGE_EVENT, handleChange);
+  };
 }
 
 function notifyConsentChange(state: ConsentState): void {
@@ -123,11 +322,17 @@ export function readConsentState(): ConsentState {
       ensureGoogleConsentDefaultInitialized();
       return DEFAULT_CONSENT;
     }
-    const parsed = JSON.parse(raw) as Partial<ConsentState>;
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsedRaw)) {
+      cachedRaw = raw;
+      cachedSnapshot = DEFAULT_CONSENT;
+      ensureGoogleConsentDefaultInitialized();
+      return DEFAULT_CONSENT;
+    }
     const next = Object.freeze({
-      analytics: Boolean(parsed.analytics),
-      ads: Boolean(parsed.ads),
-      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
+      analytics: parsedRaw.analytics === true,
+      ads: parsedRaw.ads === true,
+      updatedAt: typeof parsedRaw.updatedAt === 'string' ? parsedRaw.updatedAt : null,
     });
     cachedRaw = raw;
     cachedSnapshot = next;
@@ -157,8 +362,8 @@ export function subscribeConsent(onStoreChange: () => void): () => void {
 
 export function writeConsentState(next: Pick<ConsentState, 'analytics' | 'ads'>): ConsentState {
   const state: ConsentState = Object.freeze({
-    analytics: Boolean(next.analytics),
-    ads: Boolean(next.ads),
+    analytics: next.analytics === true,
+    ads: next.ads === true,
     updatedAt: new Date().toISOString(),
   });
   const serialized = JSON.stringify(state);
@@ -183,6 +388,8 @@ export function resetConsentState(): ConsentState {
   cachedRaw = null;
   cachedSnapshot = DEFAULT_CONSENT;
   consentDefaultInitialized = false;
+  registeredTcfApiRef = null;
+  lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
   const storage = getStorage();
   if (storage) {
     try {
@@ -201,7 +408,7 @@ export function openConsentPreferences(): void {
   if (typeof window === 'undefined') return;
   try {
     const win = getConsentWindow();
-    if (win && typeof win.__tcfapi === 'function') {
+    if (win && typeof win.__tcfapi === 'function' && hasExternalTcfCmp()) {
       try {
         win.__tcfapi('displayConsentUi', 2, () => {});
         return;

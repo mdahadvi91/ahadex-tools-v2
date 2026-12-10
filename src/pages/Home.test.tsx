@@ -7,6 +7,9 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     const html = render('/');
     expect(html).toContain('Fast, Privacy-First Online File Tools');
     expect(html).toContain('Popular Tools');
+    expect(html).toContain(
+      'Shrink photo file weights with live side-by-side quality preview and batch ZIP export.',
+    );
     expect(html).toContain('All Tools');
     expect(html).toContain('Search tools');
     expect(html).toContain('Browse by Category');
@@ -92,7 +95,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arCookieHtml).toContain('ahadex_consent_v1');
   });
 
-  it('renders localized tool names on BN/AR Homepage and SSR HTML for all 8 localized tool routes', () => {
+  it('renders localized tool names on BN/AR Homepage and SSR HTML for all 10 localized tool routes', () => {
     const bnHomeHtml = render('/bn/');
     expect(bnHomeHtml).toContain('PDF মার্জ করুন');
     expect(bnHomeHtml).toContain('PDF স্প্লিট করুন');
@@ -103,6 +106,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(bnHomeHtml).toContain('ব্যাকগ্রাউন্ড রিমুভার');
     expect(bnHomeHtml).toContain('CV মেকার');
     expect(bnHomeHtml).toContain('EXIF রিমুভার');
+    expect(bnHomeHtml).toContain('ছবি ব্লার ও রিড্যাক্ট');
 
     const arHomeHtml = render('/ar/');
     expect(arHomeHtml).toContain('دمج ملفات PDF');
@@ -114,6 +118,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arHomeHtml).toContain('إزالة خلفية الصور');
     expect(arHomeHtml).toContain('صانع السيرة الذاتية');
     expect(arHomeHtml).toContain('إزالة بيانات EXIF');
+    expect(arHomeHtml).toContain('تمويه وإخفاء الصور');
 
     const localizedToolExpectations = [
       {
@@ -194,6 +199,15 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
         bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি',
         bnInternalHref: 'href="/bn/image-compressor/"',
         arH1: 'أداة إزالة بيانات الصور و EXIF مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-compressor/"',
+      },
+      {
+        slug: 'blur-photo',
+        bnH1: 'ফ্রি ছবি ব্লার ও প্রাইভেসি সেন্সর টুল',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)',
+        bnInternalHref: 'href="/bn/image-compressor/"',
+        arH1: 'أداة تمويه الصور وإخفاء البيانات الحساسة مجاناً',
         arFaqHeading: 'الأسئلة الشائعة',
         arInternalHref: 'href="/ar/image-compressor/"',
       },
