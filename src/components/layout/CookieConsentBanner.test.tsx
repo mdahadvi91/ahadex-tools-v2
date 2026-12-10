@@ -89,7 +89,28 @@ describe('CookieConsentBanner', () => {
     expect(host.textContent).toContain('Your Privacy Preferences');
   });
 
-  it('hides custom consent banner only when a verified external TCF CMP responds loaded', async () => {
+  it('hides custom consent banner only when a Google-certified TCF v2.2 CMP actively manages GDPR consent', async () => {
+    // Uncertified CMP ID -> banner MUST stay visible
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 999999, gdprApplies: true }, true);
+      }
+    };
+    const hostUncertified = await mountBanner();
+    expect(hostUncertified.querySelector('[role="region"]')).not.toBeNull();
+    flushSync(() => {
+      root!.unmount();
+    });
+    root = null;
+    hostUncertified.remove();
+    container = null;
+    resetConsentState();
+
+    // Certified Google CMP (300) managing GDPR traffic -> custom banner hides
     (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
       ...args: unknown[]
     ) => {
@@ -97,8 +118,16 @@ describe('CookieConsentBanner', () => {
       const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
       if (command === 'ping' && cb) {
         cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
-      } else if (command === 'getTCData' && cb) {
-        cb({ gdprApplies: true, purpose: { consents: { '1': false } } }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb(
+          {
+            cmpId: 300,
+            eventStatus: 'cmpuishown',
+            gdprApplies: true,
+            purpose: { consents: { '1': false } },
+          },
+          true,
+        );
       }
     };
 

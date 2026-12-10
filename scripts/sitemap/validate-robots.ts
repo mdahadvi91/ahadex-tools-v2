@@ -149,6 +149,17 @@ export async function runRobotsAndLlmsValidation(
           message: 'llms-full.txt contains deprecated /tools/ or www. URLs.',
         });
       }
+      const enLiveTools = liveTools.filter((t) => t.locale === 'en');
+      const expectedCountLine = `All ${enLiveTools.length} utilities`;
+      checkedCount++;
+      if (/\bAll \d+ utilities\b/.test(llmsFull) && !llmsFull.includes(expectedCountLine)) {
+        issues.push({
+          code: 'LLMS_FULL_STALE_TOOL_COUNT',
+          severity: 'critical',
+          target: llmsFullPath,
+          message: `llms-full.txt reports a stale utility count; expected "${expectedCountLine}".`,
+        });
+      }
       for (const tool of liveTools) {
         checkedCount++;
         if (!llmsFull.includes(tool.canonicalUrl)) {

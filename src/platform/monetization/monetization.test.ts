@@ -103,12 +103,42 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
     expect(ensureAdSenseScriptLoaded()).toBe(false);
   });
 
-  it('allows AdSense only when a verified external TCF CMP is active and grants advertising consent', () => {
+  it('allows AdSense only when a Google-certified external TCF CMP grants consent via addEventListener or explicit local opt-in occurs outside GDPR', () => {
     process.env.VITE_ADSENSE_PUBLISHER_ID = 'ca-pub-1234567890123456';
     process.env.VITE_ADSENSE_SLOT_HOME_MID = '9876543210';
     resetEnvironmentCacheForTesting();
 
-    // Active CMP where visitor rejected Purpose 1 / Google vendor 755 -> remains blocked
+    // Uncertified CMP ID (999999) is never trusted -> remains blocked with cmpManaged=false
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 999999, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb(
+          {
+            cmpId: 999999,
+            eventStatus: 'tcloaded',
+            gdprApplies: true,
+            purpose: { consents: { '1': true } },
+            vendor: { consents: { '755': true } },
+          },
+          true,
+        );
+      }
+    };
+    expect(getAdSlotEligibility({ slot: 'home-mid' })).toEqual({
+      enabled: false,
+      publisherId: 'ca-pub-1234567890123456',
+      adUnitId: '9876543210',
+      cmpManaged: false,
+      reason: 'consent_not_granted',
+    });
+
+    // Certified CMP (300) where visitor rejected Purpose 1 / Google vendor 755 -> remains blocked
+    resetConsentState();
     (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
       ...args: unknown[]
     ) => {
@@ -116,9 +146,11 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
       const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
       if (command === 'ping' && cb) {
         cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
-      } else if (command === 'getTCData' && cb) {
+      } else if (command === 'addEventListener' && cb) {
         cb(
           {
+            cmpId: 300,
+            eventStatus: 'useractioncomplete',
             gdprApplies: true,
             purpose: { consents: { '1': false } },
             vendor: { consents: { '755': false } },
@@ -138,17 +170,38 @@ describe('Google AdSense consent, publisher, and manual Ad Unit ID gates', () =>
     });
     expect(ensureAdSenseScriptLoaded()).toBe(false);
 
-    // Visitor grants Purpose 1 and Google Vendor 755 via verified CMP -> allowed
+    // Certified CMP (300) with gdprApplies=false and no explicit consent -> stays blocked until explicit opt-in
+    resetConsentState();
     (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
       ...args: unknown[]
     ) => {
       const command = args[0] as string;
       const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
       if (command === 'ping' && cb) {
-        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
-      } else if (command === 'getTCData' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: false }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb({ cmpId: 300, eventStatus: 'tcloaded', gdprApplies: false }, true);
+      }
+    };
+    expect(getAdSlotEligibility({ slot: 'home-mid' }).enabled).toBe(false);
+    writeConsentState({ analytics: false, ads: true });
+    expect(getAdSlotEligibility({ slot: 'home-mid' }).enabled).toBe(true);
+
+    // Visitor grants Purpose 1 and Google Vendor 755 via verified CMP (134 Cookiebot) -> allowed without local fallback
+    resetConsentState();
+    window.localStorage.clear();
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 134, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
         cb(
           {
+            cmpId: 134,
+            eventStatus: 'tcloaded',
             gdprApplies: true,
             purpose: { consents: { '1': true } },
             vendor: { consents: { '755': true } },

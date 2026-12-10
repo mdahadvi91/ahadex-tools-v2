@@ -3,6 +3,8 @@
  * and external IAB TCF CMP detection (`window.__tcfapi`).
  */
 
+import { getEnvironment } from '../../config/environment';
+
 export interface ConsentState {
   readonly analytics: boolean;
   readonly ads: boolean;
@@ -23,6 +25,14 @@ export const OPEN_CONSENT_EVENT = 'ahadex:open-consent';
 export const EXTERNAL_TCF_CHANGE_EVENT = 'ahadex:external-tcf-change';
 const GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID = '755';
 
+/**
+ * Official IAB TCF CMP IDs for major Google-certified CMP providers:
+ * 5 = Usercentrics, 7 = Didomi, 10 = Quantcast/InMobi, 28 = OneTrust,
+ * 134 = Cookiebot, 300 = Google Funding Choices / Privacy & Messaging.
+ * Additional Google-certified IDs can be configured via `VITE_GOOGLE_CERTIFIED_CMP_IDS`.
+ */
+const BUILTIN_GOOGLE_CERTIFIED_CMP_IDS: ReadonlySet<number> = new Set([5, 7, 10, 28, 134, 300]);
+
 const DEFAULT_CONSENT: ConsentState = Object.freeze({
   analytics: false,
   ads: false,
@@ -32,6 +42,7 @@ const DEFAULT_CONSENT: ConsentState = Object.freeze({
 export interface ExternalTcfCmpStatus {
   readonly verified: boolean;
   readonly adsConsentGranted: boolean;
+  readonly adsConsentDenied: boolean;
   readonly cmpId: number | null;
   readonly gdprApplies: boolean | null;
 }
@@ -39,6 +50,7 @@ export interface ExternalTcfCmpStatus {
 const UNVERIFIED_TCF_STATUS: ExternalTcfCmpStatus = Object.freeze({
   verified: false,
   adsConsentGranted: false,
+  adsConsentDenied: false,
   cmpId: null,
   gdprApplies: null,
 });
@@ -47,6 +59,7 @@ let cachedRaw: string | null | undefined;
 let cachedSnapshot: ConsentState = DEFAULT_CONSENT;
 let consentDefaultInitialized = false;
 let registeredTcfApiRef: ((...args: unknown[]) => void) | null = null;
+let latestExternalTcData: TcfTcDataPayload | null = null;
 let lastExternalTcfSnapshot: ExternalTcfCmpStatus = UNVERIFIED_TCF_STATUS;
 
 interface TcfPingPayload {
@@ -57,6 +70,7 @@ interface TcfPingPayload {
 }
 
 interface TcfTcDataPayload {
+  cmpId?: unknown;
   gdprApplies?: unknown;
   cmpStatus?: unknown;
   eventStatus?: unknown;
@@ -73,6 +87,12 @@ type ConsentWindow = Window & {
   gtag?: (...args: unknown[]) => void;
   __tcfapi?: (...args: unknown[]) => void;
 };
+
+export function isGoogleCertifiedCmpId(cmpId: number): boolean {
+  if (!Number.isSafeInteger(cmpId) || cmpId <= 0) return false;
+  if (BUILTIN_GOOGLE_CERTIFIED_CMP_IDS.has(cmpId)) return true;
+  return getEnvironment().googleCertifiedCmpIds.includes(cmpId);
+}
 
 function getConsentWindow(): ConsentWindow | null {
   if (typeof window === 'undefined') return null;
@@ -135,46 +155,57 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function parsePositiveCmpId(raw: unknown): number | null {
+  return typeof raw === 'number' && Number.isSafeInteger(raw) && raw > 0 ? raw : null;
+}
+
 function evaluateTcfAdsConsent(
   tcData: TcfTcDataPayload | null,
   pingGdprApplies: boolean | null,
-): { readonly granted: boolean; readonly gdprApplies: boolean | null } {
-  if (tcData && isPlainObject(tcData)) {
-    const gdprApplies =
-      typeof tcData.gdprApplies === 'boolean' ? tcData.gdprApplies : pingGdprApplies;
-
-    if (gdprApplies === false) {
-      return { granted: true, gdprApplies: false };
-    }
-
-    const purposeConsents =
-      isPlainObject(tcData.purpose) && isPlainObject(tcData.purpose.consents)
-        ? tcData.purpose.consents
-        : null;
-    const hasPurposeOne = Boolean(purposeConsents && purposeConsents['1'] === true);
-    if (!hasPurposeOne) {
-      return { granted: false, gdprApplies };
-    }
-
-    const vendorConsents =
-      isPlainObject(tcData.vendor) && isPlainObject(tcData.vendor.consents)
-        ? tcData.vendor.consents
-        : null;
-    if (vendorConsents) {
-      return {
-        granted: vendorConsents[GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID] === true,
-        gdprApplies,
-      };
-    }
-
-    return { granted: true, gdprApplies };
+): {
+  readonly granted: boolean;
+  readonly denied: boolean;
+  readonly gdprApplies: boolean | null;
+} {
+  if (!tcData || !isPlainObject(tcData)) {
+    return { granted: false, denied: false, gdprApplies: pingGdprApplies };
   }
 
-  if (pingGdprApplies === false) {
-    return { granted: true, gdprApplies: false };
+  const gdprApplies =
+    typeof tcData.gdprApplies === 'boolean' ? tcData.gdprApplies : pingGdprApplies;
+
+  const purposeConsents =
+    isPlainObject(tcData.purpose) && isPlainObject(tcData.purpose.consents)
+      ? tcData.purpose.consents
+      : null;
+  const vendorConsents =
+    isPlainObject(tcData.vendor) && isPlainObject(tcData.vendor.consents)
+      ? tcData.vendor.consents
+      : null;
+
+  const hasExplicitDenial =
+    purposeConsents?.['1'] === false ||
+    vendorConsents?.[GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID] === false;
+
+  if (
+    typeof tcData.eventStatus === 'string' &&
+    tcData.eventStatus !== 'tcloaded' &&
+    tcData.eventStatus !== 'useractioncomplete'
+  ) {
+    return { granted: false, denied: hasExplicitDenial, gdprApplies };
   }
 
-  return { granted: false, gdprApplies: pingGdprApplies };
+  const hasPurposeOne = Boolean(purposeConsents && purposeConsents['1'] === true);
+  const hasGoogleVendorConsent = Boolean(
+    vendorConsents && vendorConsents[GOOGLE_ADVERTISING_PRODUCTS_VENDOR_ID] === true,
+  );
+
+  // Strict fail-closed check: never grant without affirmative Purpose 1 AND Google Vendor 755 consent.
+  if (hasPurposeOne && hasGoogleVendorConsent) {
+    return { granted: true, denied: false, gdprApplies };
+  }
+
+  return { granted: false, denied: hasExplicitDenial, gdprApplies };
 }
 
 function attachExternalTcfListener(win: ConsentWindow): void {
@@ -183,22 +214,35 @@ function attachExternalTcfListener(win: ConsentWindow): void {
     return;
   }
   registeredTcfApiRef = tcfApi;
+  latestExternalTcData = null;
+
+  let isInitialSyncCall = true;
   try {
-    tcfApi('addEventListener', 2, () => {
-      try {
-        window.dispatchEvent(new CustomEvent(EXTERNAL_TCF_CHANGE_EVENT));
-      } catch {
-        // Ignore event dispatch errors in restricted environments
+    tcfApi('addEventListener', 2, (tcData: unknown, success: unknown) => {
+      if (registeredTcfApiRef !== tcfApi) return;
+      if (success !== false && isPlainObject(tcData)) {
+        latestExternalTcData = tcData as TcfTcDataPayload;
+      }
+      if (!isInitialSyncCall) {
+        try {
+          window.dispatchEvent(new CustomEvent(EXTERNAL_TCF_CHANGE_EVENT));
+        } catch {
+          // Ignore event dispatch errors in restricted environments
+        }
       }
     });
   } catch {
     // Ignore CMP listener registration errors cleanly
+  } finally {
+    isInitialSyncCall = false;
   }
 }
 
 export function inspectExternalTcfCmp(): ExternalTcfCmpStatus {
   const win = getConsentWindow();
   if (!win || typeof win.__tcfapi !== 'function') {
+    registeredTcfApiRef = null;
+    latestExternalTcData = null;
     lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
     return UNVERIFIED_TCF_STATUS;
   }
@@ -221,17 +265,23 @@ export function inspectExternalTcfCmp(): ExternalTcfCmpStatus {
     return UNVERIFIED_TCF_STATUS;
   }
 
-  const cmpId =
-    typeof resolvedPing.cmpId === 'number' &&
-    Number.isInteger(resolvedPing.cmpId) &&
-    resolvedPing.cmpId > 0
-      ? resolvedPing.cmpId
-      : null;
-
-  const isLoaded =
-    resolvedPing.cmpLoaded === true && resolvedPing.cmpStatus === 'loaded' && cmpId !== null;
-
+  const isLoaded = resolvedPing.cmpLoaded === true && resolvedPing.cmpStatus === 'loaded';
   if (!isLoaded) {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  const pingCmpId = parsePositiveCmpId(resolvedPing.cmpId);
+  if (pingCmpId !== null && !isGoogleCertifiedCmpId(pingCmpId)) {
+    lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
+    return UNVERIFIED_TCF_STATUS;
+  }
+
+  attachExternalTcfListener(win);
+
+  const tcData = latestExternalTcData;
+  const resolvedCmpId = parsePositiveCmpId(tcData?.cmpId) ?? pingCmpId;
+  if (resolvedCmpId === null || !isGoogleCertifiedCmpId(resolvedCmpId)) {
     lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
     return UNVERIFIED_TCF_STATUS;
   }
@@ -239,27 +289,12 @@ export function inspectExternalTcfCmp(): ExternalTcfCmpStatus {
   const pingGdprApplies =
     typeof resolvedPing.gdprApplies === 'boolean' ? resolvedPing.gdprApplies : null;
 
-  let tcDataPayload: TcfTcDataPayload | null = null;
-  let tcDataSuccess = false;
-  try {
-    win.__tcfapi('getTCData', 2, (data: unknown, success: unknown) => {
-      if (success !== false && isPlainObject(data)) {
-        tcDataSuccess = true;
-        tcDataPayload = data as TcfTcDataPayload;
-      }
-    });
-  } catch {
-    tcDataSuccess = false;
-    tcDataPayload = null;
-  }
-
-  attachExternalTcfListener(win);
-
-  const evaluated = evaluateTcfAdsConsent(tcDataSuccess ? tcDataPayload : null, pingGdprApplies);
+  const evaluated = evaluateTcfAdsConsent(tcData, pingGdprApplies);
   if (
     lastExternalTcfSnapshot.verified === true &&
     lastExternalTcfSnapshot.adsConsentGranted === evaluated.granted &&
-    lastExternalTcfSnapshot.cmpId === cmpId &&
+    lastExternalTcfSnapshot.adsConsentDenied === evaluated.denied &&
+    lastExternalTcfSnapshot.cmpId === resolvedCmpId &&
     lastExternalTcfSnapshot.gdprApplies === evaluated.gdprApplies
   ) {
     return lastExternalTcfSnapshot;
@@ -268,7 +303,8 @@ export function inspectExternalTcfCmp(): ExternalTcfCmpStatus {
   lastExternalTcfSnapshot = Object.freeze({
     verified: true,
     adsConsentGranted: evaluated.granted,
-    cmpId,
+    adsConsentDenied: evaluated.denied,
+    cmpId: resolvedCmpId,
     gdprApplies: evaluated.gdprApplies,
   });
   return lastExternalTcfSnapshot;
@@ -389,6 +425,7 @@ export function resetConsentState(): ConsentState {
   cachedSnapshot = DEFAULT_CONSENT;
   consentDefaultInitialized = false;
   registeredTcfApiRef = null;
+  latestExternalTcData = null;
   lastExternalTcfSnapshot = UNVERIFIED_TCF_STATUS;
   const storage = getStorage();
   if (storage) {
@@ -408,7 +445,13 @@ export function openConsentPreferences(): void {
   if (typeof window === 'undefined') return;
   try {
     const win = getConsentWindow();
-    if (win && typeof win.__tcfapi === 'function' && hasExternalTcfCmp()) {
+    const tcfStatus = inspectExternalTcfCmp();
+    if (
+      win &&
+      typeof win.__tcfapi === 'function' &&
+      tcfStatus.verified &&
+      (tcfStatus.gdprApplies === true || tcfStatus.adsConsentGranted || tcfStatus.adsConsentDenied)
+    ) {
       try {
         win.__tcfapi('displayConsentUi', 2, () => {});
         return;

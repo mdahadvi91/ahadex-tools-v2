@@ -58,7 +58,12 @@ export default function CookieConsentBanner() {
     };
   }, []);
 
-  const cmpManagedExternally = isHydrated && externalTcf.verified;
+  const cmpManagedExternally =
+    isHydrated &&
+    externalTcf.verified &&
+    (externalTcf.gdprApplies === true ||
+      externalTcf.adsConsentGranted ||
+      externalTcf.adsConsentDenied);
   const hasSavedChoice = consent.updatedAt !== null;
   const visible = isHydrated && ((!cmpManagedExternally && !hasSavedChoice) || manualOpen);
 

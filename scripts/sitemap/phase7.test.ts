@@ -55,4 +55,33 @@ describe('Phase 7 sitemap, robots, llms, and asset validators', () => {
       'https://ahadex.online/merge-pdf/',
     ]);
   });
+
+  it('rejects stale hardcoded tool counts in llms-full.txt', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ahadex-llms-'));
+    try {
+      const routes = await discoverPublishedRoutes();
+      const liveToolUrls = routes
+        .filter((r) => r.kind === 'tool' && r.indexable)
+        .map((r) => r.canonicalUrl);
+      const robotsPath = path.join(tmpDir, 'robots.txt');
+      const llmsPath = path.join(tmpDir, 'llms.txt');
+      const llmsFullPath = path.join(tmpDir, 'llms-full.txt');
+
+      fs.writeFileSync(
+        robotsPath,
+        'User-agent: *\nAllow: /\nSitemap: https://ahadex.online/sitemap.xml\n',
+      );
+      fs.writeFileSync(llmsPath, liveToolUrls.join('\n'));
+      fs.writeFileSync(
+        llmsFullPath,
+        `> Fast, Privacy-First Browser Utilities. All 8 utilities run strictly on-device.\n${liveToolUrls.join('\n')}`,
+      );
+
+      const report = await runRobotsAndLlmsValidation({ robotsPath, llmsPath });
+      expect(report.status).toBe('FAIL');
+      expect(report.issues.some((issue) => issue.code === 'LLMS_FULL_STALE_TOOL_COUNT')).toBe(true);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });

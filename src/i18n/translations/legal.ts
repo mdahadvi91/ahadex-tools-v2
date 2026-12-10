@@ -657,7 +657,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. Optional Advertising Cookies (Disabled by Default)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND you explicitly enable optional advertising consent (or a live, verified Google-certified IAB TCF v2.2 CMP confirms loaded status and advertising consent via window.__tcfapi). Environment flags never bypass advertising consent on their own. Note that our built-in preference banner emits Google Consent Mode v2 signals and controls local script loading, and is not itself a Google-certified IAB TCF CMP—serving personalized ads to users in the EEA, UK, or Switzerland requires enabling a Google-certified CMP. Manage personalization via ',
+        ') never loads unless BOTH a verified publisher ID is configured for the deployment AND explicit advertising consent is granted—either via our preference banner or via a live Google-certified IAB TCF v2.2 CMP confirming Purpose 1 and Google Advertising Products consent through window.__tcfapi addEventListener (never bypassing consent for non-EEA traffic or environment flags). Note that our built-in preference banner emits Google Consent Mode v2 signals and controls local script loading, and is not itself a Google-certified IAB TCF CMP—serving personalized ads to users in the EEA, UK, or Switzerland requires enabling a Google-certified CMP. Manage personalization via ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' or ',
       c3Link2Label: 'aboutads.info',
@@ -1036,7 +1036,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '৩. ঐচ্ছিক বিজ্ঞাপন কুকি (ডিফল্টভাবে বন্ধ)',
       c3BeforeCode: 'Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং আপনি ঐচ্ছিক বিজ্ঞাপনে সম্মতি দেন (অথবা যাচাইকৃত সক্রিয় Google-certified IAB TCF v2.2 CMP window.__tcfapi-এর মাধ্যমে লোড ও বিজ্ঞাপন সম্মতি নিশ্চিত করে)। কোনো এনভায়রনমেন্ট ফ্ল্যাগ এককভাবে সম্মতি বাইপাস করে না। আমাদের বিল্ট-ইন সম্মতি ব্যানারটি Google Consent Mode v2 সিগন্যাল ও লোকাল স্ক্রিপ্ট নিয়ন্ত্রণ করে, তবে এটি নিজে Google-certified IAB TCF CMP নয়—EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে পার্সোনালাইজড বিজ্ঞাপনের জন্য Google-certified CMP সক্রিয় করা আবশ্যক। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
+        ') কখনোই লোড হয় না যতক্ষণ না সাইটে বৈধ পাবলিশার আইডি যুক্ত থাকে এবং স্পষ্ট বিজ্ঞাপন সম্মতি দেওয়া হয়—আমাদের কনসেন্ট ব্যানার অথবা Google-certified IAB TCF v2.2 CMP (window.__tcfapi addEventListener)-এ Purpose 1 ও Google Advertising Products সম্মতি নিশ্চিত হওয়া ছাড়া (অ-EEA ভিজিটর বা এনভায়রনমেন্ট ফ্ল্যাগের ক্ষেত্রেও সম্মতি বাইপাস হয় না)। আমাদের বিল্ট-ইন সম্মতি ব্যানারটি Google Consent Mode v2 সিগন্যাল ও লোকাল স্ক্রিপ্ট নিয়ন্ত্রণ করে, তবে এটি নিজে Google-certified IAB TCF CMP নয়—EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে পার্সোনালাইজড বিজ্ঞাপনের জন্য Google-certified CMP সক্রিয় করা আবশ্যক। পার্সোনালাইজেশন নিয়ন্ত্রণ করুন ',
       c3Link1Label: 'Google Ad Settings',
       c3BetweenLinks: ' অথবা ',
       c3Link2Label: 'aboutads.info',
@@ -1409,7 +1409,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       c3Heading: '3. ملفات ارتباط الإعلانات الاختيارية (معطلة افتراضياً)',
       c3BeforeCode: 'لا يتم تحميل Google AdSense (',
       c3BetweenCodeAndLink1:
-        ') إلا إذا توفر معرف ناشر موثق ووافقت على الإعلانات الاختيارية (أو تأكد تحميل منصة CMP معتمدة من Google متوافقة مع IAB TCF v2.2 ومنحها موافقة الإعلانات عبر window.__tcfapi). لا تتجاوز أي إعدادات بيئة وحدها موافقة المستخدم. يرسل شريط التفضيلات المدمج إشارات Google Consent Mode v2 ويتحكم في تحميل النصوص البرمجية محلياً، لكنه ليس منصة IAB TCF CMP معتمدة من Google؛ لذا يتطلب عرض الإعلانات المخصصة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تفعيل منصة CMP معتمدة. تحكم بالتخصيص عبر ',
+        ') إلا إذا توفر معرف ناشر موثق وتم منح موافقة صريحة للإعلانات—إما عبر شريط التفضيلات لدينا أو عبر منصة CMP معتمدة من Google متوافقة مع IAB TCF v2.2 تؤكد الغرض 1 وموافقة Google Advertising Products من خلال window.__tcfapi addEventListener (دون تجاوز الموافقة لخارج المنطقة الأوروبية أو عبر إعدادات البيئة). يرسل شريط التفضيلات المدمج إشارات Google Consent Mode v2 ويتحكم في تحميل النصوص البرمجية محلياً، لكنه ليس منصة IAB TCF CMP معتمدة من Google؛ لذا يتطلب عرض الإعلانات المخصصة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تفعيل منصة CMP معتمدة. تحكم بالتخصيص عبر ',
       c3Link1Label: 'إعدادات إعلانات Google',
       c3BetweenLinks: ' أو ',
       c3Link2Label: 'aboutads.info',

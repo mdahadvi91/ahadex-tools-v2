@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetEnvironmentCacheForTesting } from '../../config/environment';
 import {
   CONSENT_CHANGE_EVENT,
   OPEN_CONSENT_EVENT,
@@ -17,6 +18,8 @@ describe('consent storage module', () => {
   afterEach(() => {
     window.localStorage.clear();
     resetConsentState();
+    delete process.env.VITE_GOOGLE_CERTIFIED_CMP_IDS;
+    resetEnvironmentCacheForTesting();
     delete (window as Window & { __tcfapi?: unknown }).__tcfapi;
     delete (window as Window & { dataLayer?: unknown[] }).dataLayer;
     delete (window as Window & { gtag?: unknown }).gtag;
@@ -101,7 +104,7 @@ describe('consent storage module', () => {
     window.removeEventListener(OPEN_CONSENT_EVENT, openListener);
   });
 
-  it('rejects uninitialized __tcfapi stubs and only delegates when ping confirms loaded certified CMP', () => {
+  it('rejects uninitialized stubs and uncertified CMP IDs, and evaluates TCF v2.2 addEventListener strictly fail-closed', () => {
     expect(hasExternalTcfCmp()).toBe(false);
 
     // Unverified stub (no cmpLoaded=true / cmpStatus='loaded' / cmpId>0)
@@ -116,21 +119,86 @@ describe('consent storage module', () => {
     expect(hasExternalTcfCmp()).toBe(false);
     expect(hasExternalTcfAdsConsent()).toBe(false);
 
+    // Uncertified positive CMP ID (999999 not in Google-certified CMP allowlist) -> rejected
+    const uncertifiedTcf = vi.fn((...args: unknown[]) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 999999, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb(
+          {
+            cmpId: 999999,
+            eventStatus: 'tcloaded',
+            gdprApplies: true,
+            purpose: { consents: { '1': true } },
+            vendor: { consents: { '755': true } },
+          },
+          true,
+        );
+      }
+    });
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = uncertifiedTcf;
+    expect(hasExternalTcfCmp()).toBe(false);
+    expect(hasExternalTcfAdsConsent()).toBe(false);
+
     const fallbackOpenListener = vi.fn();
     window.addEventListener(OPEN_CONSENT_EVENT, fallbackOpenListener);
     openConsentPreferences();
     expect(fallbackOpenListener).toHaveBeenCalledTimes(1);
     window.removeEventListener(OPEN_CONSENT_EVENT, fallbackOpenListener);
 
-    // Verified active CMP with Google Advertising Products (vendor 755) + Purpose 1 granted
+    // Google-certified CMP (300) with missing vendor consents -> fail-closed (denied)
+    resetConsentState();
+    const missingVendorTcf = vi.fn((...args: unknown[]) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb(
+          {
+            cmpId: 300,
+            eventStatus: 'tcloaded',
+            gdprApplies: true,
+            purpose: { consents: { '1': true } },
+          },
+          true,
+        );
+      }
+    });
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = missingVendorTcf;
+    expect(hasExternalTcfCmp()).toBe(true);
+    expect(hasExternalTcfAdsConsent()).toBe(false);
+
+    // Google-certified CMP (300) with gdprApplies=false and no explicit consent -> fail-closed
+    resetConsentState();
+    const nonGdprUnconsentedTcf = vi.fn((...args: unknown[]) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: false }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb({ cmpId: 300, eventStatus: 'tcloaded', gdprApplies: false }, true);
+      }
+    });
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi =
+      nonGdprUnconsentedTcf;
+    expect(hasExternalTcfCmp()).toBe(true);
+    expect(hasExternalTcfAdsConsent()).toBe(false);
+
+    // Certified CMP (300) with tcloaded + Purpose 1 + Google Vendor 755 -> granted & delegates UI
+    resetConsentState();
     const verifiedTcf = vi.fn((...args: unknown[]) => {
       const command = args[0] as string;
       const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
       if (command === 'ping' && cb) {
         cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
-      } else if (command === 'getTCData' && cb) {
+      } else if (command === 'addEventListener' && cb) {
         cb(
           {
+            cmpId: 300,
+            eventStatus: 'tcloaded',
             gdprApplies: true,
             purpose: { consents: { '1': true } },
             vendor: { consents: { '755': true } },
@@ -149,5 +217,50 @@ describe('consent storage module', () => {
     expect(verifiedTcf).toHaveBeenCalledWith('displayConsentUi', 2, expect.any(Function));
     expect(tcfOpenListener).not.toHaveBeenCalled();
     window.removeEventListener(OPEN_CONSENT_EVENT, tcfOpenListener);
+  });
+
+  it('supports extra certified CMP IDs via VITE_GOOGLE_CERTIFIED_CMP_IDS and blocks while eventStatus=cmpuishown', () => {
+    process.env.VITE_GOOGLE_CERTIFIED_CMP_IDS = '345';
+    resetEnvironmentCacheForTesting();
+
+    let registeredCb: ((res: unknown, ok?: boolean) => void) | null = null;
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 345, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
+        registeredCb = cb;
+        cb(
+          {
+            cmpId: 345,
+            eventStatus: 'cmpuishown',
+            gdprApplies: true,
+            purpose: { consents: { '1': true } },
+            vendor: { consents: { '755': true } },
+          },
+          true,
+        );
+      }
+    };
+
+    expect(hasExternalTcfCmp()).toBe(true);
+    expect(hasExternalTcfAdsConsent()).toBe(false);
+
+    // Async useractioncomplete update from addEventListener flips ads consent to granted
+    expect(registeredCb).not.toBeNull();
+    registeredCb!(
+      {
+        cmpId: 345,
+        eventStatus: 'useractioncomplete',
+        gdprApplies: true,
+        purpose: { consents: { '1': true } },
+        vendor: { consents: { '755': true } },
+      },
+      true,
+    );
+    expect(hasExternalTcfAdsConsent()).toBe(true);
   });
 });

@@ -290,7 +290,7 @@ async function generateLlmsDocuments(
   const fullLines: string[] = [
     `# ${SITE_CONFIG.name} — Complete Multilingual AI Knowledge Reference`,
     '',
-    `> ${SITE_CONFIG.tagline}. All 8 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.`,
+    `> ${SITE_CONFIG.tagline}. All ${enLiveToolRoutes.length} utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.`,
     '',
     `- Canonical Origin: ${SITE_CONFIG.origin}/`,
     `- Bengali Edition: ${SITE_CONFIG.origin}/bn/`,

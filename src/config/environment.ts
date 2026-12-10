@@ -11,6 +11,7 @@ export interface Environment {
   readonly adsensePublisherId: string | null;
   readonly adsenseSlots: AdSenseSlotEnv;
   readonly adsenseCmpManaged: boolean;
+  readonly googleCertifiedCmpIds: readonly number[];
   readonly clarityProjectId: string | null;
 }
 
@@ -55,6 +56,22 @@ function isFlagSet(value: unknown): boolean {
   return value === true || value === 'true';
 }
 
+function parseCertifiedCmpIds(raw: string | undefined): readonly number[] {
+  if (!raw || raw.trim() === '') return Object.freeze([]);
+  const parsed: number[] = [];
+  for (const token of raw.split(',')) {
+    const trimmed = token.trim();
+    if (!trimmed) continue;
+    if (/^\d+$/.test(trimmed)) {
+      const id = Number(trimmed);
+      if (Number.isSafeInteger(id) && id > 0) {
+        parsed.push(id);
+      }
+    }
+  }
+  return Object.freeze(Array.from(new Set(parsed)));
+}
+
 function buildEnvironment(): Environment {
   const glob = globalThis as unknown as { process?: { env?: Record<string, string | undefined> } };
   const nodeEnv = glob.process?.env || {};
@@ -89,6 +106,8 @@ function buildEnvironment(): Environment {
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_TOOL_BELOW : undefined;
   const viteCmpManaged =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_CMP_MANAGED : undefined;
+  const viteCertifiedCmpIds =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_GOOGLE_CERTIFIED_CMP_IDS : undefined;
   const viteClarityId =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_CLARITY_PROJECT_ID : undefined;
 
@@ -99,6 +118,9 @@ function buildEnvironment(): Environment {
     toolBelowWorkspace: readOptionalId(viteSlotToolBelow ?? nodeEnv.VITE_ADSENSE_SLOT_TOOL_BELOW),
   });
   const adsenseCmpManaged = isFlagSet(viteCmpManaged ?? nodeEnv.VITE_ADSENSE_CMP_MANAGED);
+  const googleCertifiedCmpIds = parseCertifiedCmpIds(
+    viteCertifiedCmpIds ?? nodeEnv.VITE_GOOGLE_CERTIFIED_CMP_IDS,
+  );
   const clarityProjectId = resolveClarityId(viteClarityId ?? nodeEnv.VITE_CLARITY_PROJECT_ID);
 
   return Object.freeze({
@@ -109,6 +131,7 @@ function buildEnvironment(): Environment {
     adsensePublisherId,
     adsenseSlots,
     adsenseCmpManaged,
+    googleCertifiedCmpIds,
     clarityProjectId,
   });
 }
@@ -158,5 +181,23 @@ export function assertValidEnvironment(): void {
   }
   if (env.clarityProjectId !== null && !CLARITY_ID_PATTERN.test(env.clarityProjectId)) {
     throw new Error(`VITE_CLARITY_PROJECT_ID is malformed: "${env.clarityProjectId}".`);
+  }
+  const glob = globalThis as unknown as { process?: { env?: Record<string, string | undefined> } };
+  const rawCmpIds = (
+    (typeof import.meta !== 'undefined'
+      ? import.meta.env?.VITE_GOOGLE_CERTIFIED_CMP_IDS
+      : undefined) ??
+    glob.process?.env?.VITE_GOOGLE_CERTIFIED_CMP_IDS ??
+    ''
+  ).trim();
+  if (rawCmpIds !== '') {
+    for (const token of rawCmpIds.split(',')) {
+      const trimmed = token.trim();
+      if (!trimmed) continue;
+      const numeric = Number(trimmed);
+      if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(numeric) || numeric <= 0) {
+        throw new Error(`VITE_GOOGLE_CERTIFIED_CMP_IDS contains invalid CMP ID: "${trimmed}".`);
+      }
+    }
   }
 }
