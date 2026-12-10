@@ -13,3 +13,18 @@ AHADEX Tools - Client-Side AI Model & Runtime Notices
    - License: MIT License (https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
    - File: /ort/ort-wasm-simd-threaded.wasm (14,848,852 bytes)
    - SHA-256: 4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d
+
+3. MediaPipe BlazeFace Short-Range Detector (blazeface-short.onnx)
+   - Source: Google MediaPipe / yakhyo/mediapipe-face-mesh-onnx
+   - Repository: https://github.com/yakhyo/mediapipe-face-mesh-onnx
+   - License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   - File: blazeface-short.onnx (470,549 bytes)
+   - SHA-256: 2f2689b040becf555706d2cb978d2f0e3296ea82413734fba9a856c66c5f2b17
+
+4. MediaPipe 468-Point Face Mesh (face-mesh-192.onnx)
+   - Source: Google MediaPipe / yakhyo/mediapipe-face-mesh-onnx
+   - Repository: https://github.com/yakhyo/mediapipe-face-mesh-onnx
+   - License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   - File: face-mesh-192.onnx (2,466,068 bytes)
+   - SHA-256: 3ca77cf59c18e4da0eccb46695bf604683fa564253e3385892981a5c274fb10f
+

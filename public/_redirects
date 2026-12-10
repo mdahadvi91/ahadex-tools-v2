@@ -2,6 +2,8 @@
 https://www.ahadex.online/* https://ahadex.online/:splat 301
 
 # Legacy /tool/* redirects -> canonical tool URLs (301)
+/tool/blur-photo /blur-photo/ 301
+/tool/blur-photo/ /blur-photo/ 301
 /tool/cv-maker /cv-maker/ 301
 /tool/cv-maker/ /cv-maker/ 301
 /tool/image-compressor /image-compressor/ 301
@@ -25,6 +27,7 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /about /about/ 301
 /ar /ar/ 301
 /ar/about /ar/about/ 301
+/ar/blur-photo /ar/blur-photo/ 301
 /ar/contact /ar/contact/ 301
 /ar/cookie-policy /ar/cookie-policy/ 301
 /ar/cv-maker /ar/cv-maker/ 301
@@ -39,8 +42,10 @@ https://www.ahadex.online/* https://ahadex.online/:splat 301
 /ar/remove-background /ar/remove-background/ 301
 /ar/split-pdf /ar/split-pdf/ 301
 /ar/terms /ar/terms/ 301
+/blur-photo /blur-photo/ 301
 /bn /bn/ 301
 /bn/about /bn/about/ 301
+/bn/blur-photo /bn/blur-photo/ 301
 /bn/contact /bn/contact/ 301
 /bn/cookie-policy /bn/cookie-policy/ 301
 /bn/cv-maker /bn/cv-maker/ 301

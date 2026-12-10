@@ -19,6 +19,7 @@ export type ToolVisualKind =
   | 'remove-bg'
   | 'image-to-pdf'
   | 'metadata-remover'
+  | 'blur-photo'
   | 'image'
   | 'pdf';
 
@@ -63,8 +64,12 @@ export function detectToolCategory(route: AppRoute): DisplayToolCategory {
   }
   if (
     pathLower.includes('image') ||
+    pathLower.includes('photo') ||
+    pathLower.includes('blur') ||
     pathLower.includes('background') ||
     titleLower.includes('image') ||
+    titleLower.includes('photo') ||
+    titleLower.includes('blur') ||
     titleLower.includes('background') ||
     titleLower.includes('jpg') ||
     titleLower.includes('png')
@@ -86,6 +91,7 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
   if (combined.includes('image-to-pdf') || combined.includes('image to pdf')) {
     return 'image-to-pdf';
   }
+  if (combined.includes('blur-photo') || combined.includes('redact')) return 'blur-photo';
   if (combined.includes('metadata') || combined.includes('exif')) return 'metadata-remover';
   if (combined.includes('remove-background') || combined.includes('background')) return 'remove-bg';
   if (combined.includes('merge')) return 'merge';

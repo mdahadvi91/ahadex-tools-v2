@@ -18,6 +18,7 @@ const ROUTES = [
   '/remove-background/',
   '/image-to-pdf/',
   '/image-metadata-remover/',
+  '/blur-photo/',
 ] as const;
 
 test.describe('WCAG 2.2 A/AA accessibility', () => {

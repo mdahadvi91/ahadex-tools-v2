@@ -269,3 +269,31 @@
     A: If you work with wide-gamut Display P3 or print-calibrated photos, keeping the ICC color profile preserves accurate tones across monitors. ICC profiles do not contain GPS coordinates, camera serial numbers, or personal names. Uncheck the option if you want absolute zero extra segments.
   - Q: Why does a cleaned portrait photo sometimes look sideways in other tools?
     A: Many phones store portrait photos rotated 90 degrees sideways in pixels and rely on an EXIF Orientation tag (for example, value 6) to rotate them on display. Deleting that tag without baking orientation makes older viewers show the raw sideways pixels. Keeping "Auto-fix rotated orientation" enabled avoids that issue automatically.
+
+## Free Privacy Photo Blur & Redact Tool
+- English URL: https://ahadex.online/blur-photo/
+- Bengali URL (বাংলা): https://ahadex.online/bn/blur-photo/ — ছবি ব্লার ও সেন্সর টুল – মুখ, নম্বর প্লেট ও গোপন তথ্য ঢাকুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/blur-photo/ — أداة تمويه وتغطية الصور – إخفاء الوجوه والبيانات الحساسة مجاناً
+- Primary Topic: blur photo online
+- Related Capabilities: pixelate image online, censor photo online, face blur tool, redact image online, hide sensitive info in photo, blur license plate in photo, solid black redact image
+- Summary: AHADEX Privacy Photo Blur & Redact rewrites selected regions on JPG, PNG, and WebP images using irreversible multi-pass box blur, pixel mosaic averaging, or opaque solid redaction boxes directly inside your browser without uploading photos to any server.
+- Workflow:
+  1. Open Photo Locally: Drop or select any JPG, PNG, or WebP image (up to 25 MB). Your photo loads straight into local browser memory.
+  2. Draw Blur, Mosaic, or Solid Masks: Choose Rectangle, Oval, or Freehand Brush, pick Blur, Pixelate, or Solid Redact, and drag directly over faces, plates, or text.
+  3. Fine-Tune & Download Flattened Output: Adjust intensity or undo individual masks, then export a flattened PNG, JPG, or WebP file with the obscured pixels permanently overwritten.
+- Supported Limits & Constraints:
+  - Text Security Caution: For small sharp text (passwords, credit card digits, OTP codes), always choose Solid Redact instead of light Blur or fine Pixelate.
+  - Browser Memory Ceiling: Single files are capped at 25 MB and 36 megapixels to avoid tab crashes on mobile browsers.
+  - Auto Face Detection Availability: Automatic one-click face box detection relies on browser-native FaceDetector support and is optional; manual box, oval, and brush tools work universally in every modern browser.
+  - Format Support: Accepts static JPG, PNG, and WebP photos. Animated GIF/WebP frames are flattened to a single static image on Canvas.
+- Frequently Asked Questions:
+  - Q: Can someone undo or unblur a photo edited with this tool?
+    A: Because this tool rewrites the underlying RGBA pixel buffer and exports a flattened Canvas image, there are no hidden layers or original pixels saved inside the file. Solid black redaction leaves zero recoverable data; for text and digits, always choose Solid Redact or high-strength Pixelate rather than light Blur.
+  - Q: Are my sensitive screenshots or ID photos uploaded to your servers?
+    A: No. All image decoding, pixel blurring, mosaic averaging, solid masking, and file encoding run locally inside your browser tab. No file data is sent to AHADEX or third-party servers.
+  - Q: Which mode is safest for hiding bank numbers, NID cards, or QR codes?
+    A: Solid Redact (opaque solid black or dark slate) is the safest choice for text, digits, barcodes, and QR codes because it completely replaces underlying pixel brightness values.
+  - Q: Does exporting a blurred image also strip hidden GPS or EXIF metadata?
+    A: Yes—browser Canvas re-encoding writes fresh pixel streams without camera EXIF, GPS, or XMP header blocks. For direct lossless header inspection, you can also run your output through our Image Metadata & EXIF Remover.
+  - Q: Can I mask multiple faces or areas on the same photo?
+    A: Yes. You can add as many blur boxes, oval masks, and freehand brush strokes as needed on one image, adjust strength per mode, undo the last step, or delete specific numbered masks from the region list.

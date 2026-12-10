@@ -231,7 +231,7 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     expect(mobileMenu?.textContent).toContain('CV Maker');
   });
 
-  it('filters AllToolsSection by category, resets unmatched searches, and preserves all 9 tools', () => {
+  it('filters AllToolsSection by category, resets unmatched searches, and preserves all 10 tools', () => {
     flushSync(() => {
       root?.render(
         <MemoryRouter>
@@ -264,6 +264,6 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     flushSync(() => {
       resetBtn?.click();
     });
-    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(9);
+    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(10);
   });
 });

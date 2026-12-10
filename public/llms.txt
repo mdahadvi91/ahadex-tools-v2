@@ -34,6 +34,8 @@
   - Multilingual editions: Bengali https://ahadex.online/bn/image-to-pdf/ | Arabic https://ahadex.online/ar/image-to-pdf/
 - [Image Metadata & EXIF Remover – Strip GPS & Photo Info Free](https://ahadex.online/image-metadata-remover/): Inspect and remove EXIF, GPS location, camera tags, XMP, and text chunks from JPG, PNG, and WebP photos locally in your browser without server uploads.
   - Multilingual editions: Bengali https://ahadex.online/bn/image-metadata-remover/ | Arabic https://ahadex.online/ar/image-metadata-remover/
+- [Blur Photo Online – Pixelate Faces & Redact Sensitive Info Free](https://ahadex.online/blur-photo/): Blur faces, pixelate license plates, and redact sensitive numbers on JPG, PNG, and WebP images directly in your browser without uploading files to any server.
+  - Multilingual editions: Bengali https://ahadex.online/bn/blur-photo/ | Arabic https://ahadex.online/ar/blur-photo/
 
 ## Trust, Privacy & Policy Pages
 - [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)
