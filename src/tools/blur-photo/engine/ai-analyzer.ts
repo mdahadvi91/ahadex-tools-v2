@@ -27,6 +27,24 @@ import {
 
 type OrtModule = typeof import('onnxruntime-web/wasm');
 type OrtInferenceSession = import('onnxruntime-web/wasm').InferenceSession;
+type OrtTensor = import('onnxruntime-web/wasm').Tensor;
+
+interface DisposableTensorLike {
+  dispose?: () => void;
+}
+
+function disposeTensor(tensor: unknown): void {
+  if (tensor && typeof (tensor as DisposableTensorLike).dispose === 'function') {
+    (tensor as { dispose: () => void }).dispose();
+  }
+}
+
+function disposeTensorMap(tensorMap: Record<string, unknown> | null | undefined): void {
+  if (!tensorMap) return;
+  for (const key of Object.keys(tensorMap)) {
+    disposeTensor(tensorMap[key]);
+  }
+}
 
 export const BLAZEFACE_MODEL_SPEC: ModelAssetSpec = {
   id: 'blazeface-short',
@@ -49,6 +67,12 @@ export const FACEMESH_MODEL_SPEC: ModelAssetSpec = {
 let cachedOrt: OrtModule | null = null;
 let cachedBlazeSession: OrtInferenceSession | null = null;
 let cachedFaceMeshSession: OrtInferenceSession | null = null;
+
+export function resetAiAnalyzerSessionsForTesting(): void {
+  cachedOrt = null;
+  cachedBlazeSession = null;
+  cachedFaceMeshSession = null;
+}
 
 async function getOrtModule(): Promise<OrtModule> {
   if (cachedOrt) return cachedOrt;
@@ -137,19 +161,26 @@ export async function analyzePhotoWithAi(
     const ort = await getOrtModule();
     const blazeSession = await getBlazeFaceSession(options.signal);
     const { tensor: bfTensorData, letterbox } = preprocessBlazeFaceInput(rgba, aw, ah);
-    const bfTensor = new ort.Tensor('float32', bfTensorData, [1, 3, 128, 128]);
-    const bfOut = await blazeSession.run({ [blazeSession.inputNames[0]]: bfTensor });
 
-    const regTensor = bfOut[blazeSession.outputNames[0]];
-    const scoreTensor = bfOut[blazeSession.outputNames[1]];
-    const detections = decodeBlazeFaceDetections(
-      regTensor.data as Float32Array,
-      scoreTensor.data as Float32Array,
-      letterbox,
-      aw,
-      ah,
-      0.52,
-    );
+    const bfTensor = new ort.Tensor('float32', bfTensorData, [1, 3, 128, 128]);
+    let bfOut: Record<string, OrtTensor> | null = null;
+    let detections: ReturnType<typeof decodeBlazeFaceDetections>;
+    try {
+      bfOut = await blazeSession.run({ [blazeSession.inputNames[0]]: bfTensor });
+      const regTensor = bfOut[blazeSession.outputNames[0]];
+      const scoreTensor = bfOut[blazeSession.outputNames[1]];
+      detections = decodeBlazeFaceDetections(
+        regTensor.data as Float32Array,
+        scoreTensor.data as Float32Array,
+        letterbox,
+        aw,
+        ah,
+        0.52,
+      );
+    } finally {
+      disposeTensor(bfTensor);
+      disposeTensorMap(bfOut);
+    }
 
     if (detections.length === 0) {
       return {
@@ -177,21 +208,27 @@ export async function analyzePhotoWithAi(
         const roi = computeFaceMeshRoi(det.bbox, det.keypoints, 0.25);
         const fmTensorData = preprocessFaceMeshInput(rgba, aw, ah, roi);
         const fmTensor = new ort.Tensor('float32', fmTensorData, [1, 3, 192, 192]);
-        const fmOut = await meshSession.run({ [meshSession.inputNames[0]]: fmTensor });
-        const lmTensor = fmOut[meshSession.outputNames[0]];
-        const logitTensor = fmOut[meshSession.outputNames[1]];
-        const meshRes = extractFaceOvalFromMesh(
-          lmTensor.data as Float32Array,
-          (logitTensor.data as Float32Array)[0],
-          roi,
-          aw,
-          ah,
-        );
-        if (meshRes) {
-          faceOval = meshRes.faceOval.map((pt) => ({
-            x: Math.round(pt.x * scaleBackX),
-            y: Math.round(pt.y * scaleBackY),
-          }));
+        let fmOut: Record<string, OrtTensor> | null = null;
+        try {
+          fmOut = await meshSession.run({ [meshSession.inputNames[0]]: fmTensor });
+          const lmTensor = fmOut[meshSession.outputNames[0]];
+          const logitTensor = fmOut[meshSession.outputNames[1]];
+          const meshRes = extractFaceOvalFromMesh(
+            lmTensor.data as Float32Array,
+            (logitTensor.data as Float32Array)[0],
+            roi,
+            aw,
+            ah,
+          );
+          if (meshRes) {
+            faceOval = meshRes.faceOval.map((pt) => ({
+              x: Math.round(pt.x * scaleBackX),
+              y: Math.round(pt.y * scaleBackY),
+            }));
+          }
+        } finally {
+          disposeTensor(fmTensor);
+          disposeTensorMap(fmOut);
         }
       }
 

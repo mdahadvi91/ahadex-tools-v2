@@ -4,7 +4,7 @@
  * strips metadata chunks while updating VP8X flags and the RIFF container length.
  */
 
-import type { ExtractedMetadataTag, GpsSummary } from '../types';
+import { MetadataEngineError, type ExtractedMetadataTag, type GpsSummary } from '../types';
 import { parseTiffExif } from './tiff-exif';
 import { extractXmpTags } from './xmp';
 
@@ -18,6 +18,14 @@ export interface WebpInspectionParts {
   readonly gps: GpsSummary | null;
   readonly tags: ExtractedMetadataTag[];
   readonly rawSegments: string[];
+}
+
+interface ParsedWebpChunk {
+  readonly fourcc: string;
+  readonly offset: number;
+  readonly size: number;
+  readonly chunkEnd: number;
+  readonly payload: Uint8Array;
 }
 
 function readU32LE(bytes: Uint8Array, offset: number): number {
@@ -58,7 +66,74 @@ function hasExifPrefix(bytes: Uint8Array): boolean {
   );
 }
 
+function parseWebpChunks(bytes: Uint8Array): ParsedWebpChunk[] {
+  if (bytes.length < 12) {
+    throw new MetadataEngineError('CORRUPT_HEADER', 'Truncated WebP RIFF container header.');
+  }
+
+  if (readFourCC(bytes, 0) !== 'RIFF' || readFourCC(bytes, 8) !== 'WEBP') {
+    throw new MetadataEngineError('CORRUPT_HEADER', 'Invalid WebP RIFF/WEBP container signature.');
+  }
+
+  const riffSize = readU32LE(bytes, 4);
+  const riffEnd = 8 + riffSize;
+  if (riffSize < 4 || riffEnd > bytes.length || riffEnd !== bytes.length) {
+    throw new MetadataEngineError(
+      'CORRUPT_HEADER',
+      `Malformed WebP RIFF size (${riffSize} bytes declared for ${bytes.length}-byte file).`,
+    );
+  }
+
+  const chunks: ParsedWebpChunk[] = [];
+  let offset = 12;
+  let hasImagePayloadChunk = false;
+
+  while (offset < riffEnd) {
+    if (offset + 8 > riffEnd) {
+      throw new MetadataEngineError('CORRUPT_HEADER', 'Truncated WebP chunk header.');
+    }
+
+    const fourcc = readFourCC(bytes, offset);
+    const size = readU32LE(bytes, offset + 4);
+    const payloadStart = offset + 8;
+    const payloadEnd = payloadStart + size;
+    const padded = size + (size & 1);
+    const chunkEnd = payloadStart + padded;
+
+    if (payloadEnd > bytes.length || chunkEnd > riffEnd) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        `Truncated or out-of-bounds WebP "${fourcc}" chunk (declared ${size} bytes).`,
+      );
+    }
+
+    const payload = bytes.subarray(payloadStart, payloadEnd);
+    if (fourcc === 'VP8X' && payload.length < 10) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        `Invalid WebP VP8X chunk length (${payload.length} bytes; expected at least 10).`,
+      );
+    }
+    if (fourcc === 'VP8 ' || fourcc === 'VP8L' || fourcc === 'ANMF') {
+      hasImagePayloadChunk = true;
+    }
+
+    chunks.push({ fourcc, offset, size, chunkEnd, payload });
+    offset = chunkEnd;
+  }
+
+  if (!hasImagePayloadChunk) {
+    throw new MetadataEngineError(
+      'CORRUPT_HEADER',
+      'WebP container is missing required image bitstream chunks (VP8, VP8L, or ANMF).',
+    );
+  }
+
+  return chunks;
+}
+
 export function inspectWebp(bytes: Uint8Array): WebpInspectionParts {
+  const chunks = parseWebpChunks(bytes);
   const tags: ExtractedMetadataTag[] = [];
   const rawSegments: string[] = [];
   let width: number | undefined;
@@ -69,16 +144,9 @@ export function inspectWebp(bytes: Uint8Array): WebpInspectionParts {
   let hasIccProfile = false;
   let gps: GpsSummary | null = null;
 
-  let offset = 12; // Skip 'RIFF' + size(4) + 'WEBP'
-  let chunkIdx = 0;
-
-  while (offset + 8 <= bytes.length) {
-    const fourcc = readFourCC(bytes, offset);
-    const size = readU32LE(bytes, offset + 4);
-    const payloadStart = offset + 8;
-    const payloadEnd = Math.min(bytes.length, payloadStart + size);
-    const payload = bytes.subarray(payloadStart, payloadEnd);
-    chunkIdx++;
+  for (let i = 0; i < chunks.length; i++) {
+    const { fourcc, size, payload } = chunks[i];
+    const chunkIdx = i + 1;
 
     if (fourcc === 'VP8X' && payload.length >= 10) {
       width = 1 + (payload[4] | (payload[5] << 8) | (payload[6] << 16));
@@ -133,9 +201,6 @@ export function inspectWebp(bytes: Uint8Array): WebpInspectionParts {
         sensitive: false,
       });
     }
-
-    const padded = size + (size & 1);
-    offset = payloadStart + padded;
   }
 
   return {
@@ -156,28 +221,25 @@ export function inspectWebp(bytes: Uint8Array): WebpInspectionParts {
  * clearing the corresponding VP8X capability bits and updating RIFF payload size.
  */
 export function stripWebpLossless(bytes: Uint8Array, preserveColorProfile: boolean): Uint8Array {
+  const validatedChunks = parseWebpChunks(bytes);
   const chunks: Uint8Array[] = [];
   const header = new Uint8Array(12);
   header.set(bytes.subarray(0, 12), 0); // RIFF....WEBP
   chunks.push(header);
 
-  let offset = 12;
   let totalPayloadAfterRiff = 4; // 'WEBP'
 
-  while (offset + 8 <= bytes.length) {
-    const fourcc = readFourCC(bytes, offset);
-    const size = readU32LE(bytes, offset + 4);
-    const padded = size + (size & 1);
-    const chunkEnd = Math.min(bytes.length, offset + 8 + padded);
-
+  for (const chunk of validatedChunks) {
     const dropChunk =
-      fourcc === 'EXIF' || fourcc === 'XMP ' || (fourcc === 'ICCP' && !preserveColorProfile);
+      chunk.fourcc === 'EXIF' ||
+      chunk.fourcc === 'XMP ' ||
+      (chunk.fourcc === 'ICCP' && !preserveColorProfile);
 
     if (!dropChunk) {
-      const chunkCopy = new Uint8Array(chunkEnd - offset);
-      chunkCopy.set(bytes.subarray(offset, chunkEnd), 0);
+      const chunkCopy = new Uint8Array(chunk.chunkEnd - chunk.offset);
+      chunkCopy.set(bytes.subarray(chunk.offset, chunk.chunkEnd), 0);
 
-      if (fourcc === 'VP8X' && chunkCopy.length >= 12) {
+      if (chunk.fourcc === 'VP8X' && chunkCopy.length >= 12) {
         // Bit 0x20 = ICC, Bit 0x08 = EXIF, Bit 0x04 = XMP
         let flags = chunkCopy[8];
         flags &= ~(0x08 | 0x04);
@@ -190,8 +252,6 @@ export function stripWebpLossless(bytes: Uint8Array, preserveColorProfile: boole
       chunks.push(chunkCopy);
       totalPayloadAfterRiff += chunkCopy.length;
     }
-
-    offset = offset + 8 + padded;
   }
 
   const out = new Uint8Array(8 + totalPayloadAfterRiff);
