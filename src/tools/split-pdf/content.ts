@@ -54,7 +54,7 @@ export const SECTIONS: readonly ContentSection[] = [
       'Instant page-count inspection when you select a PDF',
       'Preserves text selection, vector shapes, fonts, and page dimensions losslessly',
       'Download individual pages one at a time or download all generated chunks',
-      'Supports PDFs up to 50 MB without watermarks or signups',
+      'Supports PDFs up to 50 MB and 200 pages without watermarks or signups',
     ],
   },
   {
@@ -89,8 +89,8 @@ export const SECTIONS: readonly ContentSection[] = [
   {
     heading: 'Technical limits and encrypted PDFs',
     paragraphs: [
-      'Split PDF supports standard unencrypted PDF files up to 50 MB in size. Password-protected PDFs cannot have their page trees copied until the password protection is removed.',
-      'When splitting every page of a very large document (for example, 100+ pages), browsers may prompt for permission to download multiple files automatically; using the individual download buttons next to any page always works reliably.',
+      'Split PDF supports standard unencrypted PDF files up to 50 MB and 200 pages. Password-protected PDFs cannot have their page trees copied until the password protection is removed.',
+      'To prevent browser memory exhaustion, every-page burst splitting supports up to 50 pages per document, and custom range extraction supports up to 100 pages per exported PDF. Use Download ZIP when generating multiple single-page files.',
     ],
   },
   {
@@ -166,9 +166,9 @@ export const PRIVACY = {
 export const LIMITATIONS = {
   heading: 'Technical limits',
   list: [
-    'Maximum file size: 50 MB per PDF document.',
+    'Maximum file size: 50 MB per PDF document (up to 200 pages per loaded PDF).',
     'Password-protected or encrypted PDFs must be unlocked before splitting.',
-    'Single-page burst outputs generate one file per page (best suited for documents up to ~50 pages at once).',
+    'Single-page burst outputs support up to 50 pages per PDF; custom range extraction supports up to 100 pages per export.',
     'Cryptographic PDF signatures apply to the original whole file and are not preserved on extracted subsets.',
   ],
 } as const;
@@ -204,9 +204,9 @@ export const FAQ: readonly FAQItem[] = [
       'No. Encrypted PDFs require unlocking first because their page objects cannot be copied without decryption.',
   },
   {
-    question: 'Is there any watermark or limit on how many pages I can extract?',
+    question: 'Is there any watermark or limit on how many pages I can split?',
     answer:
-      'No watermarks and no page quotas. Extract as many ranges as your browser memory comfortably handles.',
+      'No watermarks or daily quotas. To protect browser memory, Split PDF supports up to 200 pages per source PDF, up to 100 pages per custom extraction, and up to 50 pages when splitting every page at once.',
   },
   {
     question: 'Does Split PDF work offline?',

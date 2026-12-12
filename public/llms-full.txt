@@ -1,6 +1,6 @@
 # AHADEX Tools — Complete Multilingual AI Knowledge Reference
 
-> Fast, Privacy-First Browser Utilities. All 8 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
+> Fast, Privacy-First Browser Utilities. All 10 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
 - Bengali Edition: https://ahadex.online/bn/
@@ -110,7 +110,7 @@
   2. Arrange the file sequence: Use the Move Up, Move Down, and Remove buttons to place each document in the exact order pages should appear.
   3. Merge and download: Enter an optional output filename, click Merge PDFs, and download your combined document immediately.
 - Supported Limits & Constraints:
-  - Minimum 2 PDFs and maximum 20 PDFs per merge batch.
+  - Minimum 2 PDFs and maximum 20 PDFs per merge batch (up to 200 combined pages total).
   - Maximum 50 MB per individual file and 200 MB total batch size.
   - Password-protected or encrypted PDFs must be unlocked before merging.
   - Cryptographic digital signatures cannot survive cross-document re-packaging intact.
@@ -138,9 +138,9 @@
   2. Pick your split mode: Choose Custom Page Range (for example, 1-3, 5) or Split Every Page into individual single-page PDFs.
   3. Extract and download: Click Split PDF to generate the extracted document(s) in local memory and download them immediately.
 - Supported Limits & Constraints:
-  - Maximum file size: 50 MB per PDF document.
+  - Maximum file size: 50 MB per PDF document (up to 200 pages per loaded PDF).
   - Password-protected or encrypted PDFs must be unlocked before splitting.
-  - Single-page burst outputs generate one file per page (best suited for documents up to ~50 pages at once).
+  - Single-page burst outputs support up to 50 pages per PDF; custom range extraction supports up to 100 pages per export.
   - Cryptographic PDF signatures apply to the original whole file and are not preserved on extracted subsets.
 - Frequently Asked Questions:
   - Q: Are my PDF files sent to a server when splitting?
@@ -276,24 +276,24 @@
 - Arabic RTL URL (العربية): https://ahadex.online/ar/blur-photo/ — أداة تمويه وتغطية الصور – إخفاء الوجوه والبيانات الحساسة مجاناً
 - Primary Topic: blur photo online
 - Related Capabilities: pixelate image online, censor photo online, face blur tool, redact image online, hide sensitive info in photo, blur license plate in photo, solid black redact image
-- Summary: AHADEX Privacy Photo Blur & Redact rewrites selected regions on JPG, PNG, and WebP images using irreversible multi-pass box blur, pixel mosaic averaging, or opaque solid redaction boxes directly inside your browser without uploading photos to any server.
+- Summary: AHADEX Privacy Photo Blur & Redact combines a local 2.8 MB BlazeFace and MediaPipe Face Mesh neural pipeline with edge-aware click-to-segment object isolation and manual Photoshop-style zoom/loupe drawing—rewriting selected regions on JPG, PNG, and WebP photos using irreversible multi-pass box blur, pixel mosaic, or solid redaction directly inside your browser without server uploads.
 - Workflow:
-  1. Open Photo Locally: Drop or select any JPG, PNG, or WebP image (up to 25 MB). Your photo loads straight into local browser memory.
-  2. Draw Blur, Mosaic, or Solid Masks: Choose Rectangle, Oval, or Freehand Brush, pick Blur, Pixelate, or Solid Redact, and drag directly over faces, plates, or text.
-  3. Fine-Tune & Download Flattened Output: Adjust intensity or undo individual masks, then export a flattened PNG, JPG, or WebP file with the obscured pixels permanently overwritten.
+  1. Analyze Photo Locally: Drop any JPG, PNG, or WebP image (up to 25 MB). Local BlazeFace + Face Mesh models outline faces and prepare click-to-segment isolation in browser memory.
+  2. Tap Faces / Objects or Draw Manually: Tap any highlighted face (hair stays clean) or sensitive object in Smart AI Click mode—or switch to Manual Draw with 2x Zoom and a 2.4x Precision Loupe.
+  3. Fine-Tune & Download Flattened Output: Adjust style (Blur, Pixelate, Solid Redact), resize or nudge individual masks, and export a clean flattened PNG, JPG, or WebP file.
 - Supported Limits & Constraints:
   - Text Security Caution: For small sharp text (passwords, credit card digits, OTP codes), always choose Solid Redact instead of light Blur or fine Pixelate.
   - Browser Memory Ceiling: Single files are capped at 25 MB and 36 megapixels to avoid tab crashes on mobile browsers.
-  - Auto Face Detection Availability: Automatic one-click face box detection relies on browser-native FaceDetector support and is optional; manual box, oval, and brush tools work universally in every modern browser.
+  - Compact Local AI Scope: First-time Smart AI analysis downloads ~2.8 MB of Apache-2.0 ONNX models directly from AHADEX static storage (and caches them locally) so detection works across browsers without external server uploads. Extremely small, heavily occluded, or extreme profile faces may still need Manual Draw refinement.
   - Format Support: Accepts static JPG, PNG, and WebP photos. Animated GIF/WebP frames are flattened to a single static image on Canvas.
 - Frequently Asked Questions:
   - Q: Can someone undo or unblur a photo edited with this tool?
     A: Because this tool rewrites the underlying RGBA pixel buffer and exports a flattened Canvas image, there are no hidden layers or original pixels saved inside the file. Solid black redaction leaves zero recoverable data; for text and digits, always choose Solid Redact or high-strength Pixelate rather than light Blur.
-  - Q: Are my sensitive screenshots or ID photos uploaded to your servers?
-    A: No. All image decoding, pixel blurring, mosaic averaging, solid masking, and file encoding run locally inside your browser tab. No file data is sent to AHADEX or third-party servers.
-  - Q: Which mode is safest for hiding bank numbers, NID cards, or QR codes?
-    A: Solid Redact (opaque solid black or dark slate) is the safest choice for text, digits, barcodes, and QR codes because it completely replaces underlying pixel brightness values.
-  - Q: Does exporting a blurred image also strip hidden GPS or EXIF metadata?
-    A: Yes—browser Canvas re-encoding writes fresh pixel streams without camera EXIF, GPS, or XMP header blocks. For direct lossless header inspection, you can also run your output through our Image Metadata & EXIF Remover.
-  - Q: Can I mask multiple faces or areas on the same photo?
-    A: Yes. You can add as many blur boxes, oval masks, and freehand brush strokes as needed on one image, adjust strength per mode, undo the last step, or delete specific numbered masks from the region list.
+  - Q: Are my sensitive screenshots or ID photos uploaded to any server for AI detection?
+    A: No. Both the 460 KB BlazeFace face locator and 2.35 MB Face Mesh contour model execute completely inside your browser via WebAssembly after caching locally. No image file or pixel buffer is ever sent to AHADEX or third-party APIs.
+  - Q: How does Smart AI avoid blurring hair, hats, or background behind faces?
+    A: Instead of stamping oversized boxes or circles, the second-stage 468-point MediaPipe Face Mesh extracts the exact 36-vertex jawline-to-forehead contour ring (`FACEMESH_FACE_OVAL`), tightening the mask right along facial features so surrounding hair and scenery stay sharp.
+  - Q: What happens when I click a license plate, card, or object instead of a face?
+    A: In Smart AI Click mode, tapping any non-face item triggers local Sobel edge-aware geodesic segmentation starting from your tap color and stopping at high-contrast borders—isolating only the clicked plate, card, or patch without smudging blank canvas taps.
+  - Q: How do mobile touchscreen users get Photoshop-level precision?
+    A: Switch to Manual Draw for 100%/150%/200% Canvas Zoom, an accidental-tap guard that ignores tiny touches on blank background, a Selected Mask quick inspector (-/+ resize, arrows, style toggle), and a live 2.4x floating Touch Magnifier Loupe positioned opposite your finger.

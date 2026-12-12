@@ -1,9 +1,9 @@
 /**
- * Interactive Merge PDF tool UI with file reordering, custom output naming,
- * and client-side pdf-lib merging.
+ * Interactive Merge PDF tool UI with upfront page-count validation, file reordering,
+ * custom output naming, and client-side pdf-lib merging.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
@@ -11,6 +11,7 @@ import ErrorMessage from '../../components/ui/ErrorMessage';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import type { AppLocale } from '../../i18n/config';
 import { useLocale } from '../../i18n/context';
 import {
   formatLocalizedPolicyViolations,
@@ -19,11 +20,13 @@ import {
 import { triggerBlobDownload } from '../../lib/download-blob';
 import { formatBytes } from '../../lib/format-bytes';
 import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
-import { MERGE_PDF_TRANSLATIONS } from './translations';
+import { MAX_MERGE_FILES, MAX_MERGED_PAGES, MergePdfError } from './engine/validation';
+import { MERGE_PDF_TRANSLATIONS, type MergePdfTranslations } from './translations';
 
 interface QueuedPdf {
   id: string;
   file: File;
+  pageCount: number;
 }
 
 interface MergedOutput {
@@ -56,6 +59,53 @@ function sanitizeOutputFilename(raw: string): string {
   return `${base}.pdf`;
 }
 
+function toPdfBlob(bytes: Uint8Array): Blob {
+  if (bytes.buffer instanceof ArrayBuffer) {
+    if (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) {
+      return new Blob([bytes.buffer], { type: 'application/pdf' });
+    }
+    return new Blob([new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)], {
+      type: 'application/pdf',
+    });
+  }
+  return new Blob([bytes.slice().buffer], { type: 'application/pdf' });
+}
+
+function formatMergeErrorMessage(
+  err: unknown,
+  locale: AppLocale,
+  t: MergePdfTranslations['tool'],
+  fallbackFileName?: string,
+): string {
+  if (err instanceof MergePdfError) {
+    switch (err.code) {
+      case 'page-limit-exceeded':
+        return interpolateTemplate(t.pageLimitError, {
+          totalPages: err.details.totalPages ?? '',
+          maxPages: err.details.maxPages ?? MAX_MERGED_PAGES,
+        });
+      case 'encrypted-pdf':
+        return interpolateTemplate(t.encryptedPdfError, {
+          fileName: err.details.fileName ?? fallbackFileName ?? 'document.pdf',
+        });
+      case 'invalid-pdf':
+        return interpolateTemplate(t.invalidPdfError, {
+          fileName: err.details.fileName ?? fallbackFileName ?? 'document.pdf',
+        });
+      case 'min-files':
+        return t.minFilesError;
+      default:
+        break;
+    }
+  }
+
+  if (locale === 'en' && err instanceof Error) {
+    return err.message;
+  }
+
+  return t.mergeFailedError;
+}
+
 export default function Tool() {
   const { locale } = useLocale();
   const t = MERGE_PDF_TRANSLATIONS[locale].tool;
@@ -66,9 +116,29 @@ export default function Tool() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [merged, setMerged] = useState<MergedOutput | null>(null);
+  const activeAbortRef = useRef<AbortController | null>(null);
+
+  const abortActiveWork = useCallback(() => {
+    if (activeAbortRef.current) {
+      activeAbortRef.current.abort();
+      activeAbortRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      abortActiveWork();
+    };
+  }, [abortActiveWork]);
+
+  const totalQueuedPages = useMemo(
+    () => queue.reduce((sum, item) => sum + item.pageCount, 0),
+    [queue],
+  );
 
   const handleFiles = useCallback(
-    (incoming: File[]) => {
+    async (incoming: File[]) => {
+      abortActiveWork();
       setError(null);
       const validFiles: File[] = [];
 
@@ -91,17 +161,61 @@ export default function Tool() {
         return;
       }
 
-      const timestamp = Date.now();
-      setQueue((prev) => [
-        ...prev,
-        ...validFiles.map((file, idx) => ({
-          id: `${timestamp}-${prev.length + idx}-${file.name}`,
-          file,
-        })),
-      ]);
-      setMerged(null);
+      const controller = new AbortController();
+      activeAbortRef.current = controller;
+
+      try {
+        const { inspectMergePdfPageCount } = await import('./engine');
+        const inspected: Array<{ file: File; pageCount: number }> = [];
+        let incomingPages = 0;
+
+        for (const candidate of validFiles) {
+          if (controller.signal.aborted) return;
+          try {
+            const bytes = await candidate.arrayBuffer();
+            const pageCount = await inspectMergePdfPageCount(
+              bytes,
+              candidate.name,
+              controller.signal,
+            );
+            inspected.push({ file: candidate, pageCount });
+            incomingPages += pageCount;
+          } catch (err) {
+            if (controller.signal.aborted) return;
+            setError(formatMergeErrorMessage(err, locale, t, candidate.name));
+            return;
+          }
+        }
+
+        const projectedTotalPages = totalQueuedPages + incomingPages;
+        if (projectedTotalPages > MAX_MERGED_PAGES) {
+          setMerged(null);
+          setError(
+            interpolateTemplate(t.pageLimitError, {
+              totalPages: projectedTotalPages,
+              maxPages: MAX_MERGED_PAGES,
+            }),
+          );
+          return;
+        }
+
+        const timestamp = Date.now();
+        setQueue((prev) => [
+          ...prev,
+          ...inspected.map((entry, idx) => ({
+            id: `${timestamp}-${prev.length + idx}-${entry.file.name}`,
+            file: entry.file,
+            pageCount: entry.pageCount,
+          })),
+        ]);
+        setMerged(null);
+      } finally {
+        if (activeAbortRef.current === controller) {
+          activeAbortRef.current = null;
+        }
+      }
     },
-    [locale, queue],
+    [abortActiveWork, locale, queue, t, totalQueuedPages],
   );
 
   const moveItem = useCallback((index: number, direction: -1 | 1) => {
@@ -119,20 +233,38 @@ export default function Tool() {
   const removeItem = useCallback((id: string) => {
     setQueue((prev) => prev.filter((item) => item.id !== id));
     setMerged(null);
+    setError(null);
   }, []);
 
   const clearAll = useCallback(() => {
+    abortActiveWork();
     setQueue([]);
     setMerged(null);
     setError(null);
     setProgress(0);
-  }, []);
+    setProcessing(false);
+  }, [abortActiveWork]);
 
   const mergeAll = useCallback(async () => {
     if (queue.length < 2) {
       setError(t.minFilesError);
       return;
     }
+
+    if (totalQueuedPages > MAX_MERGED_PAGES) {
+      setMerged(null);
+      setError(
+        interpolateTemplate(t.pageLimitError, {
+          totalPages: totalQueuedPages,
+          maxPages: MAX_MERGED_PAGES,
+        }),
+      );
+      return;
+    }
+
+    abortActiveWork();
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
 
     setProcessing(true);
     setError(null);
@@ -142,6 +274,7 @@ export default function Tool() {
     try {
       const sources: Array<{ fileName: string; bytes: ArrayBuffer }> = [];
       for (let i = 0; i < queue.length; i++) {
+        if (controller.signal.aborted) return;
         const item = queue[i];
         sources.push({
           fileName: item.file.name,
@@ -149,13 +282,15 @@ export default function Tool() {
         });
         setProgress(Math.round(((i + 1) / queue.length) * 55));
       }
+      if (controller.signal.aborted) return;
       setProgress(70);
 
       const { mergePdfBuffers } = await import('./engine');
-      const result = await mergePdfBuffers(sources);
-      setProgress(100);
+      const result = await mergePdfBuffers(sources, { signal: controller.signal });
+      if (controller.signal.aborted) return;
 
-      const blob = new Blob([result.bytes.slice().buffer], { type: 'application/pdf' });
+      setProgress(100);
+      const blob = toPdfBlob(result.bytes);
       setMerged({
         outputName: sanitizeOutputFilename(outputName),
         totalPages: result.totalPages,
@@ -173,11 +308,17 @@ export default function Tool() {
         'success',
       );
     } catch (err) {
-      setError(locale === 'en' && err instanceof Error ? err.message : t.mergeFailedError);
+      if (controller.signal.aborted) return;
+      setMerged(null);
+      setProgress(0);
+      setError(formatMergeErrorMessage(err, locale, t));
     } finally {
+      if (activeAbortRef.current === controller) {
+        activeAbortRef.current = null;
+      }
       setProcessing(false);
     }
-  }, [locale, outputName, queue, t]);
+  }, [abortActiveWork, locale, outputName, queue, t, totalQueuedPages]);
 
   const downloadMerged = useCallback(() => {
     if (!merged) return;
@@ -195,6 +336,13 @@ export default function Tool() {
           hint={t.dropzoneHint}
         />
 
+        <p className="mt-2 text-xs text-slate-600">
+          {interpolateTemplate(t.pageLimitSummary, {
+            maxFiles: MAX_MERGE_FILES,
+            maxPages: MAX_MERGED_PAGES,
+          })}
+        </p>
+
         {error && (
           <div className="mt-4">
             <ErrorMessage title={t.errorTitle}>{error}</ErrorMessage>
@@ -204,11 +352,20 @@ export default function Tool() {
         {queue.length > 0 && (
           <div className="mt-6 space-y-6">
             <div>
-              <h2 className="mb-2 text-sm font-semibold text-slate-900">
-                {interpolateTemplate(queue.length === 1 ? t.mergeOrderSingle : t.mergeOrderPlural, {
-                  count: queue.length,
-                })}
-              </h2>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  {interpolateTemplate(
+                    queue.length === 1 ? t.mergeOrderSingle : t.mergeOrderPlural,
+                    { count: queue.length },
+                  )}
+                </h2>
+                <span className="text-xs font-medium text-slate-600">
+                  {interpolateTemplate(t.totalPagesCounter, {
+                    totalPages: totalQueuedPages,
+                    maxPages: MAX_MERGED_PAGES,
+                  })}
+                </span>
+              </div>
               <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
                 {queue.map((item, idx) => (
                   <li
@@ -222,8 +379,11 @@ export default function Tool() {
                         </span>
                         <span dir="ltr">{item.file.name}</span>
                       </p>
-                      <p className="text-xs text-slate-600" dir="ltr">
-                        {formatBytes(item.file.size)}
+                      <p className="text-xs text-slate-600">
+                        {interpolateTemplate(item.pageCount === 1 ? t.pageSingle : t.pagePlural, {
+                          count: item.pageCount,
+                        })}{' '}
+                        · <span dir="ltr">{formatBytes(item.file.size)}</span>
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">

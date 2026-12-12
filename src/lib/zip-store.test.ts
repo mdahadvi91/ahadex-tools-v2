@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildZipBlob, crc32, createZipArchiveBytes } from './zip-store';
+import { buildZipBlob, buildZipBlobFromItems, crc32, createZipArchiveBytes } from './zip-store';
 
 describe('zip-store utility', () => {
   it('computes standard IEEE 802.3 CRC-32 checksums accurately', () => {
@@ -32,10 +32,28 @@ describe('zip-store utility', () => {
     expect(decoded).toContain('hello (1).txt');
   });
 
-  it('throws on empty entry lists and builds application/zip Blob otherwise', () => {
+  it('throws on empty entry lists and builds application/zip Blob matching raw ZIP bytes', async () => {
     expect(() => createZipArchiveBytes([])).toThrow();
-    const blob = buildZipBlob([{ fileName: 'sample.bin', bytes: new Uint8Array([9, 8, 7]) }]);
+    expect(() => buildZipBlob([])).toThrow();
+    await expect(buildZipBlobFromItems([])).rejects.toThrow();
+
+    const fixedDate = new Date();
+    const sampleBytes = new Uint8Array([9, 8, 7, 6]);
+    const blob = buildZipBlob([
+      { fileName: 'sample.bin', bytes: sampleBytes, modifiedAt: fixedDate },
+    ]);
     expect(blob.type).toBe('application/zip');
     expect(blob.size).toBeGreaterThan(50);
+
+    const blobFromItems = await buildZipBlobFromItems([
+      {
+        fileName: 'sample.bin',
+        blob: new Blob([sampleBytes], { type: 'application/pdf' }),
+      },
+    ]);
+    expect(blobFromItems.type).toBe('application/zip');
+    expect(blobFromItems.size).toBe(blob.size);
+    const bytesFromItems = new Uint8Array(await blobFromItems.arrayBuffer());
+    expect(new DataView(bytesFromItems.buffer).getUint32(0, true)).toBe(0x04034b50);
   });
 });

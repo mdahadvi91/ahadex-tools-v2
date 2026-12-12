@@ -421,6 +421,68 @@ test.describe('Local browser-only tool workflows', () => {
     expect(loaded.getPageCount()).toBe(2);
   });
 
+  test('Merge PDF shows page totals and rejects combined PDFs over 200 pages upfront', async ({
+    page,
+  }) => {
+    await page.goto('/merge-pdf/');
+    const pdf110 = await createSamplePdfBuffer(110);
+    const pdf95 = await createSamplePdfBuffer(95);
+
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'chunk-a.pdf', mimeType: 'application/pdf', buffer: pdf110 },
+      { name: 'chunk-b.pdf', mimeType: 'application/pdf', buffer: pdf95 },
+    ]);
+
+    await expect(
+      page.getByText(/Combined total of 205 pages exceeds the 200-page limit/i),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download Merged PDF' })).toHaveCount(0);
+  });
+
+  test('Split PDF enforces every-page 50-page limit, source 200-page limit, and exports valid ZIP', async ({
+    page,
+  }) => {
+    await page.goto('/split-pdf/');
+
+    const pdf201 = await createSamplePdfBuffer(201);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'too-many.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdf201,
+    });
+    await expect(page.getByText(/201 pages, which exceeds the 200-page limit/i)).toBeVisible();
+
+    const pdf55 = await createSamplePdfBuffer(55);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'burst-55.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdf55,
+    });
+    await expect(page.getByText(/55 pages ·/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Split every page/i }).click();
+    await page.getByRole('button', { name: /Split Into 55 PDFs/i }).click();
+    await expect(page.getByText(/Split every page supports up to 50 pages at once/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Output files/i })).toHaveCount(0);
+
+    const pdf3 = await createSamplePdfBuffer(3);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'burst-ok.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdf3,
+    });
+    await page.getByRole('button', { name: /Split every page/i }).click();
+    await page.getByRole('button', { name: /Split Into 3 PDFs/i }).click();
+    await expect(page.getByRole('heading', { name: 'Output files (3)' })).toBeVisible();
+
+    const zipPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Download ZIP \(3\)/i }).click();
+    const zipDownload = await zipPromise;
+    expect(zipDownload.suggestedFilename()).toBe('ahadex-split-pdfs.zip');
+    const zipBytes = await readDownloadBuffer(zipDownload);
+    expect(zipBytes.subarray(0, 2).toString('ascii')).toBe('PK');
+  });
+
   test('CV Maker executes 4-stage flow: 20 Electrician cards -> Preview & Painter swap -> Top-Preview Live Editor + Hobby -> Explore CV & Letter PDF export', async ({
     page,
   }) => {

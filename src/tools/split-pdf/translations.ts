@@ -45,6 +45,12 @@ export interface SplitPdfTranslations {
     readonly errorTitle: string;
     readonly inspectFailedError: string;
     readonly splitFailedError: string;
+    readonly encryptedPdfError: string;
+    readonly sourcePageLimitError: string;
+    readonly everyPageLimitError: string;
+    readonly extractLimitError: string;
+    readonly pageLimitSummary: string;
+    readonly everyPageOverLimitNotice: string;
     readonly pageSingle: string;
     readonly pagePlural: string;
     readonly remove: string;
@@ -139,20 +145,33 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: 'Select one PDF file up to 50 MB',
+      dropzoneHint: 'Select one PDF file up to 50 MB (up to 200 pages)',
       errorTitle: 'Could not process PDF',
       inspectFailedError: 'Could not inspect {fileName}.',
       splitFailedError: 'Could not split this PDF.',
+      encryptedPdfError:
+        '{fileName} is encrypted or password-protected. Unlock it before splitting.',
+      sourcePageLimitError:
+        '{fileName} has {pageCount} pages, which exceeds the {maxPages}-page limit for Split PDF.',
+      everyPageLimitError:
+        'Split every page supports up to {maxPages} pages at once, but {fileName} has {pageCount} pages. Use Custom Page Range (up to {extractLimit} pages) instead.',
+      extractLimitError:
+        'Selected {selectedCount} pages for extraction, which exceeds the {maxPages}-page limit per output PDF.',
+      pageLimitSummary:
+        'Limits: up to {sourceMax} source pages · extract up to {extractMax} pages · split every page up to {everyMax} pages',
+      everyPageOverLimitNotice:
+        'This {pageCount}-page PDF exceeds the {maxPages}-page limit for Split Every Page. Use Custom Page Range to extract up to {extractMax} pages at a time.',
       pageSingle: '{count} page',
       pagePlural: '{count} pages',
       remove: 'Remove',
       splitModeLabel: 'Split mode',
       extractRangeTitle: 'Extract custom page range',
-      extractRangeDesc: 'Save selected pages (e.g. 1-3, 5) into one clean PDF.',
+      extractRangeDesc: 'Save up to 100 selected pages (e.g. 1-3, 5) into one clean PDF.',
       everyPageTitle: 'Split every page',
-      everyPageDescTemplate: 'Generate {count} standalone 1-page PDF files.',
+      everyPageDescTemplate: 'Generate {count} standalone 1-page PDF files (up to 50 pages).',
       pagesToExtractLabel: 'Pages to extract (1 to {count})',
-      rangeHelperText: 'Separate individual pages or ranges with commas (example: 1-3, 5).',
+      rangeHelperText:
+        'Separate pages or ranges with commas (e.g. 1-3, 5). Max 100 selected pages per export.',
       progressLabel: 'Splitting PDF',
       splittingButton: 'Splitting PDF...',
       extractButton: 'Extract Selected Pages',
@@ -237,20 +256,32 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: 'সর্বোচ্চ ৫০ MB পর্যন্ত একটি PDF ফাইল বাছাই করুন',
+      dropzoneHint: 'সর্বোচ্চ ৫০ MB ও ২০০ পৃষ্ঠা পর্যন্ত একটি PDF ফাইল বাছাই করুন',
       errorTitle: 'PDF প্রসেস করা যায়নি',
       inspectFailedError: '{fileName} ফাইলটি পড়া যায়নি বা পাসওয়ার্ড-সুরক্ষিত।',
       splitFailedError: 'এই PDF স্প্লিট করা যায়নি। পৃষ্ঠার রেঞ্জ যাচাই করে আবার চেষ্টা করুন।',
+      encryptedPdfError: '{fileName} ফাইলটি পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্টেড। স্প্লিট করার আগে আনলক করুন।',
+      sourcePageLimitError:
+        '{fileName}-এ {pageCount}টি পৃষ্ঠা রয়েছে, যা PDF স্প্লিটের সর্বোচ্চ {maxPages} পৃষ্ঠার সীমা অতিক্রম করেছে।',
+      everyPageLimitError:
+        'প্রতিটি পৃষ্ঠা আলাদা করার মোডে একবারে সর্বোচ্চ {maxPages}টি পৃষ্ঠা সমর্থিত, কিন্তু {fileName}-এ {pageCount}টি পৃষ্ঠা রয়েছে। কাস্টম রেঞ্জ দিয়ে একবারে সর্বোচ্চ {extractLimit}টি পৃষ্ঠা বের করুন।',
+      extractLimitError:
+        'আলাদা করার জন্য {selectedCount}টি পৃষ্ঠা বাছাই করা হয়েছে, যা প্রতি ফাইলে সর্বোচ্চ {maxPages} পৃষ্ঠার সীমা অতিক্রম করেছে।',
+      pageLimitSummary:
+        'সীমা: সর্বোচ্চ {sourceMax}টি সোর্স পৃষ্ঠা · কাস্টম এক্সট্র্যাক্ট সর্বোচ্চ {extractMax} পৃষ্ঠা · প্রতিটি পৃষ্ঠা আলাদা সর্বোচ্চ {everyMax} পৃষ্ঠা',
+      everyPageOverLimitNotice:
+        'এই {pageCount}-পৃষ্ঠার PDF-টি প্রতিটি পৃষ্ঠা আলাদা করার {maxPages}-পৃষ্ঠার সীমা অতিক্রম করেছে। একবারে সর্বোচ্চ {extractMax}টি পৃষ্ঠা নিতে কাস্টম রেঞ্জ ব্যবহার করুন।',
       pageSingle: '{count} পৃষ্ঠা',
       pagePlural: '{count} পৃষ্ঠা',
       remove: 'সরান',
       splitModeLabel: 'স্প্লিট মোড',
       extractRangeTitle: 'নির্দিষ্ট পৃষ্ঠার রেঞ্জ বের করুন',
-      extractRangeDesc: 'বাছাই করা পৃষ্ঠাগুলো (যেমন 1-3, 5) একটি পরিচ্ছন্ন PDF-এ সেভ করুন।',
+      extractRangeDesc: 'বাছাই করা সর্বোচ্চ ১০০টি পৃষ্ঠা (যেমন 1-3, 5) একটি পরিচ্ছন্ন PDF-এ সেভ করুন।',
       everyPageTitle: 'প্রতিটি পৃষ্ঠা আলাদা করুন',
-      everyPageDescTemplate: '{count}টি স্বতন্ত্র ১-পৃষ্ঠার PDF ফাইল তৈরি করুন।',
+      everyPageDescTemplate: '{count}টি স্বতন্ত্র ১-পৃষ্ঠার PDF ফাইল তৈরি করুন (সর্বোচ্চ ৫০ পৃষ্ঠা)।',
       pagesToExtractLabel: 'আলাদা করার পৃষ্ঠা (১ থেকে {count})',
-      rangeHelperText: 'কমা ও হাইফেন দিয়ে পৃষ্ঠা বা রেঞ্জ লিখুন (উদাহরণ: 1-3, 5)।',
+      rangeHelperText:
+        'কমা ও হাইফেন দিয়ে পৃষ্ঠা বা রেঞ্জ লিখুন (উদাহরণ: 1-3, 5)। প্রতি ফাইলে সর্বোচ্চ ১০০ পৃষ্ঠা।',
       progressLabel: 'PDF স্প্লিট করা হচ্ছে',
       splittingButton: 'স্প্লিট করা হচ্ছে...',
       extractButton: 'বাছাই করা পৃষ্ঠা আলাদা করুন',
@@ -397,9 +428,9 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       limitations: {
         heading: 'প্রযুক্তিগত সীমাবদ্ধতা',
         list: [
-          'সর্বোচ্চ ফাইলের সাইজ: প্রতি PDF ডকুমেন্টে ৫০ MB।',
+          'সর্বোচ্চ ফাইলের সাইজ: প্রতি PDF ডকুমেন্টে ৫০ MB (সর্বোচ্চ ২০০ পৃষ্ঠা)।',
           'পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্টেড PDF স্প্লিট করার আগে আনলক করতে হবে।',
-          'একক-পৃষ্ঠা আউটপুট প্রতি পৃষ্ঠার জন্য একটি করে ফাইল তৈরি করে (একবারে ~৫০ পৃষ্ঠা পর্যন্ত ডকুমেন্টের জন্য সবচেয়ে উপযোগী)।',
+          'প্রতিটি পৃষ্ঠা আলাদা করার মোডে সর্বোচ্চ ৫০ পৃষ্ঠা এবং কাস্টম রেঞ্জে প্রতি ফাইলে সর্বোচ্চ ১০০ পৃষ্ঠা অনুমোদিত।',
           'মূল পূর্ণ ফাইলের ক্রিপ্টোগ্রাফিক সিগনেচার আলাদা করা অংশে সংরক্ষিত থাকে না।',
         ],
       },
@@ -438,7 +469,7 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
         {
           question: 'কোনো ওয়াটারমার্ক বা পৃষ্ঠা বের করার সংখ্যায় সীমা আছে কি?',
           answer:
-            'কোনো ওয়াটারমার্ক বা পৃষ্ঠার কোটা নেই। আপনার ব্রাউজার মেমোরি যতটুকু সমর্থন করে ততগুলো রেঞ্জ নিশ্চিন্তে আলাদা করতে পারবেন।',
+            'কোনো ওয়াটারমার্ক বা দৈনিক কোটা নেই। ব্রাউজার মেমোরি সুরক্ষিত রাখতে প্রতি সোর্স PDF-এ সর্বোচ্চ ২০০ পৃষ্ঠা, কাস্টম রেঞ্জে সর্বোচ্চ ১০০ পৃষ্ঠা এবং প্রতিটি পৃষ্ঠা আলাদা মোডে সর্বোচ্চ ৫০ পৃষ্ঠা সমর্থিত।',
         },
         {
           question: 'PDF স্প্লিট কি ইন্টারনেট ছাড়া অফলাইনে কাজ করে?',
@@ -507,20 +538,32 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: 'اختر ملف PDF واحداً بحجم يصل إلى 50 ميجابايت',
+      dropzoneHint: 'اختر ملف PDF واحداً بحجم يصل إلى 50 ميجابايت (حتى 200 صفحة)',
       errorTitle: 'تعذّرت معالجة ملف PDF',
       inspectFailedError: 'تعذّر فحص {fileName} أو قد يكون محمياً بكلمة مرور.',
       splitFailedError: 'تعذّر تقسيم ملف PDF هذا. يرجى التحقق من نطاق الصفحات.',
+      encryptedPdfError: 'الملف {fileName} مشفّر أو محمي بكلمة مرور. يرجى فك قفله قبل التقسيم.',
+      sourcePageLimitError:
+        'يحتوي {fileName} على {pageCount} صفحة، مما يتجاوز الحد الأقصى البالغ {maxPages} صفحة لتقسيم PDF.',
+      everyPageLimitError:
+        'يدعم تقسيم كل صفحة حتى {maxPages} صفحة دفعة واحدة، بينما يحتوي {fileName} على {pageCount} صفحة. استخدم نطاق الصفحات المخصص (حتى {extractLimit} صفحة) بدلاً من ذلك.',
+      extractLimitError:
+        'تم تحديد {selectedCount} صفحة للاستخراج، مما يتجاوز الحد الأقصى البالغ {maxPages} صفحة لكل ملف ناتج.',
+      pageLimitSummary:
+        'الحدود: حتى {sourceMax} صفحة مصدر · استخراج حتى {extractMax} صفحة · تقسيم كل صفحة حتى {everyMax} صفحة',
+      everyPageOverLimitNotice:
+        'يتجاوز هذا المستند المكوّن من {pageCount} صفحة حد {maxPages} صفحة لوضع تقسيم كل صفحة. استخدم استخراج النطاق المخصص لتحديد حتى {extractMax} صفحة.',
       pageSingle: 'صفحة واحدة ({count})',
       pagePlural: '{count} صفحات',
       remove: 'إزالة',
       splitModeLabel: 'وضع التقسيم',
       extractRangeTitle: 'استخراج نطاق صفحات مخصص',
-      extractRangeDesc: 'احفظ الصفحات المحددة (مثل 1-3, 5) في ملف PDF واحد منسق.',
+      extractRangeDesc: 'احفظ حتى 100 صفحة محددة (مثل 1-3, 5) في ملف PDF واحد منسق.',
       everyPageTitle: 'تقسيم كل صفحة على حدة',
-      everyPageDescTemplate: 'أنشئ {count} ملف PDF مستقلاً من صفحة واحدة.',
+      everyPageDescTemplate: 'أنشئ {count} ملف PDF مستقلاً من صفحة واحدة (حتى 50 صفحة).',
       pagesToExtractLabel: 'الصفحات المراد استخراجها (من 1 إلى {count})',
-      rangeHelperText: 'افصل بين أرقام الصفحات أو النطاقات بفاصلة (مثال: 1-3, 5).',
+      rangeHelperText:
+        'افصل بين أرقام الصفحات أو النطاقات بفاصلة (مثال: 1-3, 5). بحد أقصى 100 صفحة مستخرجة.',
       progressLabel: 'جارٍ تقسيم ملف PDF',
       splittingButton: 'جارٍ التقسيم...',
       extractButton: 'استخراج الصفحات المحددة',
@@ -667,9 +710,9 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
       limitations: {
         heading: 'القيود التقنية',
         list: [
-          'الحد الأقصى لحجم الملف: 50 ميجابايت لكل مستند PDF.',
+          'الحد الأقصى لحجم الملف: 50 ميجابايت لكل مستند PDF (وحتى 200 صفحة للملف الواحد).',
           'يجب فك قفل ملفات PDF المشفرة أو المحمية بكلمة مرور قبل تقسيمها.',
-          'تُنشئ مخرجات التقسيم الفردي ملفاً لكل صفحة (الأنسب للمستندات حتى ~50 صفحة دفعة واحدة).',
+          'يدعم وضع تقسيم كل صفحة حتى 50 صفحة دفعة واحدة، كما يدعم الاستخراج المخصص حتى 100 صفحة لكل ملف ناتج.',
           'التوقيعات التشفيرية للملف الأصلي الكامل لا تستمر في الأجزاء المستخرجة.',
         ],
       },
@@ -707,7 +750,7 @@ export const SPLIT_PDF_TRANSLATIONS: Record<AppLocale, SplitPdfTranslations> = {
         {
           question: 'هل توجد علامات مائية أو قيود على عدد الصفحات المستخرجة؟',
           answer:
-            'لا توجد أي علامات مائية أو حصص لعدد الصفحات. استخرج النطاقات التي تستوعبها ذاكرة متصفحك بسهولة.',
+            'لا توجد أي علامات مائية أو حصص يومية. لحماية ذاكرة المتصفح، تدعم الأداة حتى 200 صفحة لكل ملف مصدر، وحتى 100 صفحة للاستخراج المخصص، وحتى 50 صفحة عند تقسيم كل صفحة.',
         },
         {
           question: 'هل تعمل أداة تقسيم PDF دون اتصال بالإنترنت؟',

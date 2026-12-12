@@ -53,8 +53,8 @@ export const SECTIONS: readonly ContentSection[] = [
       'Reorder queued files up or down before merging',
       'Customizable output filename (defaults to merged-document.pdf)',
       'Preserves fonts, embedded images, page dimensions, and clickable links',
-      'Supports up to 50 MB per individual PDF and 200 MB per merge batch',
-      'Zero watermarks, zero page limits, zero account barriers',
+      'Supports up to 50 MB per individual PDF, 200 MB per merge batch, and 200 combined pages',
+      'Zero watermarks, zero uploads, zero account barriers',
     ],
   },
   {
@@ -89,7 +89,7 @@ export const SECTIONS: readonly ContentSection[] = [
   {
     heading: 'Limitations and compatibility notes',
     paragraphs: [
-      'To protect browser tab stability, each source PDF may be up to 50 MB and a batch may contain up to 20 files totaling 200 MB. Documents encrypted with an open password or strict copying restrictions cannot be merged until unlocked.',
+      'To protect browser tab stability, each source PDF may be up to 50 MB and a batch may contain up to 20 files totaling 200 MB and 200 combined pages. Documents encrypted with an open password or strict copying restrictions cannot be merged until unlocked.',
       'Digital cryptographic signatures anchored to an individual PDF file become invalid if that document is combined into a new container, because altering the byte stream modifies the document hash. For routine signatures or visual scans, pages copy cleanly.',
     ],
   },
@@ -166,7 +166,7 @@ export const PRIVACY = {
 export const LIMITATIONS = {
   heading: 'Technical limits',
   list: [
-    'Minimum 2 PDFs and maximum 20 PDFs per merge batch.',
+    'Minimum 2 PDFs and maximum 20 PDFs per merge batch (up to 200 combined pages total).',
     'Maximum 50 MB per individual file and 200 MB total batch size.',
     'Password-protected or encrypted PDFs must be unlocked before merging.',
     'Cryptographic digital signatures cannot survive cross-document re-packaging intact.',
@@ -206,7 +206,8 @@ export const FAQ: readonly FAQItem[] = [
   },
   {
     question: 'Is there any watermark or page limit?',
-    answer: 'No. AHADEX Tools never adds watermarks and imposes no daily or page-count caps.',
+    answer:
+      'No watermarks or daily quotas. To keep browser memory responsive, Merge PDF supports up to 200 combined pages per merge batch (across 2 to 20 PDFs).',
   },
   {
     question: 'Does Merge PDF work offline?',

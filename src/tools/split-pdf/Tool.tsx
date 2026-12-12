@@ -1,9 +1,9 @@
 /**
  * Interactive Split PDF workspace with automatic page count detection,
- * range extraction, and single-page burst downloads.
+ * resource-limit enforcement, range extraction, and single-page burst downloads.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import Dropzone from '../../components/ui/Dropzone';
@@ -11,6 +11,7 @@ import ErrorMessage from '../../components/ui/ErrorMessage';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Spinner from '../../components/ui/Spinner';
 import { showToast } from '../../components/ui/Toast';
+import type { AppLocale } from '../../i18n/config';
 import { useLocale } from '../../i18n/context';
 import {
   COMMON_TRANSLATIONS,
@@ -21,7 +22,13 @@ import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/downlo
 import { formatBytes } from '../../lib/format-bytes';
 import { buildZipBlobFromItems } from '../../lib/zip-store';
 import { validateSingleFile } from '../../platform/security/file-policy';
-import { SPLIT_PDF_TRANSLATIONS } from './translations';
+import {
+  MAX_SPLIT_EVERY_PAGE_OUTPUTS,
+  MAX_SPLIT_EXTRACT_PAGES,
+  MAX_SPLIT_SOURCE_PAGES,
+  SplitPdfError,
+} from './engine/validation';
+import { SPLIT_PDF_TRANSLATIONS, type SplitPdfTranslations } from './translations';
 import type { SplitMode } from './types';
 
 interface OutputPdfChunk {
@@ -46,6 +53,63 @@ function normalizePdfFile(file: File): File {
   return file;
 }
 
+function toPdfBlob(bytes: Uint8Array): Blob {
+  if (bytes.buffer instanceof ArrayBuffer) {
+    if (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) {
+      return new Blob([bytes.buffer], { type: 'application/pdf' });
+    }
+    return new Blob([new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)], {
+      type: 'application/pdf',
+    });
+  }
+  return new Blob([bytes.slice().buffer], { type: 'application/pdf' });
+}
+
+function formatSplitErrorMessage(
+  err: unknown,
+  locale: AppLocale,
+  t: SplitPdfTranslations['tool'],
+  fallbackFileName: string,
+  fallbackType: 'inspect' | 'split',
+): string {
+  if (err instanceof SplitPdfError) {
+    switch (err.code) {
+      case 'encrypted-pdf':
+        return interpolateTemplate(t.encryptedPdfError, {
+          fileName: err.details.fileName ?? fallbackFileName,
+        });
+      case 'source-page-limit-exceeded':
+        return interpolateTemplate(t.sourcePageLimitError, {
+          fileName: err.details.fileName ?? fallbackFileName,
+          pageCount: err.details.pageCount ?? '',
+          maxPages: err.details.maxPages ?? MAX_SPLIT_SOURCE_PAGES,
+        });
+      case 'every-page-limit-exceeded':
+        return interpolateTemplate(t.everyPageLimitError, {
+          fileName: err.details.fileName ?? fallbackFileName,
+          pageCount: err.details.pageCount ?? '',
+          maxPages: err.details.maxPages ?? MAX_SPLIT_EVERY_PAGE_OUTPUTS,
+          extractLimit: MAX_SPLIT_EXTRACT_PAGES,
+        });
+      case 'extract-limit-exceeded':
+        return interpolateTemplate(t.extractLimitError, {
+          selectedCount: err.details.selectedCount ?? '',
+          maxPages: err.details.maxPages ?? MAX_SPLIT_EXTRACT_PAGES,
+        });
+      default:
+        break;
+    }
+  }
+
+  if (locale === 'en' && err instanceof Error) {
+    return err.message;
+  }
+
+  return fallbackType === 'inspect'
+    ? interpolateTemplate(t.inspectFailedError, { fileName: fallbackFileName })
+    : t.splitFailedError;
+}
+
 export default function Tool() {
   const { locale } = useLocale();
   const t = SPLIT_PDF_TRANSLATIONS[locale].tool;
@@ -60,11 +124,27 @@ export default function Tool() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [chunks, setChunks] = useState<OutputPdfChunk[]>([]);
+  const activeAbortRef = useRef<AbortController | null>(null);
+
+  const abortActiveWork = useCallback(() => {
+    if (activeAbortRef.current) {
+      activeAbortRef.current.abort();
+      activeAbortRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      abortActiveWork();
+    };
+  }, [abortActiveWork]);
 
   const handleFiles = useCallback(
     async (incoming: File[]) => {
+      abortActiveWork();
       setError(null);
       setChunks([]);
+      setProgress(0);
       const raw = incoming[0];
       if (!raw) return;
 
@@ -75,36 +155,65 @@ export default function Tool() {
         return;
       }
 
+      const controller = new AbortController();
+      activeAbortRef.current = controller;
+
       try {
         const { inspectPdfPageCount } = await import('./engine');
         const bytes = await candidate.arrayBuffer();
-        const count = await inspectPdfPageCount(bytes, candidate.name);
+        const count = await inspectPdfPageCount(bytes, candidate.name, controller.signal);
+        if (controller.signal.aborted) return;
+
         setFile(candidate);
         setPageCount(count);
+        setMode('extract-range');
         setRangeInput(count > 1 ? `1-${Math.min(2, count)}` : '1');
       } catch (err) {
+        if (controller.signal.aborted) return;
         setFile(null);
         setPageCount(null);
-        setError(
-          locale === 'en' && err instanceof Error
-            ? err.message
-            : interpolateTemplate(t.inspectFailedError, { fileName: candidate.name }),
-        );
+        setChunks([]);
+        setError(formatSplitErrorMessage(err, locale, t, candidate.name, 'inspect'));
+      } finally {
+        if (activeAbortRef.current === controller) {
+          activeAbortRef.current = null;
+        }
       }
     },
-    [locale, t.inspectFailedError],
+    [abortActiveWork, locale, t],
   );
 
   const clearAll = useCallback(() => {
+    abortActiveWork();
     setFile(null);
     setPageCount(null);
     setChunks([]);
     setError(null);
     setProgress(0);
-  }, []);
+    setProcessing(false);
+  }, [abortActiveWork]);
 
   const runSplit = useCallback(async () => {
     if (!file) return;
+    abortActiveWork();
+
+    if (mode === 'every-page' && pageCount !== null && pageCount > MAX_SPLIT_EVERY_PAGE_OUTPUTS) {
+      setChunks([]);
+      setProgress(0);
+      setError(
+        interpolateTemplate(t.everyPageLimitError, {
+          fileName: file.name,
+          pageCount,
+          maxPages: MAX_SPLIT_EVERY_PAGE_OUTPUTS,
+          extractLimit: MAX_SPLIT_EXTRACT_PAGES,
+        }),
+      );
+      return;
+    }
+
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+
     setProcessing(true);
     setError(null);
     setProgress(25);
@@ -112,6 +221,7 @@ export default function Tool() {
 
     try {
       const bytes = await file.arrayBuffer();
+      if (controller.signal.aborted) return;
       setProgress(60);
 
       const { splitPdfBuffer } = await import('./engine');
@@ -120,7 +230,9 @@ export default function Tool() {
         fileName: file.name,
         mode,
         pageRangeInput: rangeInput,
+        signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
 
       const items: OutputPdfChunk[] = result.chunks.map((chunk, idx) => ({
         id: `chunk-${idx}-${chunk.outputName}`,
@@ -130,7 +242,7 @@ export default function Tool() {
         outputName: chunk.outputName,
         pageCount: chunk.pageCount,
         outputSize: chunk.outputSize,
-        blob: new Blob([chunk.bytes.slice().buffer], { type: 'application/pdf' }),
+        blob: toPdfBlob(chunk.bytes),
       }));
 
       setChunks(items);
@@ -142,11 +254,17 @@ export default function Tool() {
         'success',
       );
     } catch (err) {
-      setError(locale === 'en' && err instanceof Error ? err.message : t.splitFailedError);
+      if (controller.signal.aborted) return;
+      setChunks([]);
+      setProgress(0);
+      setError(formatSplitErrorMessage(err, locale, t, file.name, 'split'));
     } finally {
+      if (activeAbortRef.current === controller) {
+        activeAbortRef.current = null;
+      }
       setProcessing(false);
     }
-  }, [file, locale, mode, rangeInput, t]);
+  }, [abortActiveWork, file, locale, mode, pageCount, rangeInput, t]);
 
   const downloadOne = useCallback((chunk: OutputPdfChunk) => {
     triggerBlobDownload(chunk.blob, chunk.outputName);
@@ -171,6 +289,8 @@ export default function Tool() {
     }
   }, [chunks, packingZip]);
 
+  const everyPageBlocked = pageCount !== null && pageCount > MAX_SPLIT_EVERY_PAGE_OUTPUTS;
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="rounded-xl border border-[#e6e2d8] bg-white p-6 shadow-xs">
@@ -181,6 +301,14 @@ export default function Tool() {
           disabled={processing}
           hint={t.dropzoneHint}
         />
+
+        <p className="mt-2 text-xs text-slate-600">
+          {interpolateTemplate(t.pageLimitSummary, {
+            sourceMax: MAX_SPLIT_SOURCE_PAGES,
+            extractMax: MAX_SPLIT_EXTRACT_PAGES,
+            everyMax: MAX_SPLIT_EVERY_PAGE_OUTPUTS,
+          })}
+        </p>
 
         {error && (
           <div className="mt-4">
@@ -252,6 +380,15 @@ export default function Tool() {
                   </span>
                 </button>
               </div>
+              {mode === 'every-page' && everyPageBlocked && !error && (
+                <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {interpolateTemplate(t.everyPageOverLimitNotice, {
+                    pageCount,
+                    maxPages: MAX_SPLIT_EVERY_PAGE_OUTPUTS,
+                    extractMax: MAX_SPLIT_EXTRACT_PAGES,
+                  })}
+                </p>
+              )}
             </div>
 
             {mode === 'extract-range' && (
@@ -269,7 +406,7 @@ export default function Tool() {
                   value={rangeInput}
                   onChange={(e) => setRangeInput(e.target.value)}
                   disabled={processing}
-                  placeholder={`1-${pageCount}`}
+                  placeholder={`1-${Math.min(pageCount, MAX_SPLIT_EXTRACT_PAGES)}`}
                   className="mt-1.5 w-full max-w-md rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <p className="mt-1 text-xs text-slate-600">{t.rangeHelperText}</p>

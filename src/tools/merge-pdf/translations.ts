@@ -45,6 +45,13 @@ export interface MergePdfTranslations {
     readonly errorTitle: string;
     readonly minFilesError: string;
     readonly mergeFailedError: string;
+    readonly encryptedPdfError: string;
+    readonly invalidPdfError: string;
+    readonly pageLimitError: string;
+    readonly pageLimitSummary: string;
+    readonly totalPagesCounter: string;
+    readonly pageSingle: string;
+    readonly pagePlural: string;
     readonly mergeOrderSingle: string;
     readonly mergeOrderPlural: string;
     readonly moveUp: string;
@@ -135,10 +142,19 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: 'Select 2 to 20 PDF files (up to 50 MB each, 200 MB batch max)',
+      dropzoneHint: 'Select 2 to 20 PDF files (up to 50 MB each, 200 MB & 200 pages max)',
       errorTitle: 'Could not merge PDFs',
       minFilesError: 'Please add at least 2 PDF files to combine.',
       mergeFailedError: 'Could not merge the selected PDF files.',
+      encryptedPdfError: '{fileName} is encrypted or password-protected. Unlock it before merging.',
+      invalidPdfError: '{fileName} is not a readable PDF document.',
+      pageLimitError:
+        'Combined total of {totalPages} pages exceeds the {maxPages}-page limit for Merge PDF.',
+      pageLimitSummary:
+        'Limits: 2 to {maxFiles} files · up to 50 MB per file · 200 MB total · up to {maxPages} combined pages',
+      totalPagesCounter: 'Total pages: {totalPages} / {maxPages}',
+      pageSingle: '{count} page',
+      pagePlural: '{count} pages',
       mergeOrderSingle: 'Merge order ({count} file)',
       mergeOrderPlural: 'Merge order ({count} files)',
       moveUp: 'Up',
@@ -233,10 +249,19 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: '২ থেকে ২০টি PDF ফাইল বাছাই করুন (প্রতিটি সর্বোচ্চ ৫০ MB, মোট ২০০ MB)',
+      dropzoneHint: '২ থেকে ২০টি PDF ফাইল বাছাই করুন (প্রতিটি সর্বোচ্চ ৫০ MB, মোট ২০০ MB ও ২০০ পৃষ্ঠা)',
       errorTitle: 'PDF মার্জ করা যায়নি',
       minFilesError: 'একসাথে যুক্ত করতে অন্তত ২টি PDF ফাইল যোগ করুন।',
       mergeFailedError: 'বাছাই করা PDF ফাইলগুলো মার্জ করা যায়নি।',
+      encryptedPdfError: '{fileName} ফাইলটি পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্টেড। মার্জ করার আগে আনলক করুন।',
+      invalidPdfError: '{fileName} একটি বৈধ ও পাঠযোগ্য PDF ডকুমেন্ট নয়।',
+      pageLimitError:
+        'ফাইলগুলোর মোট {totalPages} পৃষ্ঠা PDF মার্জের সর্বোচ্চ {maxPages} পৃষ্ঠার সীমা অতিক্রম করেছে।',
+      pageLimitSummary:
+        'সীমা: ২ থেকে {maxFiles}টি ফাইল · প্রতি ফাইল সর্বোচ্চ ৫০ MB · মোট ২০০ MB · মোট সর্বোচ্চ {maxPages} পৃষ্ঠা',
+      totalPagesCounter: 'মোট পৃষ্ঠা: {totalPages} / {maxPages}',
+      pageSingle: '{count} পৃষ্ঠা',
+      pagePlural: '{count} পৃষ্ঠা',
       mergeOrderSingle: 'মার্জ করার ক্রম ({count}টি ফাইল)',
       mergeOrderPlural: 'মার্জ করার ক্রম ({count}টি ফাইল)',
       moveUp: 'উপরে নিন',
@@ -270,8 +295,8 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
             'মার্জ করার আগে ফাইলের ক্রম উপরে বা নিচে সরিয়ে সাজান',
             'পছন্দমতো আউটপুট ফাইলের নাম দিন (ডিফল্ট: merged-document.pdf)',
             'মূল ফন্ট, এমবেডেড ছবি, পৃষ্ঠার মাপ ও ক্লিকেবল লিংক অক্ষুণ্ণ রাখে',
-            'প্রতিটি ফাইলে সর্বোচ্চ ৫০ MB এবং প্রতি ব্যাচে মোট ২০০ MB পর্যন্ত সমর্থিত',
-            'কোনো ওয়াটারমার্ক নেই, পৃষ্ঠার সংখ্যায় কোনো বাধা নেই, লগইনের ঝামেলা নেই',
+            'প্রতিটি ফাইলে সর্বোচ্চ ৫০ MB, ব্যাচে ২০০ MB এবং মোট সর্বোচ্চ ২০০ পৃষ্ঠা সমর্থিত',
+            'কোনো ওয়াটারমার্ক নেই, কোনো আপলোড নেই, লগইনের ঝামেলা নেই',
           ],
         },
         {
@@ -306,7 +331,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
         {
           heading: 'সীমাবদ্ধতা ও সামঞ্জস্যতা নোট',
           paragraphs: [
-            'ব্রাউজার ট্যাবের স্থিতিশীলতা বজায় রাখতে প্রতিটি উৎস PDF সর্বোচ্চ ৫০ MB এবং একটি ব্যাচে সর্বোচ্চ ২০টি ফাইল (মোট ২০০ MB) অনুমোদিত। ওপেন পাসওয়ার্ড বা কঠোর কপি-প্রতিরোধে এনক্রিপ্ট করা ডকুমেন্ট আনলক না করা পর্যন্ত মার্জ করা যায় না।',
+            'ব্রাউজার ট্যাবের স্থিতিশীলতা বজায় রাখতে প্রতিটি উৎস PDF সর্বোচ্চ ৫০ MB এবং একটি ব্যাচে সর্বোচ্চ ২০টি ফাইল (মোট ২০০ MB ও সর্বোচ্চ ২০০ পৃষ্ঠা) অনুমোদিত। ওপেন পাসওয়ার্ড বা কঠোর কপি-প্রতিরোধে এনক্রিপ্ট করা ডকুমেন্ট আনলক না করা পর্যন্ত মার্জ করা যায় না।',
             'একটি একক PDF ফাইলে যুক্ত ডিজিটাল ক্রিপ্টোগ্রাফিক স্বাক্ষর নতুন কন্টেইনারে যুক্ত করলে অকার্যকর হয়ে যায়, কারণ বাইট স্ট্রিম বদলালে ফাইলের হ্যাশ পরিবর্তিত হয়। সাধারণ স্বাক্ষর বা স্ক্যান করা পাতার ক্ষেত্রে মার্জ নির্বিঘ্নে কাজ করে।',
           ],
         },
@@ -386,7 +411,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       limitations: {
         heading: 'প্রযুক্তিগত সীমাবদ্ধতা',
         list: [
-          'প্রতি ব্যাচে সর্বনিম্ন ২টি এবং সর্বোচ্চ ২০টি PDF ফাইল মার্জ করা যায়।',
+          'প্রতি ব্যাচে সর্বনিম্ন ২টি এবং সর্বোচ্চ ২০টি PDF ফাইল মার্জ করা যায় (মোট সর্বোচ্চ ২০০ পৃষ্ঠা)।',
           'প্রতিটি ফাইলের সর্বোচ্চ সাইজ ৫০ MB এবং ব্যাচের মোট সাইজ ২০০ MB।',
           'পাসওয়ার্ড-সুরক্ষিত বা এনক্রিপ্ট করা PDF মার্জ করার আগে আনলক করে নিতে হবে।',
           'ক্রিপ্টোগ্রাফিক ডিজিটাল সিগনেচার নতুন সম্মিলিত ফাইলে অক্ষত থাকে না।',
@@ -427,7 +452,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
         {
           question: 'কোনো ওয়াটারমার্ক বা পৃষ্ঠার সংখ্যার সীমা কি আছে?',
           answer:
-            'না। AHADEX টুলস কখনোই কোনো ওয়াটারমার্ক যুক্ত করে না এবং দৈনিক ব্যবহার বা পৃষ্ঠার সংখ্যার কোনো সীমা রাখে না।',
+            'কোনো ওয়াটারমার্ক বা দৈনিক ব্যবহারের সীমা নেই। ব্রাউজার মেমোরি স্থিতিশীল রাখতে প্রতি মার্জ ব্যাচে সর্বোচ্চ ২০০টি সম্মিলিত পৃষ্ঠা (২ থেকে ২০টি ফাইলে) সমর্থিত।',
         },
         {
           question: 'PDF মার্জ কি ইন্টারনেট ছাড়া অফলাইনে কাজ করে?',
@@ -495,10 +520,20 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       ],
     },
     tool: {
-      dropzoneHint: 'اختر من 2 إلى 20 ملف PDF (حتى 50 ميجابايت للملف، و200 ميجابايت إجمالاً)',
+      dropzoneHint:
+        'اختر من 2 إلى 20 ملف PDF (حتى 50 ميجابايت للملف، 200 ميجابايت و200 صفحة إجمالاً)',
       errorTitle: 'تعذّر دمج ملفات PDF',
       minFilesError: 'يرجى إضافة ملفي PDF على الأقل لإجراء الدمج.',
       mergeFailedError: 'تعذّر دمج ملفات PDF المحددة.',
+      encryptedPdfError: 'الملف {fileName} مشفّر أو محمي بكلمة مرور. يرجى فك قفله قبل الدمج.',
+      invalidPdfError: 'الملف {fileName} ليس مستند PDF صالحاً وقابلاً للقراءة.',
+      pageLimitError:
+        'يتجاوز الإجمالي البالغ {totalPages} صفحة الحد الأقصى المسموح به وهو {maxPages} صفحة لدمج PDF.',
+      pageLimitSummary:
+        'الحدود: من 2 إلى {maxFiles} ملفات · حتى 50 ميجابايت للملف · 200 ميجابايت إجمالاً · حتى {maxPages} صفحة مدمجة',
+      totalPagesCounter: 'إجمالي الصفحات: {totalPages} / {maxPages}',
+      pageSingle: 'صفحة واحدة ({count})',
+      pagePlural: '{count} صفحات',
       mergeOrderSingle: 'ترتيب الدمج (ملف {count})',
       mergeOrderPlural: 'ترتيب الدمج ({count} ملفات)',
       moveUp: 'لأعلى',
@@ -532,8 +567,8 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
             'إعادة ترتيب الملفات صعوداً أو هبوطاً قبل الدمج',
             'تخصيص اسم الملف الناتج (الافتراضي: merged-document.pdf)',
             'يحافظ على الخطوط والصور المدمجة وأبعاد الصفحات والروابط القابلة للنقر',
-            'يدعم حتى 50 ميجابايت للملف الواحد و200 ميجابايت للدفعة الواحدة',
-            'بدون علامات مائية، وبدون حد لعدد الصفحات، ودون تسجيل حساب',
+            'يدعم حتى 50 ميجابايت للملف الواحد و200 ميجابايت و200 صفحة للدفعة الواحدة',
+            'بدون علامات مائية، بدون رفع ملفات، ودون تسجيل حساب',
           ],
         },
         {
@@ -568,7 +603,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
         {
           heading: 'الحدود التقنية وملاحظات التوافق',
           paragraphs: [
-            'للحفاظ على استقرار علامة تبويب المتصفح، يُسمح بحد أقصى 50 ميجابايت لكل ملف PDF و20 ملفاً في الدفعة الواحدة بإجمالي 200 ميجابايت. ولا يمكن دمج المستندات المحمية بكلمة مرور فتح أو قيود نسخ مشددة قبل فك تشفيرها.',
+            'للحفاظ على استقرار علامة تبويب المتصفح، يُسمح بحد أقصى 50 ميجابايت لكل ملف PDF و20 ملفاً في الدفعة الواحدة بإجمالي 200 ميجابايت و200 صفحة مدمجة. ولا يمكن دمج المستندات المحمية بكلمة مرور فتح أو قيود نسخ مشددة قبل فك تشفيرها.',
             'تفقد التوقيعات الرقمية التشفيرية المرتبطة بملف PDF فردي صلاحيتها عند دمجها في حاوية جديدة لأن تعديل تدفق البايتات يغير بصمة الملف. أما التوقيعات المصوّرة أو الصفحات الممسوحة ضوئياً فتُنسخ بسلاسة تامة.',
           ],
         },
@@ -648,7 +683,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
       limitations: {
         heading: 'القيود التقنية',
         list: [
-          'الحد الأدنى ملفان والحد الأقصى 20 ملف PDF في كل عملية دمج.',
+          'الحد الأدنى ملفان والحد الأقصى 20 ملف PDF في كل عملية دمج (بحد أقصى 200 صفحة مدمجة).',
           'الحد الأقصى لحجم الملف الواحد 50 ميجابايت والإجمالي 200 ميجابايت للدفعة.',
           'يجب فك قفل ملفات PDF المشفرة أو المحمية بكلمة مرور قبل دمجها.',
           'لا تبقى التوقيعات الرقمية التشفيرية صالحة بعد إعادة التغليف عبر عدة مستندات.',
@@ -689,7 +724,7 @@ export const MERGE_PDF_TRANSLATIONS: Record<AppLocale, MergePdfTranslations> = {
         {
           question: 'هل توجد أي علامة مائية أو حد أقصى لعدد الصفحات؟',
           answer:
-            'لا. لا تضيف أدوات AHADEX أي علامات مائية ولا تفرض قيوداً يومية أو حدوداً لعدد الصفحات.',
+            'لا توجد علامات مائية أو حصص يومية. وللحفاظ على استقرار ذاكرة المتصفح، يدعم دمج PDF حتى 200 صفحة مدمجة في الدفعة الواحدة (عبر ملفين إلى 20 ملفاً).',
         },
         {
           question: 'هل تعمل أداة دمج PDF دون اتصال بالإنترنت؟',
