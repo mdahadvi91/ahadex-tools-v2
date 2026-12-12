@@ -95,6 +95,7 @@ export function injectPrerenderedDocument(
     .replace(/<meta\s+name="description"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="robots"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="google-adsense-account"[\s\S]*?\/>\s*/gi, '')
+    .replace(/<script[^>]*data-ahadex-cmp[^>]*><\/script>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>\s*/gi, '')
     .replace(/<link\s+rel="alternate"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[\s\S]*?\/>\s*/gi, '')
@@ -103,6 +104,30 @@ export function injectPrerenderedDocument(
   const bingToken = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim();
   const yandexToken = (process.env.VITE_YANDEX_SITE_VERIFICATION ?? '').trim();
   const adsensePublisherId = (process.env.VITE_ADSENSE_PUBLISHER_ID ?? '').trim();
+  const cmpProvider = (process.env.VITE_CMP_PROVIDER ?? '').trim().toLowerCase();
+  const customCmpScriptUrl = (process.env.VITE_CMP_SCRIPT_URL ?? '').trim();
+  const adsenseCmpManaged = process.env.VITE_ADSENSE_CMP_MANAGED === 'true';
+
+  const resolvedCmpScriptTag = (() => {
+    if (cmpProvider === 'none') return [];
+    if (customCmpScriptUrl.startsWith('https://')) {
+      return [
+        `    <script async src="${escapeHtmlAttr(customCmpScriptUrl)}" data-ahadex-cmp="external-certified-cmp"></script>`,
+      ];
+    }
+    if (
+      cmpProvider !== 'external' &&
+      !adsenseCmpManaged &&
+      /^ca-pub-\d{16}$/.test(adsensePublisherId)
+    ) {
+      const pubToken = adsensePublisherId.replace(/^ca-/, '');
+      const fcUrl = `https://fundingchoicesmessages.google.com/i/${pubToken}?ers=3`;
+      return [
+        `    <script async src="${escapeHtmlAttr(fcUrl)}" data-ahadex-cmp="google-privacy-messaging"></script>`,
+      ];
+    }
+    return [];
+  })();
 
   const headTags = [
     `<title>${safeTitle}</title>`,
@@ -124,6 +149,7 @@ export function injectPrerenderedDocument(
           `    <meta name="google-adsense-account" content="${escapeHtmlAttr(adsensePublisherId)}" />`,
         ]
       : []),
+    ...resolvedCmpScriptTag,
     ...(meta.fontStylesheetHref && !html.includes(meta.fontStylesheetHref)
       ? [`    <link rel="stylesheet" href="${escapeHtmlAttr(meta.fontStylesheetHref)}" />`]
       : []),

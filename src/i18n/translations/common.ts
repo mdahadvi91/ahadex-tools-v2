@@ -88,6 +88,7 @@ export interface CommonTranslationDictionary {
     readonly analyticsDesc: string;
     readonly adsTitle: string;
     readonly adsDesc: string;
+    readonly adsRequiresCmpDesc: string;
     readonly cancel: string;
     readonly savePreferences: string;
   };
@@ -244,7 +245,10 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       analyticsDesc:
         'Aggregate usage and UX metrics via Microsoft Clarity or Google Analytics only when configured and permitted—never filenames or file contents.',
       adsTitle: 'Optional Advertising',
-      adsDesc: 'Enables Google AdSense slots only once configured, approved, and consented to.',
+      adsDesc:
+        'Enables Google AdSense slots only once configured, eligible under a Google-certified CMP, and consented to (this banner is not itself a certified TCF CMP).',
+      adsRequiresCmpDesc:
+        'Disabled (fail closed): personalized ads require an active Google-certified TCF CMP signal.',
       cancel: 'Cancel',
       savePreferences: 'Save Preferences',
     },
@@ -400,7 +404,10 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       analyticsDesc:
         'কনফিগার করা থাকলে ও আপনার অনুমতি পেলে Microsoft Clarity বা Google Analytics দিয়ে শুধু সামগ্রিক ব্যবহারের পরিসংখ্যান সংগ্রহ করে—কখনোই ফাইলের নাম বা কনটেন্ট নয়।',
       adsTitle: 'ঐচ্ছিক বিজ্ঞাপন',
-      adsDesc: 'কনফিগার, অনুমোদন ও আপনার সম্মতি থাকলে তবেই Google AdSense বিজ্ঞাপনের স্লট চালু করে।',
+      adsDesc:
+        'কনফিগার করা থাকলে ও Google-certified CMP যোগ্যতা ও সম্মতি নিশ্চিত করলে তবেই Google AdSense চালু করে (এটি নিজে certified TCF CMP নয়)।',
+      adsRequiresCmpDesc:
+        'বন্ধ রয়েছে (fail closed): পার্সোনালাইজড বিজ্ঞাপনের জন্য সক্রিয় Google-certified TCF CMP সিগন্যাল প্রয়োজন।',
       cancel: 'বাতিল',
       savePreferences: 'পছন্দ সংরক্ষণ করুন',
     },
@@ -554,7 +561,10 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       analyticsDesc:
         'إحصاءات استخدام إجمالية عبر Microsoft Clarity أو Google Analytics فقط عند التهيئة وموافقتك—ولا تشمل أسماء الملفات أو محتواها إطلاقاً.',
       adsTitle: 'الإعلانات الاختيارية',
-      adsDesc: 'تُفعّل مساحات Google AdSense فقط عند التهيئة والموافقة الرسمية ومنح الإذن.',
+      adsDesc:
+        'تُفعّل مساحات Google AdSense فقط عند التهيئة وتأكيد الأهلية والموافقة عبر منصة CMP معتمدة من Google (هذا الشريط ليس منصة TCF CMP معتمدة بحد ذاته).',
+      adsRequiresCmpDesc:
+        'معطل تلقائياً (fail closed): تتطلب الإعلانات المخصصة إشارة صالحة من منصة TCF CMP معتمدة من Google.',
       cancel: 'إلغاء',
       savePreferences: 'حفظ التفضيلات',
     },

@@ -3,6 +3,8 @@ export interface AdSenseSlotEnv {
   readonly toolBelowWorkspace: string | null;
 }
 
+export type CmpProviderMode = 'google' | 'external' | 'none';
+
 export interface Environment {
   readonly siteUrl: string;
   readonly isProduction: boolean;
@@ -11,6 +13,8 @@ export interface Environment {
   readonly adsensePublisherId: string | null;
   readonly adsenseSlots: AdSenseSlotEnv;
   readonly adsenseCmpManaged: boolean;
+  readonly cmpProvider: CmpProviderMode;
+  readonly cmpScriptUrl: string | null;
   readonly googleCertifiedCmpIds: readonly number[];
   readonly clarityProjectId: string | null;
 }
@@ -32,6 +36,16 @@ function isValidHttpsUrl(value: string): boolean {
     if (parsed.pathname !== '/' && parsed.pathname !== '') return false;
     if (parsed.search !== '' || parsed.hash !== '') return false;
     return true;
+  } catch {
+    return false;
+  }
+}
+
+function isValidHttpsScriptUrl(value: string): boolean {
+  if (!value.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && parsed.hostname.length > 0;
   } catch {
     return false;
   }
@@ -72,6 +86,25 @@ function parseCertifiedCmpIds(raw: string | undefined): readonly number[] {
   return Object.freeze(Array.from(new Set(parsed)));
 }
 
+function resolveCmpProvider(
+  rawProvider: string | undefined,
+  adsensePublisherId: string | null,
+  cmpScriptUrl: string | null,
+  adsenseCmpManaged: boolean,
+): CmpProviderMode {
+  const normalized = rawProvider?.trim().toLowerCase();
+  if (normalized === 'google' || normalized === 'external' || normalized === 'none') {
+    return normalized;
+  }
+  if (cmpScriptUrl || adsenseCmpManaged) {
+    return 'external';
+  }
+  if (adsensePublisherId) {
+    return 'google';
+  }
+  return 'none';
+}
+
 function buildEnvironment(): Environment {
   const glob = globalThis as unknown as { process?: { env?: Record<string, string | undefined> } };
   const nodeEnv = glob.process?.env || {};
@@ -106,6 +139,10 @@ function buildEnvironment(): Environment {
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_SLOT_TOOL_BELOW : undefined;
   const viteCmpManaged =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADSENSE_CMP_MANAGED : undefined;
+  const viteCmpProvider =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_CMP_PROVIDER : undefined;
+  const viteCmpScriptUrl =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_CMP_SCRIPT_URL : undefined;
   const viteCertifiedCmpIds =
     typeof import.meta !== 'undefined' ? import.meta.env?.VITE_GOOGLE_CERTIFIED_CMP_IDS : undefined;
   const viteClarityId =
@@ -118,6 +155,13 @@ function buildEnvironment(): Environment {
     toolBelowWorkspace: readOptionalId(viteSlotToolBelow ?? nodeEnv.VITE_ADSENSE_SLOT_TOOL_BELOW),
   });
   const adsenseCmpManaged = isFlagSet(viteCmpManaged ?? nodeEnv.VITE_ADSENSE_CMP_MANAGED);
+  const cmpScriptUrl = readOptionalId(viteCmpScriptUrl ?? nodeEnv.VITE_CMP_SCRIPT_URL);
+  const cmpProvider = resolveCmpProvider(
+    viteCmpProvider ?? nodeEnv.VITE_CMP_PROVIDER,
+    adsensePublisherId,
+    cmpScriptUrl,
+    adsenseCmpManaged,
+  );
   const googleCertifiedCmpIds = parseCertifiedCmpIds(
     viteCertifiedCmpIds ?? nodeEnv.VITE_GOOGLE_CERTIFIED_CMP_IDS,
   );
@@ -131,6 +175,8 @@ function buildEnvironment(): Environment {
     adsensePublisherId,
     adsenseSlots,
     adsenseCmpManaged,
+    cmpProvider,
+    cmpScriptUrl,
     googleCertifiedCmpIds,
     clarityProjectId,
   });
@@ -177,6 +223,11 @@ export function assertValidEnvironment(): void {
   ) {
     throw new Error(
       `VITE_ADSENSE_SLOT_TOOL_BELOW is malformed: "${env.adsenseSlots.toolBelowWorkspace}".`,
+    );
+  }
+  if (env.cmpScriptUrl !== null && !isValidHttpsScriptUrl(env.cmpScriptUrl)) {
+    throw new Error(
+      `VITE_CMP_SCRIPT_URL must be a valid https:// URL. Received: "${env.cmpScriptUrl}".`,
     );
   }
   if (env.clarityProjectId !== null && !CLARITY_ID_PATTERN.test(env.clarityProjectId)) {

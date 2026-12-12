@@ -30,8 +30,9 @@ function AdSlotUnit({ slot, publisherId, adUnitId }: AdSlotUnitProps) {
   useEffect(() => {
     if (initializedRef.current) return;
     initializedRef.current = true;
-    ensureAdSenseScriptLoaded();
-    pushAdSenseSlot();
+    if (ensureAdSenseScriptLoaded()) {
+      pushAdSenseSlot();
+    }
   }, []);
 
   return (
@@ -56,11 +57,9 @@ function AdSlotUnit({ slot, publisherId, adUnitId }: AdSlotUnitProps) {
 
 /**
  * Policy-compliant, zero-CLS responsive manual AdSense slot.
- * Renders nothing unless AdSense publisher ID, user ad consent (or verified TCF CMP grant),
+ * Renders nothing unless AdSense publisher ID, verified Google-certified TCF CMP consent
+ * (including tcString in GDPR regions or explicit local consent when CMP confirms gdprApplies=false),
  * and a valid numeric manual Ad Unit ID (`data-ad-slot`) are all active.
- * Auto Ads works via `AdSenseManager` alone without emitting incomplete `<ins>` tags.
- * Isolating initialization inside `<AdSlotUnit>` guarantees clean re-initialization
- * whenever advertising consent is revoked and later re-granted.
  */
 export default function AdSlot({ slot, adUnitId }: AdSlotProps) {
   useSyncExternalStore(subscribeConsent, readConsentState, getServerConsentSnapshot);
@@ -72,7 +71,11 @@ export default function AdSlot({ slot, adUnitId }: AdSlotProps) {
   const eligibility = getAdSlotEligibility({ slot, adUnitId });
 
   const shouldRender =
-    eligibility.enabled && Boolean(eligibility.publisherId) && Boolean(eligibility.adUnitId);
+    eligibility.enabled &&
+    eligibility.cmpManaged &&
+    (eligibility.gdprApplies === false || eligibility.tcfStringAvailable) &&
+    Boolean(eligibility.publisherId) &&
+    Boolean(eligibility.adUnitId);
 
   if (!shouldRender || !eligibility.publisherId || !eligibility.adUnitId) {
     return null;

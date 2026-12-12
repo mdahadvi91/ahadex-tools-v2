@@ -1,18 +1,34 @@
 /**
- * Monetization / ad eligibility helper gated by publisher config and ad consent.
+ * Monetization / ad eligibility helper strictly gated by publisher config,
+ * a verified Google-certified IAB TCF CMP signal (`window.__tcfapi`),
+ * and valid consent (TCF consent + tcString in GDPR regions; explicit local consent when gdprApplies=false).
+ *
+ * Fail-closed guarantee: `localStorage` consent NEVER replaces a missing, loading,
+ * uncertified, or invalid TCF CMP signal.
  */
 
 import { getEnvironment } from '../../config/environment';
-import { hasAdsConsent, inspectExternalTcfCmp } from '../consent';
+import { hasAdsConsent, inspectExternalTcfCmp, type TcfCmpLifecycleState } from '../consent';
 
 export type AdSlotPosition = 'home-mid' | 'tool-below-workspace';
+
+export type AdEligibilityReason =
+  | 'ready'
+  | 'missing_publisher_id'
+  | 'cmp_unavailable'
+  | 'cmp_loading'
+  | 'cmp_invalid'
+  | 'consent_not_granted';
 
 export interface AdSlotEligibility {
   readonly enabled: boolean;
   readonly publisherId: string | null;
   readonly adUnitId: string | null;
-  readonly reason: 'ready' | 'missing_publisher_id' | 'consent_not_granted';
+  readonly reason: AdEligibilityReason;
   readonly cmpManaged: boolean;
+  readonly cmpState: TcfCmpLifecycleState;
+  readonly gdprApplies: boolean | null;
+  readonly tcfStringAvailable: boolean;
 }
 
 const VALID_SLOT_ID_PATTERN = /^\d{6,16}$/;
@@ -43,10 +59,6 @@ export function getAdSlotEligibility(options?: {
   const adUnitId = resolveManualAdUnitId(options?.slot, options?.adUnitId);
   const tcfStatus = inspectExternalTcfCmp();
   const cmpManaged = tcfStatus.verified;
-  const consentGranted = cmpManaged
-    ? tcfStatus.adsConsentGranted ||
-      (tcfStatus.gdprApplies === false && !tcfStatus.adsConsentDenied && hasAdsConsent())
-    : hasAdsConsent();
 
   if (!env.adsensePublisherId) {
     return {
@@ -55,8 +67,39 @@ export function getAdSlotEligibility(options?: {
       adUnitId: null,
       reason: 'missing_publisher_id',
       cmpManaged,
+      cmpState: tcfStatus.state,
+      gdprApplies: tcfStatus.gdprApplies,
+      tcfStringAvailable: tcfStatus.hasTcString,
     };
   }
+
+  // Fail closed whenever no verified Google-certified CMP signal is active.
+  if (!tcfStatus.verified || tcfStatus.gdprApplies === null) {
+    const reason: AdEligibilityReason =
+      tcfStatus.state === 'loading'
+        ? 'cmp_loading'
+        : tcfStatus.state === 'invalid'
+          ? 'cmp_invalid'
+          : 'cmp_unavailable';
+
+    return {
+      enabled: false,
+      publisherId: env.adsensePublisherId,
+      adUnitId,
+      reason,
+      cmpManaged: false,
+      cmpState: tcfStatus.state,
+      gdprApplies: tcfStatus.gdprApplies,
+      tcfStringAvailable: false,
+    };
+  }
+
+  // EEA, UK, and Switzerland: ONLY verified TCF consent + valid tcString permits AdSense.
+  // localStorage consent is never consulted when gdprApplies is true.
+  const consentGranted =
+    tcfStatus.gdprApplies === true
+      ? tcfStatus.adsConsentGranted && tcfStatus.hasTcString && !tcfStatus.adsConsentDenied
+      : tcfStatus.adsConsentGranted || (!tcfStatus.adsConsentDenied && hasAdsConsent());
 
   if (!consentGranted) {
     return {
@@ -64,7 +107,10 @@ export function getAdSlotEligibility(options?: {
       publisherId: env.adsensePublisherId,
       adUnitId,
       reason: 'consent_not_granted',
-      cmpManaged,
+      cmpManaged: true,
+      cmpState: tcfStatus.state,
+      gdprApplies: tcfStatus.gdprApplies,
+      tcfStringAvailable: tcfStatus.hasTcString,
     };
   }
 
@@ -73,6 +119,9 @@ export function getAdSlotEligibility(options?: {
     publisherId: env.adsensePublisherId,
     adUnitId,
     reason: 'ready',
-    cmpManaged,
+    cmpManaged: true,
+    cmpState: tcfStatus.state,
+    gdprApplies: tcfStatus.gdprApplies,
+    tcfStringAvailable: tcfStatus.hasTcString,
   };
 }
