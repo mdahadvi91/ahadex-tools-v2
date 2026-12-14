@@ -30,7 +30,10 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
 
     const contactHtml = render('/contact/');
     expect(contactHtml).toContain('Contact Us');
-    expect(contactHtml).toContain('contact@ahadex.online');
+    expect(contactHtml).toContain('mdahadvi99@gmail.com');
+    expect(contactHtml).toContain('+971507975837');
+    expect(contactHtml).toContain('https://wa.me/971507975837');
+    expect(contactHtml).not.toMatch(/(?:contact|business|privacy|legal)@ahadex\.online/i);
 
     const privacyHtml = render('/privacy-policy/');
     expect(privacyHtml).toContain('Privacy Policy');
@@ -68,10 +71,17 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(bnAboutHtml).toContain('href="/bn/contact/"');
     expect(bnAboutHtml).toContain('Reset Draft');
 
+    const bnContactHtml = render('/bn/contact/');
+    expect(bnContactHtml).toContain('যোগাযোগ করুন');
+    expect(bnContactHtml).toContain('mdahadvi99@gmail.com');
+    expect(bnContactHtml).toContain('+971507975837');
+
     const arContactHtml = render('/ar/contact/');
     expect(arContactHtml).toContain('dir="rtl"');
     expect(arContactHtml).toContain('اتصل بنا');
-    expect(arContactHtml).toContain('contact@ahadex.online');
+    expect(arContactHtml).toContain('mdahadvi99@gmail.com');
+    expect(arContactHtml).toContain('+971507975837');
+    expect(arContactHtml).toContain('https://wa.me/971507975837');
 
     const bnPrivacyHtml = render('/bn/privacy-policy/');
     expect(bnPrivacyHtml).toContain('প্রাইভেসি পলিসি');
@@ -107,6 +117,8 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(bnHomeHtml).toContain('CV মেকার');
     expect(bnHomeHtml).toContain('EXIF রিমুভার');
     expect(bnHomeHtml).toContain('ছবি ব্লার ও রিড্যাক্ট');
+    expect(bnHomeHtml).toContain('JSON থেকে CSV');
+    expect(bnHomeHtml).toContain('ফ্যাভিকন জেনারেটর');
 
     const arHomeHtml = render('/ar/');
     expect(arHomeHtml).toContain('دمج ملفات PDF');
@@ -119,6 +131,8 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arHomeHtml).toContain('صانع السيرة الذاتية');
     expect(arHomeHtml).toContain('إزالة بيانات EXIF');
     expect(arHomeHtml).toContain('تمويه وإخفاء الصور');
+    expect(arHomeHtml).toContain('تحويل JSON إلى CSV');
+    expect(arHomeHtml).toContain('مولد أيقونات المواقع');
 
     const localizedToolExpectations = [
       {
@@ -210,6 +224,24 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
         arH1: 'أداة تمويه الصور وإخفاء البيانات الحساسة مجاناً',
         arFaqHeading: 'الأسئلة الشائعة',
         arInternalHref: 'href="/ar/image-compressor/"',
+      },
+      {
+        slug: 'json-to-csv',
+        bnH1: 'ফ্রি JSON থেকে CSV কনভার্টার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/favicon-generator/"',
+        arH1: 'محول JSON إلى CSV مجاناً',
+        arFaqHeading: 'الأسئلة الشائعة (FAQ)',
+        arInternalHref: 'href="/ar/favicon-generator/"',
+      },
+      {
+        slug: 'favicon-generator',
+        bnH1: 'ফ্রি ফ্যাভিকন জেনারেটর',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)',
+        bnInternalHref: 'href="/bn/image-resizer/"',
+        arH1: 'مولد أيقونات Favicon مجاني',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/image-resizer/"',
       },
     ] as const;
 

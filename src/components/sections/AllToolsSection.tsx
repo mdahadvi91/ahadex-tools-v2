@@ -51,7 +51,9 @@ export default function AllToolsSection() {
         ? toolsUi.categoryTabImage
         : category === 'pdf'
           ? toolsUi.categoryTabPdf
-          : toolsUi.categoryTabDocument;
+          : category === 'utility'
+            ? toolsUi.categoryTabUtility
+            : toolsUi.categoryTabDocument;
 
   return (
     <section id="tools" className="scroll-mt-24">

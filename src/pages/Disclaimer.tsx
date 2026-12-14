@@ -54,12 +54,22 @@ export default function Disclaimer() {
             {t.s7BeforeEmail}
             <a
               dir="ltr"
-              href="mailto:contact@ahadex.online"
+              href="mailto:mdahadvi99@gmail.com"
               className="text-slate-900 underline hover:text-slate-700"
             >
-              contact@ahadex.online
+              mdahadvi99@gmail.com
             </a>
-            {t.s7BetweenEmailAndLink}
+            {t.s7BetweenEmailAndWhatsapp}
+            <a
+              dir="ltr"
+              href="https://wa.me/971507975837"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-900 underline hover:text-slate-700"
+            >
+              +971507975837
+            </a>
+            {t.s7BetweenWhatsappAndLink}
             <Link
               to={localizePath('/contact/')}
               className="font-medium text-brand-700 underline hover:text-brand-800"

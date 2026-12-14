@@ -29,6 +29,7 @@ export interface CommonTranslationDictionary {
     readonly imageToolsHeading: string;
     readonly pdfToolsHeading: string;
     readonly cvDocumentsHeading: string;
+    readonly utilityToolsHeading: string;
   };
   readonly footer: {
     readonly tagline: string;
@@ -49,6 +50,7 @@ export interface CommonTranslationDictionary {
     readonly imageUtilities: string;
     readonly pdfUtilities: string;
     readonly cvDocuments: string;
+    readonly utilityTools: string;
     readonly onThisPage: string;
     readonly sectionLinks: {
       readonly tools: string;
@@ -98,6 +100,7 @@ export interface CommonTranslationDictionary {
     readonly categoryTabImage: string;
     readonly categoryTabPdf: string;
     readonly categoryTabDocument: string;
+    readonly categoryTabUtility: string;
     readonly searchPlaceholder: string;
     readonly searchAria: string;
     readonly clearSearchAria: string;
@@ -182,6 +185,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageToolsHeading: 'Image Tools',
       pdfToolsHeading: 'PDF Tools',
       cvDocumentsHeading: 'CV & Documents',
+      utilityToolsHeading: 'Data & Web Tools',
     },
     footer: {
       tagline:
@@ -203,6 +207,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageUtilities: 'Image Utilities',
       pdfUtilities: 'PDF Utilities',
       cvDocuments: 'CV & Documents',
+      utilityTools: 'Data & Web Tools',
       onThisPage: 'On This Page',
       sectionLinks: {
         tools: 'All Tools',
@@ -258,6 +263,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categoryTabImage: 'Image Tools',
       categoryTabPdf: 'PDF Tools',
       categoryTabDocument: 'CV & Document',
+      categoryTabUtility: 'Data & Web Tools',
       searchPlaceholder: 'Search tools (e.g., compress, PDF, CV)...',
       searchAria: 'Search tools',
       clearSearchAria: 'Clear search',
@@ -341,6 +347,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageToolsHeading: 'ইমেজ টুলস',
       pdfToolsHeading: 'পিডিএফ টুলস',
       cvDocumentsHeading: 'সিভি ও ডকুমেন্ট',
+      utilityToolsHeading: 'ডেটা ও ওয়েব টুলস',
     },
     footer: {
       tagline:
@@ -362,6 +369,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageUtilities: 'ইমেজ ইউটিলিটি',
       pdfUtilities: 'পিডিএফ ইউটিলিটি',
       cvDocuments: 'সিভি ও ডকুমেন্ট',
+      utilityTools: 'ডেটা ও ওয়েব টুলস',
       onThisPage: 'এই পেজের সেকশন',
       sectionLinks: {
         tools: 'সব টুলস',
@@ -417,6 +425,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categoryTabImage: 'ইমেজ টুলস',
       categoryTabPdf: 'পিডিএফ টুলস',
       categoryTabDocument: 'সিভি ও ডকুমেন্ট',
+      categoryTabUtility: 'ডেটা ও ওয়েব টুলস',
       searchPlaceholder: 'টুল খুঁজুন (যেমন: compress, PDF, CV)...',
       searchAria: 'টুল খুঁজুন',
       clearSearchAria: 'অনুসন্ধান মুছুন',
@@ -500,6 +509,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageToolsHeading: 'أدوات الصور',
       pdfToolsHeading: 'أدوات PDF',
       cvDocumentsHeading: 'السيرة الذاتية والمستندات',
+      utilityToolsHeading: 'أدوات البيانات والويب',
     },
     footer: {
       tagline:
@@ -521,6 +531,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       imageUtilities: 'أدوات الصور',
       pdfUtilities: 'أدوات PDF',
       cvDocuments: 'السيرة الذاتية والمستندات',
+      utilityTools: 'أدوات البيانات والويب',
       onThisPage: 'في هذه الصفحة',
       sectionLinks: {
         tools: 'جميع الأدوات',
@@ -574,6 +585,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categoryTabImage: 'أدوات الصور',
       categoryTabPdf: 'أدوات PDF',
       categoryTabDocument: 'السيرة الذاتية والمستندات',
+      categoryTabUtility: 'أدوات البيانات والويب',
       searchPlaceholder: 'ابحث عن أداة (مثل compress أو PDF أو CV)...',
       searchAria: 'ابحث عن الأدوات',
       clearSearchAria: 'مسح البحث',

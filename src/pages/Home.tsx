@@ -55,7 +55,9 @@ export default function Home() {
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: seo.contactType,
-          email: 'contact@ahadex.online',
+          email: 'mdahadvi99@gmail.com',
+          telephone: '+971507975837',
+          url: `${origin}${localizePath('/contact/')}`,
           availableLanguage: seo.availableLanguages,
         },
       },

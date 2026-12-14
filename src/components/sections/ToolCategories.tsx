@@ -12,6 +12,7 @@ export default function ToolCategories() {
     { key: 'image' as const, ...t.items.image },
     { key: 'pdf' as const, ...t.items.pdf },
     { key: 'document' as const, ...t.items.document },
+    { key: 'utility' as const, ...t.items.utility },
   ];
 
   const populatedCategories = categories
@@ -32,7 +33,7 @@ export default function ToolCategories() {
         <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
       </div>
 
-      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-5 md:grid-cols-2">
         {populatedCategories.map((cat) => (
           <div key={cat.key} className="rounded-xl border border-[#e6e2d8] bg-[#f4f1ea]/70 p-6">
             <div className="flex items-baseline justify-between gap-2">

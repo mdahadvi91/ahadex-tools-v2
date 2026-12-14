@@ -15,7 +15,9 @@ export const SITE_CONFIG = {
   origin: 'https://ahadex.online',
   trailingSlash: true,
   defaultLocale: 'en',
-  contactEmail: 'contact@ahadex.online',
+  contactEmail: 'mdahadvi99@gmail.com',
+  contactWhatsApp: '+971507975837',
+  contactWhatsAppUrl: 'https://wa.me/971507975837',
   repository: 'https://github.com/mdahadvi91/ahadex-tools-v2',
   indexNowKey: '8f4c2e19a7b34d6e9012f5a8c3d7e4b1',
 } as const;

@@ -20,6 +20,8 @@ export type ToolVisualKind =
   | 'image-to-pdf'
   | 'metadata-remover'
   | 'blur-photo'
+  | 'json-to-csv'
+  | 'favicon'
   | 'image'
   | 'pdf';
 
@@ -67,10 +69,12 @@ export function detectToolCategory(route: AppRoute): DisplayToolCategory {
     pathLower.includes('photo') ||
     pathLower.includes('blur') ||
     pathLower.includes('background') ||
+    pathLower.includes('favicon') ||
     titleLower.includes('image') ||
     titleLower.includes('photo') ||
     titleLower.includes('blur') ||
     titleLower.includes('background') ||
+    titleLower.includes('favicon') ||
     titleLower.includes('jpg') ||
     titleLower.includes('png')
   ) {
@@ -87,6 +91,12 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
     combined.includes('resume')
   ) {
     return 'cv';
+  }
+  if (combined.includes('json-to-csv') || combined.includes('json to csv')) {
+    return 'json-to-csv';
+  }
+  if (combined.includes('favicon')) {
+    return 'favicon';
   }
   if (combined.includes('image-to-pdf') || combined.includes('image to pdf')) {
     return 'image-to-pdf';

@@ -1,7 +1,7 @@
 import { useLocale } from '../../i18n/context';
 import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
 
-export type ToolCategory = 'all' | 'image' | 'pdf' | 'document';
+export type ToolCategory = 'all' | 'image' | 'pdf' | 'document' | 'utility';
 
 interface CategoryTabsProps {
   active: ToolCategory;
@@ -17,6 +17,7 @@ export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
     { key: 'image', label: t.categoryTabImage },
     { key: 'pdf', label: t.categoryTabPdf },
     { key: 'document', label: t.categoryTabDocument },
+    { key: 'utility', label: t.categoryTabUtility },
   ];
 
   return (

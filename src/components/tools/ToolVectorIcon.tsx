@@ -34,6 +34,8 @@ const TONE_CLASSES: Record<ToolVisualKind, string> = {
   'image-to-pdf': 'bg-teal-600/10 text-teal-600 border-teal-200/80',
   'metadata-remover': 'bg-emerald-600/10 text-emerald-700 border-emerald-200/80',
   'blur-photo': 'bg-amber-600/10 text-amber-700 border-amber-200/80',
+  'json-to-csv': 'bg-cyan-600/10 text-cyan-700 border-cyan-200/80',
+  favicon: 'bg-fuchsia-600/10 text-fuchsia-700 border-fuchsia-200/80',
   image: 'bg-sky-500/10 text-sky-600 border-sky-200/80',
   pdf: 'bg-emerald-600/10 text-emerald-600 border-emerald-200/80',
 };
@@ -265,6 +267,42 @@ export default function ToolVectorIcon({ kind, size = 'md' }: ToolVectorIconProp
             />
             <rect x="4" y="4" width="16" height="16" rx="3" />
             <path strokeLinecap="round" d="M12 4v16M4 12h16" />
+          </>
+        )}
+        {kind === 'json-to-csv' && (
+          <>
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="16"
+              rx="3"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="none"
+            />
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M9 10v10M15 10v10" />
+          </>
+        )}
+        {kind === 'favicon' && (
+          <>
+            <rect
+              x="3"
+              y="3"
+              width="18"
+              height="18"
+              rx="4"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="none"
+            />
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 7l1.6 3.3 3.6.5-2.6 2.5.6 3.7L12 15.2 8.8 17l.6-3.7L6.8 10.8l3.6-.5L12 7z"
+            />
           </>
         )}
         {kind === 'image' && (

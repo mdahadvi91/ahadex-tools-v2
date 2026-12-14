@@ -27,7 +27,8 @@ export interface AboutTranslation {
   readonly engineeringBody: string;
   readonly contactHeading: string;
   readonly contactBeforeEmail: string;
-  readonly contactBetweenEmailAndContactPage: string;
+  readonly contactBetweenEmailAndWhatsapp: string;
+  readonly contactBetweenWhatsappAndContactPage: string;
   readonly contactPageLabel: string;
   readonly contactBetweenContactPageAndGithub: string;
   readonly githubLabel: string;
@@ -39,7 +40,17 @@ export interface AboutTranslation {
 export interface ContactTranslation {
   readonly h1: string;
   readonly intro: string;
+  readonly channels: {
+    readonly whatsappTitle: string;
+    readonly whatsappDesc: string;
+    readonly whatsappBtn: string;
+    readonly gmailTitle: string;
+    readonly gmailDesc: string;
+    readonly gmailMailtoBtn: string;
+    readonly gmailWebBtn: string;
+  };
   readonly form: {
+    readonly heading: string;
     readonly nameLabel: string;
     readonly emailLabel: string;
     readonly topicLabel: string;
@@ -59,7 +70,9 @@ export interface ContactTranslation {
     };
     readonly mailtoReadyHeading: string;
     readonly mailtoReadyBody: string;
+    readonly whatsappSendBtn: string;
     readonly mailtoOpenDraftBtn: string;
+    readonly gmailComposeBtn: string;
     readonly mailtoSubjectTemplate: string;
     readonly mailtoBodyNameLabel: string;
     readonly mailtoBodyEmailLabel: string;
@@ -68,20 +81,20 @@ export interface ContactTranslation {
   readonly operatorHeading: string;
   readonly operatorPrefix: string;
   readonly operatorSuffix: string;
-  readonly generalEmailLabel: string;
-  readonly businessEmailLabel: string;
+  readonly whatsappContactLabel: string;
+  readonly gmailContactLabel: string;
   readonly categoriesHeading: string;
   readonly cat1Label: string;
-  readonly cat1BeforePath: string;
-  readonly cat1BetweenPathAndGithub: string;
-  readonly cat1GithubLabel: string;
-  readonly cat1AfterGithub: string;
+  readonly cat1BeforeWhatsapp: string;
+  readonly cat1BetweenWhatsappAndGmail: string;
+  readonly cat1AfterGmail: string;
   readonly cat2Label: string;
   readonly cat2BeforeEmail: string;
   readonly cat2AfterEmail: string;
   readonly cat3Label: string;
   readonly cat3BeforeEmail: string;
-  readonly cat3AfterEmail: string;
+  readonly cat3BetweenEmailAndWhatsapp: string;
+  readonly cat3AfterWhatsapp: string;
   readonly responseHeading: string;
   readonly responseBody: string;
 }
@@ -227,7 +240,8 @@ export interface DisclaimerTranslation {
   readonly s6Body: string;
   readonly s7Heading: string;
   readonly s7BeforeEmail: string;
-  readonly s7BetweenEmailAndLink: string;
+  readonly s7BetweenEmailAndWhatsapp: string;
+  readonly s7BetweenWhatsappAndLink: string;
   readonly s7LinkLabel: string;
   readonly s7End: string;
 }
@@ -352,7 +366,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'Each tool on AHADEX Tools is built as a self-contained module with explicit file-size and memory limits, automated unit and browser end-to-end tests, and clear usage documentation. Core utilities remain free without paywalls; optional, consent-gated advertising helps cover domain and hosting costs.',
       contactHeading: 'Identity & Contact',
       contactBeforeEmail: 'Questions, bug reports, or compliance feedback? Email ',
-      contactBetweenEmailAndContactPage: ', visit our ',
+      contactBetweenEmailAndWhatsapp: ' or message us on WhatsApp at ',
+      contactBetweenWhatsappAndContactPage: ', visit our ',
       contactPageLabel: 'contact page',
       contactBetweenContactPageAndGithub: ', inspect the open-source codebase on ',
       githubLabel: 'GitHub',
@@ -363,15 +378,25 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
     contact: {
       h1: 'Contact Us',
       intro:
-        'Have a question, feature suggestion, or bug report? Reach out directly via email or prepare a formatted message below.',
+        'Have a question, feature suggestion, or bug report? Reach out directly via WhatsApp or Gmail below, or prepare a quick message to send in one click.',
+      channels: {
+        whatsappTitle: 'WhatsApp',
+        whatsappDesc: 'Direct chat for fast support, bug reports, or general questions.',
+        whatsappBtn: 'Message on WhatsApp',
+        gmailTitle: 'Gmail',
+        gmailDesc: 'Direct email for detailed support, privacy inquiries, or business requests.',
+        gmailMailtoBtn: 'Send Email',
+        gmailWebBtn: 'Open in Gmail',
+      },
       form: {
+        heading: 'Prepare a Quick Message',
         nameLabel: 'Your Name',
         emailLabel: 'Email Address',
         topicLabel: 'Topic',
         messageLabel: 'Message',
         messagePlaceholder:
           'Include the tool name, browser/OS, and file format if reporting a bug...',
-        submitBtn: 'Validate & Prepare Email',
+        submitBtn: 'Validate & Prepare Message',
         topics: {
           bug: 'Bug Report',
           feature: 'Feature Request',
@@ -385,35 +410,37 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         },
         mailtoReadyHeading: 'Message validated and ready to send.',
         mailtoReadyBody:
-          'Because AHADEX Tools is a static privacy-first site without server-side form storage, open your email client below to send directly:',
+          'Because AHADEX Tools is a static privacy-first site without server-side form storage, choose WhatsApp or Gmail below to send your message directly:',
+        whatsappSendBtn: 'Send via WhatsApp',
         mailtoOpenDraftBtn: 'Open Email Draft',
+        gmailComposeBtn: 'Open in Gmail',
         mailtoSubjectTemplate: '[AHADEX Tools - {topic}] From {name}',
         mailtoBodyNameLabel: 'Name',
         mailtoBodyEmailLabel: 'Reply Email',
         mailtoBodyTopicLabel: 'Topic',
       },
-      operatorHeading: 'Operator & Direct Email',
+      operatorHeading: 'Direct Contact Channels',
       operatorPrefix: 'AHADEX Tools (',
-      operatorSuffix: ') is maintained independently with direct support channels:',
-      generalEmailLabel: 'General inquiries, feedback, or bug reports:',
-      businessEmailLabel: 'Business inquiries, advertising, or press:',
+      operatorSuffix: ') is maintained independently with two official support channels:',
+      whatsappContactLabel: 'WhatsApp (direct chat):',
+      gmailContactLabel: 'Gmail (direct email):',
       categoriesHeading: 'Support Categories',
       cat1Label: 'Bug Reports & Feature Requests:',
-      cat1BeforePath: 'Email ',
-      cat1BetweenPathAndGithub:
-        ' with the tool path (for example /cv-maker/), browser version, and file format, or open an issue directly on ',
-      cat1GithubLabel: 'GitHub Issues',
-      cat1AfterGithub: '.',
+      cat1BeforeWhatsapp: 'Message us on WhatsApp at ',
+      cat1BetweenWhatsappAndGmail: ' or email ',
+      cat1AfterGmail:
+        ' with the tool path (for example /cv-maker/), browser version, and file format.',
       cat2Label: 'Privacy & Consent Inquiries:',
       cat2BeforeEmail: 'Email ',
       cat2AfterEmail:
         ' for privacy questions, CV Maker local storage details, or cookie preference support.',
-      cat3Label: 'Legal & Copyright Notices:',
+      cat3Label: 'Business, Legal & Copyright Notices:',
       cat3BeforeEmail: 'Email ',
-      cat3AfterEmail: ' for terms, licensing, or takedown requests.',
+      cat3BetweenEmailAndWhatsapp: ' or reach out on WhatsApp at ',
+      cat3AfterWhatsapp: ' for partnerships, terms, licensing, or takedown requests.',
       responseHeading: 'Response Time',
       responseBody:
-        'We review messages regularly and typically respond within 2–3 business days. For urgent security, accessibility, or availability issues, include "URGENT" in the subject line.',
+        'We review WhatsApp messages and Gmail inquiries regularly and typically respond as quickly as possible within 1–2 business days. For urgent security or accessibility issues, include "URGENT" in your message.',
     },
     privacy: {
       h1: 'Privacy Policy',
@@ -531,7 +558,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s8BeforeUrl: 'AHADEX Tools (',
       s8AfterUrlBeforeEmail1:
         ') is an independently maintained web utility suite. For privacy or data questions, email ',
-      s8BetweenEmails: ' or ',
+      s8BetweenEmails: ' or message us on WhatsApp at ',
       s8BetweenEmail2AndLink: ', or visit our ',
       s8LinkLabel: 'Contact page',
       s8End: '.',
@@ -569,8 +596,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'We may modify, add, or discontinue tools and update these terms as the site evolves. Continued use after updates are posted constitutes acceptance of the revised terms.',
       s7Heading: '7. Contact & Legal Notices',
       s7BeforeUrl: 'For legal, copyright, or compliance inquiries regarding AHADEX Tools (',
-      s7BetweenUrlAndEmail1: '), contact ',
-      s7BetweenEmails: ' or ',
+      s7BetweenUrlAndEmail1: '), email ',
+      s7BetweenEmails: ' or contact us on WhatsApp at ',
       s7BetweenEmail2AndLink: ', or reach us via the ',
       s7LinkLabel: 'Contact page',
       s7End: '.',
@@ -602,7 +629,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'We do not guarantee uninterrupted uptime; pages may occasionally be updated or temporarily unavailable during maintenance.',
       s7Heading: 'Contact',
       s7BeforeEmail: 'Questions about this disclaimer? Email ',
-      s7BetweenEmailAndLink: ' or visit our ',
+      s7BetweenEmailAndWhatsapp: ' or message us on WhatsApp at ',
+      s7BetweenWhatsappAndLink: ', or visit our ',
       s7LinkLabel: 'Contact page',
       s7End: '.',
     },
@@ -680,7 +708,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         ' clears your saved consent choice, pinned tools, and any unsaved CV Maker draft.',
       contactHeading: 'Contact',
       contactBeforeEmail1: 'Questions about storage or cookies? Email ',
-      contactBetweenEmails: ' or ',
+      contactBetweenEmails: ' or message us on WhatsApp at ',
       contactBetweenEmail2AndLink: ', or read our ',
       contactLinkLabel: 'Privacy Policy',
       contactEnd: '.',
@@ -736,7 +764,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'AHADEX Tools-এর প্রতিটি টুল স্বয়ংসম্পূর্ণ মডিউল হিসেবে তৈরি, যেখানে স্পষ্ট ফাইল সাইজ ও মেমোরি সীমা, স্বয়ংক্রিয় ইউনিট ও ব্রাউজার এন্ড-টু-এন্ড টেস্ট এবং বিস্তারিত নির্দেশিকা রয়েছে। মূল ইউটিলিটিগুলো কোনো পেওয়াল ছাড়াই ফ্রি থাকে; ডোমেইন ও হোস্টিং খরচ চালাতে কেবল সম্মতি-নির্ভর (consent-gated) ঐচ্ছিক বিজ্ঞাপন ব্যবহৃত হয়।',
       contactHeading: 'পরিচিতি ও যোগাযোগ',
       contactBeforeEmail: 'কোনো প্রশ্ন, বাগ রিপোর্ট বা পরামর্শ থাকলে ইমেইল করুন ',
-      contactBetweenEmailAndContactPage: ', আমাদের ',
+      contactBetweenEmailAndWhatsapp: ' অথবা WhatsApp-এ বার্তা পাঠান ',
+      contactBetweenWhatsappAndContactPage: ' নম্বরে, আমাদের ',
       contactPageLabel: 'যোগাযোগ পেজ',
       contactBetweenContactPageAndGithub: ' দেখুন, ওপেন-সোর্স কোড যাচাই করুন ',
       githubLabel: 'GitHub',
@@ -747,14 +776,24 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
     contact: {
       h1: 'যোগাযোগ করুন',
       intro:
-        'কোনো প্রশ্ন, নতুন ফিচারের পরামর্শ বা বাগ রিপোর্ট আছে? সরাসরি ইমেইল করুন অথবা নিচের ফর্মের মাধ্যমে প্রস্তুতকৃত ইমেইল ড্রাফট তৈরি করুন।',
+        'কোনো প্রশ্ন, নতুন ফিচারের পরামর্শ বা বাগ রিপোর্ট আছে? সরাসরি নিচের WhatsApp বা Gmail-এ যোগাযোগ করুন অথবা এক ক্লিকে পাঠানোর জন্য একটি বার্তা প্রস্তুত করুন।',
+      channels: {
+        whatsappTitle: 'WhatsApp',
+        whatsappDesc: 'দ্রুত সহায়তা, বাগ রিপোর্ট বা যেকোনো সাধারণ প্রশ্নের জন্য সরাসরি চ্যাট করুন।',
+        whatsappBtn: 'WhatsApp-এ বার্তা পাঠান',
+        gmailTitle: 'Gmail',
+        gmailDesc: 'বিস্তারিত সাপোর্ট, প্রাইভেসি সংক্রান্ত অনুরোধ বা ব্যবসায়িক যোগাযোগের জন্য ইমেইল করুন।',
+        gmailMailtoBtn: 'ইমেইল পাঠান',
+        gmailWebBtn: 'Gmail-এ খুলুন',
+      },
       form: {
+        heading: 'দ্রুত বার্তা প্রস্তুত করুন',
         nameLabel: 'আপনার নাম',
         emailLabel: 'ইমেইল ঠিকানা',
         topicLabel: 'বিষয়',
         messageLabel: 'বার্তা',
         messagePlaceholder: 'বাগ রিপোর্ট করলে টুলের নাম, ব্রাউজার/ডিভাইস ও ফাইল ফরম্যাট উল্লেখ করুন...',
-        submitBtn: 'যাচাই করে ইমেইল প্রস্তুত করুন',
+        submitBtn: 'যাচাই করে বার্তা প্রস্তুত করুন',
         topics: {
           bug: 'বাগ রিপোর্ট (Bug Report)',
           feature: 'ফিচার অনুরোধ (Feature Request)',
@@ -768,35 +807,37 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         },
         mailtoReadyHeading: 'আপনার বার্তা যাচাই সম্পন্ন এবং পাঠানোর জন্য প্রস্তুত।',
         mailtoReadyBody:
-          'AHADEX Tools একটি স্ট্যাটিক প্রাইভেসি-প্রথম ওয়েবসাইট হওয়ায় কোনো সার্ভারে ফর্ম ডেটা সংরক্ষণ করা হয় না। সরাসরি পাঠাতে নিচের বাটন থেকে আপনার ইমেইল অ্যাপ খুলুন:',
+          'AHADEX Tools একটি স্ট্যাটিক প্রাইভেসি-প্রথম ওয়েবসাইট হওয়ায় কোনো সার্ভারে ফর্ম ডেটা সংরক্ষণ করা হয় না। সরাসরি পাঠাতে নিচের WhatsApp বা Gmail বাটন ব্যবহার করুন:',
+        whatsappSendBtn: 'WhatsApp-এ পাঠান',
         mailtoOpenDraftBtn: 'ইমেইল ড্রাফট খুলুন',
+        gmailComposeBtn: 'Gmail-এ লিখুন',
         mailtoSubjectTemplate: '[AHADEX Tools - {topic}] প্রেরক: {name}',
         mailtoBodyNameLabel: 'নাম',
         mailtoBodyEmailLabel: 'উত্তর পাঠানোর ইমেইল',
         mailtoBodyTopicLabel: 'বিষয়',
       },
-      operatorHeading: 'পরিচালনা ও সরাসরি ইমেইল',
+      operatorHeading: 'সরাসরি যোগাযোগের মাধ্যম',
       operatorPrefix: 'AHADEX Tools (',
       operatorSuffix:
-        ') স্বাধীনভাবে পরিচালিত একটি প্ল্যাটফর্ম এবং নিচের সরাসরি চ্যানেলগুলোর মাধ্যমে সাপোর্ট প্রদান করে:',
-      generalEmailLabel: 'সাধারণ প্রশ্ন, মতামত বা বাগ রিপোর্ট:',
-      businessEmailLabel: 'ব্যবসায়িক যোগাযোগ, বিজ্ঞাপন বা প্রেস:',
+        ') স্বাধীনভাবে পরিচালিত একটি প্ল্যাটফর্ম এবং নিচের দুটি অফিসিয়াল চ্যানেলের মাধ্যমে যোগাযোগ করা যায়:',
+      whatsappContactLabel: 'WhatsApp (সরাসরি চ্যাট):',
+      gmailContactLabel: 'Gmail (সরাসরি ইমেইল):',
       categoriesHeading: 'সাপোর্ট বিভাগসমূহ',
       cat1Label: 'বাগ রিপোর্ট ও ফিচার অনুরোধ:',
-      cat1BeforePath: 'ইমেইল করুন ',
-      cat1BetweenPathAndGithub:
-        '-এ টুলের পাথ (যেমন /cv-maker/), ব্রাউজারের সংস্করণ ও ফাইল ফরম্যাট সহ, অথবা সরাসরি ইস্যু খুলুন ',
-      cat1GithubLabel: 'GitHub Issues',
-      cat1AfterGithub: '-এ।',
+      cat1BeforeWhatsapp: 'WhatsApp-এ বার্তা পাঠান ',
+      cat1BetweenWhatsappAndGmail: ' নম্বরে অথবা ইমেইল করুন ',
+      cat1AfterGmail:
+        ' ঠিকানায় (টুলের পাথ যেমন /cv-maker/, ব্রাউজারের সংস্করণ ও ফাইল ফরম্যাট উল্লেখ করুন)।',
       cat2Label: 'প্রাইভেসি ও সম্মতি সংক্রান্ত প্রশ্ন:',
       cat2BeforeEmail: 'গোপনীয়তা, সিভি মেকারের লোকাল স্টোরেজ বা কুকি পছন্দ সংক্রান্ত সহায়তার জন্য লিখুন ',
       cat2AfterEmail: ' ঠিকানায়।',
-      cat3Label: 'আইনি ও কপিরাইট নোটিশ:',
-      cat3BeforeEmail: 'শর্তাবলি, লাইসেন্সিং বা কপিরাইট সংক্রান্ত বিষয়ে যোগাযোগ করুন ',
-      cat3AfterEmail: ' ঠিকানায়।',
+      cat3Label: 'ব্যবসায়িক, আইনি ও কপিরাইট নোটিশ:',
+      cat3BeforeEmail: 'ব্যবসায়িক আলোচনা, শর্তাবলি বা লাইসেন্সিংয়ের জন্য ইমেইল করুন ',
+      cat3BetweenEmailAndWhatsapp: ' অথবা WhatsApp-এ যোগাযোগ করুন ',
+      cat3AfterWhatsapp: ' নম্বরে।',
       responseHeading: 'উত্তর দেওয়ার সময়সীমা',
       responseBody:
-        'আমরা নিয়মিত বার্তা পর্যালোচনা করি এবং সাধারণত ২–৩ কার্যদিবসের মধ্যে উত্তর দিয়ে থাকি। জরুরি নিরাপত্তা বা অ্যাক্সেসিবিলিটি সমস্যার ক্ষেত্রে বিষয়ের লাইনে "URGENT" উল্লেখ করুন।',
+        'আমরা নিয়মিত WhatsApp বার্তা ও Gmail ইমেইল পর্যালোচনা করি এবং সাধারণত ১–২ কার্যদিবসের মধ্যে দ্রুত উত্তর দেওয়ার চেষ্টা করি। জরুরি নিরাপত্তা বা অ্যাক্সেসিবিলিটি সমস্যার ক্ষেত্রে বার্তার শুরুতে "URGENT" উল্লেখ করুন।',
     },
     privacy: {
       h1: 'প্রাইভেসি পলিসি',
@@ -913,8 +954,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s8BeforeUrl: 'AHADEX Tools (',
       s8AfterUrlBeforeEmail1:
         ') একটি স্বাধীনভাবে পরিচালিত ওয়েব ইউটিলিটি প্ল্যাটফর্ম। প্রাইভেসি বা ডেটা সংক্রান্ত প্রশ্নের জন্য ইমেইল করুন ',
-      s8BetweenEmails: ' অথবা ',
-      s8BetweenEmail2AndLink: ', কিংবা দেখুন আমাদের ',
+      s8BetweenEmails: ' অথবা WhatsApp-এ বার্তা পাঠান ',
+      s8BetweenEmail2AndLink: ' নম্বরে, কিংবা দেখুন আমাদের ',
       s8LinkLabel: 'যোগাযোগ পেজ',
       s8End: '।',
     },
@@ -951,9 +992,9 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'সাইটের উন্নয়নের সাথে আমরা নতুন টুল যোগ, পরিবর্তন বা অপসারণ এবং এই শর্তাবলি হালনাগাদ করতে পারি। পরিবর্তনের পর ব্যবহার চালিয়ে গেলে আপনি নতুন শর্ত মেনে নিয়েছেন বলে গণ্য হবে।',
       s7Heading: '৭. যোগাযোগ ও আইনি নোটিশ',
       s7BeforeUrl: 'AHADEX Tools (',
-      s7BetweenUrlAndEmail1: ') সংক্রান্ত আইনি, কপিরাইট বা কমপ্লায়েন্স বিষয়ে যোগাযোগ করুন ',
-      s7BetweenEmails: ' বা ',
-      s7BetweenEmail2AndLink: ' ঠিকানায়, অথবা আমাদের ',
+      s7BetweenUrlAndEmail1: ') সংক্রান্ত আইনি, কপিরাইট বা কমপ্লায়েন্স বিষয়ে ইমেইল করুন ',
+      s7BetweenEmails: ' ঠিকানায় বা WhatsApp-এ যোগাযোগ করুন ',
+      s7BetweenEmail2AndLink: ' নম্বরে, অথবা আমাদের ',
       s7LinkLabel: 'যোগাযোগ পেজ',
       s7End: '-এর মাধ্যমে।',
     },
@@ -984,7 +1025,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'আমরা সার্বক্ষণিক নিরবচ্ছিন্ন আপটাইমের নিশ্চয়তা দিই না; রক্ষণাবেক্ষণ বা আপডেটের সময় সাইট সাময়িকভাবে পরিবর্তিত হতে পারে।',
       s7Heading: 'যোগাযোগ',
       s7BeforeEmail: 'এই ডিসক্লেইমার সম্পর্কে কোনো প্রশ্ন থাকলে ইমেইল করুন ',
-      s7BetweenEmailAndLink: ' অথবা ভিজিট করুন আমাদের ',
+      s7BetweenEmailAndWhatsapp: ' অথবা WhatsApp-এ বার্তা পাঠান ',
+      s7BetweenWhatsappAndLink: ' নম্বরে, কিংবা ভিজিট করুন আমাদের ',
       s7LinkLabel: 'যোগাযোগ পেজ',
       s7End: '।',
     },
@@ -1059,8 +1101,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         ' মুছে ফেললে আপনার সংরক্ষিত সম্মতি, পছন্দের টুল তালিকা এবং অসংরক্ষিত সিভি ড্রাফট মুছে যাবে।',
       contactHeading: 'যোগাযোগ',
       contactBeforeEmail1: 'স্টোরেজ বা কুকি নিয়ে প্রশ্ন থাকলে ইমেইল করুন ',
-      contactBetweenEmails: ' বা ',
-      contactBetweenEmail2AndLink: ' ঠিকানায়, অথবা পড়ুন আমাদের ',
+      contactBetweenEmails: ' ঠিকানায় বা WhatsApp-এ যোগাযোগ করুন ',
+      contactBetweenEmail2AndLink: ' নম্বরে, অথবা পড়ুন আমাদের ',
       contactLinkLabel: 'প্রাইভেসি পলিসি',
       contactEnd: '।',
     },
@@ -1115,7 +1157,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'صُممت كل أداة في AHADEX كوحدة مستقلة بحدود واضحة لحجم الملف والذاكرة واختبارات تلقائية شاملة ودليل استخدام مفصل. تبقى جميع الأدوات مجانية بدون حواجز دفع؛ وتساعد الإعلانات الاختيارية المعتمدة على الموافقة فقط في تغطية تكاليف النطاق والاستضافة.',
       contactHeading: 'الهوية والتواصل',
       contactBeforeEmail: 'هل لديك أسئلة أو تقارير أخطاء أو ملاحظات؟ راسلنا عبر ',
-      contactBetweenEmailAndContactPage: ' أو زر ',
+      contactBetweenEmailAndWhatsapp: ' أو تواصل معنا عبر واتساب على ',
+      contactBetweenWhatsappAndContactPage: ' أو زر ',
       contactPageLabel: 'صفحة اتصل بنا',
       contactBetweenContactPageAndGithub: ' أو تفحص الشيفرة المصدرية المفتوحة على ',
       githubLabel: 'GitHub',
@@ -1126,15 +1169,25 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
     contact: {
       h1: 'اتصل بنا',
       intro:
-        'هل لديك سؤال أو اقتراح لميزة جديدة أو تقرير عن خطأ؟ تواصل معنا مباشرة عبر البريد الإلكتروني أو جهّز رسالة منسقة أدناه.',
+        'هل لديك سؤال أو اقتراح لميزة جديدة أو تقرير عن خطأ؟ تواصل معنا مباشرة عبر واتساب أو Gmail أدناه، أو جهّز رسالتك لإرسالها بنقرة واحدة.',
+      channels: {
+        whatsappTitle: 'واتساب (WhatsApp)',
+        whatsappDesc: 'محادثة مباشرة للدعم السريع أو الإبلاغ عن الأخطاء أو الاستفسارات العامة.',
+        whatsappBtn: 'تواصل عبر واتساب',
+        gmailTitle: 'Gmail',
+        gmailDesc: 'بريد مباشر للاستفسارات التفصيلية أو طلبات الخصوصية أو الأعمال.',
+        gmailMailtoBtn: 'إرسال بريد إلكتروني',
+        gmailWebBtn: 'الفتح في Gmail',
+      },
       form: {
+        heading: 'جهّز رسالة سريعة',
         nameLabel: 'الاسم',
         emailLabel: 'البريد الإلكتروني',
         topicLabel: 'الموضوع',
         messageLabel: 'الرسالة',
         messagePlaceholder:
           'اذكر اسم الأداة ونوع المتصفح/النظام وصيغة الملف عند الإبلاغ عن مشكلة...',
-        submitBtn: 'التحقق وتجهيز البريد',
+        submitBtn: 'التحقق وتجهيز الرسالة',
         topics: {
           bug: 'الإبلاغ عن خطأ',
           feature: 'اقتراح ميزة جديدة',
@@ -1148,35 +1201,36 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         },
         mailtoReadyHeading: 'تم التحقق من الرسالة وهي جاهزة للإرسال.',
         mailtoReadyBody:
-          'نظراً لأن موقع أدوات AHADEX يعمل بشكل ثابت ويضع الخصوصية أولاً دون تخزين نماذج على الخادم، افتح تطبيق البريد أدناه للإرسال مباشرة:',
+          'نظراً لأن موقع أدوات AHADEX يعمل بشكل ثابت ويضع الخصوصية أولاً دون تخزين نماذج على الخادم، اختر الإرسال عبر واتساب أو Gmail أدناه:',
+        whatsappSendBtn: 'إرسال عبر واتساب',
         mailtoOpenDraftBtn: 'فتح مسودة البريد الإلكتروني',
+        gmailComposeBtn: 'الفتح في Gmail',
         mailtoSubjectTemplate: '[AHADEX Tools - {topic}] من {name}',
         mailtoBodyNameLabel: 'الاسم',
         mailtoBodyEmailLabel: 'بريد الرد',
         mailtoBodyTopicLabel: 'الموضوع',
       },
-      operatorHeading: 'الإدارة والبريد المباشر',
+      operatorHeading: 'قنوات التواصل المباشر',
       operatorPrefix: 'يتم تشغيل موقع أدوات AHADEX (',
-      operatorSuffix: ') بشكل مستقل مع قنوات تواصل مباشرة:',
-      generalEmailLabel: 'الاستفسارات العامة والملاحظات والأخطاء:',
-      businessEmailLabel: 'الأعمال والإعلانات والصحافة:',
+      operatorSuffix: ') بشكل مستقل مع قناتي تواصل رسميتين مباشرتين:',
+      whatsappContactLabel: 'واتساب (محادثة مباشرة):',
+      gmailContactLabel: 'Gmail (بريد مباشر):',
       categoriesHeading: 'فئات الدعم',
       cat1Label: 'تقارير الأخطاء واقتراحات الميزات:',
-      cat1BeforePath: 'أرسل بريداً إلى ',
-      cat1BetweenPathAndGithub:
-        ' متضمناً مسار الأداة (مثل /cv-maker/) وإصدار المتصفح وصيغة الملف، أو افتح تذكرة مباشرة على ',
-      cat1GithubLabel: 'GitHub Issues',
-      cat1AfterGithub: '.',
+      cat1BeforeWhatsapp: 'راسلنا على واتساب عبر ',
+      cat1BetweenWhatsappAndGmail: ' أو أرسل بريداً إلى ',
+      cat1AfterGmail: ' متضمناً مسار الأداة (مثل /cv-maker/) وإصدار المتصفح وصيغة الملف.',
       cat2Label: 'استفسارات الخصوصية والموافقة:',
       cat2BeforeEmail: 'راسل ',
       cat2AfterEmail:
         ' للاستفسارات حول الخصوصية وتفاصيل التخزين المحلي لمنشئ السيرة الذاتية أو إعدادات ملفات الارتباط.',
-      cat3Label: 'الإشعارات القانونية وحقوق النشر:',
+      cat3Label: 'الأعمال والإشعارات القانونية وحقوق النشر:',
       cat3BeforeEmail: 'راسل ',
-      cat3AfterEmail: ' للاستفسار حول الشروط أو التراخيص أو طلبات الإزالة.',
+      cat3BetweenEmailAndWhatsapp: ' أو تواصل عبر واتساب على ',
+      cat3AfterWhatsapp: ' للاستفسار حول الشراكات أو الشروط أو التراخيص أو طلبات الإزالة.',
       responseHeading: 'وقت الاستجابة',
       responseBody:
-        'نراجع الرسائل بانتظام ونرد عادة خلال 2–3 أيام عمل. للمسائل العاجلة المتعلقة بالأمان أو إمكانية الوصول، أضف كلمة "URGENT" في سطر الموضوع.',
+        'نراجع رسائل واتساب وبريد Gmail بانتظام ونرد عادة خلال 1–2 يوم عمل. للمسائل العاجلة المتعلقة بالأمان أو إمكانية الوصول، أضف كلمة "URGENT" في رسالتك.',
     },
     privacy: {
       h1: 'سياسة الخصوصية',
@@ -1288,7 +1342,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s8Heading: '8. هوية المشغل والتواصل',
       s8BeforeUrl: 'موقع أدوات AHADEX (',
       s8AfterUrlBeforeEmail1: ') مجموعة أدوات ويب مستقلة. لأي استفسارات تتعلق بالخصوصية، راسل ',
-      s8BetweenEmails: ' أو ',
+      s8BetweenEmails: ' أو تواصل عبر واتساب على ',
       s8BetweenEmail2AndLink: '، أو زر ',
       s8LinkLabel: 'صفحة اتصل بنا',
       s8End: '.',
@@ -1326,8 +1380,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
         'قد نضيف أدوات أو نعدلها أو نزيلها ونحدّث هذه الشروط مع تطور الموقع. يعني استمرارك في الاستخدام قبولك للشروط المحدّثة.',
       s7Heading: '7. التواصل والإشعارات القانونية',
       s7BeforeUrl: 'للاستفسارات القانونية أو حقوق النشر بشأن أدوات AHADEX (',
-      s7BetweenUrlAndEmail1: ')، تواصل عبر ',
-      s7BetweenEmails: ' أو ',
+      s7BetweenUrlAndEmail1: ')، راسل ',
+      s7BetweenEmails: ' أو تواصل عبر واتساب على ',
       s7BetweenEmail2AndLink: '، أو عبر ',
       s7LinkLabel: 'صفحة اتصل بنا',
       s7End: '.',
@@ -1358,7 +1412,8 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s6Body: 'لا نضمن عملاً مستمراً دون توقف؛ فقد تخضع الصفحات للتحديث أو الصيانة مؤقتاً.',
       s7Heading: 'التواصل',
       s7BeforeEmail: 'هل لديك أسئلة حول إخلاء المسؤولية؟ راسل ',
-      s7BetweenEmailAndLink: ' أو زر ',
+      s7BetweenEmailAndWhatsapp: ' أو تواصل عبر واتساب على ',
+      s7BetweenWhatsappAndLink: '، أو زر ',
       s7LinkLabel: 'صفحة اتصل بنا',
       s7End: '.',
     },
@@ -1434,7 +1489,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       manageBrowserOutroAfterCode: ' يزيل تفضيلاتك وأدواتك المثبتة وأي مسودة سيرة ذاتية غير مصدرة.',
       contactHeading: 'التواصل',
       contactBeforeEmail1: 'هل لديك استفسار حول التخزين أو الكوكيز؟ راسل ',
-      contactBetweenEmails: ' أو ',
+      contactBetweenEmails: ' أو تواصل عبر واتساب على ',
       contactBetweenEmail2AndLink: '، أو راجع ',
       contactLinkLabel: 'سياسة الخصوصية',
       contactEnd: '.',

@@ -143,7 +143,7 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     expect(container?.textContent).not.toContain('Saved cleanly');
   });
 
-  it('validates Contact form inputs and generates a valid mailto draft when complete', () => {
+  it('renders WhatsApp and Gmail channels, validates Contact form inputs, and generates WhatsApp/Gmail drafts', () => {
     flushSync(() => {
       root?.render(
         <MemoryRouter>
@@ -151,6 +151,11 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
         </MemoryRouter>,
       );
     });
+
+    const directWaLink = container?.querySelector('a[href="https://wa.me/971507975837"]');
+    const directMailLink = container?.querySelector('a[href="mailto:mdahadvi99@gmail.com"]');
+    expect(directWaLink).not.toBeNull();
+    expect(directMailLink).not.toBeNull();
 
     const form = container?.querySelector('form') as HTMLFormElement;
     flushSync(() => {
@@ -180,9 +185,22 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     const draftLink = Array.from(container?.querySelectorAll('a') ?? []).find((a) =>
       a.textContent?.includes('Open Email Draft'),
     );
+    const waDraftLink = Array.from(container?.querySelectorAll('a') ?? []).find((a) =>
+      a.textContent?.includes('Send via WhatsApp'),
+    );
+    const gmailDraftLink = Array.from(container?.querySelectorAll('a') ?? []).find(
+      (a) =>
+        a.textContent?.includes('Open in Gmail') &&
+        a.getAttribute('href')?.includes(encodeURIComponent('Privacy & Security')),
+    );
+
     expect(draftLink).toBeDefined();
-    expect(draftLink?.getAttribute('href')).toContain('mailto:contact@ahadex.online?');
+    expect(draftLink?.getAttribute('href')).toContain('mailto:mdahadvi99@gmail.com?');
     expect(draftLink?.getAttribute('href')).toContain(encodeURIComponent('Privacy & Security'));
+    expect(waDraftLink?.getAttribute('href')).toContain('https://wa.me/971507975837?text=');
+    expect(gmailDraftLink?.getAttribute('href')).toContain(
+      'https://mail.google.com/mail/?view=cm&fs=1&to=mdahadvi99%40gmail.com',
+    );
   });
 
   it('renders Header quick search results, keyboard selection, mobile menu drawer, NotFound, and ClarityManager', () => {
@@ -231,7 +249,7 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     expect(mobileMenu?.textContent).toContain('CV Maker');
   });
 
-  it('filters AllToolsSection by category, resets unmatched searches, and preserves all 10 tools', () => {
+  it('filters AllToolsSection by category, resets unmatched searches, and preserves all 12 tools', () => {
     flushSync(() => {
       root?.render(
         <MemoryRouter>
@@ -264,6 +282,6 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     flushSync(() => {
       resetBtn?.click();
     });
-    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(10);
+    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(12);
   });
 });

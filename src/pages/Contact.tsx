@@ -5,11 +5,20 @@ import { interpolateTemplate } from '../i18n/translations/common';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GMAIL_ADDRESS = 'mdahadvi99@gmail.com';
+const WHATSAPP_DISPLAY = '+971507975837';
+const WHATSAPP_URL = 'https://wa.me/971507975837';
 
 interface ContactErrors {
   name?: string;
   email?: string;
   message?: string;
+}
+
+interface PreparedDrafts {
+  readonly mailtoHref: string;
+  readonly gmailHref: string;
+  readonly whatsappHref: string;
 }
 
 type TopicKey = 'bug' | 'feature' | 'privacy' | 'business';
@@ -23,7 +32,7 @@ export default function Contact() {
   const [topicKey, setTopicKey] = useState<TopicKey>('bug');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
+  const [preparedDrafts, setPreparedDrafts] = useState<PreparedDrafts | null>(null);
 
   const selectedTopicLabel = t.form.topics[topicKey];
 
@@ -52,20 +61,24 @@ export default function Contact() {
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      setPreparedMailto(null);
+      setPreparedDrafts(null);
       return;
     }
 
-    const subject = encodeURIComponent(
-      interpolateTemplate(t.form.mailtoSubjectTemplate, {
-        topic: selectedTopicLabel,
-        name: name.trim(),
-      }),
-    );
-    const body = encodeURIComponent(
-      `${t.form.mailtoBodyNameLabel}: ${name.trim()}\n${t.form.mailtoBodyEmailLabel}: ${email.trim()}\n${t.form.mailtoBodyTopicLabel}: ${selectedTopicLabel}\n\n${message.trim()}`,
-    );
-    setPreparedMailto(`mailto:contact@ahadex.online?subject=${subject}&body=${body}`);
+    const rawSubject = interpolateTemplate(t.form.mailtoSubjectTemplate, {
+      topic: selectedTopicLabel,
+      name: name.trim(),
+    });
+    const rawBody = `${t.form.mailtoBodyNameLabel}: ${name.trim()}\n${t.form.mailtoBodyEmailLabel}: ${email.trim()}\n${t.form.mailtoBodyTopicLabel}: ${selectedTopicLabel}\n\n${message.trim()}`;
+    const subject = encodeURIComponent(rawSubject);
+    const body = encodeURIComponent(rawBody);
+    const whatsappText = encodeURIComponent(`${rawSubject}\n\n${rawBody}`);
+
+    setPreparedDrafts({
+      mailtoHref: `mailto:${GMAIL_ADDRESS}?subject=${subject}&body=${body}`,
+      gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(GMAIL_ADDRESS)}&su=${subject}&body=${body}`,
+      whatsappHref: `${WHATSAPP_URL}?text=${whatsappText}`,
+    });
   };
 
   return (
@@ -78,11 +91,120 @@ export default function Contact() {
 
         <p className="mt-4 text-sm leading-relaxed text-slate-700">{t.intro}</p>
 
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <section
+            aria-labelledby="contact-whatsapp-heading"
+            className="flex flex-col justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 p-6"
+          >
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"
+                    />
+                  </svg>
+                </span>
+                <h2
+                  id="contact-whatsapp-heading"
+                  className="font-display text-lg font-bold text-slate-900"
+                >
+                  {t.channels.whatsappTitle}
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                {t.channels.whatsappDesc}
+              </p>
+              <p dir="ltr" className="mt-3 break-all text-base font-bold text-emerald-900">
+                {WHATSAPP_DISPLAY}
+              </p>
+            </div>
+            <div className="mt-5">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+              >
+                {t.channels.whatsappBtn}
+              </a>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="contact-gmail-heading"
+            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6"
+          >
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"
+                    />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m22 8-10 6L2 8" />
+                  </svg>
+                </span>
+                <h2
+                  id="contact-gmail-heading"
+                  className="font-display text-lg font-bold text-slate-900"
+                >
+                  {t.channels.gmailTitle}
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-700">{t.channels.gmailDesc}</p>
+              <p dir="ltr" className="mt-3 break-all text-base font-bold text-slate-900">
+                {GMAIL_ADDRESS}
+              </p>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a
+                href={`mailto:${GMAIL_ADDRESS}`}
+                className="inline-flex flex-1 items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+              >
+                {t.channels.gmailMailtoBtn}
+              </a>
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(GMAIL_ADDRESS)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100"
+              >
+                {t.channels.gmailWebBtn}
+              </a>
+            </div>
+          </section>
+        </div>
+
         <form
           onSubmit={handleSubmit}
           noValidate
           className="mt-8 space-y-5 rounded-xl border border-slate-200 bg-slate-50/60 p-6"
         >
+          <h2 className="font-display text-lg font-semibold text-slate-900">{t.form.heading}</h2>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-800">
@@ -163,24 +285,42 @@ export default function Contact() {
 
           <button
             type="submit"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
           >
             {t.form.submitBtn}
           </button>
 
-          {preparedMailto && (
+          {preparedDrafts && (
             <div
               role="status"
               className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
             >
               <p className="font-semibold">{t.form.mailtoReadyHeading}</p>
               <p className="mt-1 text-xs text-emerald-800">{t.form.mailtoReadyBody}</p>
-              <a
-                href={preparedMailto}
-                className="mt-3 inline-flex items-center rounded-md bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
-              >
-                {t.form.mailtoOpenDraftBtn}
-              </a>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={preparedDrafts.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-md bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                >
+                  {t.form.whatsappSendBtn}
+                </a>
+                <a
+                  href={preparedDrafts.mailtoHref}
+                  className="inline-flex items-center rounded-md bg-brand-700 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-800"
+                >
+                  {t.form.mailtoOpenDraftBtn}
+                </a>
+                <a
+                  href={preparedDrafts.gmailHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                >
+                  {t.form.gmailComposeBtn}
+                </a>
+              </div>
             </div>
           )}
         </form>
@@ -195,23 +335,25 @@ export default function Contact() {
             {t.operatorSuffix}
           </p>
           <p>
-            {t.generalEmailLabel}{' '}
+            {t.whatsappContactLabel}{' '}
             <a
               dir="ltr"
-              href="mailto:contact@ahadex.online"
-              className="font-medium text-brand-700 underline hover:text-brand-800"
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald-800 underline hover:text-emerald-900"
             >
-              contact@ahadex.online
+              {WHATSAPP_DISPLAY}
             </a>
           </p>
           <p>
-            {t.businessEmailLabel}{' '}
+            {t.gmailContactLabel}{' '}
             <a
               dir="ltr"
-              href="mailto:business@ahadex.online"
+              href={`mailto:${GMAIL_ADDRESS}`}
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              business@ahadex.online
+              {GMAIL_ADDRESS}
             </a>
           </p>
 
@@ -220,33 +362,34 @@ export default function Contact() {
           </h2>
           <ul className="list-disc space-y-1.5 ps-5">
             <li>
-              <strong>{t.cat1Label}</strong> {t.cat1BeforePath}
+              <strong>{t.cat1Label}</strong> {t.cat1BeforeWhatsapp}
               <a
                 dir="ltr"
-                href="mailto:contact@ahadex.online"
-                className="font-medium text-brand-700 underline hover:text-brand-800"
-              >
-                contact@ahadex.online
-              </a>
-              {t.cat1BetweenPathAndGithub}
-              <a
-                href="https://github.com/mdahadvi91/ahadex-tools-v2/issues"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="font-medium text-emerald-800 underline hover:text-emerald-900"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>
+              {t.cat1BetweenWhatsappAndGmail}
+              <a
+                dir="ltr"
+                href={`mailto:${GMAIL_ADDRESS}`}
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
-                {t.cat1GithubLabel}
+                {GMAIL_ADDRESS}
               </a>
-              {t.cat1AfterGithub}
+              {t.cat1AfterGmail}
             </li>
             <li>
               <strong>{t.cat2Label}</strong> {t.cat2BeforeEmail}
               <a
                 dir="ltr"
-                href="mailto:privacy@ahadex.online"
+                href={`mailto:${GMAIL_ADDRESS}`}
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
-                privacy@ahadex.online
+                {GMAIL_ADDRESS}
               </a>
               {t.cat2AfterEmail}
             </li>
@@ -254,12 +397,22 @@ export default function Contact() {
               <strong>{t.cat3Label}</strong> {t.cat3BeforeEmail}
               <a
                 dir="ltr"
-                href="mailto:legal@ahadex.online"
+                href={`mailto:${GMAIL_ADDRESS}`}
                 className="font-medium text-brand-700 underline hover:text-brand-800"
               >
-                legal@ahadex.online
+                {GMAIL_ADDRESS}
               </a>
-              {t.cat3AfterEmail}
+              {t.cat3BetweenEmailAndWhatsapp}
+              <a
+                dir="ltr"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-emerald-800 underline hover:text-emerald-900"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>
+              {t.cat3AfterWhatsapp}
             </li>
           </ul>
 

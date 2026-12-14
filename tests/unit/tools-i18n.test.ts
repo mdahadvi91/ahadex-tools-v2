@@ -9,6 +9,9 @@ import { BLUR_PHOTO_TRANSLATIONS } from '../../src/tools/blur-photo/translations
 import cvMakerManifest from '../../src/tools/cv-maker/manifest';
 import { buildSchema as buildCvMakerSchema } from '../../src/tools/cv-maker/schema';
 import { CV_MAKER_TRANSLATIONS } from '../../src/tools/cv-maker/translations';
+import faviconGeneratorManifest from '../../src/tools/favicon-generator/manifest';
+import { buildSchema as buildFaviconGeneratorSchema } from '../../src/tools/favicon-generator/schema';
+import { FAVICON_GENERATOR_TRANSLATIONS } from '../../src/tools/favicon-generator/translations';
 import imageCompressorManifest from '../../src/tools/image-compressor/manifest';
 import { buildSchema as buildImageCompressorSchema } from '../../src/tools/image-compressor/schema';
 import { IMAGE_COMPRESSOR_TRANSLATIONS } from '../../src/tools/image-compressor/translations';
@@ -21,6 +24,9 @@ import { IMAGE_RESIZER_TRANSLATIONS } from '../../src/tools/image-resizer/transl
 import imageToPdfManifest from '../../src/tools/image-to-pdf/manifest';
 import { buildSchema as buildImageToPdfSchema } from '../../src/tools/image-to-pdf/schema';
 import { IMAGE_TO_PDF_TRANSLATIONS } from '../../src/tools/image-to-pdf/translations';
+import jsonToCsvManifest from '../../src/tools/json-to-csv/manifest';
+import { buildSchema as buildJsonToCsvSchema } from '../../src/tools/json-to-csv/schema';
+import { JSON_TO_CSV_TRANSLATIONS } from '../../src/tools/json-to-csv/translations';
 import mergePdfManifest from '../../src/tools/merge-pdf/manifest';
 import { buildSchema as buildMergePdfSchema } from '../../src/tools/merge-pdf/schema';
 import { MERGE_PDF_TRANSLATIONS } from '../../src/tools/merge-pdf/translations';
@@ -104,6 +110,18 @@ const TOOLS_UNDER_TEST = [
     translations: BLUR_PHOTO_TRANSLATIONS as Record<AppLocale, unknown>,
     buildSchema: buildBlurPhotoSchema,
   },
+  {
+    slug: 'json-to-csv',
+    manifest: jsonToCsvManifest,
+    translations: JSON_TO_CSV_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildJsonToCsvSchema,
+  },
+  {
+    slug: 'favicon-generator',
+    manifest: faviconGeneratorManifest,
+    translations: FAVICON_GENERATOR_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildFaviconGeneratorSchema,
+  },
 ] as const;
 
 function extractPlaceholders(value: string): string[] {
@@ -173,7 +191,7 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
   return bucket;
 }
 
-test('all 10 tool manifests provide complete EN, BN, and AR metadata', () => {
+test('all 12 tool manifests provide complete EN, BN, and AR metadata', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     assert.ok(tool.manifest.locales, `${tool.slug} should define locales`);
     for (const locale of SUPPORTED_LOCALES) {
@@ -207,7 +225,7 @@ test('all 10 tool manifests provide complete EN, BN, and AR metadata', () => {
   }
 });
 
-test('all 10 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
+test('all 12 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     for (const locale of SUPPORTED_LOCALES) {
       assertStructureAndValuesMatch(
@@ -240,7 +258,7 @@ test('all 10 tool dictionaries maintain full structural parity, placeholder alig
   }
 });
 
-test('all 10 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
+test('all 12 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
   const origin = 'https://ahadex.online';
 
   for (const tool of TOOLS_UNDER_TEST) {

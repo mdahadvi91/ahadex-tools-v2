@@ -7,7 +7,8 @@
 - Arabic RTL Edition (العربية): https://ahadex.online/ar/
 - Full Reference for AI Assistants: https://ahadex.online/llms-full.txt
 - XML Sitemap (Multilingual EN/BN/AR): https://ahadex.online/sitemap.xml
-- Contact: contact@ahadex.online
+- Contact (Email): mdahadvi99@gmail.com
+- Contact (WhatsApp): +971507975837 (https://wa.me/971507975837)
 
 ## Key Privacy, Speed & Pricing Facts
 - Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.
@@ -36,6 +37,10 @@
   - Multilingual editions: Bengali https://ahadex.online/bn/image-metadata-remover/ | Arabic https://ahadex.online/ar/image-metadata-remover/
 - [Blur Photo Online – Pixelate Faces & Redact Sensitive Info Free](https://ahadex.online/blur-photo/): Blur faces, pixelate license plates, and redact sensitive numbers on JPG, PNG, and WebP images directly in your browser without uploading files to any server.
   - Multilingual editions: Bengali https://ahadex.online/bn/blur-photo/ | Arabic https://ahadex.online/ar/blur-photo/
+- [JSON to CSV Converter – Flatten & Export CSV Online Free](https://ahadex.online/json-to-csv/): Convert JSON arrays and nested objects into clean RFC 4180 CSV spreadsheets in your browser. Includes flattening, formula guard, and instant UTF-8 export.
+  - Multilingual editions: Bengali https://ahadex.online/bn/json-to-csv/ | Arabic https://ahadex.online/ar/json-to-csv/
+- [Favicon Generator – Create ICO & PNG App Icons Online Free](https://ahadex.online/favicon-generator/): Generate 16x16 to 512x512 PNG icons, Apple Touch Icons, and multi-size favicon.ico files from PNG, JPG, or SVG images locally in your browser without uploads.
+  - Multilingual editions: Bengali https://ahadex.online/bn/favicon-generator/ | Arabic https://ahadex.online/ar/favicon-generator/
 
 ## Trust, Privacy & Policy Pages
 - [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)

@@ -1,0 +1,7 @@
+/**
+ * Tool-local scoped stylesheet for JSON to CSV Converter.
+ */
+
+.jtc-code-area {
+  font-variant-numeric: tabular-nums;
+}

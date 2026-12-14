@@ -255,18 +255,20 @@ export default function PrivacyPolicy() {
             {t.s8AfterUrlBeforeEmail1}
             <a
               dir="ltr"
-              href="mailto:privacy@ahadex.online"
+              href="mailto:mdahadvi99@gmail.com"
               className="text-slate-900 underline hover:text-slate-700"
             >
-              privacy@ahadex.online
+              mdahadvi99@gmail.com
             </a>
             {t.s8BetweenEmails}
             <a
               dir="ltr"
-              href="mailto:contact@ahadex.online"
+              href="https://wa.me/971507975837"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-slate-900 underline hover:text-slate-700"
             >
-              contact@ahadex.online
+              +971507975837
             </a>
             {t.s8BetweenEmail2AndLink}
             <Link

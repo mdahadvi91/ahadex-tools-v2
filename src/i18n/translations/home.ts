@@ -44,6 +44,7 @@ export interface HomeTranslationDictionary {
       readonly image: { readonly title: string; readonly description: string };
       readonly pdf: { readonly title: string; readonly description: string };
       readonly document: { readonly title: string; readonly description: string };
+      readonly utility: { readonly title: string; readonly description: string };
     };
   };
   readonly howItWorks: {
@@ -284,6 +285,11 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           description:
             'Create tailored, multi-template PDF resumes step by step directly in your browser.',
         },
+        utility: {
+          title: 'Data & Web Utilities',
+          description:
+            'Convert structured JSON payloads into clean, formula-safe CSV tables directly in your browser.',
+        },
       },
     },
     howItWorks: {
@@ -473,6 +479,11 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           description:
             'ধাপে ধাপে ব্রাউজার থেকেই প্রফেশনাল মাল্টি-টেমপ্লেট পিডিএফ সিভি তৈরি ও ডাউনলোড করুন।',
         },
+        utility: {
+          title: 'ডেটা ও ওয়েব ইউটিলিটি',
+          description:
+            'সরাসরি ব্রাউজারে JSON ডেটা থেকে ফর্মুলা-নিরাপদ ও পরিচ্ছন্ন CSV টেবিল তৈরি করে ডাউনলোড করুন।',
+        },
       },
     },
     howItWorks: {
@@ -660,6 +671,10 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           title: 'منشئ السيرة الذاتية والمستندات',
           description:
             'صمم سيرة ذاتية احترافية بصيغة PDF خطوة بخطوة مع قوالب متعددة مباشرة من متصفحك.',
+        },
+        utility: {
+          title: 'أدوات البيانات والويب',
+          description: 'حوّل بيانات JSON المهيكلة إلى جداول CSV نظيفة وآمنة مباشرة داخل متصفحك.',
         },
       },
     },

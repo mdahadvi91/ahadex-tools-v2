@@ -794,10 +794,22 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
       '/bn/cookie-policy/',
       '/ar/about/',
       '/contact/',
+      '/bn/contact/',
+      '/ar/contact/',
     ]) {
       const response = await page.goto(policyPath);
       expect(response?.status()).toBe(200);
       await expect(page.locator('h1')).toBeVisible();
+    }
+
+    for (const contactPath of ['/contact/', '/bn/contact/', '/ar/contact/']) {
+      await page.goto(contactPath);
+      await expect(page.locator('a[href="https://wa.me/971507975837"]').first()).toBeVisible();
+      await expect(page.locator('a[href="mailto:mdahadvi99@gmail.com"]').first()).toBeVisible();
+      const bodyText = await page.locator('main').innerText();
+      expect(bodyText).toContain('+971507975837');
+      expect(bodyText).toContain('mdahadvi99@gmail.com');
+      expect(bodyText).not.toMatch(/(?:contact|business|privacy|legal)@ahadex\.online/i);
     }
   });
 });

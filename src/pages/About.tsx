@@ -85,12 +85,22 @@ export default function About() {
             {t.contactBeforeEmail}
             <a
               dir="ltr"
-              href="mailto:contact@ahadex.online"
+              href="mailto:mdahadvi99@gmail.com"
               className="font-medium text-brand-700 underline hover:text-brand-800"
             >
-              contact@ahadex.online
+              mdahadvi99@gmail.com
             </a>
-            {t.contactBetweenEmailAndContactPage}
+            {t.contactBetweenEmailAndWhatsapp}
+            <a
+              dir="ltr"
+              href="https://wa.me/971507975837"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald-800 underline hover:text-emerald-900"
+            >
+              +971507975837
+            </a>
+            {t.contactBetweenWhatsappAndContactPage}
             <Link
               to={localizePath('/contact/')}
               className="font-medium text-brand-700 underline hover:text-brand-800"

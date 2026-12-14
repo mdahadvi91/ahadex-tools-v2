@@ -1,6 +1,6 @@
 # AHADEX Tools — Complete Multilingual AI Knowledge Reference
 
-> Fast, Privacy-First Browser Utilities. All 10 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
+> Fast, Privacy-First Browser Utilities. All 12 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
 - Bengali Edition: https://ahadex.online/bn/
@@ -297,3 +297,59 @@
     A: In Smart AI Click mode, tapping any non-face item triggers local Sobel edge-aware geodesic segmentation starting from your tap color and stopping at high-contrast borders—isolating only the clicked plate, card, or patch without smudging blank canvas taps.
   - Q: How do mobile touchscreen users get Photoshop-level precision?
     A: Switch to Manual Draw for 100%/150%/200% Canvas Zoom, an accidental-tap guard that ignores tiny touches on blank background, a Selected Mask quick inspector (-/+ resize, arrows, style toggle), and a live 2.4x floating Touch Magnifier Loupe positioned opposite your finger.
+
+## Free JSON to CSV Converter
+- English URL: https://ahadex.online/json-to-csv/
+- Bengali URL (বাংলা): https://ahadex.online/bn/json-to-csv/ — JSON থেকে CSV রূপান্তরকারী - নেস্টেড ডেটা সহজে এক্সপোর্ট করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/json-to-csv/ — محول JSON إلى CSV مجاناً - تسطيح البيانات وتصدير الجداول محلياً
+- Primary Topic: json to csv converter
+- Related Capabilities: convert json to csv online, json to csv parser, flatten json to csv, nested json to csv, json file to csv, json array to csv, export json to excel csv, free json to csv tool, json to csv utf8
+- Summary: AHADEX JSON to CSV Converter parses JSON text or uploaded .json files directly inside your browser, flattens nested objects, aligns missing keys across objects into clean columns, escapes commas, quotes, and line breaks per RFC 4180, neutralizes spreadsheet formula injection, and exports UTF-8 CSV files with zero server uploads.
+- Workflow:
+  1. Paste JSON Text or Drop a .json File: Paste API responses, JSON arrays, or objects directly into the editor, load the built-in sample, or upload a local .json file up to 10 MB.
+  2. Choose Flattening, Delimiter & Safety Rules: Toggle nested dot-notation flattening, select Comma, Semicolon, or Tab separation, and verify UTF-8 BOM and formula-injection protection.
+  3. Preview Table & Export Clean CSV: Click Convert JSON to CSV, inspect the rendered preview grid and column stats, then copy the CSV text or download a .csv file.
+- Supported Limits & Constraints:
+  - Maximum JSON input size is 10 MB (up to 10,000,000 characters), capped at 50,000 rows, 500 unique columns, and 32 nesting levels so your browser tab stays responsive.
+  - Only valid standard JSON is accepted; NDJSON (newline-delimited JSON without wrapping array brackets), JSON5 trailing commas, and JavaScript comments must be formatted as valid JSON first.
+  - The interactive table preview renders the first 100 rows for smooth scrolling, while the downloaded CSV file and copy output always include the complete converted dataset.
+  - Extremely huge 100 MB+ server dumps exceed browser tab RAM and are better processed via local command-line utilities such as jq or Python scripts.
+- Frequently Asked Questions:
+  - Q: Is my JSON data uploaded to a server when converting to CSV?
+    A: No. All JSON parsing, object flattening, CSV escaping, and file download generation happen exclusively inside your browser memory using JavaScript. Zero JSON bytes leave your device.
+  - Q: How does nested JSON flattening work?
+    A: When Flatten Nested Objects is enabled, nested keys are joined with dots (for example, address.city or meta.createdAt) into separate CSV columns. If disabled, nested objects stay serialized as JSON text inside a single column.
+  - Q: What happens if some JSON objects are missing certain properties?
+    A: The converter inspects every object in the array to collect all unique keys in order. If an individual object omits a property, that cell is exported cleanly as an empty value without shifting subsequent columns.
+  - Q: Does the converter handle commas, quotes, and multi-line text inside values?
+    A: Yes. Following RFC 4180, any value containing the active delimiter, double quotes, or CR/LF newlines is automatically wrapped in double quotes, with interior quotes escaped as doubled pairs ("").
+  - Q: Does it preserve Bengali and other Unicode characters properly in Excel?
+    A: Yes. All Unicode scripts including Bengali (বাংলা) and Arabic (العربية) are preserved natively, and keeping "Include UTF-8 BOM" checked adds a Byte Order Mark so Microsoft Excel displays non-ASCII text accurately.
+
+## Free Favicon Generator
+- English URL: https://ahadex.online/favicon-generator/
+- Bengali URL (বাংলা): https://ahadex.online/bn/favicon-generator/ — ফ্যাভিকন জেনারেটর - ওয়েবসাইটের ICO ও PNG আইকন তৈরি করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/favicon-generator/ — مولد Favicon مجاناً - إنشاء ملفات ICO وأيقونات PNG و PWA محلياً
+- Primary Topic: favicon generator
+- Related Capabilities: create favicon ico online, png to ico favicon converter, svg to favicon generator, apple touch icon generator, pwa icon generator, multi size favicon ico, website icon maker, free favicon maker, favicon zip generator
+- Summary: AHADEX Favicon Generator converts uploaded PNG, JPG, or SVG images directly in your browser into crisp 16x16, 32x32, 48x48, 180x180, 192x192, and 512x512 PNG icons, a multi-resolution favicon.ico file, a site.webmanifest file, and ready-to-paste HTML link tags inside one downloadable ZIP package with zero server uploads.
+- Workflow:
+  1. Upload Your Logo or Square Emblem: Drop a high-resolution PNG, JPG/JPEG, or clean SVG logo (512x512 or larger recommended) up to 10 MB directly from your device.
+  2. Choose Transparency, Solid Fill & Padding: Keep transparent alpha channels for clean tab integration or add a solid background hex color and optional padding (0-25%).
+  3. Preview & Download Full Favicon ZIP: Inspect all 6 rendered PNG sizes across light, dark, and checkerboard previews, copy the <head> tags, and download individual files or the full ZIP pack.
+- Supported Limits & Constraints:
+  - Maximum upload size is 10 MB for raster PNG/JPEG files and 2 MB for SVG documents, with decoded source dimensions capped at 8192x8192 pixels (25 MP) to keep browser rendering responsive.
+  - Because SVG sanitization blocks remote font links, external image URLs, and active scripts for security, convert embedded web fonts inside SVG logos to vector outlines before uploading.
+  - Single-icon packs cannot automatically substitute different artwork per breakpoint; if your 16x16 tab needs a simpler glyph than your 512x512 splash icon, run the generator once for each variant.
+  - Dark-mode and mask-icon SVG adaptive CSS styling inside ICO files are not generated automatically; edit downloaded icons manually if your brand needs monochrome macOS pinned-tab SVGs.
+- Frequently Asked Questions:
+  - Q: Which favicon sizes does this generator create?
+    A: Every run generates six PNG icon sizes (16x16, 32x32, 48x48, 180x180 Apple Touch Icon, 192x192 Android Chrome, and 512x512 PWA icon) plus a multi-resolution favicon.ico containing 16x16, 32x32, and 48x48 frames.
+  - Q: Does the favicon generator upload my logo to a remote server?
+    A: No. All image decoding, canvas scaling, ICO binary encoding, and ZIP compression execute locally inside your browser memory. Zero files leave your device.
+  - Q: How does transparent background handling work?
+    A: Transparent mode stays selected by default, preserving alpha transparency from PNG and SVG logos across every generated PNG icon and inside favicon.ico. You can switch to a solid hex background color at any time.
+  - Q: Will a rectangular logo get stretched into a distorted square?
+    A: No. The engine calculates proportional containment dimensions so wide or tall logos fit neatly inside each square canvas while preserving their original aspect ratio.
+  - Q: Why are SVG scripts or external href attributes blocked?
+    A: Allowing <script>, inline onload handlers, foreignObject HTML, or external network links inside uploaded SVG files introduces XSS and tracking risks. Stripping and blocking unsafe SVG constructs keeps icon conversion safe in your browser.
