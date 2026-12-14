@@ -10,6 +10,7 @@ import RelatedTools from '../../components/sections/RelatedTools';
 import ShareToolCard from '../../components/tools/ShareToolCard';
 import { getEnvironment } from '../../config/environment';
 import { useLocale } from '../../i18n/context';
+import { serializeJsonLd } from '../../lib/json-ld';
 import { getLocalizedRouteMeta } from '../../lib/tool-display';
 import Content from './Content';
 import Hero from './Hero';
@@ -34,7 +35,7 @@ export default function Page() {
     <div className="bg-[#faf8f5]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <Breadcrumbs />
       <Hero />

@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { getEnvironment } from '../../config/environment';
 import { useLocale } from '../../i18n/context';
 import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
+import { serializeJsonLd } from '../../lib/json-ld';
 import { getLocalizedRouteMeta } from '../../lib/tool-display';
 import { toolRoutes } from '../../router/route-registry';
 
@@ -61,7 +62,7 @@ export default function Breadcrumbs() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <nav aria-label={t.ariaLabel} className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">

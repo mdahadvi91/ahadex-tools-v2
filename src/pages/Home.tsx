@@ -13,6 +13,7 @@ import ShareToolCard from '../components/tools/ShareToolCard';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { HOME_TRANSLATIONS } from '../i18n/translations/home';
+import { serializeJsonLd } from '../lib/json-ld';
 import { getLocalizedRouteMeta } from '../lib/tool-display';
 import { toolRoutes } from '../router/route-registry';
 
@@ -76,7 +77,7 @@ export default function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
       />
       <HeroSection />
       <div className="mx-auto flex max-w-7xl items-start gap-10 px-4 py-8 sm:px-6 sm:py-10">

@@ -256,6 +256,35 @@ describe('consent storage, Google Privacy & Messaging CMP loader, and strict TCF
     openConsentPreferences();
     expect(verifiedTcf).toHaveBeenCalledWith('displayConsentUi', 2, expect.any(Function));
     expect(tcfOpenListener).not.toHaveBeenCalled();
+
+    // When displayConsentUi reports false and googlefc.showRevocationMessage is absent,
+    // fall back to OPEN_CONSENT_EVENT rather than dropping the user click silently.
+    resetConsentState();
+    (window as Window & { __tcfapi?: (...args: unknown[]) => void }).__tcfapi = (
+      ...args: unknown[]
+    ) => {
+      const command = args[0] as string;
+      const cb = args[2] as ((res: unknown, ok?: boolean) => void) | undefined;
+      if (command === 'ping' && cb) {
+        cb({ cmpLoaded: true, cmpStatus: 'loaded', cmpId: 300, gdprApplies: true }, true);
+      } else if (command === 'addEventListener' && cb) {
+        cb(
+          {
+            cmpId: 300,
+            eventStatus: 'tcloaded',
+            gdprApplies: true,
+            tcString: VALID_SAMPLE_TC_STRING,
+            purpose: { consents: { '1': true } },
+            vendor: { consents: { '755': true } },
+          },
+          true,
+        );
+      } else if (command === 'displayConsentUi' && cb) {
+        cb(false);
+      }
+    };
+    openConsentPreferences();
+    expect(tcfOpenListener).toHaveBeenCalledTimes(1);
     window.removeEventListener(OPEN_CONSENT_EVENT, tcfOpenListener);
   });
 

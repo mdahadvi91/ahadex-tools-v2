@@ -247,26 +247,31 @@ export async function exportRedactedImage(params: {
     sourceImage instanceof HTMLImageElement ? sourceImage.naturalHeight : sourceImage.height;
 
   const offscreen = document.createElement('canvas');
-  drawRedactedImageToCanvas(offscreen, sourceImage, regions, null, false);
+  try {
+    drawRedactedImageToCanvas(offscreen, sourceImage, regions, null, false);
 
-  const blob = await new Promise<Blob | null>((resolve) => {
-    offscreen.toBlob((res) => resolve(res), format, quality);
-  });
+    const blob = await new Promise<Blob | null>((resolve) => {
+      offscreen.toBlob((res) => resolve(res), format, quality);
+    });
 
-  if (!blob) {
-    throw new BlurPhotoError('CANVAS_LIMIT', 'Could not encode cleaned image output.');
+    if (!blob) {
+      throw new BlurPhotoError('CANVAS_LIMIT', 'Could not encode cleaned image output.');
+    }
+
+    return {
+      blob,
+      fileName: buildRedactedFileName(originalFileName, format),
+      mime: format,
+      width,
+      height,
+      inputBytes,
+      outputBytes: blob.size,
+      regionCount: regions.length,
+    };
+  } finally {
+    offscreen.width = 0;
+    offscreen.height = 0;
   }
-
-  return {
-    blob,
-    fileName: buildRedactedFileName(originalFileName, format),
-    mime: format,
-    width,
-    height,
-    inputBytes,
-    outputBytes: blob.size,
-    regionCount: regions.length,
-  };
 }
 
 interface NativeFaceDetectorResult {

@@ -288,9 +288,9 @@ test.describe('AdSense CMP compliance E2E verification', () => {
     });
 
     await page.goto(MONETIZED_ORIGIN);
-    await page.waitForTimeout(400);
+    await expect.poll(() => timeline.some((e) => e.kind === 'cmp'), { timeout: 5000 }).toBe(true);
+    await page.waitForTimeout(300);
 
-    expect(timeline.some((e) => e.kind === 'cmp')).toBe(true);
     expect(timeline.filter((e) => e.kind === 'adsense')).toEqual([]);
     await expect(page.locator('ins.adsbygoogle')).toHaveCount(0);
 
@@ -331,9 +331,9 @@ test.describe('AdSense CMP compliance E2E verification', () => {
     });
 
     await page.goto(MONETIZED_ORIGIN);
-    await page.waitForTimeout(500);
+    await expect.poll(() => timeline.some((e) => e.kind === 'cmp'), { timeout: 5000 }).toBe(true);
+    await page.waitForTimeout(300);
 
-    expect(timeline.some((e) => e.kind === 'cmp')).toBe(true);
     expect(timeline.filter((e) => e.kind === 'adsense')).toEqual([]);
     await expect(page.locator('ins.adsbygoogle')).toHaveCount(0);
   });

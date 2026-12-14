@@ -37,6 +37,7 @@ import {
   MAX_HOBBIES_COUNT,
   MAX_SKILLS_COUNT,
   buildSafePdfFilename,
+  sanitizeCustomPdfFilename,
   validateCvFormData,
   validateProfilePhotoFile,
 } from './engine/validation';
@@ -69,12 +70,13 @@ async function normalizePhotoToJpeg(file: File): Promise<{
   dataUrl: string;
 }> {
   const bitmap = await createImageBitmap(file);
+  let canvas: HTMLCanvasElement | null = null;
   try {
     const maxDim = 360;
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(64, Math.round(bitmap.width * scale));
     const height = Math.max(64, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
@@ -86,7 +88,7 @@ async function normalizePhotoToJpeg(file: File): Promise<{
     ctx.drawImage(bitmap, 0, 0, width, height);
 
     const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
+      canvas!.toBlob(
         (b) => (b ? resolve(b) : reject(new Error('Could not encode portrait photo.'))),
         'image/jpeg',
         0.88,
@@ -98,6 +100,10 @@ async function normalizePhotoToJpeg(file: File): Promise<{
     return { bytes, dataUrl };
   } finally {
     bitmap.close();
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
 }
 
@@ -788,11 +794,7 @@ export default function Tool() {
         photoMime: resolvedPhotoMime,
       });
 
-      const resolvedName = customFilename.trim()
-        ? customFilename.trim().toLowerCase().endsWith('.pdf')
-          ? customFilename.trim()
-          : `${customFilename.trim()}.pdf`
-        : buildSafePdfFilename(formData.personal.fullName);
+      const resolvedName = sanitizeCustomPdfFilename(customFilename, formData.personal.fullName);
 
       const blob = new Blob([new Uint8Array(result.bytes)], { type: 'application/pdf' });
       triggerBlobDownload(blob, resolvedName);

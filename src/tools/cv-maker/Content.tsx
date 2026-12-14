@@ -137,7 +137,7 @@ export default function Content() {
 
       {c.internalLinks.length > 0 && (
         <section
-          aria-label={c.referencesHeading}
+          aria-label={c.relatedWorkflowsHeading}
           className="rounded-xl border border-[#e6e2d8] bg-white p-5"
         >
           <ul className="flex flex-wrap gap-3">

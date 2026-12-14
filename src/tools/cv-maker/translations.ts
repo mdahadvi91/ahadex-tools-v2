@@ -260,6 +260,7 @@ export interface CvMakerTranslations {
       readonly url: string;
       readonly note: string;
     }>;
+    readonly relatedWorkflowsHeading: string;
     readonly internalLinks: ReadonlyArray<{ readonly label: string; readonly path: string }>;
   };
   readonly schema: {
@@ -709,6 +710,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       faq: FAQ,
       referencesHeading: 'References',
       references: REFERENCES,
+      relatedWorkflowsHeading: 'Related AHADEX Tools',
       internalLinks: INTERNAL_LINKS,
     },
     schema: {
@@ -1165,6 +1167,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
           note: 'ব্রাউজারে স্থানীয় খসড়া সংরক্ষণ ও সরাসরি ফাইল ডাউনলোডের প্রযুক্তি।',
         },
       ],
+      relatedWorkflowsHeading: 'সম্পর্কিত AHADEX টুলসমূহ',
       internalLinks: [
         { label: 'PDF মার্জ করুন', path: '/merge-pdf/' },
         { label: 'PDF কমপ্রেসর', path: '/pdf-compressor/' },
@@ -1626,6 +1629,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
           note: 'تقنيات المتصفح للحفظ المحلي التلقائي وتنزيل الملفات دون خادم.',
         },
       ],
+      relatedWorkflowsHeading: 'أدوات AHADEX ذات الصلة',
       internalLinks: [
         { label: 'دمج ملفات PDF', path: '/merge-pdf/' },
         { label: 'ضغط ملفات PDF', path: '/pdf-compressor/' },

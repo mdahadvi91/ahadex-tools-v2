@@ -21,6 +21,7 @@ import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/downlo
 import { buildZipBlobFromItems } from '../../lib/zip-store';
 import { validateSingleFile } from '../../platform/security/file-policy';
 import { createEngine, type ImageResizerEngine } from './engine';
+import { MAX_PIXEL_COUNT } from './engine/validation';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
 import type { OutputFormat, ResizeMode, ResizeResult, SupportedMime } from './types';
 import { formatBytes, PRESETS } from './types';
@@ -135,10 +136,18 @@ export default function Tool() {
           targetW = width;
           targetH = maintainAspect ? null : height;
         } else if (mode === 'percentage') {
-          const img = await createImageBitmap(new Blob([bytes]));
-          targetW = Math.round((img.width * percentage) / 100);
-          targetH = Math.round((img.height * percentage) / 100);
-          img.close();
+          const img = await createImageBitmap(new Blob([bytes], { type: file.type }));
+          try {
+            if (img.width * img.height > MAX_PIXEL_COUNT) {
+              throw new Error(
+                `Image ${img.width}x${img.height} exceeds the 25 MP memory safety cap.`,
+              );
+            }
+            targetW = Math.max(1, Math.round((img.width * percentage) / 100));
+            targetH = Math.max(1, Math.round((img.height * percentage) / 100));
+          } finally {
+            img.close();
+          }
         } else if (mode === 'preset') {
           targetW = width;
           targetH = height;

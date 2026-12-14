@@ -46,13 +46,22 @@ export async function renderLocalAssetUrlToJpegBytes(
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
+      let canvas: HTMLCanvasElement | null = null;
+      const cleanupCanvas = () => {
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+          canvas = null;
+        }
+      };
       try {
         const targetSize = 320;
-        const canvas = document.createElement('canvas');
+        canvas = document.createElement('canvas');
         canvas.width = targetSize;
         canvas.height = targetSize;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
+          cleanupCanvas();
           resolve(null);
           return;
         }
@@ -64,17 +73,22 @@ export async function renderLocalAssetUrlToJpegBytes(
         ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
         canvas.toBlob(
           async (blob) => {
-            if (!blob) {
-              resolve(null);
-              return;
+            try {
+              if (!blob) {
+                resolve(null);
+                return;
+              }
+              const buf = await blob.arrayBuffer();
+              resolve({ bytes: new Uint8Array(buf), mime: 'image/jpeg' });
+            } finally {
+              cleanupCanvas();
             }
-            const buf = await blob.arrayBuffer();
-            resolve({ bytes: new Uint8Array(buf), mime: 'image/jpeg' });
           },
           'image/jpeg',
           0.88,
         );
       } catch {
+        cleanupCanvas();
         resolve(null);
       }
     };

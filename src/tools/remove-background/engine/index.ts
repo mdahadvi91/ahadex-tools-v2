@@ -7,6 +7,7 @@
  * Falls back cleanly to main-thread pipeline if Web Workers are unavailable.
  */
 
+import { detectBrowserMlCapabilities } from '../../../platform/ml/model-loader';
 import {
   BgRemoverError,
   type RemovalInput,
@@ -237,7 +238,9 @@ export class BackgroundRemoverEngine {
         outputSize: pngBytes.byteLength,
         rawMask320: new Float32Array(rawMask320),
         durationMs: 0,
-        executionProvider: 'wasm',
+        executionProvider:
+          this.fallbackSession?.executionProvider ??
+          (detectBrowserMlCapabilities().hasWebAssemblySimd ? 'wasm-simd' : 'wasm'),
         transparentPixelRatio,
       };
     }

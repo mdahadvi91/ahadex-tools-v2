@@ -128,15 +128,20 @@ function readSourceImagePixels(sourceImage: HTMLImageElement | ImageBitmap): {
   const ah = Math.max(16, Math.round(height * scale));
 
   const c = document.createElement('canvas');
-  c.width = aw;
-  c.height = ah;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
-  if (!ctx) {
-    throw new Error('2D Canvas context unavailable');
+  try {
+    c.width = aw;
+    c.height = ah;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) {
+      throw new Error('2D Canvas context unavailable');
+    }
+    ctx.drawImage(sourceImage, 0, 0, aw, ah);
+    const data = ctx.getImageData(0, 0, aw, ah);
+    return { rgba: data.data, width: aw, height: ah };
+  } finally {
+    c.width = 0;
+    c.height = 0;
   }
-  ctx.drawImage(sourceImage, 0, 0, aw, ah);
-  const data = ctx.getImageData(0, 0, aw, ah);
-  return { rgba: data.data, width: aw, height: ah };
 }
 
 /**

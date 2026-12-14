@@ -3,6 +3,9 @@ import test from 'node:test';
 import { SUPPORTED_LOCALES, type AppLocale } from '../../src/i18n/config';
 import { getLocalizedRouteMeta } from '../../src/lib/tool-display';
 import type { RouteMeta } from '../../src/router/route-types';
+import blurPhotoManifest from '../../src/tools/blur-photo/manifest';
+import { buildSchema as buildBlurPhotoSchema } from '../../src/tools/blur-photo/schema';
+import { BLUR_PHOTO_TRANSLATIONS } from '../../src/tools/blur-photo/translations';
 import cvMakerManifest from '../../src/tools/cv-maker/manifest';
 import { buildSchema as buildCvMakerSchema } from '../../src/tools/cv-maker/schema';
 import { CV_MAKER_TRANSLATIONS } from '../../src/tools/cv-maker/translations';
@@ -95,6 +98,12 @@ const TOOLS_UNDER_TEST = [
     translations: IMAGE_METADATA_REMOVER_TRANSLATIONS as Record<AppLocale, unknown>,
     buildSchema: buildImageMetadataRemoverSchema,
   },
+  {
+    slug: 'blur-photo',
+    manifest: blurPhotoManifest,
+    translations: BLUR_PHOTO_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildBlurPhotoSchema,
+  },
 ] as const;
 
 function extractPlaceholders(value: string): string[] {
@@ -164,7 +173,7 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
   return bucket;
 }
 
-test('all 8 tool manifests provide complete EN, BN, and AR metadata', () => {
+test('all 10 tool manifests provide complete EN, BN, and AR metadata', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     assert.ok(tool.manifest.locales, `${tool.slug} should define locales`);
     for (const locale of SUPPORTED_LOCALES) {
@@ -198,7 +207,7 @@ test('all 8 tool manifests provide complete EN, BN, and AR metadata', () => {
   }
 });
 
-test('all 8 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
+test('all 10 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     for (const locale of SUPPORTED_LOCALES) {
       assertStructureAndValuesMatch(
@@ -231,7 +240,7 @@ test('all 8 tool dictionaries maintain full structural parity, placeholder align
   }
 });
 
-test('all 8 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
+test('all 10 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
   const origin = 'https://ahadex.online';
 
   for (const tool of TOOLS_UNDER_TEST) {

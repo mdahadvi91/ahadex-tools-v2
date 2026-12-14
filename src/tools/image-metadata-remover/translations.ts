@@ -46,6 +46,7 @@ export interface ImageMetadataRemoverTranslation {
       readonly statusCleaned: string;
     };
     readonly filesHeadingTemplate: string;
+    readonly tagsCountTemplate: string;
     readonly removeFileAriaTemplate: string;
     readonly optionsHeading: string;
     readonly preserveIccLabel: string;
@@ -211,6 +212,7 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
         statusCleaned: 'Verified clean',
       },
       filesHeadingTemplate: 'Queued Images ({count})',
+      tagsCountTemplate: '{count} tags',
       removeFileAriaTemplate: 'Remove {fileName}',
       optionsHeading: 'Cleaning Options',
       preserveIccLabel: 'Preserve ICC color profile',
@@ -355,6 +357,7 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
         statusCleaned: 'যাচাইকৃত পরিষ্কার',
       },
       filesHeadingTemplate: 'নির্বাচিত ছবিসমূহ ({count})',
+      tagsCountTemplate: '{count}টি ট্যাগ',
       removeFileAriaTemplate: '{fileName} তালিকা থেকে সরান',
       optionsHeading: 'মেটাডাটা মোছার সেটিংস',
       preserveIccLabel: 'ICC কালার প্রোফাইল সংরক্ষণ করুন',
@@ -433,6 +436,12 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
             'অনেক সাধারণ অনলাইন টুল ছবি পরিষ্কার করার নাম করে Canvas-এ নতুন করে JPEG সেভ করে, যার ফলে ছবি কিছুটা ঝাপসা হয়ে যায়। AHADEX ইমেজ মেটাডাটা ও EXIF রিমুভার বাইনারি সেগমেন্টের ওপর কাজ করে যাতে মূল ছবির পিক্সেল সম্পূর্ণ অটুট থাকে।',
             'JPEG ছবির ক্ষেত্রে টুলটি FF D8 থেকে Start of Scan (FF DA) পর্যন্ত প্রতিটি মার্কার স্ক্যান করে EXIF, GPS, XMP, IPTC ও কমেন্ট সেগমেন্ট শনাক্ত করে এবং পরিষ্কার করার সময় সেগুলো বাদ দিয়ে মূল স্ক্যান ডেটা অপরিবর্তিত রাখে। PNG ও WebP ছবির ক্ষেত্রেও eXIf, tEXt, zTXt, iTXt, tIME ও RIFF EXIF/XMP চাঙ্ক বাদ দিয়ে বৈধ ফাইল গঠন বজায় রাখে।',
           ],
+          list: [
+            'JPEG (.jpg, .jpeg): লসলেসভাবে APP1 EXIF/GPS/XMP, APP12/APP13 IPTC, IFD1 থাম্বনেইল এবং COM কমেন্ট মুছে দেয়।',
+            'PNG (.png): মূল IHDR ও IDAT পিক্সেল চাঙ্ক অক্ষুণ্ণ রেখে eXIf (TIFF/GPS), tEXt, zTXt, iTXt ও tIME টাইমস্ট্যাম্প সরিয়ে ফেলে।',
+            'WebP (.webp): RIFF চাঙ্ক গঠন বিশ্লেষণ করে EXIF ও XMP চাঙ্ক মোছে, VP8X ফ্ল্যাগ আপডেট করে এবং RIFF দৈর্ঘ্য হেডার ঠিক রাখে।',
+            'ঐচ্ছিক ICC কালার প্রোফাইল সংরক্ষণ: প্রিন্ট ও Display P3 রঙের নিখুঁত ভারসাম্যের জন্য APP2 / iCCP / ICCP প্রোফাইল রাখতে বা চাইলে তাও মুছতে পারেন।',
+          ],
         },
         {
           heading: 'বাস্তব ব্যবহার: কখন মেটাডাটা রিমুভার কাজে আসে',
@@ -457,6 +466,7 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
             'পরিষ্কার করার পর পোর্ট্রেট ছবি কাত দেখায়: "ঘোরানো ছবি সোজা করে সেভ করুন" টিক চিহ্ন দিয়ে আবার পরিষ্কার করুন।',
             'HEIC, RAW বা SVG সাপোর্ট না করা: ফোনের HEIC বা ক্যামেরার RAW ছবি আগে JPG/PNG-এ রূপান্তর করে আপলোড করুন।',
             'বড় ব্যাচে ধীরগতি হলে: একবারে ১০ থেকে ২০টি ছবি দিয়ে কাজ করলে ব্রাউজারের মেমরি হালকা থাকে।',
+            'স্ক্যানে কোনো ট্যাগ না দেখালে: আপনার ছবিতে কোনো EXIF, GPS, XMP, IPTC বা কমেন্ট হেডার নেই।',
           ],
         },
         {
@@ -668,6 +678,7 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
         statusCleaned: 'تم التحقق النظيف',
       },
       filesHeadingTemplate: 'الصور في القائمة ({count})',
+      tagsCountTemplate: '{count} وسم',
       removeFileAriaTemplate: 'إزالة {fileName}',
       optionsHeading: 'خيارات تنظيف البيانات',
       preserveIccLabel: 'الاحتفاظ بملف ألوان ICC',
@@ -745,6 +756,12 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
             'تقوم العديد من الأدوات البسيطة بإعادة رسم الصورة على لوحة Canvas وحفظها من جديد مما يؤدي إلى ضغط إضافي وفقدان حدة التفاصيل. بينما تعمل أداة AHADEX مباشرة على المقاطع الثنائية للملف للحفاظ على جودة البكسل كما هي.',
             'في صور JPG، يقرأ المحرك جميع المقاطع قبل Start of Scan لعرض بيانات EXIF و GPS و XMP و IPTC والتعليقات، ثم يزيل هذه المقاطع مع نسخ بيانات الصورة المضغوطة حرفياً دون إعادة ترميز. وفي صور PNG و WebP يتم حذف مقاطع eXIf و tEXt و zTXt و iTXt و tIME أو أجزاء RIFF EXIF و XMP مع تحديث الأعلام بدقة.',
           ],
+          list: [
+            'JPEG (.jpg, .jpeg): يحذف APP1 EXIF/GPS/XMP وAPP12/APP13 IPTC والصور المصغرة IFD1 وتعليقات COM دون إعادة ضغط.',
+            'PNG (.png): يزيل مقاطع eXIf (TIFF/GPS) وtEXt وzTXt وiTXt والطوابع الزمنية tIME مع الحفاظ على مقاطع IHDR وIDAT.',
+            'WebP (.webp): يحلل بنية مقاطع RIFF ويزيل EXIF وXMP ويحدث أعلام VP8X ويعيد احتساب طول RIFF بأمان.',
+            'خيار حفظ ملف ألوان ICC: احتفظ بملفات APP2 / iCCP / ICCP لدقة ألوان Display P3 والطباعة أو احذفها لمزيد من الخصوصية.',
+          ],
         },
         {
           heading: 'أمثلة عملية توضح أهمية تنظيف البيانات الوصفية',
@@ -769,6 +786,7 @@ export const IMAGE_METADATA_REMOVER_TRANSLATIONS: Record<
             'ظهور الصورة الرأسية مائلة: فعّل خيار تصحيح الاتجاه التلقائي قبل النقر على إزالة البيانات.',
             'رفض ملفات HEIC أو RAW أو SVG: قم بتحويل صور HEIC أو RAW إلى JPG أو PNG أولاً؛ أما ملفات SVG النصية فمرفوضة لأسباب أمنية.',
             'بطء المتصفح مع الدفعات الضخمة: عالج من 10 إلى 20 صورة في المرة الواحدة للحفاظ على سلاسة الذاكرة.',
+            'عدم ظهور أي وسوم عند الفحص: صورتك خالية تماماً من ترويسات EXIF وGPS وXMP وIPTC والتعليقات.',
           ],
         },
         {

@@ -401,7 +401,10 @@ export default function Tool() {
                                 </span>
                               </>
                             ) : null}{' '}
-                            · {displayReport.tags.length} tags
+                            ·{' '}
+                            {interpolateTemplate(t.tagsCountTemplate, {
+                              count: displayReport.tags.length,
+                            })}
                           </p>
                         </div>
                       </button>

@@ -176,6 +176,20 @@ export function buildSafePdfFilename(fullName: string): string {
   return `${clean || 'curriculum-vitae'}-cv.pdf`;
 }
 
+export function sanitizeCustomPdfFilename(customInput: string, fallbackFullName: string): string {
+  const withoutControls = stripControlChars(customInput);
+  const stripped = withoutControls
+    .replace(/\.pdf$/i, '')
+    .replace(/[\\/?%*:|"<>]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/^-+|-+$/g, '')
+    .trim();
+  if (!stripped || /^\.+$/.test(stripped)) {
+    return buildSafePdfFilename(fallbackFullName);
+  }
+  return `${stripped.slice(0, 120)}.pdf`;
+}
+
 export function validateProfilePhotoFile(file: {
   name: string;
   size: number;

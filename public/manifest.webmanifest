@@ -1,7 +1,7 @@
 {
   "name": "AHADEX Tools",
   "short_name": "AHADEX",
-  "description": "Free, privacy-first browser utilities to compress images, resize photos, and compress, merge, or split PDFs with zero server uploads.",
+  "description": "Free, privacy-first browser utilities to compress and resize images, remove EXIF metadata, blur faces, remove photo backgrounds, compress, merge, or split PDFs, and build CVs locally with zero server uploads.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

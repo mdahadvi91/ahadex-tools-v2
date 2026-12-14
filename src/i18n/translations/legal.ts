@@ -488,7 +488,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s3AnalyticsEnd: ').',
       s3AdsTitle: 'Google AdSense (optional, consent-gated):',
       s3AdsBeforeLink1:
-        'Advertising slots inject Google AdSense scripts only when a verified publisher ID is configured and you have explicitly granted optional advertising consent. When active, Google and third-party vendors may use cookies to serve and measure ads based on prior visits. You can review ',
+        'Advertising slots inject Google AdSense scripts only when a verified publisher ID is configured and fail-closed consent requirements are satisfied—including explicit Google-certified IAB TCF v2.2/v2.3 CMP consent (Purpose 1 and Google Vendor 755 with a valid TC string) in the EEA, UK, and Switzerland, or a verified CMP signal and your optional advertising preference elsewhere. When active, Google and third-party vendors may use cookies to serve and measure ads based on prior visits. You can review ',
       s3AdsLink1Label: 'how Google uses data on partner sites',
       s3AdsBetween1And2: ' or manage personalized ad settings at ',
       s3AdsLink2Label: 'Google Ad Settings',
@@ -870,7 +870,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s3AnalyticsEnd: ')।',
       s3AdsTitle: 'Google AdSense (ঐচ্ছিক ও সম্মতি-নির্ভর):',
       s3AdsBeforeLink1:
-        'কেবল যাচাইকৃত পাবলিশার আইডি যুক্ত থাকলে ও আপনি বিজ্ঞাপনে স্পষ্ট সম্মতি দিলে তবেই Google AdSense স্ক্রিপ্ট লোড হয়। সক্রিয় অবস্থায় Google ও তৃতীয় পক্ষের ভেন্ডররা পূর্বের ভিজিটের ভিত্তিতে বিজ্ঞাপন দেখাতে কুকি ব্যবহার করতে পারে। দেখুন ',
+        'কেবল যাচাইকৃত পাবলিশার আইডি যুক্ত থাকলে এবং ফেইল-ক্লোজড সম্মতির শর্ত পূরণ হলেই—যার মধ্যে EEA, যুক্তরাজ্য ও সুইজারল্যান্ডে Google-সার্টিফাইড IAB TCF v2.2/v2.3 CMP সম্মতি (Purpose 1, Google Vendor 755 ও বৈধ TC স্ট্রিং) এবং অন্যান্য অঞ্চলে যাচাইকৃত CMP সিগন্যাল ও আপনার ঐচ্ছিক বিজ্ঞাপন সম্মতি অন্তর্ভুক্ত—তবেই Google AdSense স্ক্রিপ্ট লোড হয়। সক্রিয় অবস্থায় Google ও তৃতীয় পক্ষের ভেন্ডররা পূর্বের ভিজিটের ভিত্তিতে বিজ্ঞাপন দেখাতে কুকি ব্যবহার করতে পারে। দেখুন ',
       s3AdsLink1Label: 'পার্টনার সাইটে Google কীভাবে ডেটা ব্যবহার করে',
       s3AdsBetween1And2: ' অথবা ব্যক্তিগতকৃত বিজ্ঞাপন নিয়ন্ত্রণ করুন ',
       s3AdsLink2Label: 'Google Ad Settings',
@@ -1246,7 +1246,7 @@ export const LEGAL_TRANSLATIONS: Record<AppLocale, LegalBundle> = {
       s3AnalyticsEnd: ').',
       s3AdsTitle: 'Google AdSense (اختياري وبموافقة المستخدم):',
       s3AdsBeforeLink1:
-        'لا تُحمَّل نصوص Google AdSense الإعلانية إلا عند توفر معرف ناشر موثق ومنحك موافقة الإعلانات الاختيارية. وعند تفعيله قد تستخدم Google وشركاؤها ملفات ارتباط لعرض الإعلانات وقياسها. يمكنك مراجعة ',
+        'لا تُحمَّل نصوص Google AdSense الإعلانية إلا عند توفر معرف ناشر موثق واستيفاء متطلبات الموافقة الآمنة (fail-closed)، بما في ذلك موافقة منصة CMP معتمدة من Google وفق IAB TCF v2.2/v2.3 (الغرض 1 والمورد 755 مع سلسلة TC صالحة) في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا، أو إشارة CMP موثقة مع تفضيلك الاختياري في المناطق الأخرى. وعند تفعيله قد تستخدم Google وشركاؤها ملفات ارتباط لعرض الإعلانات وقياسها. يمكنك مراجعة ',
       s3AdsLink1Label: 'كيفية استخدام Google للبيانات في المواقع الشريكة',
       s3AdsBetween1And2: ' أو ضبط الإعلانات المخصصة في ',
       s3AdsLink2Label: 'إعدادات إعلانات Google',

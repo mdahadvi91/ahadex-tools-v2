@@ -65,7 +65,7 @@ export function inspectSourceSecurity(
 
   if (content.includes('dangerouslySetInnerHTML')) {
     const isJsonLdOnly =
-      /<script[^>]*type=["']application\/ld\+json["'][^>]*dangerouslySetInnerHTML=\{\{\s*__html:\s*JSON\.stringify\(/s.test(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*dangerouslySetInnerHTML=\{\{\s*__html:\s*(?:serializeJsonLd|JSON\.stringify)\(/s.test(
         content,
       );
     if (!isJsonLdOnly) {

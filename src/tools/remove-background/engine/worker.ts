@@ -32,6 +32,7 @@ import { validateImageBuffer } from './validation';
 declare const self: DedicatedWorkerGlobalScope;
 
 let cachedSessionPromise: Promise<ActiveOrtSession> | null = null;
+let cachedExecutionProvider: 'wasm-simd' | 'wasm' | null = null;
 
 function post(msg: WorkerOutbound, transfer?: Transferable[]): void {
   if (transfer && transfer.length > 0) {
@@ -88,9 +89,12 @@ async function getOrInitSession(jobId: number): Promise<ActiveOrtSession> {
         percent: null,
       });
 
-      return createSegmentationSession(bytes);
+      const created = await createSegmentationSession(bytes);
+      cachedExecutionProvider = created.executionProvider;
+      return created;
     })().catch((err) => {
       cachedSessionPromise = null;
+      cachedExecutionProvider = null;
       throw err;
     });
   }
@@ -166,7 +170,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerInbound>) => {
             outputSize: pngBytes.byteLength,
             rawMask320: maskCopy,
             durationMs: 0,
-            executionProvider: 'wasm-simd',
+            executionProvider: cachedExecutionProvider ?? 'wasm',
             transparentPixelRatio,
           },
         },

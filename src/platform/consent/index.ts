@@ -673,16 +673,7 @@ export function openConsentPreferences(): void {
       tcfStatus.verified &&
       tcfStatus.gdprApplies === true
     ) {
-      try {
-        let handled = false;
-        win.__tcfapi('displayConsentUi', 2, (ok?: unknown) => {
-          if (ok !== false) {
-            handled = true;
-          }
-        });
-        if (handled) {
-          return;
-        }
+      const triggerFallback = () => {
         if (
           tcfStatus.cmpId === GOOGLE_PRIVACY_MESSAGING_CMP_ID &&
           typeof win.googlefc?.showRevocationMessage === 'function'
@@ -690,9 +681,32 @@ export function openConsentPreferences(): void {
           win.googlefc.showRevocationMessage();
           return;
         }
+        window.dispatchEvent(new CustomEvent(OPEN_CONSENT_EVENT));
+      };
+
+      try {
+        let syncCompleted = false;
+        let syncResult: boolean | null = null;
+        win.__tcfapi('displayConsentUi', 2, (ok?: unknown) => {
+          const accepted = ok !== false;
+          syncResult = accepted;
+          if (!accepted && syncCompleted) {
+            triggerFallback();
+          }
+        });
+        syncCompleted = true;
+
+        if (syncResult === true) {
+          return;
+        }
+        if (syncResult === false) {
+          triggerFallback();
+          return;
+        }
         return;
       } catch {
-        // Fall through to custom local consent preferences event
+        triggerFallback();
+        return;
       }
     }
     window.dispatchEvent(new CustomEvent(OPEN_CONSENT_EVENT));

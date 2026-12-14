@@ -13,6 +13,7 @@ import {
   cvHasNonWinAnsiText,
   extractInitials,
   generateCvPdf,
+  sanitizeCustomPdfFilename,
   sanitizePdfText,
   validateCvFormData,
   validateProfilePhotoFile,
@@ -454,5 +455,16 @@ describe('cv-maker PDF generation engine', () => {
     const arPdf = await PDFDocument.load(arResult.bytes);
     expect(Math.round(arPdf.getPage(0).getSize().width)).toBe(612);
     expect(Math.round(arPdf.getPage(0).getSize().height)).toBe(792);
+  });
+
+  it('sanitizes custom PDF filenames by stripping illegal path characters and falling back when blank', () => {
+    expect(sanitizeCustomPdfFilename('  my/unsafe\\name:*?"<>|.pdf  ', 'Jane Doe')).toBe(
+      'my-unsafe-name.pdf',
+    );
+    expect(sanitizeCustomPdfFilename('Senior Architect CV', 'Jane Doe')).toBe(
+      'Senior Architect CV.pdf',
+    );
+    expect(sanitizeCustomPdfFilename('   ...   ', 'Jane Doe')).toBe('jane-doe-cv.pdf');
+    expect(sanitizeCustomPdfFilename('///', 'Jane Doe')).toBe('jane-doe-cv.pdf');
   });
 });

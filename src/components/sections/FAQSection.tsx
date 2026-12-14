@@ -1,5 +1,6 @@
 import { useLocale } from '../../i18n/context';
 import { HOME_TRANSLATIONS } from '../../i18n/translations/home';
+import { serializeJsonLd } from '../../lib/json-ld';
 
 export default function FAQSection() {
   const { locale } = useLocale();
@@ -22,7 +23,7 @@ export default function FAQSection() {
     <section id="faq" className="scroll-mt-24 border-t border-[#e6e2d8] pt-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">

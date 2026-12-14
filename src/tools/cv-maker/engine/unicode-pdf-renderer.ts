@@ -615,13 +615,21 @@ export async function renderUnicodeCvPagesToPngs(
     throw new Error('Canvas PDF renderer requires a browser environment.');
   }
 
+  if (document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Proceed cleanly with fallback system fonts if FontFaceSet rejects
+    }
+  }
+
   const { data, template } = input;
   const isRtl = lang === 'ar';
   const fontFamily = resolveCanvasFontFamily(template, lang);
   const bitmap = await decodePhotoBitmap(input.photoBytes, input.photoMime);
+  const canvases: HTMLCanvasElement[] = [];
 
   try {
-    const canvases: HTMLCanvasElement[] = [];
     const isSidebar = template.layout === 'left-sidebar' || template.layout === 'right-sidebar';
     const isBanner = template.layout === 'split-banner';
     const isMonogram = template.layout === 'monogram-corner';
@@ -835,5 +843,9 @@ export async function renderUnicodeCvPagesToPngs(
     return pngPages;
   } finally {
     bitmap?.close();
+    for (const canvas of canvases) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
 }

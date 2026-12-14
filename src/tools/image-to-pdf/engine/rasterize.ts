@@ -213,15 +213,14 @@ export async function prepareImageForPdf(params: {
   }
 
   const decoded = await decodeToBitmapOrElement(bytes, mime, fileName);
+  let canvas: OffscreenCanvas | HTMLCanvasElement | null = null;
   try {
     const outW = Math.max(1, placement.cropWidth);
     const outH = Math.max(1, placement.cropHeight);
     validateImageDimensions(outW, outH, fileName);
 
     const useOffscreen = typeof OffscreenCanvas !== 'undefined';
-    const canvas = useOffscreen
-      ? new OffscreenCanvas(outW, outH)
-      : document.createElement('canvas');
+    canvas = useOffscreen ? new OffscreenCanvas(outW, outH) : document.createElement('canvas');
     canvas.width = outW;
     canvas.height = outH;
 
@@ -257,9 +256,9 @@ export async function prepareImageForPdf(params: {
     };
   } finally {
     decoded.cleanup();
-    // Hint GC on temporary canvas allocation when HTMLCanvasElement is used
-    if (typeof HTMLCanvasElement !== 'undefined') {
-      // cleanup complete
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
     }
   }
 }

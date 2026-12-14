@@ -666,7 +666,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       y: pageHeight - bannerHeight,
       width: pageWidth,
       height: bannerHeight,
-      color: hexToRgb(template.sidebarColor),
+      color: hexToRgb(template.primaryColor),
     });
 
     const headerTextWidth = photoImage ? pageWidth - 160 : pageWidth - 80;

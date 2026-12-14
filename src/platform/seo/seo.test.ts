@@ -8,7 +8,7 @@ describe('applyRouteSeo document head synchronization', () => {
   afterEach(() => {
     document.head
       .querySelectorAll(
-        'meta[name="description"], meta[property="og:locale"], meta[property="og:url"], link[rel="canonical"], link[rel="alternate"]',
+        'meta[name="description"], meta[name="robots"], meta[property="og:title"], meta[property="og:description"], meta[property="og:locale"], meta[property="og:url"], meta[name="twitter:title"], meta[name="twitter:description"], link[rel="canonical"], link[rel="alternate"]',
       )
       .forEach((el) => el.remove());
     document.title = '';
@@ -37,6 +37,21 @@ describe('applyRouteSeo document head synchronization', () => {
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
       'Split PDF documents locally in your browser.',
     );
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    );
+    expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      'Split PDF | AHADEX Tools',
+    );
+    expect(document.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
+      'Split PDF documents locally in your browser.',
+    );
+    expect(document.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
+      'Split PDF | AHADEX Tools',
+    );
+    expect(
+      document.querySelector('meta[name="twitter:description"]')?.getAttribute('content'),
+    ).toBe('Split PDF documents locally in your browser.');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://ahadex.online/split-pdf/',
     );
@@ -80,6 +95,19 @@ describe('applyRouteSeo document head synchronization', () => {
     expect(document.documentElement.dir).toBe('rtl');
     expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(
       'ar_AR',
+    );
+  });
+
+  it('sets robots to noindex, follow when route indexable is false', () => {
+    applyRouteSeo({
+      path: '/private-draft/',
+      title: 'Private Draft',
+      description: 'Not indexed.',
+      indexable: false,
+      sitemap: false,
+    });
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex, follow',
     );
   });
 });

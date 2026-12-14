@@ -48,7 +48,18 @@ export function applyRouteSeo(meta: RouteMeta): void {
   document.title = meta.title;
 
   upsertMetaTag('name', 'description', meta.description);
+  upsertMetaTag(
+    'name',
+    'robots',
+    meta.indexable
+      ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      : 'noindex, follow',
+  );
+  upsertMetaTag('property', 'og:title', meta.title);
+  upsertMetaTag('property', 'og:description', meta.description);
   upsertMetaTag('property', 'og:locale', descriptor.ogLocale);
+  upsertMetaTag('name', 'twitter:title', meta.title);
+  upsertMetaTag('name', 'twitter:description', meta.description);
 
   const env = getEnvironment();
   if (env.siteUrl) {

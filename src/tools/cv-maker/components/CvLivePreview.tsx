@@ -100,10 +100,11 @@ function AvatarBox({
   darkBg?: boolean;
   portraitAltSuffix: string;
 }) {
-  const [imgError, setImgError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const cvLang: AppLocale = data.cvLanguage ?? 'en';
   const preset = getProfessionPresetById(data.professionId, cvLang);
   const portraitSrc = resolvePortraitDisplaySrc(data.personal.photoDataUrl, preset.demoPortraitKey);
+  const imgError = portraitSrc !== null && failedSrc === portraitSrc;
 
   const radius =
     template.photoShape === 'circle'
@@ -118,7 +119,7 @@ function AvatarBox({
         src={portraitSrc}
         alt={`${data.personal.fullName || 'Applicant'} ${portraitAltSuffix}`}
         referrerPolicy="no-referrer"
-        onError={() => setImgError(true)}
+        onError={() => setFailedSrc(portraitSrc)}
         className={`h-14 w-14 flex-none border-2 object-cover sm:h-16 sm:w-16 ${radius}`}
         style={{ borderColor: darkBg ? 'rgba(255,255,255,0.65)' : template.accentColor }}
       />

@@ -170,19 +170,24 @@ export async function browserBakeJpegOrientation(
   copied.set(bytes);
   const blob = new Blob([copied.buffer], { type: mime });
   const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  let canvas: HTMLCanvasElement | null = null;
   try {
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return bytes;
     ctx.drawImage(bitmap, 0, 0);
     const outBlob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((result) => resolve(result), 'image/jpeg', 0.94),
+      canvas!.toBlob((result) => resolve(result), 'image/jpeg', 0.94),
     );
     if (!outBlob) return bytes;
     return new Uint8Array(await outBlob.arrayBuffer());
   } finally {
     bitmap.close();
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
 }

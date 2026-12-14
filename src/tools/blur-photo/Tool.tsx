@@ -41,6 +41,7 @@ import { BLUR_PHOTO_TRANSLATIONS } from './translations';
 import {
   BlurPhotoError,
   formatFileBytes,
+  MAX_CANVAS_PIXELS,
   type BlurExportFormat,
   type BlurExportResult,
   type BrushPoint,
@@ -253,11 +254,13 @@ export default function Tool() {
       }
 
       setLoading(true);
+      let pendingObjectUrl: string | null = null;
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         validateImageMagicBytes(bytes);
 
         const objectUrl = URL.createObjectURL(file);
+        pendingObjectUrl = objectUrl;
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const el = new Image();
           el.onload = () => resolve(el);
@@ -265,6 +268,14 @@ export default function Tool() {
           el.src = objectUrl;
         });
 
+        if (img.naturalWidth * img.naturalHeight > MAX_CANVAS_PIXELS) {
+          throw new BlurPhotoError(
+            'CANVAS_LIMIT',
+            `Image dimensions (${img.naturalWidth}×${img.naturalHeight}) exceed browser canvas safety limit.`,
+          );
+        }
+
+        pendingObjectUrl = null;
         setPhoto({
           file,
           objectUrl,
@@ -284,6 +295,9 @@ export default function Tool() {
 
         void runLocalAiAnalysis(img);
       } catch (err) {
+        if (pendingObjectUrl) {
+          URL.revokeObjectURL(pendingObjectUrl);
+        }
         setError(err instanceof Error ? err.message : t.errorTitle);
       } finally {
         setLoading(false);
