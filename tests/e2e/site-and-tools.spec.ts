@@ -748,6 +748,8 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
 
     const adsRes = await request.get('/ads.txt');
     expect(adsRes.status()).toBe(200);
+    const adsText = await adsRes.text();
+    expect(adsText.trim()).toBe('google.com, pub-4139889368032462, DIRECT, f08c47fec0942fa0');
   });
 
   test('renders Bengali LTR (/bn/) and Arabic RTL (/ar/) homepages with proper lang, dir, hreflang, canonical, and mobile layout', async ({

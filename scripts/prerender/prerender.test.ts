@@ -80,6 +80,9 @@ describe('Phase 6 static HTML injection', () => {
     expect(rendered).toContain('<title>Split PDF &amp; Extract Pages | AHADEX</title>');
     expect(rendered).toContain('<link rel="canonical" href="https://ahadex.online/split-pdf/" />');
     expect(rendered).toContain('<meta name="robots" content="index, follow" />');
+    expect(rendered).toContain(
+      '<meta name="google-adsense-account" content="ca-pub-4139889368032462" />',
+    );
     expect(rendered).toContain('<div id="root"><main><h1>Split PDF</h1></main></div>');
     expect(rendered).not.toContain('Default Title');
     expect(rendered).not.toContain('Default desc');

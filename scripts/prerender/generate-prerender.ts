@@ -144,11 +144,12 @@ export function injectPrerenderedDocument(
     ...(yandexToken
       ? [`    <meta name="yandex-verification" content="${escapeHtmlAttr(yandexToken)}" />`]
       : []),
-    ...(/^ca-pub-\d{16}$/.test(adsensePublisherId)
-      ? [
-          `    <meta name="google-adsense-account" content="${escapeHtmlAttr(adsensePublisherId)}" />`,
-        ]
-      : []),
+    ...(() => {
+      const accountId = /^ca-pub-\d{16}$/.test(adsensePublisherId)
+        ? adsensePublisherId
+        : 'ca-pub-4139889368032462';
+      return [`    <meta name="google-adsense-account" content="${escapeHtmlAttr(accountId)}" />`];
+    })(),
     ...resolvedCmpScriptTag,
     ...(meta.fontStylesheetHref && !html.includes(meta.fontStylesheetHref)
       ? [`    <link rel="stylesheet" href="${escapeHtmlAttr(meta.fontStylesheetHref)}" />`]
