@@ -130,7 +130,7 @@ export async function runSecurityValidation(
     inspectSourceSecurity(filePath, content, inTools, issues);
   }
 
-  // Verify every live tool UI enforces shared file-policy validation.
+  // Verify every live file-accepting tool UI enforces shared file-policy validation.
   const routes = await discoverPublishedRoutes(toolsRoot);
   for (const route of routes) {
     if (route.kind !== 'tool') continue;
@@ -146,12 +146,14 @@ export async function runSecurityValidation(
       continue;
     }
     const widgetSource = readTextFile(toolTsx);
-    if (!widgetSource.includes('file-policy')) {
+    const acceptsFileUploads =
+      widgetSource.includes('Dropzone') || /type=["']file["']/.test(widgetSource);
+    if (acceptsFileUploads && !widgetSource.includes('file-policy')) {
       issues.push({
         code: 'SEC_TOOL_NO_FILE_POLICY',
         severity: 'critical',
         target: `tool:${route.slug}`,
-        message: `${route.slug}/Tool.tsx does not import shared platform file-policy validation.`,
+        message: `${route.slug}/Tool.tsx accepts file uploads without importing shared platform file-policy validation.`,
       });
     }
   }

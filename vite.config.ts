@@ -77,6 +77,9 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 if (id.includes('node_modules/pdf-lib') || id.includes('node_modules/@pdf-lib')) {
                   return 'vendor-pdf';
                 }
+                if (id.includes('node_modules/pdfjs-dist')) {
+                  return 'vendor-pdfjs';
+                }
                 if (id.includes('node_modules/lucide-react')) {
                   return 'vendor-icons';
                 }

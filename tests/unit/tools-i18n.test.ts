@@ -30,15 +30,30 @@ import { JSON_TO_CSV_TRANSLATIONS } from '../../src/tools/json-to-csv/translatio
 import mergePdfManifest from '../../src/tools/merge-pdf/manifest';
 import { buildSchema as buildMergePdfSchema } from '../../src/tools/merge-pdf/schema';
 import { MERGE_PDF_TRANSLATIONS } from '../../src/tools/merge-pdf/translations';
+import onlineStopwatchManifest from '../../src/tools/online-stopwatch/manifest';
+import { buildSchema as buildOnlineStopwatchSchema } from '../../src/tools/online-stopwatch/schema';
+import { ONLINE_STOPWATCH_TRANSLATIONS } from '../../src/tools/online-stopwatch/translations';
+import onlineTimerManifest from '../../src/tools/online-timer/manifest';
+import { buildSchema as buildOnlineTimerSchema } from '../../src/tools/online-timer/schema';
+import { ONLINE_TIMER_TRANSLATIONS } from '../../src/tools/online-timer/translations';
 import pdfCompressorManifest from '../../src/tools/pdf-compressor/manifest';
 import { buildSchema as buildPdfCompressorSchema } from '../../src/tools/pdf-compressor/schema';
 import { PDF_COMPRESSOR_TRANSLATIONS } from '../../src/tools/pdf-compressor/translations';
+import pdfToJpgManifest from '../../src/tools/pdf-to-jpg/manifest';
+import { buildSchema as buildPdfToJpgSchema } from '../../src/tools/pdf-to-jpg/schema';
+import { PDF_TO_JPG_TRANSLATIONS } from '../../src/tools/pdf-to-jpg/translations';
 import removeBackgroundManifest from '../../src/tools/remove-background/manifest';
 import { buildSchema as buildRemoveBackgroundSchema } from '../../src/tools/remove-background/schema';
 import { REMOVE_BACKGROUND_TRANSLATIONS } from '../../src/tools/remove-background/translations';
+import scientificCalculatorManifest from '../../src/tools/scientific-calculator/manifest';
+import { buildSchema as buildScientificCalculatorSchema } from '../../src/tools/scientific-calculator/schema';
+import { SCIENTIFIC_CALCULATOR_TRANSLATIONS } from '../../src/tools/scientific-calculator/translations';
 import splitPdfManifest from '../../src/tools/split-pdf/manifest';
 import { buildSchema as buildSplitPdfSchema } from '../../src/tools/split-pdf/schema';
 import { SPLIT_PDF_TRANSLATIONS } from '../../src/tools/split-pdf/translations';
+import wordCounterManifest from '../../src/tools/word-counter/manifest';
+import { buildSchema as buildWordCounterSchema } from '../../src/tools/word-counter/schema';
+import { WORD_COUNTER_TRANSLATIONS } from '../../src/tools/word-counter/translations';
 
 const BANNED_COPY_PATTERNS = [
   /\bTODO\b/i,
@@ -122,6 +137,36 @@ const TOOLS_UNDER_TEST = [
     translations: FAVICON_GENERATOR_TRANSLATIONS as Record<AppLocale, unknown>,
     buildSchema: buildFaviconGeneratorSchema,
   },
+  {
+    slug: 'online-timer',
+    manifest: onlineTimerManifest,
+    translations: ONLINE_TIMER_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildOnlineTimerSchema,
+  },
+  {
+    slug: 'word-counter',
+    manifest: wordCounterManifest,
+    translations: WORD_COUNTER_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildWordCounterSchema,
+  },
+  {
+    slug: 'scientific-calculator',
+    manifest: scientificCalculatorManifest,
+    translations: SCIENTIFIC_CALCULATOR_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildScientificCalculatorSchema,
+  },
+  {
+    slug: 'pdf-to-jpg',
+    manifest: pdfToJpgManifest,
+    translations: PDF_TO_JPG_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildPdfToJpgSchema,
+  },
+  {
+    slug: 'online-stopwatch',
+    manifest: onlineStopwatchManifest,
+    translations: ONLINE_STOPWATCH_TRANSLATIONS as Record<AppLocale, unknown>,
+    buildSchema: buildOnlineStopwatchSchema,
+  },
 ] as const;
 
 function extractPlaceholders(value: string): string[] {
@@ -191,7 +236,7 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
   return bucket;
 }
 
-test('all 12 tool manifests provide complete EN, BN, and AR metadata', () => {
+test('all 17 tool manifests provide complete EN, BN, and AR metadata', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     assert.ok(tool.manifest.locales, `${tool.slug} should define locales`);
     for (const locale of SUPPORTED_LOCALES) {
@@ -225,7 +270,7 @@ test('all 12 tool manifests provide complete EN, BN, and AR metadata', () => {
   }
 });
 
-test('all 12 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
+test('all 17 tool dictionaries maintain full structural parity, placeholder alignment, authentic scripts, and zero banned phrases', () => {
   for (const tool of TOOLS_UNDER_TEST) {
     for (const locale of SUPPORTED_LOCALES) {
       assertStructureAndValuesMatch(
@@ -258,7 +303,7 @@ test('all 12 tool dictionaries maintain full structural parity, placeholder alig
   }
 });
 
-test('all 12 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
+test('all 17 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
   const origin = 'https://ahadex.online';
 
   for (const tool of TOOLS_UNDER_TEST) {

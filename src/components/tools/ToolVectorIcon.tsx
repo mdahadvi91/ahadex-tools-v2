@@ -36,6 +36,11 @@ const TONE_CLASSES: Record<ToolVisualKind, string> = {
   'blur-photo': 'bg-amber-600/10 text-amber-700 border-amber-200/80',
   'json-to-csv': 'bg-cyan-600/10 text-cyan-700 border-cyan-200/80',
   favicon: 'bg-fuchsia-600/10 text-fuchsia-700 border-fuchsia-200/80',
+  timer: 'bg-sky-600/10 text-sky-700 border-sky-200/80',
+  'word-counter': 'bg-violet-600/10 text-violet-700 border-violet-200/80',
+  calculator: 'bg-slate-700/10 text-slate-800 border-slate-300/80',
+  'pdf-to-jpg': 'bg-red-600/10 text-red-600 border-red-200/80',
+  stopwatch: 'bg-emerald-600/10 text-emerald-700 border-emerald-200/80',
   image: 'bg-sky-500/10 text-sky-600 border-sky-200/80',
   pdf: 'bg-emerald-600/10 text-emerald-600 border-emerald-200/80',
 };
@@ -302,6 +307,96 @@ export default function ToolVectorIcon({ kind, size = 'md' }: ToolVectorIconProp
               strokeLinecap="round"
               strokeLinejoin="round"
               d="M12 7l1.6 3.3 3.6.5-2.6 2.5.6 3.7L12 15.2 8.8 17l.6-3.7L6.8 10.8l3.6-.5L12 7z"
+            />
+          </>
+        )}
+        {kind === 'timer' && (
+          <>
+            <circle cx="12" cy="13" r="8" fill="currentColor" fillOpacity="0.14" stroke="none" />
+            <circle cx="12" cy="13" r="8" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4l2.5 2M9 3h6M12 3v2" />
+          </>
+        )}
+        {kind === 'word-counter' && (
+          <>
+            <rect
+              x="4"
+              y="3"
+              width="16"
+              height="18"
+              rx="3"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="none"
+            />
+            <rect x="4" y="3" width="16" height="18" rx="3" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h8M8 12h8M8 16h5" />
+          </>
+        )}
+        {kind === 'calculator' && (
+          <>
+            <rect
+              x="5"
+              y="3"
+              width="14"
+              height="18"
+              rx="3"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="none"
+            />
+            <rect x="5" y="3" width="14" height="18" rx="3" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01M15 17.5v.01"
+            />
+          </>
+        )}
+        {kind === 'pdf-to-jpg' && (
+          <>
+            <rect
+              x="3"
+              y="4"
+              width="10"
+              height="12"
+              rx="2"
+              fill="currentColor"
+              fillOpacity="0.18"
+              stroke="none"
+            />
+            <rect
+              x="11"
+              y="9"
+              width="10"
+              height="11"
+              rx="2"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M5 14V6a2 2 0 012-2h5a2 2 0 012 2v3M11 20h8a2 2 0 002-2v-7a2 2 0 00-2-2h-8a2 2 0 00-2 2v7a2 2 0 002 2zm2-3l2-2 1.5 1.5L19 14"
+            />
+          </>
+        )}
+        {kind === 'stopwatch' && (
+          <>
+            <circle
+              cx="12"
+              cy="13.5"
+              r="7.5"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="none"
+            />
+            <circle cx="12" cy="13.5" r="7.5" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M10 2.5h4M12 2.5v3M12 13.5l3-3M18.5 7l1.5-1.5"
             />
           </>
         )}

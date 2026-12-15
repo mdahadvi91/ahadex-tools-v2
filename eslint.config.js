@@ -17,6 +17,7 @@ export default defineConfig([
     'reports/**',
     '.wrangler/**',
     'public/ort/**',
+    'public/pdfjs/**',
   ]),
   {
     files: ['src/**/*.js'],

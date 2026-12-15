@@ -1,0 +1,7 @@
+/**
+ * Tool-local scoped stylesheet for PDF to JPG Converter.
+ */
+
+.p2j-tabular {
+  font-variant-numeric: tabular-nums;
+}

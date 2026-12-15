@@ -282,6 +282,6 @@ describe('Shared UI primitives, layout chrome, and support pages', () => {
     flushSync(() => {
       resetBtn?.click();
     });
-    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(12);
+    expect(container?.querySelectorAll('[data-testid="tool-card"]').length).toBe(17);
   });
 });

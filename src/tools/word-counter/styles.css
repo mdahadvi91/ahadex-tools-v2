@@ -1,0 +1,7 @@
+/**
+ * Tool-local scoped stylesheet for Word Counter.
+ */
+
+.wc-stat-num {
+  font-variant-numeric: tabular-nums;
+}

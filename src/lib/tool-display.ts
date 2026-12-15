@@ -22,6 +22,11 @@ export type ToolVisualKind =
   | 'blur-photo'
   | 'json-to-csv'
   | 'favicon'
+  | 'timer'
+  | 'word-counter'
+  | 'calculator'
+  | 'pdf-to-jpg'
+  | 'stopwatch'
   | 'image'
   | 'pdf';
 
@@ -91,6 +96,13 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
     combined.includes('resume')
   ) {
     return 'cv';
+  }
+  if (combined.includes('pdf-to-jpg') || combined.includes('pdf to jpg')) return 'pdf-to-jpg';
+  if (combined.includes('online-timer') || combined.includes('countdown timer')) return 'timer';
+  if (combined.includes('online-stopwatch') || combined.includes('stopwatch')) return 'stopwatch';
+  if (combined.includes('word-counter') || combined.includes('word counter')) return 'word-counter';
+  if (combined.includes('scientific-calculator') || combined.includes('scientific calculator')) {
+    return 'calculator';
   }
   if (combined.includes('json-to-csv') || combined.includes('json to csv')) {
     return 'json-to-csv';

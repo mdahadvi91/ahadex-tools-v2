@@ -1,0 +1,8 @@
+/**
+ * Tool-local scoped stylesheet for Online Timer.
+ */
+
+.ot-timer-digits {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}

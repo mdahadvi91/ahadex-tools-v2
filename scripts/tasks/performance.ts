@@ -79,13 +79,13 @@ export function inspectDistPerformanceBudgets(
   }
 
   checkedCount++;
-  // Multi-locale ceiling across all 12 lazy-loaded tool chunks + shared runtime (previously 775 KB for 10 tools).
-  if (totalJsGzipBytes > 850 * 1024) {
+  // Multi-locale ceiling across all 17 lazy-loaded tool chunks, lazy vendor-pdfjs, and shared runtime.
+  if (totalJsGzipBytes > 1150 * 1024) {
     issues.push({
       code: 'PERF_TOTAL_JS_OVER_BUDGET',
       severity: 'critical',
       target: 'dist/assets/*.js',
-      message: `Total JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> 850 KB multi-locale ceiling).`,
+      message: `Total JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> 1150 KB multi-locale ceiling).`,
     });
   }
 

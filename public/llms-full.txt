@@ -1,6 +1,6 @@
 # AHADEX Tools — Complete Multilingual AI Knowledge Reference
 
-> Fast, Privacy-First Browser Utilities. All 12 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
+> Fast, Privacy-First Browser Utilities. All 17 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
 - Bengali Edition: https://ahadex.online/bn/
@@ -353,3 +353,138 @@
     A: No. The engine calculates proportional containment dimensions so wide or tall logos fit neatly inside each square canvas while preserving their original aspect ratio.
   - Q: Why are SVG scripts or external href attributes blocked?
     A: Allowing <script>, inline onload handlers, foreignObject HTML, or external network links inside uploaded SVG files introduces XSS and tracking risks. Stripping and blocking unsafe SVG constructs keeps icon conversion safe in your browser.
+
+## Free Online Timer
+- English URL: https://ahadex.online/online-timer/
+- Bengali URL (বাংলা): https://ahadex.online/bn/online-timer/ — অনলাইন টাইমার - ফ্রি কাউন্টডাউন টাইমার ও অ্যালার্ম সাউন্ড
+- Arabic RTL URL (العربية): https://ahadex.online/ar/online-timer/ — مؤقت تنازلي مجاني عبر الإنترنت مع صوت تنبيه - مؤقت تركيز دقيق
+- Primary Topic: online timer
+- Related Capabilities: countdown timer online, free online timer with alarm, study timer online, pomodoro countdown timer, browser countdown clock, 10 minute timer online, 25 minute timer with sound, fullscreen countdown timer
+- Summary: Set an accurate browser countdown timer using quick presets or custom hours, minutes, and seconds. AHADEX Online Timer tracks time via monotonic browser clocks to avoid background tab drift and plays a customizable Web Audio alarm when finished.
+- Workflow:
+  1. Choose a Preset or Enter Custom Time: Tap a quick preset such as 5m or 25m, or type exact hours, minutes, and seconds along with an optional timer label.
+  2. Pick Alarm Tone & Display Options: Select Gentle Chime, Classic Beep, or Soft Bell, adjust volume or mute, and preview your sound with Test Sound.
+  3. Run, Pause, Extend, or Enter Focus View: Start the countdown, add +1m or +5m on the fly if needed, monitor progress in your browser tab title, and reset anytime.
+- Supported Limits & Constraints:
+  - Web browsers cannot wake a laptop, desktop, or smartphone that enters full OS sleep or hibernation mode; keep system power awake for critical alarms.
+  - Closing the browser tab stops the active countdown immediately because timers run inside ephemeral tab memory rather than a remote server push service.
+  - If a smartphone screen locks completely, mobile operating systems may suspend audio output until the screen wakes up.
+- Frequently Asked Questions:
+  - Q: Does AHADEX Online Timer stay accurate if I switch browser tabs?
+    A: Yes. Rather than counting fixed 1-second ticks that browsers slow down in background tabs, the timer calculates remaining time dynamically against a target monotonic clock deadline.
+  - Q: How do I make sure the alarm sound works before starting?
+    A: Click the Test Sound button inside the alarm settings panel. That plays your selected tone immediately and verifies your browser and speaker volume levels.
+  - Q: What presets and maximum durations are supported?
+    A: Built-in quick buttons cover 1, 3, 5, 10, 15, 25, 45, and 60 minutes, while custom inputs accept any duration from 1 second up to 99 hours, 59 minutes, and 59 seconds.
+  - Q: Can I add extra minutes while the countdown is already running?
+    A: Yes. Use the +1m and +5m quick adjustment buttons anytime during an active or paused countdown to extend your deadline without resetting.
+  - Q: Does this timer require internet access once the page finishes loading?
+    A: Once loaded in your tab, countdown math and Web Audio tones run locally in browser memory, though continuing after disconnecting from the internet is not guaranteed if you refresh the page without service worker caching.
+
+## Free Word Counter
+- English URL: https://ahadex.online/word-counter/
+- Bengali URL (বাংলা): https://ahadex.online/bn/word-counter/ — ওয়ার্ড কাউন্টার - শব্দ, অক্ষর, বাক্য ও পড়ার সময় গণনার ফ্রি টুল
+- Arabic RTL URL (العربية): https://ahadex.online/ar/word-counter/ — عداد الكلمات والأحرف مجاناً - حساب وقت القراءة وكثافة الكلمات محلياً
+- Primary Topic: word counter
+- Related Capabilities: online word counter, character counter without spaces, sentence and paragraph counter, reading time calculator, keyword density checker online, free word count tool, bengali word counter, arabic character counter
+- Summary: Count words, characters with and without spaces, sentences, paragraphs, lines, reading time, and top keyword density instantly in your browser. Supports English, Bengali, Arabic, and Unicode emoji without sending text to any server.
+- Workflow:
+  1. Paste Text or Drop a Local .txt / .md File: Type directly into the editor, paste any draft, load the sample text, or drag a local plain-text file up to 5 MB.
+  2. Inspect Live Counts & Reading Estimates: Watch words, characters, sentences, paragraphs, average word length, reading time, and top keyword percentages update on every keystroke.
+  3. Tune WPM, Clean Whitespace & Export Report: Adjust reading or speaking WPM, tidy extra spaces if needed, and copy your metrics or download a clean .txt summary.
+- Supported Limits & Constraints:
+  - Supported file uploads are plain text (.txt) and Markdown (.md) up to 5 MB; binary .docx or .pdf files must be copied as text before pasting.
+  - Sentence detection follows standard punctuation delimiters (period, exclamation mark, question mark, Bengali dari ।, and Arabic question mark ؟); stylized lists without punctuation may count together.
+  - Keyword frequency relies on exact word token matching rather than morphological stemming across inflected verb forms.
+- Frequently Asked Questions:
+  - Q: Is any pasted text or uploaded file sent to a remote server?
+    A: No. All character segmentation, word counting, reading time math, and keyword frequency analysis execute completely inside your browser tab.
+  - Q: How does the tool handle Bengali, Arabic, and emoji characters?
+    A: It uses the standard Unicode Intl.Segmenter API so combined vowel marks, diacritics, and multi-codepoint emoji count cleanly as single visual characters rather than inflating length.
+  - Q: What is the difference between characters with spaces and without spaces?
+    A: Characters with spaces counts every visible letter, digit, punctuation mark, and whitespace break, while characters without spaces excludes spaces, tabs, and line breaks.
+  - Q: How are reading time and speaking time calculated?
+    A: Reading time divides total words by your chosen Reading WPM (200 by default), and speaking time divides total words by Speaking WPM (130 by default), rounded cleanly to minutes and seconds.
+  - Q: Can I upload a .txt or .md document instead of pasting text?
+    A: Yes. Drop any plain .txt or .md file up to 5 MB into the file area to load its full text immediately inside the local editor.
+
+## Free Scientific Calculator
+- English URL: https://ahadex.online/scientific-calculator/
+- Bengali URL (বাংলা): https://ahadex.online/bn/scientific-calculator/ — সায়েন্টিফিক ক্যালকুলেটর - ত্রিকোণমিতি, লগ ও ফ্যাক্টোরিয়াল ক্যালকুলেটর
+- Arabic RTL URL (العربية): https://ahadex.online/ar/scientific-calculator/ — آلة حاسبة علمية مجانية عبر الإنترنت - حساب المثلثات واللوغاريتمات
+- Primary Topic: scientific calculator
+- Related Capabilities: online scientific calculator, free scientific calculator with history, trigonometry calculator deg rad, logarithm and exponent calculator, factorial and square root calculator, engineering math calculator online, scientific calculator with memory, keyboard scientific calculator
+- Summary: Evaluate scientific, trigonometric, logarithmic, exponential, and factorial expressions directly in your browser. AHADEX Scientific Calculator supports DEG and RAD angle modes, memory storage (M+/M-/MR/MC), ANS recall, keyboard input, and a clickable calculation history tape.
+- Workflow:
+  1. Enter Numbers & Scientific Functions: Click keypad buttons or type formulas directly using keyboard shortcuts, including sin(), cos(), log(), ln(), sqrt(), powers (^), and constants.
+  2. Select DEG or RAD Angle Mode: Verify the DEG/RAD indicator before solving trigonometry, inverse trig, or radian-based engineering equations.
+  3. Solve, Store Memory & Reuse History: Press = or Enter to evaluate safely, store values via M+/M-/MR, recall ANS, or click past equations in the history tape.
+- Supported Limits & Constraints:
+  - Standard IEEE 754 double-precision floating-point numbers handle magnitudes up to roughly 1.79e308; factorials above 170! overflow finite IEEE doubles and return an explicit range message.
+  - The calculator operates on real numbers (complex/imaginary numbers like sqrt(-1) return a domain error rather than i notation).
+  - Symbolic calculus integration, graphing plots, and matrix algebra are outside the scope of this fast numeric scientific calculator.
+- Frequently Asked Questions:
+  - Q: Does AHADEX Scientific Calculator handle order of operations (PEMDAS) correctly?
+    A: Yes. Parentheses evaluate first, followed by postfix factorials/percentages, right-associative exponents (^), unary signs, multiplication/division, and addition/subtraction.
+  - Q: How do I switch between Degrees (DEG) and Radians (RAD)?
+    A: Use the DEG / RAD toggle at the top of the calculator panel. The active mode applies to sin, cos, tan, and inverse functions asin, acos, and atan.
+  - Q: Why does sin(180) equal 0 instead of a tiny 1e-16 scientific number?
+    A: Raw IEEE binary floating-point math produces tiny rounding dust near multiples of pi. AHADEX normalizes sub-1e-12 trigonometric residuals to clean exact zero.
+  - Q: What happens if I enter tan(90) in DEG mode or divide by zero?
+    A: Instead of showing an inaccurate huge float or Infinity, the calculator catches the mathematical asymptote and displays a clear domain or divide-by-zero message.
+  - Q: How do ANS and the Memory buttons (MC, MR, M+, M-) work?
+    A: ANS inserts your most recently solved result into the current formula. M+ adds the active result to memory, M- subtracts from memory, MR recalls the stored memory value, and MC clears memory to zero.
+
+## Free PDF to JPG Converter
+- English URL: https://ahadex.online/pdf-to-jpg/
+- Bengali URL (বাংলা): https://ahadex.online/bn/pdf-to-jpg/ — PDF থেকে JPG কনভার্টার - আপলোড ছাড়াই PDF পেজ ছবিতে রূপান্তর করুন
+- Arabic RTL URL (العربية): https://ahadex.online/ar/pdf-to-jpg/ — محول PDF إلى JPG مجاناً - استخراج صفحات PDF كصور عالية الدقة
+- Primary Topic: pdf to jpg converter
+- Related Capabilities: convert pdf to jpg online, pdf to image converter free, pdf to png in browser, export pdf pages as jpg, high resolution pdf to jpg, private pdf to jpg, save pdf pages as images
+- Summary: Convert PDF pages to high-resolution JPG or PNG images directly inside your browser using local PDF.js rendering. Preview page thumbnails, choose 72 to 300 DPI, select specific pages, and download single images or a bundled ZIP archive with zero file uploads.
+- Workflow:
+  1. Select or Drop a PDF File: Drop any PDF up to 50 MB into the converter. Page thumbnails render locally in seconds without uploading bytes.
+  2. Pick Pages, Format & DPI: Select specific pages or ranges, toggle JPG or PNG output, and choose 72–300 DPI and JPEG quality.
+  3. Convert & Download JPG or ZIP: Click Convert to render pages sequentially with live progress, then save individual images or a single ZIP archive.
+- Supported Limits & Constraints:
+  - Single PDF files are capped at 50 MB to preserve smooth browser tab stability across mobile and desktop devices.
+  - Extremely large blueprint pages at 300 DPI are proportionally clamped within safe 8192 px / 24 MP canvas bounds to prevent browser memory crashes.
+  - Password-locked PDFs must be unlocked before conversion; automated password cracking is not performed.
+- Frequently Asked Questions:
+  - Q: Does AHADEX upload my PDF to convert it to JPG?
+    A: No. All PDF parsing, thumbnail rendering, and JPG/PNG encoding happen locally inside your browser using a self-hosted PDF.js worker.
+  - Q: What DPI should I choose for crisp readable text?
+    A: Choose 150 DPI for balanced everyday documents and web portals, or 200–300 DPI for print-quality text, resumes, and technical diagrams.
+  - Q: Can I convert only specific pages instead of the whole PDF?
+    A: Yes. Click individual thumbnail checkboxes, use All/Odd/Even buttons, or enter a custom range such as 1, 3-5, 8 before converting.
+  - Q: Can I save as PNG instead of JPG?
+    A: Yes. Use the output format selector to export lossless PNG files whenever sharp text or charts need zero JPEG compression artifacts.
+  - Q: Why do converted pages get a clean white background?
+    A: Many PDFs omit an opaque white page layer. Painting a solid white paper backdrop prevents transparent areas from turning black in JPG exports.
+
+## Free Online Stopwatch
+- English URL: https://ahadex.online/online-stopwatch/
+- Bengali URL (বাংলা): https://ahadex.online/bn/online-stopwatch/ — অনলাইন স্টপওয়াচ - ফ্রি ল্যাপ টাইমার ও মিলিসেকেন্ড স্প্লিট ট্র্যাকার
+- Arabic RTL URL (العربية): https://ahadex.online/ar/online-stopwatch/ — ساعة إيقاف مجانية عبر الإنترنت - حساب اللفات والفواصل الزمنية بدقة
+- Primary Topic: online stopwatch
+- Related Capabilities: lap stopwatch online, free millisecond stopwatch, split time stopwatch, stopwatch with csv export, fullscreen online stopwatch, browser sports stopwatch, study & workout stopwatch
+- Summary: Measure elapsed time to centisecond precision directly in your browser using monotonic timestamps. AHADEX Online Stopwatch records unlimited lap splits, highlights your quickest and slowest laps, and exports clean CSV or TXT reports with zero uploads.
+- Workflow:
+  1. Press Start or Tap Space: Launch the stopwatch immediately from zero—elapsed centiseconds and the active split counter begin smoothly.
+  2. Capture Laps Anytime: Click Lap (or press L) at each checkpoint to log split time, cumulative total, and fastest/slowest comparisons.
+  3. Pause, Analyze & Export: Pause whenever finished, review average split stats, and copy or export your lap table as CSV or TXT.
+- Supported Limits & Constraints:
+  - Display refresh updates on screen every ~33 ms (30+ FPS) while underlying math remains aligned to browser monotonic clocks.
+  - Browser tab titles update roughly every second per browser throttling rules when the tab runs in the background.
+  - If you reload or close the active browser tab, unsaved laps in session memory are cleared unless exported first.
+- Frequently Asked Questions:
+  - Q: Does this online stopwatch stay accurate if I switch tabs?
+    A: Yes. Elapsed time is computed from monotonic performance.now() timestamps and accumulated pauses rather than tick counting, so tab switching never introduces drift.
+  - Q: What keyboard shortcuts work with the stopwatch?
+    A: Press Space to Start or Pause, L while running to record a Lap, and R while paused to Reset back to zero.
+  - Q: What is the difference between Split time and Total time?
+    A: Split time measures only the duration of that individual lap since the previous checkpoint, while Total time records cumulative elapsed time from start.
+  - Q: How does the stopwatch determine quickest and slowest laps?
+    A: Once at least two laps are recorded, it compares each lap split duration and highlights the shortest split in green and longest split in amber.
+  - Q: Can I download my recorded lap times into Excel or Google Sheets?
+    A: Yes. Click Export CSV to download a UTF-8 spreadsheet file containing every lap number, split time, and cumulative total.

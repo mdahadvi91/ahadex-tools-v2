@@ -1,0 +1,7 @@
+/**
+ * Tool-local scoped stylesheet for Online Stopwatch.
+ */
+
+.osw-clock {
+  font-variant-numeric: tabular-nums;
+}

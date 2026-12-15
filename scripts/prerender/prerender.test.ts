@@ -4,10 +4,10 @@ import { injectPrerenderedDocument } from './generate-prerender';
 import { routeToDistHtmlPath, runRouteValidation } from '../validation/validate-routes';
 
 describe('Phase 6 discovery and route validation', () => {
-  it('discovers all 12 live tools and 7 static pages across EN, BN, and AR (57 routes total)', async () => {
+  it('discovers all 17 live tools and 7 static pages across EN, BN, and AR (72 routes total)', async () => {
     const snapshot = await collectDiscoverySnapshot();
-    expect(snapshot.liveToolsCount).toBe(12);
-    expect(snapshot.routesCount).toBe(57);
+    expect(snapshot.liveToolsCount).toBe(17);
+    expect(snapshot.routesCount).toBe(72);
     expect(snapshot.routes.map((r) => r.path)).toEqual(
       expect.arrayContaining([
         '/',
@@ -39,6 +39,21 @@ describe('Phase 6 discovery and route validation', () => {
         '/favicon-generator/',
         '/bn/favicon-generator/',
         '/ar/favicon-generator/',
+        '/online-timer/',
+        '/bn/online-timer/',
+        '/ar/online-timer/',
+        '/word-counter/',
+        '/bn/word-counter/',
+        '/ar/word-counter/',
+        '/scientific-calculator/',
+        '/bn/scientific-calculator/',
+        '/ar/scientific-calculator/',
+        '/pdf-to-jpg/',
+        '/bn/pdf-to-jpg/',
+        '/ar/pdf-to-jpg/',
+        '/online-stopwatch/',
+        '/bn/online-stopwatch/',
+        '/ar/online-stopwatch/',
       ]),
     );
   });

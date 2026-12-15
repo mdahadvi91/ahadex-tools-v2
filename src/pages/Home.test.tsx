@@ -119,6 +119,11 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(bnHomeHtml).toContain('ছবি ব্লার ও রিড্যাক্ট');
     expect(bnHomeHtml).toContain('JSON থেকে CSV');
     expect(bnHomeHtml).toContain('ফ্যাভিকন জেনারেটর');
+    expect(bnHomeHtml).toContain('অনলাইন টাইমার');
+    expect(bnHomeHtml).toContain('ওয়ার্ড কাউন্টার');
+    expect(bnHomeHtml).toContain('সায়েন্টিফিক ক্যালকুলেটর');
+    expect(bnHomeHtml).toContain('PDF থেকে JPG');
+    expect(bnHomeHtml).toContain('অনলাইন স্টপওয়াচ');
 
     const arHomeHtml = render('/ar/');
     expect(arHomeHtml).toContain('دمج ملفات PDF');
@@ -133,6 +138,11 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arHomeHtml).toContain('تمويه وإخفاء الصور');
     expect(arHomeHtml).toContain('تحويل JSON إلى CSV');
     expect(arHomeHtml).toContain('مولد أيقونات المواقع');
+    expect(arHomeHtml).toContain('مؤقت تنازلي عبر الإنترنت');
+    expect(arHomeHtml).toContain('عداد الكلمات');
+    expect(arHomeHtml).toContain('الآلة الحاسبة العلمية');
+    expect(arHomeHtml).toContain('تحويل PDF إلى JPG');
+    expect(arHomeHtml).toContain('ساعة إيقاف عبر الإنترنت');
 
     const localizedToolExpectations = [
       {
@@ -242,6 +252,51 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
         arH1: 'مولد أيقونات Favicon مجاني',
         arFaqHeading: 'الأسئلة الشائعة',
         arInternalHref: 'href="/ar/image-resizer/"',
+      },
+      {
+        slug: 'online-timer',
+        bnH1: 'ফ্রি অনলাইন টাইমার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/online-stopwatch/"',
+        arH1: 'مؤقت تنازلي مجاني عبر الإنترنت',
+        arFaqHeading: 'الأسئلة الشائعة (FAQ)',
+        arInternalHref: 'href="/ar/online-stopwatch/"',
+      },
+      {
+        slug: 'word-counter',
+        bnH1: 'ফ্রি ওয়ার্ড কাউন্টার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/online-timer/"',
+        arH1: 'عداد الكلمات والأحرف المجاني',
+        arFaqHeading: 'الأسئلة الشائعة (FAQ)',
+        arInternalHref: 'href="/ar/online-timer/"',
+      },
+      {
+        slug: 'scientific-calculator',
+        bnH1: 'ফ্রি সায়েন্টিফিক ক্যালকুলেটর',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/online-timer/"',
+        arH1: 'آلة حاسبة علمية مجانية',
+        arFaqHeading: 'الأسئلة الشائعة (FAQ)',
+        arInternalHref: 'href="/ar/online-timer/"',
+      },
+      {
+        slug: 'pdf-to-jpg',
+        bnH1: 'ফ্রি PDF থেকে JPG কনভার্টার',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/split-pdf/"',
+        arH1: 'محول PDF إلى JPG مجاني',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/split-pdf/"',
+      },
+      {
+        slug: 'online-stopwatch',
+        bnH1: 'ফ্রি অনলাইন স্টপওয়াচ',
+        bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলি (FAQ)',
+        bnInternalHref: 'href="/bn/online-timer/"',
+        arH1: 'ساعة إيقاف مجانية عبر الإنترنت',
+        arFaqHeading: 'الأسئلة الشائعة',
+        arInternalHref: 'href="/ar/online-timer/"',
       },
     ] as const;
 

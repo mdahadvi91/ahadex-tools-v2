@@ -262,6 +262,16 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           'Reduce bloated PDF reports for email attachments and web portals in local browser memory.',
         'merge-pdf':
           'Drag, reorder pages across multiple PDFs, and combine them into one crisp document.',
+        'online-timer':
+          'Run a drift-free browser countdown timer with presets, HMS inputs, and Web Audio chime alerts.',
+        'word-counter':
+          'Count words, characters, sentences, reading time, and keyword density for EN, BN, and AR text.',
+        'scientific-calculator':
+          'Solve trig, log, powers, roots, and factorials in DEG/RAD mode with memory and history tape.',
+        'pdf-to-jpg':
+          'Convert PDF pages to crisp JPG or PNG images at up to 300 DPI with thumbnail selection and ZIP export.',
+        'online-stopwatch':
+          'Measure centisecond elapsed time, unlimited lap splits, fastest/slowest analysis, and CSV export.',
       },
     },
     categories: {
@@ -456,6 +466,16 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
         'pdf-compressor':
           'ইমেইল অ্যাটাচমেন্ট বা সরকারি পোর্টালের জন্য বড় পিডিএফ ফাইল সহজেই হালকা করে নিন।',
         'merge-pdf': 'একাধিক পিডিএফ ফাইলের পাতা সাজিয়ে মুহূর্তেই একত্রে একটি পরিপাটি ডকুমেন্টে যুক্ত করুন।',
+        'online-timer':
+          'প্রিসেট, কাস্টম সময় ও অ্যালার্ম সাউন্ডসহ ব্রাউজারে ড্রিফট-মুক্ত কাউন্টডাউন টাইমার চালান।',
+        'word-counter':
+          'বাংলা, ইংরেজি ও আরবি লেখার শব্দ, অক্ষর, বাক্য, পড়ার সময় ও কিওয়ার্ড ডেনসিটি দেখুন।',
+        'scientific-calculator':
+          'DEG/RAD ত্রিকোণমিতি, লগ, ঘাত, বর্গমূল ও ফ্যাক্টোরিয়াল মেমোরি ও হিস্টোরিসহ সমাধান করুন।',
+        'pdf-to-jpg':
+          'থাম্বনেইল বাছাই, ৩০০ DPI মান ও ZIP ডাউনলোডসহ সরাসরি ব্রাউজারে PDF পেজ JPG/PNG করুন।',
+        'online-stopwatch':
+          'মিলিসেকেন্ড নির্ভুলতায় সময়, ল্যাপ স্প্লিট, দ্রুততম/ধীরতম ল্যাপ ও CSV রিপোর্ট তৈরি করুন।',
       },
     },
     categories: {
@@ -649,6 +669,16 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
         'pdf-compressor':
           'خفّض حجم تقارير PDF الكبيرة لتلائم البريد الإلكتروني وبوابات التقديم بسهولة.',
         'merge-pdf': 'رتّب الملفات واسحب الصفحات لدمج عدة مستندات PDF في ملف واحد منظم.',
+        'online-timer':
+          'اضبط مؤقت عد تنازلي خالٍ من الانحراف مع قوالب جاهزة وتنبيهات صوتية داخل المتصفح.',
+        'word-counter':
+          'احسب الكلمات والأحرف والجمل وزمن القراءة وكثافة الكلمات بدقة للعربية والإنجليزية والبنغالية.',
+        'scientific-calculator':
+          'احسب الدوال المثلثية واللوغاريتمات والأسس والمضروب بوضع DEG وRAD مع ذاكرة وسجل تفاعلي.',
+        'pdf-to-jpg':
+          'حوّل صفحات PDF إلى صور JPG أو PNG حتى 300 DPI مع معاينة المصغّرات وتنزيل ملف ZIP.',
+        'online-stopwatch':
+          'قس الوقت بدقة أجزاء الثانية مع لفات غير محدودة وتحليل الأسرع والأبطأ وتصدير CSV.',
       },
     },
     categories: {

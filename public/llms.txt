@@ -41,6 +41,16 @@
   - Multilingual editions: Bengali https://ahadex.online/bn/json-to-csv/ | Arabic https://ahadex.online/ar/json-to-csv/
 - [Favicon Generator – Create ICO & PNG App Icons Online Free](https://ahadex.online/favicon-generator/): Generate 16x16 to 512x512 PNG icons, Apple Touch Icons, and multi-size favicon.ico files from PNG, JPG, or SVG images locally in your browser without uploads.
   - Multilingual editions: Bengali https://ahadex.online/bn/favicon-generator/ | Arabic https://ahadex.online/ar/favicon-generator/
+- [Online Timer – Free Countdown Timer with Alarm Sound](https://ahadex.online/online-timer/): Start a free online countdown timer with presets, custom hours, minutes, seconds, and Web Audio alarm alerts. Drift-free local browser timing with zero uploads.
+  - Multilingual editions: Bengali https://ahadex.online/bn/online-timer/ | Arabic https://ahadex.online/ar/online-timer/
+- [Word Counter – Count Words, Characters & Reading Time Online](https://ahadex.online/word-counter/): Count words, characters, sentences, paragraphs, lines, reading time, and top keyword density directly in your browser. Supports English, Bengali, and Arabic.
+  - Multilingual editions: Bengali https://ahadex.online/bn/word-counter/ | Arabic https://ahadex.online/ar/word-counter/
+- [Scientific Calculator – Free Online Trigonometry & Log Tool](https://ahadex.online/scientific-calculator/): Solve scientific math equations with sin, cos, tan, log, ln, powers, roots, factorials, DEG/RAD toggle, memory, and clickable history locally in your browser.
+  - Multilingual editions: Bengali https://ahadex.online/bn/scientific-calculator/ | Arabic https://ahadex.online/ar/scientific-calculator/
+- [PDF to JPG Converter – Convert PDF Pages to Images Free](https://ahadex.online/pdf-to-jpg/): Convert PDF pages to crisp JPG or PNG images directly in your browser. Preview thumbnails, choose 72–300 DPI, and download individual pages or a ZIP archive.
+  - Multilingual editions: Bengali https://ahadex.online/bn/pdf-to-jpg/ | Arabic https://ahadex.online/ar/pdf-to-jpg/
+- [Online Stopwatch – Free Lap Timer & Millisecond Split Tool](https://ahadex.online/online-stopwatch/): Track elapsed time with centisecond precision, unlimited lap splits, fastest/slowest lap analysis, and instant CSV or TXT export in your browser.
+  - Multilingual editions: Bengali https://ahadex.online/bn/online-stopwatch/ | Arabic https://ahadex.online/ar/online-stopwatch/
 
 ## Trust, Privacy & Policy Pages
 - [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)

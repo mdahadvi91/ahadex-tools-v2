@@ -1,0 +1,7 @@
+/**
+ * Tool-local scoped stylesheet for Scientific Calculator.
+ */
+
+.sc-display-num {
+  font-variant-numeric: tabular-nums;
+}
