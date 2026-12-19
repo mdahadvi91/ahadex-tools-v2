@@ -48,6 +48,7 @@
     "check:security": "tsx scripts/validation/validate-security.ts",
     "audit:accessibility": "tsx scripts/tasks/accessibility.ts",
     "audit:performance": "tsx scripts/tasks/performance.ts",
+    "audit:deps": "npm audit --audit-level=high",
     "audit:all": "npm run build",
     "ci": "npm run build"
   },

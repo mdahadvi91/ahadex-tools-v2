@@ -14,11 +14,27 @@ import {
 } from '../engine/validation';
 
 describe('presetToOptions', () => {
-  it('keeps quality high for small files', () => {
-    const options = presetToOptions('balanced', 100 * 1024);
-    expect(options.quality).toBeGreaterThanOrEqual(0.8);
-    expect(options.format).toBe('webp');
-    expect(options.resizeToMaxDimension).toBeNull();
+  it('keeps quality high for small files while keeping all three presets distinct', () => {
+    const balanced = presetToOptions('balanced', 100 * 1024);
+    const smaller = presetToOptions('smaller', 100 * 1024);
+    const higher = presetToOptions('higher-quality', 100 * 1024);
+
+    expect(balanced.quality).toBeGreaterThanOrEqual(0.8);
+    expect(balanced.format).toBe('webp');
+    expect(balanced.resizeToMaxDimension).toBeNull();
+
+    expect(smaller.quality).toBeLessThan(balanced.quality);
+    expect(smaller.resizeToMaxDimension).toBe(1920);
+    expect(higher.format).toBe('jpeg');
+    expect(higher.quality).toBeGreaterThan(balanced.quality);
+  });
+
+  it('produces distinct options even when inputSize is 0', () => {
+    const balanced = presetToOptions('balanced', 0);
+    const smaller = presetToOptions('smaller', 0);
+    const higher = presetToOptions('higher-quality', 0);
+    expect(smaller.quality).toBeLessThan(balanced.quality);
+    expect(balanced.quality).toBeLessThan(higher.quality);
   });
 
   it('reduces quality for "smaller" preset on large files', () => {

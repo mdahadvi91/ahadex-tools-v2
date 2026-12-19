@@ -2,7 +2,8 @@
  * Static Bundle & Asset Performance Budget Validator (Phase 9).
  *
  * Inspects built `dist/` JavaScript chunks, CSS stylesheets, prerendered HTML documents,
- * and public OG/SVG assets for byte budgets and gzipped transfer footprints.
+ * and on-demand heavy binary assets (`models/*.onnx`, `ort/*.wasm`, `pdfjs/*.mjs`)
+ * for byte budgets, gzipped transfer footprints, and eager-preload leaks.
  *
  * Honesty note: This audits static build artifact budgets on disk rather than
  * running external Chrome Lighthouse / PageSpeed Insights field metrics.
@@ -16,13 +17,84 @@ import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, resolveFromRoot } from '../utils/file-utils';
 import { assertReportPassed, createValidationReport } from '../utils/validation-utils';
 
+export const BINARY_BUDGETS = {
+  onnxSingleWarnBytes: 5 * 1024 * 1024,
+  onnxSingleCritBytes: 10 * 1024 * 1024,
+  wasmSingleWarnBytes: 16 * 1024 * 1024,
+  wasmSingleCritBytes: 25 * 1024 * 1024,
+  wasmSingleGzipWarnBytes: 5 * 1024 * 1024,
+  pdfWorkerWarnBytes: 2 * 1024 * 1024,
+  pdfWorkerCritBytes: 5 * 1024 * 1024,
+} as const;
+
+function auditBinaryDir(
+  distDir: string,
+  subDir: string,
+  extension: string,
+  label: string,
+  warnRawBytes: number,
+  critRawBytes: number,
+  warnGzipBytes: number | null,
+  issues: ValidationIssue[],
+): { count: number; totalRaw: number; totalGzip: number } {
+  const dirPath = path.join(distDir, subDir);
+  if (!fileExists(dirPath)) {
+    return { count: 0, totalRaw: 0, totalGzip: 0 };
+  }
+  let count = 0;
+  let totalRaw = 0;
+  let totalGzip = 0;
+
+  for (const name of fs.readdirSync(dirPath)) {
+    if (!name.endsWith(extension)) continue;
+    const filePath = path.join(dirPath, name);
+    const stat = fs.statSync(filePath);
+    if (!stat.isFile()) continue;
+
+    count++;
+    const raw = fs.readFileSync(filePath);
+    const gzBytes = zlib.gzipSync(raw).length;
+    totalRaw += stat.size;
+    totalGzip += gzBytes;
+
+    const target = `${subDir}/${name}`;
+    if (stat.size > critRawBytes) {
+      issues.push({
+        code: `PERF_${label}_OVER_CRITICAL_BUDGET`,
+        severity: 'critical',
+        target,
+        message: `Binary asset raw size is ${(stat.size / (1024 * 1024)).toFixed(2)} MB (> ${(critRawBytes / (1024 * 1024)).toFixed(1)} MB limit).`,
+      });
+    } else if (stat.size > warnRawBytes) {
+      issues.push({
+        code: `PERF_${label}_HEAVY`,
+        severity: 'warning',
+        target,
+        message: `Binary asset raw size is ${(stat.size / (1024 * 1024)).toFixed(2)} MB (> ${(warnRawBytes / (1024 * 1024)).toFixed(1)} MB warning target).`,
+      });
+    }
+
+    if (warnGzipBytes !== null && gzBytes > warnGzipBytes) {
+      issues.push({
+        code: `PERF_${label}_GZIP_HEAVY`,
+        severity: 'warning',
+        target,
+        message: `Binary asset gzip size is ${(gzBytes / (1024 * 1024)).toFixed(2)} MB (> ${(warnGzipBytes / (1024 * 1024)).toFixed(1)} MB warning target).`,
+      });
+    }
+  }
+
+  return { count, totalRaw, totalGzip };
+}
+
 export function inspectDistPerformanceBudgets(
   distDir: string = resolveFromRoot('dist'),
 ): ValidationReport {
   const issues: ValidationIssue[] = [];
   let checkedCount = 0;
 
-  if (!fileExists(path.join(distDir, 'index.html'))) {
+  const rootHtmlPath = path.join(distDir, 'index.html');
+  if (!fileExists(rootHtmlPath)) {
     issues.push({
       code: 'PERF_DIST_MISSING',
       severity: 'critical',
@@ -90,7 +162,8 @@ export function inspectDistPerformanceBudgets(
   }
 
   checkedCount++;
-  const rootHtmlSize = fs.statSync(path.join(distDir, 'index.html')).size;
+  const rootHtml = fs.readFileSync(rootHtmlPath, 'utf8');
+  const rootHtmlSize = Buffer.byteLength(rootHtml, 'utf8');
   if (rootHtmlSize > 250 * 1024) {
     issues.push({
       code: 'PERF_HTML_BLOAT',
@@ -100,8 +173,55 @@ export function inspectDistPerformanceBudgets(
     });
   }
 
+  // Ensure heavy on-demand AI / PDF worker binaries are never eagerly referenced in homepage HTML.
+  checkedCount++;
+  if (/\/(?:models|ort)\/[^"'\s>]+|\/pdfjs\/pdf\.worker/i.test(rootHtml)) {
+    issues.push({
+      code: 'PERF_EAGER_BINARY_PRELOAD',
+      severity: 'critical',
+      target: 'dist/index.html',
+      message:
+        'Homepage HTML eagerly references or preloads heavy on-demand ONNX, WASM, or PDF worker assets.',
+    });
+  }
+
+  const onnxStats = auditBinaryDir(
+    distDir,
+    'models',
+    '.onnx',
+    'ONNX',
+    BINARY_BUDGETS.onnxSingleWarnBytes,
+    BINARY_BUDGETS.onnxSingleCritBytes,
+    null,
+    issues,
+  );
+  const wasmStats = auditBinaryDir(
+    distDir,
+    'ort',
+    '.wasm',
+    'WASM',
+    BINARY_BUDGETS.wasmSingleWarnBytes,
+    BINARY_BUDGETS.wasmSingleCritBytes,
+    BINARY_BUDGETS.wasmSingleGzipWarnBytes,
+    issues,
+  );
+  const pdfWorkerStats = auditBinaryDir(
+    distDir,
+    'pdfjs',
+    '.mjs',
+    'PDF_WORKER',
+    BINARY_BUDGETS.pdfWorkerWarnBytes,
+    BINARY_BUDGETS.pdfWorkerCritBytes,
+    null,
+    issues,
+  );
+  checkedCount += onnxStats.count + wasmStats.count + pdfWorkerStats.count;
+
   console.log(
     `[PERF-INFO] JS total gzip: ${(totalJsGzipBytes / 1024).toFixed(1)} KB | CSS total gzip: ${(totalCssGzipBytes / 1024).toFixed(1)} KB | dist/index.html: ${(rootHtmlSize / 1024).toFixed(1)} KB`,
+  );
+  console.log(
+    `[PERF-INFO] On-demand binaries — ONNX: ${onnxStats.count} files (${(onnxStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw) | WASM: ${wasmStats.count} files (${(wasmStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw, ${(wasmStats.totalGzip / (1024 * 1024)).toFixed(2)} MB gzip) | PDF.js worker: ${pdfWorkerStats.count} files (${(pdfWorkerStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw)`,
   );
 
   return createValidationReport('performance:dist-budgets', checkedCount, issues);

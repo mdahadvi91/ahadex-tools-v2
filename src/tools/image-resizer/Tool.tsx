@@ -19,7 +19,7 @@ import {
 } from '../../i18n/translations/common';
 import { triggerBlobDownload, triggerStaggeredDownloads } from '../../lib/download-blob';
 import { buildZipBlobFromItems } from '../../lib/zip-store';
-import { validateSingleFile } from '../../platform/security/file-policy';
+import { validateBatch, validateSingleFile } from '../../platform/security/file-policy';
 import { createEngine, type ImageResizerEngine } from './engine';
 import { MAX_PIXEL_COUNT } from './engine/validation';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
@@ -94,12 +94,19 @@ export default function Tool() {
         }
         valid.push(file);
       }
-      if (valid.length > 0) {
-        setFiles((prev) => [...prev, ...valid]);
-        setResults([]);
+      if (valid.length === 0) return;
+
+      const combined = [...files, ...valid];
+      const batchCheck = validateBatch(combined, 'image');
+      if (!batchCheck.ok) {
+        setError(formatLocalizedPolicyViolations(batchCheck.violations, locale));
+        return;
       }
+
+      setFiles(combined);
+      setResults([]);
     },
-    [locale],
+    [files, locale],
   );
 
   const removeFile = useCallback((id: string) => {
@@ -117,6 +124,12 @@ export default function Tool() {
   const resizeAll = useCallback(async () => {
     const engine = engineRef.current;
     if (!engine || files.length === 0) return;
+
+    const batchCheck = validateBatch(files, 'image');
+    if (!batchCheck.ok) {
+      setError(formatLocalizedPolicyViolations(batchCheck.violations, locale));
+      return;
+    }
 
     setProcessing(true);
     setError(null);

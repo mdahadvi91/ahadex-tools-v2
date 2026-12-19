@@ -191,7 +191,7 @@ export const FAQ = [
   {
     question: 'Can I use the exported transparent PNG images for commercial work?',
     answer:
-      'Yes. The U²-Netp model weights are licensed under Apache-2.0 and ONNX Runtime Web under MIT, and your processed cutouts belong entirely to you with no watermark or usage restrictions.',
+      'AHADEX adds no watermark or tool usage fee, and the U²-Netp model weights (Apache-2.0) and ONNX Runtime Web engine (MIT) cover the open-source software only. Whether you may use an exported PNG commercially depends on the copyright, license, and permissions of your original source image under applicable law.',
   },
 ] as const;
 

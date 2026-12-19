@@ -44,6 +44,7 @@ export interface PdfCompressorTranslations {
     readonly dropzoneHint: string;
     readonly errorTitle: string;
     readonly optimizeFailedError: string;
+    readonly pageLimitExceededError: string;
     readonly selectedHeading: string;
     readonly compressStreamsTitle: string;
     readonly compressStreamsDesc: string;
@@ -136,9 +137,11 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       ],
     },
     tool: {
-      dropzoneHint: 'PDF files up to 50 MB each (max 20 files)',
+      dropzoneHint: 'PDF files up to 50 MB and 200 pages each (max 20 files)',
       errorTitle: 'Could not optimize PDF',
       optimizeFailedError: 'Could not optimize {fileName}.',
+      pageLimitExceededError:
+        '{fileName} has {pages} pages, exceeding the {maxPages}-page browser memory limit. Split it into smaller parts first.',
       selectedHeading: 'Selected PDFs ({count})',
       compressStreamsTitle: 'Compress object streams',
       compressStreamsDesc:
@@ -237,9 +240,11 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       ],
     },
     tool: {
-      dropzoneHint: 'প্রতিটি সর্বোচ্চ ৫০ MB পর্যন্ত PDF ফাইল (সর্বোচ্চ ২০টি ফাইল)',
+      dropzoneHint: 'প্রতিটি সর্বোচ্চ ৫০ MB ও ২০০ পৃষ্ঠা পর্যন্ত PDF ফাইল (সর্বোচ্চ ২০টি ফাইল)',
       errorTitle: 'PDF অপ্টিমাইজ করা যায়নি',
       optimizeFailedError: '{fileName} অপ্টিমাইজ করা যায়নি বা ফাইলটি পাসওয়ার্ড-সুরক্ষিত।',
+      pageLimitExceededError:
+        '{fileName}-এ {pages}টি পৃষ্ঠা আছে, যা ব্রাউজার মেমোরির {maxPages} পৃষ্ঠার সীমা অতিক্রম করেছে। আগে Split PDF দিয়ে ভাগ করুন।',
       selectedHeading: 'নির্বাচিত PDF সমূহ ({count})',
       compressStreamsTitle: 'অবজেক্ট স্ট্রিম কম্প্রেস করুন',
       compressStreamsDesc: 'কম্প্রেসড PDF 1.5 স্ট্রিম ব্যবহার করে অবজেক্ট ও ক্রস-রেফারেন্স টেবিল সাজায়।',
@@ -515,9 +520,11 @@ export const PDF_COMPRESSOR_TRANSLATIONS: Record<AppLocale, PdfCompressorTransla
       ],
     },
     tool: {
-      dropzoneHint: 'ملفات PDF حتى 50 ميجابايت لكل ملف (بحد أقصى 20 ملفاً)',
+      dropzoneHint: 'ملفات PDF حتى 50 ميجابايت و200 صفحة لكل ملف (بحد أقصى 20 ملفاً)',
       errorTitle: 'تعذّر تحسين ملف PDF',
       optimizeFailedError: 'تعذّر تحسين {fileName} أو قد يكون محمياً بكلمة مرور.',
+      pageLimitExceededError:
+        'يحتوي {fileName} على {pages} صفحة، ما يتجاوز حد {maxPages} صفحة لحماية ذاكرة المتصفح. قسّم الملف أولاً.',
       selectedHeading: 'ملفات PDF المحددة ({count})',
       compressStreamsTitle: 'ضغط تدفقات الكائنات',
       compressStreamsDesc:

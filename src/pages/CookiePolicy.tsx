@@ -116,7 +116,8 @@ export default function CookiePolicy() {
                 </code>
                 {t.c2ClarityAfterCode2BeforeConsentCode}
                 <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
-                  clarity(&apos;consent&apos;, false)
+                  clarity(&apos;consentv2&apos;, &#123; ad_Storage: &apos;denied&apos;,
+                  analytics_Storage: &apos;denied&apos; &#125;)
                 </code>
                 {t.c2ClarityBetweenConsentCodeAndLink}
                 <a

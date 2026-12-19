@@ -1,5 +1,6 @@
 /**
  * Localized EN, BN, and AR editorial copy for the PDF to JPG visual step guide.
+ * Strictly documents only supported output formats: JPG and PNG (Finding #12).
  */
 
 import type { VisualGuideCopy } from '../../components/tools/ToolStepGuide';
@@ -9,7 +10,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Convert PDF to JPG',
     intro:
-      'Follow these three annotated screenshots from the real PDF to JPG converter to choose your PDF, set output image format and DPI resolution, and export individual pages or a ZIP bundle.',
+      'Follow these three annotated screenshots from the real PDF to JPG converter to choose your PDF, set output image format (JPG or PNG) and DPI resolution, and export individual pages or a ZIP bundle.',
     steps: [
       {
         stepNumber: 1,
@@ -33,10 +34,10 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
       {
         stepNumber: 2,
         title: 'Pick Output Format and Resolution (DPI)',
-        caption: 'Figure 2 — Select JPG, PNG, or WebP and choose crisp render resolution.',
+        caption: 'Figure 2 — Select JPG or PNG and choose crisp render resolution.',
         alt: 'PDF to JPG settings highlighting the image format dropdown and DPI selector.',
         summary:
-          'Choose your preferred image format (JPG for photos and smaller sizes, PNG for crisp text diagrams, or WebP for the web) and pick the DPI resolution that matches how you will share or print the images.',
+          'Choose your preferred image format (JPG for photos and smaller sizes, or PNG for crisp text diagrams) and pick the DPI resolution that matches how you will share or print the images.',
         proTipLabel: 'Pro tip',
         proTip:
           'Use 150 DPI for slides and emails, or 300 DPI for sharp printing and detailed charts.',
@@ -44,8 +45,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'format-select',
             pointerLabel: 'Image Format',
-            explanation:
-              'Switch between JPG, PNG, and WebP before clicking convert below the options.',
+            explanation: 'Switch between JPG and PNG before clicking convert below the options.',
           },
           {
             id: 'dpi-select',
@@ -83,7 +83,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে PDF থেকে JPG তৈরি করবেন',
     intro:
-      'আসল PDF to JPG টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে PDF আপলোড করুন, ইমেজ ফরম্যাট ও DPI ঠিক করুন এবং এক ক্লিকে সব ছবি ডাউনলোড করুন।',
+      'আসল PDF to JPG টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে PDF আপলোড করুন, JPG বা PNG ফরম্যাট ও DPI ঠিক করুন এবং এক ক্লিকে সব ছবি ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -105,17 +105,17 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
       {
         stepNumber: 2,
         title: 'ফরম্যাট ও DPI রেজোলিউশন ঠিক করুন',
-        caption: 'চিত্র ২ — JPG/PNG/WebP ফরম্যাট এবং ছবির স্পষ্টতা (DPI) নির্বাচন।',
+        caption: 'চিত্র ২ — JPG অথবা PNG ফরম্যাট এবং ছবির স্পষ্টতা (DPI) নির্বাচন।',
         alt: 'PDF to JPG সেটিংসে ফরম্যাট ও DPI সিলেক্টর চিহ্নিত করা হয়েছে।',
         summary:
-          'প্রয়োজন অনুযায়ী JPG, PNG বা WebP ফরম্যাট বেছে নিন এবং স্লাইড, ওয়েব বা প্রিন্টের জন্য উপযুক্ত DPI রেজোলিউশন সিলেক্ট করুন।',
+          'প্রয়োজন অনুযায়ী JPG বা PNG ফরম্যাট বেছে নিন এবং স্লাইড, ওয়েব বা প্রিন্টের জন্য উপযুক্ত DPI রেজোলিউশন সিলেক্ট করুন।',
         proTipLabel: 'প্রো টিপ',
         proTip: 'সাধারণ শেয়ারিংয়ের জন্য 150 DPI এবং প্রিন্টিং বা চার্টের জন্য 300 DPI সবচেয়ে ভালো।',
         callouts: [
           {
             id: 'format-select',
             pointerLabel: 'ইমেজ ফরম্যাট',
-            explanation: 'আউটপুট ছবির ধরন (JPG, PNG বা WebP) এখান থেকে পরিবর্তন করুন।',
+            explanation: 'আউটপুট ছবির ধরন (JPG অথবা PNG) এখান থেকে পরিবর্তন করুন।',
           },
           {
             id: 'dpi-select',
@@ -151,7 +151,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: تحويل PDF إلى JPG',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار ملف PDF وضبط صيغة الصور ودقة DPI وتحميل الصفحات منفردة أو داخل ملف ZIP.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار ملف PDF وضبط صيغة JPG أو PNG ودقة DPI وتحميل الصفحات منفردة أو داخل ملف ZIP.',
     steps: [
       {
         stepNumber: 1,
@@ -173,17 +173,17 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
       {
         stepNumber: 2,
         title: 'اختر الصيغة ودقة العرض (DPI)',
-        caption: 'الشكل ٢ — تحديد صيغة JPG أو PNG أو WebP ودقة التصيير.',
+        caption: 'الشكل ٢ — تحديد صيغة JPG أو PNG ودقة التصيير.',
         alt: 'إعدادات تحويل PDF إلى JPG مع تحديد الصيغة والدقة.',
         summary:
-          'اختر الصيغة المناسبة لاستخدامك (JPG للصور، PNG للنصوص الواضحة، أو WebP للويب) وحدد دقة DPI المناسبة للعرض أو الطباعة.',
+          'اختر الصيغة المناسبة لاستخدامك (JPG للصور والأحجام الأصغر، أو PNG للنصوص الواضحة والرسوم) وحدد دقة DPI المناسبة للعرض أو الطباعة.',
         proTipLabel: 'نصيحة احترافية',
         proTip: 'اختر 150 DPI للعروض والويب، أو 300 DPI للطباعة عالية الوضوح.',
         callouts: [
           {
             id: 'format-select',
             pointerLabel: 'صيغة الصورة',
-            explanation: 'بدّل بين JPG وPNG وWebP قبل تشغيل التحويل.',
+            explanation: 'بدّل بين JPG وPNG قبل تشغيل التحويل.',
           },
           {
             id: 'dpi-select',

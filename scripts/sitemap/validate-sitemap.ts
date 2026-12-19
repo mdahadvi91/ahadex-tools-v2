@@ -83,9 +83,9 @@ export async function runSitemapValidation(
 
   const urlBlocks = xml.match(/<url>[\s\S]*?<\/url>/g) ?? [];
   for (const block of urlBlocks) {
+    const blockLoc = extractSitemapLocs(block)[0] ?? sitemapPath;
     for (const expectedLang of ['en', 'bn', 'ar', 'x-default']) {
       if (!block.includes(`hreflang="${expectedLang}"`)) {
-        const blockLoc = extractSitemapLocs(block)[0] ?? sitemapPath;
         issues.push({
           code: 'SITEMAP_MISSING_HREFLANG_ALTERNATE',
           severity: 'critical',
@@ -93,6 +93,15 @@ export async function runSitemapValidation(
           message: `Sitemap <url> entry "${blockLoc}" is missing xhtml:link hreflang="${expectedLang}".`,
         });
       }
+    }
+    const lastmodMatch = block.match(/<lastmod>\s*([^<]*)\s*<\/lastmod>/);
+    if (lastmodMatch && !/^\d{4}-\d{2}-\d{2}$/.test(lastmodMatch[1].trim())) {
+      issues.push({
+        code: 'SITEMAP_INVALID_LASTMOD',
+        severity: 'critical',
+        target: blockLoc,
+        message: `Sitemap <lastmod> "${lastmodMatch[1].trim()}" must be YYYY-MM-DD or omitted when git history is unavailable.`,
+      });
     }
   }
 

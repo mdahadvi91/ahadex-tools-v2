@@ -1,10 +1,12 @@
 /**
  * Lazy-loaded local PDF.js rasterization engine for AHADEX PDF to JPG Converter.
- * Runs exclusively in browser memory with self-hosted worker assets.
+ * Runs exclusively in browser memory with self-hosted worker assets, page count
+ * safety limits, and strict canvas/object-URL cleanup on every failure or abort.
  */
 
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
+  MAX_PDF_TO_JPG_PAGES,
   PdfToJpgError,
   type ImageExportFormat,
   type PdfRenderDpi,
@@ -16,6 +18,8 @@ import {
   dpiToViewportScale,
   isPdfMagicSignature,
 } from './page-selection';
+
+export { MAX_PDF_TO_JPG_PAGES };
 
 let workerConfigured = false;
 
@@ -57,13 +61,31 @@ function yieldToUi(): Promise<void> {
   });
 }
 
+export function validatePdfToJpgPageCount(
+  pageCount: number,
+  maxPages: number = MAX_PDF_TO_JPG_PAGES,
+): void {
+  if (pageCount <= 0) {
+    throw new PdfToJpgError('EMPTY_PDF', 'PDF contains zero readable pages.');
+  }
+  if (pageCount > maxPages) {
+    throw new PdfToJpgError(
+      'PAGE_LIMIT_EXCEEDED',
+      `This PDF has ${pageCount} pages, which exceeds the ${maxPages}-page browser memory limit.`,
+    );
+  }
+}
+
 export interface LoadedPdfSession {
   readonly document: PDFDocumentProxy;
   readonly pageCount: number;
   readonly destroy: () => Promise<void>;
 }
 
-export async function openPdfDocumentSession(file: File): Promise<LoadedPdfSession> {
+export async function openPdfDocumentSession(
+  file: File,
+  maxPages: number = MAX_PDF_TO_JPG_PAGES,
+): Promise<LoadedPdfSession> {
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   if (!isPdfMagicSignature(bytes)) {
@@ -76,9 +98,11 @@ export async function openPdfDocumentSession(file: File): Promise<LoadedPdfSessi
       data: bytes,
     });
     const document = await loadingTask.promise;
-    if (!document || document.numPages <= 0) {
+    try {
+      validatePdfToJpgPageCount(document?.numPages ?? 0, maxPages);
+    } catch (limitErr) {
       await loadingTask.destroy();
-      throw new PdfToJpgError('EMPTY_PDF', 'PDF contains zero readable pages.');
+      throw limitErr;
     }
     return {
       document,
@@ -110,56 +134,69 @@ export async function renderPdfThumbnails(
   const targetWidthPx = options.targetWidthPx ?? 210;
   const items: PdfThumbnailItem[] = [];
 
-  for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
-    if (options.signal?.aborted) {
-      throw new PdfToJpgError('CANCELLED', 'Thumbnail loading cancelled.');
+  try {
+    for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+      if (options.signal?.aborted) {
+        throw new PdfToJpgError('CANCELLED', 'Thumbnail loading cancelled.');
+      }
+      const page = await doc.getPage(pageNumber);
+      let canvas: HTMLCanvasElement | null = null;
+      let thumb: PdfThumbnailItem;
+      try {
+        const baseViewport = page.getViewport({ scale: 1 });
+        const thumbScale = Math.max(
+          0.15,
+          Math.min(1.5, targetWidthPx / Math.max(1, baseViewport.width)),
+        );
+        const viewport = page.getViewport({ scale: thumbScale });
+
+        canvas = window.document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) {
+          throw new PdfToJpgError('RENDER_FAILED', 'Canvas 2D context unavailable.');
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+        if (options.signal?.aborted) {
+          throw new PdfToJpgError('CANCELLED', 'Thumbnail loading cancelled.');
+        }
+        const previewBlob = await canvasToBlob(canvas, 'image/jpeg', 0.78);
+        const previewUrl = URL.createObjectURL(previewBlob);
+
+        thumb = {
+          pageNumber,
+          widthPt: baseViewport.width,
+          heightPt: baseViewport.height,
+          previewUrl,
+        };
+      } finally {
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+        page.cleanup();
+      }
+
+      items.push(thumb);
+      options.onThumbnail?.(thumb);
+
+      if (pageNumber % 3 === 0) {
+        await yieldToUi();
+      }
     }
-    const page = await doc.getPage(pageNumber);
-    const baseViewport = page.getViewport({ scale: 1 });
-    const thumbScale = Math.max(
-      0.15,
-      Math.min(1.5, targetWidthPx / Math.max(1, baseViewport.width)),
-    );
-    const viewport = page.getViewport({ scale: thumbScale });
-
-    const canvas = window.document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(viewport.width));
-    canvas.height = Math.max(1, Math.round(viewport.height));
-
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) {
-      canvas.width = 0;
-      canvas.height = 0;
-      page.cleanup();
-      throw new PdfToJpgError('RENDER_FAILED', 'Canvas 2D context unavailable.');
+    return items;
+  } catch (err) {
+    for (const item of items) {
+      URL.revokeObjectURL(item.previewUrl);
     }
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-    const previewBlob = await canvasToBlob(canvas, 'image/jpeg', 0.78);
-    const previewUrl = URL.createObjectURL(previewBlob);
-
-    canvas.width = 0;
-    canvas.height = 0;
-    page.cleanup();
-
-    const thumb: PdfThumbnailItem = {
-      pageNumber,
-      widthPt: baseViewport.width,
-      heightPt: baseViewport.height,
-      previewUrl,
-    };
-    items.push(thumb);
-    options.onThumbnail?.(thumb);
-
-    if (pageNumber % 3 === 0) {
-      await yieldToUi();
-    }
+    throw err;
   }
-
-  return items;
 }
 
 export interface ConvertPagesOptions {
@@ -181,63 +218,75 @@ export async function renderSelectedPdfPages(
   const clampedQuality = Math.min(0.98, Math.max(0.5, quality / 100));
   const results: RenderedPdfPageItem[] = [];
 
-  for (let i = 0; i < selectedPages.length; i++) {
-    if (signal?.aborted) {
-      throw new PdfToJpgError('CANCELLED', 'PDF conversion cancelled.');
+  try {
+    for (let i = 0; i < selectedPages.length; i++) {
+      if (signal?.aborted) {
+        throw new PdfToJpgError('CANCELLED', 'PDF conversion cancelled.');
+      }
+
+      const pageNumber = selectedPages[i];
+      onProgress?.(i, selectedPages.length, pageNumber);
+
+      const page = await doc.getPage(pageNumber);
+      let canvas: HTMLCanvasElement | null = null;
+      let widthPx = 0;
+      let heightPx = 0;
+      let blob: Blob;
+
+      try {
+        const baseViewport = page.getViewport({ scale: 1 });
+        const renderScale = dpiToViewportScale(dpi, baseViewport.width, baseViewport.height);
+        const viewport = page.getViewport({ scale: renderScale });
+
+        canvas = window.document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+
+        const ctx = canvas.getContext('2d', { alpha: format === 'png' });
+        if (!ctx) {
+          throw new PdfToJpgError('RENDER_FAILED', 'Canvas 2D context unavailable.');
+        }
+
+        // Paint solid white paper background for opaque JPGs and crisp readability
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+        if (signal?.aborted) {
+          throw new PdfToJpgError('CANCELLED', 'PDF conversion cancelled.');
+        }
+        blob = await canvasToBlob(canvas, mimeType, format === 'jpeg' ? clampedQuality : undefined);
+
+        widthPx = canvas.width;
+        heightPx = canvas.height;
+      } finally {
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+        page.cleanup();
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      results.push({
+        pageNumber,
+        fileName: buildOutputImageFileName(baseFileName, pageNumber, doc.numPages, format),
+        mimeType,
+        widthPx,
+        heightPx,
+        sizeBytes: blob.size,
+        blob,
+        objectUrl,
+      });
+
+      onProgress?.(i + 1, selectedPages.length, pageNumber);
+      await yieldToUi();
     }
-
-    const pageNumber = selectedPages[i];
-    onProgress?.(i, selectedPages.length, pageNumber);
-
-    const page = await doc.getPage(pageNumber);
-    const baseViewport = page.getViewport({ scale: 1 });
-    const renderScale = dpiToViewportScale(dpi, baseViewport.width, baseViewport.height);
-    const viewport = page.getViewport({ scale: renderScale });
-
-    const canvas = window.document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(viewport.width));
-    canvas.height = Math.max(1, Math.round(viewport.height));
-
-    const ctx = canvas.getContext('2d', { alpha: format === 'png' });
-    if (!ctx) {
-      canvas.width = 0;
-      canvas.height = 0;
-      page.cleanup();
-      throw new PdfToJpgError('RENDER_FAILED', 'Canvas 2D context unavailable.');
+    return results;
+  } catch (err) {
+    for (const item of results) {
+      URL.revokeObjectURL(item.objectUrl);
     }
-
-    // Paint solid white paper background for opaque JPGs and crisp readability
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-    const blob = await canvasToBlob(
-      canvas,
-      mimeType,
-      format === 'jpeg' ? clampedQuality : undefined,
-    );
-
-    const widthPx = canvas.width;
-    const heightPx = canvas.height;
-    canvas.width = 0;
-    canvas.height = 0;
-    page.cleanup();
-
-    const objectUrl = URL.createObjectURL(blob);
-    results.push({
-      pageNumber,
-      fileName: buildOutputImageFileName(baseFileName, pageNumber, doc.numPages, format),
-      mimeType,
-      widthPx,
-      heightPx,
-      sizeBytes: blob.size,
-      blob,
-      objectUrl,
-    });
-
-    onProgress?.(i + 1, selectedPages.length, pageNumber);
-    await yieldToUi();
+    throw err;
   }
-
-  return results;
 }

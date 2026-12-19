@@ -30,11 +30,11 @@ interface KeypadButtonDef {
 
 const SCIENTIFIC_KEY_ROWS: readonly (readonly KeypadButtonDef[])[] = [
   [
-    { label: 'MC', tone: 'mem', action: 'mc', ariaLabel: 'Memory Clear' },
-    { label: 'MR', tone: 'mem', action: 'mr', ariaLabel: 'Memory Recall' },
-    { label: 'M+', tone: 'mem', action: 'mplus', ariaLabel: 'Memory Add' },
-    { label: 'M-', tone: 'mem', action: 'mminus', ariaLabel: 'Memory Subtract' },
-    { label: 'ANS', tone: 'mem', action: 'ans', ariaLabel: 'Insert last answer' },
+    { label: 'MC', tone: 'mem', action: 'mc', ariaLabel: 'MC — Memory Clear' },
+    { label: 'MR', tone: 'mem', action: 'mr', ariaLabel: 'MR — Memory Recall' },
+    { label: 'M+', tone: 'mem', action: 'mplus', ariaLabel: 'M+ — Memory Add' },
+    { label: 'M-', tone: 'mem', action: 'mminus', ariaLabel: 'M- — Memory Subtract' },
+    { label: 'ANS', tone: 'mem', action: 'ans', ariaLabel: 'ANS — Insert last answer' },
   ],
   [
     { label: 'sin', insert: 'sin(', tone: 'sci' },
@@ -53,9 +53,9 @@ const SCIENTIFIC_KEY_ROWS: readonly (readonly KeypadButtonDef[])[] = [
   [
     { label: '√', insert: 'sqrt(', tone: 'sci', ariaLabel: 'Square root' },
     { label: '∛', insert: 'cbrt(', tone: 'sci', ariaLabel: 'Cube root' },
-    { label: 'x²', insert: '^2', tone: 'sci', ariaLabel: 'Square' },
-    { label: 'xʸ', insert: '^', tone: 'sci', ariaLabel: 'Power' },
-    { label: 'n!', insert: '!', tone: 'sci', ariaLabel: 'Factorial' },
+    { label: 'x²', insert: '^2', tone: 'sci', ariaLabel: 'x² — Square' },
+    { label: 'xʸ', insert: '^', tone: 'sci', ariaLabel: 'xʸ — Power' },
+    { label: 'n!', insert: '!', tone: 'sci', ariaLabel: 'n! — Factorial' },
   ],
   [
     { label: '(', insert: '(', tone: 'sci' },
@@ -91,8 +91,8 @@ const STANDARD_KEY_ROWS: readonly (readonly KeypadButtonDef[])[] = [
   [
     { label: '0', insert: '0', tone: 'num' },
     { label: '.', insert: '.', tone: 'num' },
-    { label: '|x|', insert: 'abs(', tone: 'sci', ariaLabel: 'Absolute value' },
-    { label: '10ˣ', insert: '10^', tone: 'sci', ariaLabel: 'Ten to the power' },
+    { label: '|x|', insert: 'abs(', tone: 'sci', ariaLabel: '|x| — Absolute value' },
+    { label: '10ˣ', insert: '10^', tone: 'sci', ariaLabel: '10ˣ — Ten to the power' },
     { label: '=', tone: 'equals', action: 'eval', ariaLabel: 'Evaluate' },
   ],
 ];
@@ -389,7 +389,7 @@ export default function Tool() {
             />
 
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-[#e6e2d8] pt-3">
-              <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 {t.resultLabel} ({angleMode})
               </span>
               <output
@@ -423,7 +423,7 @@ export default function Tool() {
                   <button
                     key={btn.label}
                     type="button"
-                    aria-label={btn.ariaLabel ?? btn.label}
+                    aria-label={btn.ariaLabel}
                     onClick={() => handleKeypadClick(btn)}
                     className={`min-h-[42px] rounded-lg border px-2 py-2 font-mono text-xs font-semibold transition-colors sm:text-sm ${toneClasses(btn.tone)}`}
                   >
@@ -441,7 +441,7 @@ export default function Tool() {
                   <button
                     key={btn.label}
                     type="button"
-                    aria-label={btn.ariaLabel ?? btn.label}
+                    aria-label={btn.ariaLabel}
                     onClick={() => handleKeypadClick(btn)}
                     className={`min-h-[46px] rounded-lg border px-2 py-2 font-mono font-bold transition-colors ${toneClasses(btn.tone)}`}
                   >
@@ -456,7 +456,7 @@ export default function Tool() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span>{t.shortcutHint}</span>
             <Button variant="primary" size="sm" onClick={() => evaluateCurrent()}>
               {t.solveButton}
@@ -489,7 +489,7 @@ export default function Tool() {
                   key={item.id}
                   className="rounded-xl border border-[#e6e2d8] bg-[#faf8f5] p-3 transition-colors hover:border-brand-300"
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600">
                     <span>{item.angleMode}</span>
                     <button
                       type="button"

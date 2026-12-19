@@ -69,13 +69,29 @@ export type WorkerErrorCode =
   | 'internal';
 
 export function presetToOptions(preset: CompressionPreset, inputSize: number): CompressionOptions {
-  // Small files keep their format and quality to avoid visual loss.
-  if (inputSize < 200 * 1024) {
-    return {
-      format: 'webp',
-      quality: 0.85,
-      resizeToMaxDimension: null,
-    };
+  // Small files keep gentler resizing for balanced/higher-quality while keeping every preset distinct.
+  if (inputSize > 0 && inputSize < 200 * 1024) {
+    switch (preset) {
+      case 'smaller':
+        return {
+          format: 'webp',
+          quality: 0.6,
+          resizeToMaxDimension: 1920,
+        };
+      case 'higher-quality':
+        return {
+          format: 'jpeg',
+          quality: 0.92,
+          resizeToMaxDimension: null,
+        };
+      case 'balanced':
+      default:
+        return {
+          format: 'webp',
+          quality: 0.85,
+          resizeToMaxDimension: null,
+        };
+    }
   }
 
   switch (preset) {

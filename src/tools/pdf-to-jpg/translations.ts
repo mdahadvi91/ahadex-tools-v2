@@ -68,6 +68,7 @@ export interface PdfToJpgTranslation {
       readonly ENCRYPTED_PDF: string;
       readonly CORRUPT_PDF: string;
       readonly EMPTY_PDF: string;
+      readonly PAGE_LIMIT_EXCEEDED: string;
       readonly INVALID_PAGE_RANGE: string;
       readonly CANCELLED: string;
       readonly RENDER_FAILED: string;
@@ -174,7 +175,8 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
     },
     tool: {
       dropzoneLabel: 'Choose or drop a PDF file',
-      dropzoneHint: 'Supports multi-page PDF up to 50 MB. Decoded 100% inside your browser.',
+      dropzoneHint:
+        'Supports multi-page PDF up to 50 MB and 100 pages. Decoded 100% inside your browser.',
       selectedFileMeta: '{pages} pages · {size}',
       changeFileButton: 'Remove / Load Another PDF',
       loadingThumbnails: 'Rendering local page thumbnails...',
@@ -208,6 +210,8 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
           'Password-protected PDFs cannot be converted automatically without unlocking.',
         CORRUPT_PDF: 'Could not read the PDF structure. The file may be damaged or incomplete.',
         EMPTY_PDF: 'This PDF file has zero renderable pages.',
+        PAGE_LIMIT_EXCEEDED:
+          'This PDF exceeds the 100-page browser memory limit. Split it into smaller parts first.',
         INVALID_PAGE_RANGE:
           'Enter a valid page range such as "1, 3-5" within the document page count.',
         CANCELLED: 'Conversion cancelled. Already rendered pages were cleared.',
@@ -297,7 +301,8 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
     },
     tool: {
       dropzoneLabel: 'PDF ফাইল বেছে নিন বা এখানে ছেড়ে দিন',
-      dropzoneHint: 'সর্বোচ্চ ৫০ MB পর্যন্ত বহুপৃষ্ঠার PDF সমর্থিত। সম্পূর্ণ কাজ আপনার ব্রাউজারেই হবে।',
+      dropzoneHint:
+        'সর্বোচ্চ ৫০ MB ও ১০০ পৃষ্ঠা পর্যন্ত বহুপৃষ্ঠার PDF সমর্থিত। সম্পূর্ণ কাজ আপনার ব্রাউজারেই হবে।',
       selectedFileMeta: '{pages}টি পেজ · {size}',
       changeFileButton: 'অন্য PDF দিন / সরান',
       loadingThumbnails: 'পেজের থাম্বনেইল প্রিভিউ তৈরি হচ্ছে...',
@@ -330,6 +335,8 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
         ENCRYPTED_PDF: 'পাসওয়ার্ড সুরক্ষিত PDF আনলক না করে সরাসরি ছবিতে রূপান্তর করা যায় না।',
         CORRUPT_PDF: 'PDF ফাইলের গঠন পড়া যায়নি; ফাইলটি অসম্পূর্ণ বা ক্ষতিগ্রস্ত হতে পারে।',
         EMPTY_PDF: 'এই PDF ফাইলে কোনো রেন্ডারযোগ্য পেজ নেই।',
+        PAGE_LIMIT_EXCEEDED:
+          'ব্রাউজার মেমোরি নিরাপত্তার জন্য সর্বোচ্চ ১০০ পৃষ্ঠা সমর্থিত। আগে Split PDF দিয়ে ফাইলটি ভাগ করে নিন।',
         INVALID_PAGE_RANGE: 'ডকুমেন্টের মোট পেজের মধ্যে সঠিক রেঞ্জ লিখুন (যেমন "1, 3-5")।',
         CANCELLED: 'কনভার্শন বাতিল করা হয়েছে।',
         RENDER_FAILED: 'ব্রাউজার ক্যানভাসে পেজটি রেন্ডার করা সম্ভব হয়নি।',
@@ -598,7 +605,7 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
     },
     tool: {
       dropzoneLabel: 'اختر ملف PDF أو أسقطه هنا',
-      dropzoneHint: 'يدعم ملفات PDF متعددة الصفحات حتى 50 ميجابايت وتُعالج كلياً داخل متصفحك.',
+      dropzoneHint: 'يدعم ملفات PDF حتى 50 ميجابايت و100 صفحة وتُعالج كلياً داخل متصفحك.',
       selectedFileMeta: '{pages} صفحة · {size}',
       changeFileButton: 'إزالة / اختيار ملف PDF آخر',
       loadingThumbnails: 'جارٍ إنشاء معاينات الصفحات محلياً...',
@@ -631,6 +638,8 @@ export const PDF_TO_JPG_TRANSLATIONS: Record<AppLocale, PdfToJpgTranslation> = {
         ENCRYPTED_PDF: 'لا يمكن تحويل ملفات PDF المحمية بكلمة مرور دون فتح قفلها أولاً.',
         CORRUPT_PDF: 'تعذّر قراءة بنية ملف PDF؛ قد يكون تالفاً أو غير مكتمل.',
         EMPTY_PDF: 'لا يحتوي ملف PDF هذا على صفحات قابلة للعرض.',
+        PAGE_LIMIT_EXCEEDED:
+          'يتجاوز هذا الملف حد 100 صفحة لحماية ذاكرة المتصفح. قسّم الملف أولاً عبر أداة تقسيم PDF.',
         INVALID_PAGE_RANGE: 'أدخل نطاقاً صحيحاً مثل "1, 3-5" ضمن عدد صفحات المستند.',
         CANCELLED: 'تم إلغاء التحويل وتنظيف المؤقتات.',
         RENDER_FAILED: 'تعذّر تصيير إحدى الصفحات داخل ذاكرة المتصفح.',

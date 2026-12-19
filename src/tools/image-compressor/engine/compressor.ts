@@ -155,20 +155,22 @@ export async function compressImage(input: CompressionInput): Promise<Compressio
   }
 
   const decoded = await decode(input.bytes, input.inputMime);
-  const outputDims = computeOutputDimensions(decoded.original, input.options.resizeToMaxDimension);
-
-  if (outputDims.width * outputDims.height > MAX_PIXEL_COUNT) {
-    decoded.bitmap.close();
-    throw new CompressionError(
-      `Output ${outputDims.width}x${outputDims.height} exceeds 25 MP memory budget.`,
-      'decode-failed',
-    );
-  }
-
-  const canvasInfo = makeCanvas(outputDims.width, outputDims.height);
-  const outputMime = OUTPUT_MIME[input.options.format];
+  let outputDims: ImageDimensions;
+  let canvasInfo: CanvasContext | null = null;
   let bytes: ArrayBuffer;
+  const outputMime = OUTPUT_MIME[input.options.format];
+
   try {
+    outputDims = computeOutputDimensions(decoded.original, input.options.resizeToMaxDimension);
+
+    if (outputDims.width * outputDims.height > MAX_PIXEL_COUNT) {
+      throw new CompressionError(
+        `Output ${outputDims.width}x${outputDims.height} exceeds 25 MP memory budget.`,
+        'decode-failed',
+      );
+    }
+
+    canvasInfo = makeCanvas(outputDims.width, outputDims.height);
     try {
       canvasInfo.ctx.drawImage(decoded.bitmap, 0, 0, outputDims.width, outputDims.height);
     } catch (err) {
@@ -176,14 +178,15 @@ export async function compressImage(input: CompressionInput): Promise<Compressio
         `drawImage failed: ${err instanceof Error ? err.message : String(err)}`,
         'internal',
       );
-    } finally {
-      decoded.bitmap.close();
     }
 
     bytes = await encode(canvasInfo.canvas, outputMime, input.options.quality);
   } finally {
-    canvasInfo.canvas.width = 0;
-    canvasInfo.canvas.height = 0;
+    decoded.bitmap.close();
+    if (canvasInfo) {
+      canvasInfo.canvas.width = 0;
+      canvasInfo.canvas.height = 0;
+    }
   }
 
   const durationMs =

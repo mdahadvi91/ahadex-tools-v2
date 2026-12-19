@@ -27,7 +27,11 @@ describe('Microsoft Clarity consent-gated integration', () => {
   it('uses zkc26mkuvb by default and stays disabled until analytics consent is granted', () => {
     const env = getEnvironment();
     expect(env.clarityProjectId).toBe('zkc26mkuvb');
-    expect(isClarityEligible()).toEqual({ enabled: false, projectId: 'zkc26mkuvb' });
+    expect(isClarityEligible()).toEqual({
+      enabled: false,
+      projectId: 'zkc26mkuvb',
+      consent: { analytics: false, ads: false },
+    });
     expect(canTrackAnalytics()).toBe(false);
     expect(ensureClarityScriptLoaded()).toBe(false);
     expect(document.querySelector(`script[${CLARITY_SCRIPT_ATTR}]`)).toBeNull();
@@ -36,7 +40,11 @@ describe('Microsoft Clarity consent-gated integration', () => {
   it('injects the exact Clarity tag once analytics consent is granted and avoids duplicate tags', () => {
     writeConsentState({ analytics: true, ads: false });
 
-    expect(isClarityEligible()).toEqual({ enabled: true, projectId: 'zkc26mkuvb' });
+    expect(isClarityEligible()).toEqual({
+      enabled: true,
+      projectId: 'zkc26mkuvb',
+      consent: { analytics: true, ads: false },
+    });
     expect(canTrackAnalytics()).toBe(true);
     expect(ensureClarityScriptLoaded()).toBe(true);
     expect(ensureClarityScriptLoaded()).toBe(true);
@@ -63,8 +71,11 @@ describe('Microsoft Clarity consent-gated integration', () => {
     trackEvent('tool_opened', { slug: 'cv-maker' });
     expect(claritySpy).toHaveBeenCalledWith('event', 'tool_opened');
 
-    // Revocation signals Clarity consent false
+    // Revocation signals Clarity Consent API V2 denied
     revokeClarityConsent();
-    expect(claritySpy).toHaveBeenCalledWith('consent', false);
+    expect(claritySpy).toHaveBeenCalledWith('consentv2', {
+      ad_Storage: 'denied',
+      analytics_Storage: 'denied',
+    });
   });
 });

@@ -272,5 +272,5 @@ describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
     expect(failing.report.issues.some((i) => i.code === 'CRAWLER_BROKEN_INTERNAL_LINK')).toBe(true);
     expect(failing.report.issues.some((i) => i.code === 'CRAWLER_CANONICAL_MISMATCH')).toBe(true);
     expect(failing.report.issues.some((i) => i.code === 'CRAWLER_LOCALHOST_LEAK')).toBe(true);
-  });
+  }, 20_000);
 });

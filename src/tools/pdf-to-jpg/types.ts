@@ -6,11 +6,14 @@ export type ImageExportFormat = 'jpeg' | 'png';
 
 export type PdfRenderDpi = 72 | 150 | 200 | 300;
 
+export const MAX_PDF_TO_JPG_PAGES = 100;
+
 export type PdfToJpgErrorCode =
   | 'INVALID_PDF_HEADER'
   | 'ENCRYPTED_PDF'
   | 'CORRUPT_PDF'
   | 'EMPTY_PDF'
+  | 'PAGE_LIMIT_EXCEEDED'
   | 'INVALID_PAGE_RANGE'
   | 'CANCELLED'
   | 'RENDER_FAILED';

@@ -136,11 +136,22 @@ export default function Tool() {
           blob,
         });
       } catch (err) {
-        setError(
-          locale === 'en' && err instanceof Error
-            ? err.message
-            : interpolateTemplate(t.optimizeFailedError, { fileName: file.name }),
-        );
+        if (err instanceof Error && err.name === 'PdfPageLimitError') {
+          const limitErr = err as Error & { pageCount: number; maxPages: number };
+          setError(
+            interpolateTemplate(t.pageLimitExceededError, {
+              fileName: file.name,
+              pages: limitErr.pageCount,
+              maxPages: limitErr.maxPages,
+            }),
+          );
+        } else {
+          setError(
+            locale === 'en' && err instanceof Error
+              ? err.message
+              : interpolateTemplate(t.optimizeFailedError, { fileName: file.name }),
+          );
+        }
       }
       setProgress(Math.round(((i + 1) / files.length) * 100));
       if (i + 1 < files.length) {

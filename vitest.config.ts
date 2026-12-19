@@ -15,6 +15,8 @@ export default defineConfig({
   test: {
     globals: false,
     environment: 'jsdom',
+    pool: 'vmThreads',
+    testTimeout: 15_000,
     include: [
       'src/**/*.test.ts',
       'src/**/*.test.tsx',

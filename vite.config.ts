@@ -39,6 +39,11 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     throw new Error(`VITE_ADSENSE_PUBLISHER_ID is malformed: "${env.VITE_ADSENSE_PUBLISHER_ID}".`);
   }
 
+  const configuredAllowedHosts = (env.VITE_ALLOWED_HOSTS ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean);
+
   return {
     plugins: [react()],
     optimizeDeps: {
@@ -47,7 +52,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     server: {
       host: '0.0.0.0',
       port: 3000,
-      allowedHosts: true,
+      ...(configuredAllowedHosts.length > 0 ? { allowedHosts: configuredAllowedHosts } : {}),
     },
     preview: {
       host: '0.0.0.0',

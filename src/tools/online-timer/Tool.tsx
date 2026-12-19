@@ -637,7 +637,7 @@ export default function Tool() {
                       {t.notifyEnabledBadge}
                     </span>
                   ) : notifyStatus === 'denied' ? (
-                    <p className="text-xs text-slate-500">{t.notifyDeniedHint}</p>
+                    <p className="text-xs text-slate-600">{t.notifyDeniedHint}</p>
                   ) : (
                     <Button
                       type="button"
@@ -654,7 +654,7 @@ export default function Tool() {
           </div>
         </div>
 
-        <p className="mt-4 text-center text-xs text-slate-500">{t.shortcutHint}</p>
+        <p className="mt-4 text-center text-xs text-slate-600">{t.shortcutHint}</p>
 
         <ToolNextWorkflow links={t.nextWorkflowLinks} />
       </div>

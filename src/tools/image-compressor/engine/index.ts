@@ -31,7 +31,7 @@ if (typeof window === 'undefined' || typeof Worker === 'undefined') {
 }
 
 export class ImageCompressorEngine {
-  private worker: Worker;
+  private worker: Worker | null;
   private nextId = 1;
   private disposed = false;
   private pending = new Map<
@@ -51,11 +51,17 @@ export class ImageCompressorEngine {
     this.rejectAllPending(new Error('Worker messageerror: could not deserialize worker payload.'));
   };
 
+  private readonly useMainThreadFallback: boolean;
+
   constructor(workerInstance?: Worker) {
-    this.worker = workerInstance ?? new CompressionWorker();
-    this.worker.addEventListener('message', this.onMessage as EventListener);
-    this.worker.addEventListener('error', this.onError as EventListener);
-    this.worker.addEventListener('messageerror', this.onMessageError as EventListener);
+    this.useMainThreadFallback =
+      !workerInstance && typeof window !== 'undefined' && typeof OffscreenCanvas === 'undefined';
+    this.worker = this.useMainThreadFallback ? null : (workerInstance ?? new CompressionWorker());
+    if (this.worker) {
+      this.worker.addEventListener('message', this.onMessage as EventListener);
+      this.worker.addEventListener('error', this.onError as EventListener);
+      this.worker.addEventListener('messageerror', this.onMessageError as EventListener);
+    }
   }
 
   private rejectAllPending(error: Error): void {
@@ -83,13 +89,19 @@ export class ImageCompressorEngine {
       throw new Error('ImageCompressorEngine has already been disposed.');
     }
 
+    if (this.useMainThreadFallback || !this.worker) {
+      const { compressImage } = await import('./compressor');
+      return compressImage(input);
+    }
+
+    const worker = this.worker;
     const id = this.nextId++;
     const message: WorkerInbound = { kind: 'compress', id, input };
 
     return new Promise<CompressionResult>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       try {
-        this.worker.postMessage(message);
+        worker.postMessage(message);
       } catch (err) {
         this.pending.delete(id);
         reject(err instanceof Error ? err : new Error(String(err)));
@@ -99,7 +111,9 @@ export class ImageCompressorEngine {
 
   async ping(timeoutMs = 3000): Promise<boolean> {
     if (this.disposed) return false;
+    if (this.useMainThreadFallback || !this.worker) return true;
 
+    const worker = this.worker;
     const id = this.nextId++;
     const message: WorkerInbound = { kind: 'ping', id };
     return new Promise<boolean>((resolve) => {
@@ -109,9 +123,9 @@ export class ImageCompressorEngine {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        this.worker.removeEventListener('message', onPong as EventListener);
-        this.worker.removeEventListener('error', onFailure as EventListener);
-        this.worker.removeEventListener('messageerror', onFailure as EventListener);
+        worker.removeEventListener('message', onPong as EventListener);
+        worker.removeEventListener('error', onFailure as EventListener);
+        worker.removeEventListener('messageerror', onFailure as EventListener);
         resolve(ok);
       };
 
@@ -126,12 +140,12 @@ export class ImageCompressorEngine {
       };
 
       const timer = setTimeout(() => finish(false), timeoutMs);
-      this.worker.addEventListener('message', onPong as EventListener);
-      this.worker.addEventListener('error', onFailure as EventListener);
-      this.worker.addEventListener('messageerror', onFailure as EventListener);
+      worker.addEventListener('message', onPong as EventListener);
+      worker.addEventListener('error', onFailure as EventListener);
+      worker.addEventListener('messageerror', onFailure as EventListener);
 
       try {
-        this.worker.postMessage(message);
+        worker.postMessage(message);
       } catch {
         finish(false);
       }
@@ -142,10 +156,13 @@ export class ImageCompressorEngine {
     if (this.disposed) return;
     this.disposed = true;
     this.rejectAllPending(new Error('Engine disposed before completion.'));
-    this.worker.removeEventListener('message', this.onMessage as EventListener);
-    this.worker.removeEventListener('error', this.onError as EventListener);
-    this.worker.removeEventListener('messageerror', this.onMessageError as EventListener);
-    this.worker.terminate();
+    if (this.worker) {
+      this.worker.removeEventListener('message', this.onMessage as EventListener);
+      this.worker.removeEventListener('error', this.onError as EventListener);
+      this.worker.removeEventListener('messageerror', this.onMessageError as EventListener);
+      this.worker.terminate();
+      this.worker = null;
+    }
   }
 }
 

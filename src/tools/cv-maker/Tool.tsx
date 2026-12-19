@@ -932,6 +932,7 @@ export default function Tool() {
     <div
       ref={workspaceRef}
       data-cv-workspace-root="true"
+      data-clarity-mask="true"
       className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6 lg:py-8"
     >
       {errorMessage && (

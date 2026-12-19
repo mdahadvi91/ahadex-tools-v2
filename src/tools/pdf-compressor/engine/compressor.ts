@@ -6,7 +6,12 @@
 
 import { PDFDocument } from 'pdf-lib';
 import type { PdfCompressionInput, PdfCompressionResult } from '../types';
-import { validatePdfBuffer } from './validation';
+import {
+  MAX_PDF_PAGES,
+  PdfPageLimitError,
+  validatePdfBuffer,
+  validatePdfPageCount,
+} from './validation';
 
 export async function compressPdfBuffer(input: PdfCompressionInput): Promise<PdfCompressionResult> {
   const start = performance.now();
@@ -16,11 +21,13 @@ export async function compressPdfBuffer(input: PdfCompressionInput): Promise<Pdf
   }
 
   let doc: PDFDocument;
+  let pageCount: number;
   try {
     doc = await PDFDocument.load(input.bytes, {
       ignoreEncryption: false,
       updateMetadata: false,
     });
+    pageCount = doc.getPageCount();
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
     if (message.toLowerCase().includes('encrypt')) {
@@ -30,6 +37,14 @@ export async function compressPdfBuffer(input: PdfCompressionInput): Promise<Pdf
       );
     }
     throw new Error(`Could not parse ${input.fileName} as a valid PDF document.`, { cause: err });
+  }
+
+  const pageValidation = validatePdfPageCount(pageCount, input.fileName, MAX_PDF_PAGES);
+  if (!pageValidation.valid) {
+    if (pageCount > MAX_PDF_PAGES) {
+      throw new PdfPageLimitError(pageCount, input.fileName, MAX_PDF_PAGES);
+    }
+    throw new Error(pageValidation.reason ?? 'Invalid PDF page count.');
   }
 
   if (input.options.stripMetadata) {

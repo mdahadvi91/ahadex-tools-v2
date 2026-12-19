@@ -480,6 +480,7 @@ export default function CvLivePreview({
   return (
     <div
       data-testid="cv-live-preview"
+      data-clarity-mask="true"
       data-page-size={pageSize}
       data-cv-lang={cvLang}
       dir={cvDir}

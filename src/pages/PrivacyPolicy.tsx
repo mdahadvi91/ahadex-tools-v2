@@ -130,7 +130,8 @@ export default function PrivacyPolicy() {
               <li>
                 <strong>{t.s3ClarityTitle}</strong> {t.s3ClarityBeforeCode}
                 <code dir="ltr" className="rounded bg-slate-100 px-1 py-0.5 text-xs">
-                  clarity(&apos;consent&apos;, false)
+                  clarity(&apos;consentv2&apos;, &#123; ad_Storage: &apos;denied&apos;,
+                  analytics_Storage: &apos;denied&apos; &#125;)
                 </code>
                 {t.s3ClarityBetweenCodeAndLink}
                 <a

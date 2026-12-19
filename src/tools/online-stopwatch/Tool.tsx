@@ -299,7 +299,7 @@ export default function Tool() {
 
         {/* Monotonic Clock Display */}
         <div className="mt-5 rounded-2xl border border-[#e6e2d8] bg-[#faf8f5] px-4 py-8 text-center sm:py-10">
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
             {t.elapsedLabel}
           </p>
           <div
@@ -360,7 +360,7 @@ export default function Tool() {
           </Button>
         </div>
 
-        <p className="mt-3 text-center text-xs text-slate-500">{t.shortcutHint}</p>
+        <p className="mt-3 text-center text-xs text-slate-600">{t.shortcutHint}</p>
 
         {/* Lap Analytics Summary */}
         {laps.length > 0 && (
@@ -369,7 +369,7 @@ export default function Tool() {
             aria-label={t.analyticsHeading}
           >
             <div>
-              <p className="text-[11px] font-semibold text-slate-500 uppercase">
+              <p className="text-[11px] font-semibold text-slate-600 uppercase">
                 {t.totalLapsLabel}
               </p>
               <p className="osw-clock mt-1 font-mono text-lg font-bold text-slate-900">
@@ -377,7 +377,7 @@ export default function Tool() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-slate-500 uppercase">
+              <p className="text-[11px] font-semibold text-slate-600 uppercase">
                 {t.averageSplitLabel}
               </p>
               <p dir="ltr" className="osw-clock mt-1 font-mono text-lg font-bold text-slate-900">

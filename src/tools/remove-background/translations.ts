@@ -606,7 +606,7 @@ export const REMOVE_BACKGROUND_TRANSLATIONS: Record<AppLocale, RemoveBackgroundT
         {
           question: 'এক্সপোর্ট করা স্বচ্ছ PNG কি বাণিজ্যিক কাজে ব্যবহার করা যাবে?',
           answer:
-            'হ্যাঁ। U²-Netp মডেল Apache-2.0 এবং ONNX Runtime Web MIT লাইসেন্সপ্রাপ্ত; আর আপনার তৈরি কাটআউট কোনো ওয়াটারমার্ক বা সীমা ছাড়াই সম্পূর্ণ আপনার।',
+            'AHADEX কোনো ওয়াটারমার্ক বা টুল ব্যবহারের ফি যোগ করে না; U²-Netp মডেল (Apache-2.0) ও ONNX Runtime Web ইঞ্জিন (MIT) কেবল ওপেন-সোর্স সফটওয়্যারের লাইসেন্স নির্ধারণ করে। বাণিজ্যিক ব্যবহারের অধিকার আপনার মূল ছবির কপিরাইট, লাইসেন্স ও প্রযোজ্য আইনের ওপর নির্ভর করে।',
         },
       ],
       nextStepsHeading: 'পরবর্তী ধাপ ও সহায়ক টুলস',
@@ -957,7 +957,7 @@ export const REMOVE_BACKGROUND_TRANSLATIONS: Record<AppLocale, RemoveBackgroundT
         {
           question: 'هل يمكنني استخدام صور PNG الشفافة الناتجة في الأعمال التجارية؟',
           answer:
-            'نعم. نموذج U²-Netp مرخص بموجب Apache-2.0 ومحرك ONNX Runtime Web بموجب MIT، وجميع الصور التي تعالجها ملكك بالكامل دون علامة مائية أو قيود استخدام.',
+            'لا تضيف AHADEX أي علامة مائية أو رسوم استخدام، وتغطي رخصتا Apache-2.0 لنموذج U²-Netp وMIT لمحرك ONNX Runtime Web البرمجيات مفتوحة المصدر فقط. أما حقوق الملكية والاستخدام التجاري للصورة المصدّرة فتعتمد على ترخيص صورتك الأصلية والقانون المعمول به.',
         },
       ],
       nextStepsHeading: 'الخطوات والأدوات التالية',
