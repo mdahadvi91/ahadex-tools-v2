@@ -261,6 +261,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'square',
     sectionStyle: 'bar',
     badge: 'Monogram',
+    supportsPhotoSlot: false,
   },
   {
     id: 'saffron-ribbon',
@@ -277,6 +278,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'circle',
     sectionStyle: 'dot',
     badge: 'Edge Ribbon',
+    supportsPhotoSlot: false,
   },
 
   // 17-18: Compact Dense Technical Sheets
@@ -329,6 +331,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'rounded',
     sectionStyle: 'rule',
     badge: 'ATS Standard',
+    supportsPhotoSlot: false,
   },
   {
     id: 'diplomat-clean',
@@ -345,6 +348,7 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     photoShape: 'circle',
     sectionStyle: 'bar',
     badge: 'Clean ATS',
+    supportsPhotoSlot: false,
   },
 ] as const;
 

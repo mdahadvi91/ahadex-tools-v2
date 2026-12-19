@@ -28,6 +28,25 @@ describe('App SSR route rendering across all discovered tools and fallback route
     expect(arTool).toContain('application/ld+json');
   });
 
+  it('renders AboutPage and ContactPage Schema.org JSON-LD cleanly via SSR', () => {
+    const aboutHtml = render('/about/');
+    expect(aboutHtml).toContain('"@type":"AboutPage"');
+    expect(aboutHtml).toContain('"@type":"BreadcrumbList"');
+
+    const contactHtml = render('/contact/');
+    expect(contactHtml).toContain('"@type":"ContactPage"');
+    expect(contactHtml).toContain('mdahadvi99@gmail.com');
+    expect(contactHtml).toContain('+971507975837');
+  });
+
+  it('routes /tools/ and /tools/<slug>/ through Navigate redirects without rendering 404 NotFound', () => {
+    for (const legacyPath of ['/tools/', '/bn/tools/', '/ar/tools/', '/tools/cv-maker/']) {
+      const html = render(legacyPath);
+      expect(html).not.toContain('Page Not Found');
+      expect(html).not.toContain('404');
+    }
+  });
+
   it('renders the 404 NotFound view for unknown paths', () => {
     const html = render('/does-not-exist/');
     expect(html).toContain('404');

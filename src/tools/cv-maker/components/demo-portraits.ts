@@ -33,16 +33,43 @@ export function resolvePortraitDisplaySrc(
   return null;
 }
 
+export interface PortraitCropOptions {
+  readonly offsetX?: number;
+  readonly offsetY?: number;
+  readonly zoom?: number;
+}
+
+export function getPortraitTransformStyle(opts: PortraitCropOptions = {}): {
+  transform: string | undefined;
+} {
+  const ox = Math.max(-50, Math.min(50, opts.offsetX ?? 0));
+  const oy = Math.max(-50, Math.min(50, opts.offsetY ?? 0));
+  const rawZoom = Math.max(1, Math.min(2, opts.zoom ?? 1));
+  const effectiveScale = ox !== 0 || oy !== 0 ? Math.max(rawZoom, 1.25) : rawZoom;
+  if (ox === 0 && oy === 0 && effectiveScale === 1) {
+    return { transform: undefined };
+  }
+  return {
+    transform: `translate(${ox * 0.5}%, ${oy * 0.5}%) scale(${effectiveScale})`,
+  };
+}
+
 /**
- * Converts a local bundled demo portrait URL into JPEG bytes via HTMLImageElement + Canvas
- * without making any network fetch calls, so exported PDFs stay 100% local and embeddable.
+ * Renders any local asset URL or base64 data URL into cropped/zoomed square JPEG bytes
+ * inside HTML5 Canvas without network requests, preserving user photo adjustments in PDFs.
  */
-export async function renderLocalAssetUrlToJpegBytes(
+export async function cropPortraitToJpegBytes(
   assetUrl: string,
+  opts: PortraitCropOptions = {},
 ): Promise<{ bytes: Uint8Array; mime: 'image/jpeg' } | null> {
   if (typeof document === 'undefined' || !assetUrl) {
     return null;
   }
+  const ox = Math.max(-50, Math.min(50, opts.offsetX ?? 0));
+  const oy = Math.max(-50, Math.min(50, opts.offsetY ?? 0));
+  const rawZoom = Math.max(1, Math.min(2, opts.zoom ?? 1));
+  const effectiveScale = ox !== 0 || oy !== 0 ? Math.max(rawZoom, 1.25) : rawZoom;
+
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -67,10 +94,22 @@ export async function renderLocalAssetUrlToJpegBytes(
         }
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, targetSize, targetSize);
-        const side = Math.min(img.naturalWidth || targetSize, img.naturalHeight || targetSize);
-        const sx = Math.max(0, ((img.naturalWidth || side) - side) / 2);
-        const sy = Math.max(0, ((img.naturalHeight || side) - side) / 2);
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+
+        const natW = img.naturalWidth || targetSize;
+        const natH = img.naturalHeight || targetSize;
+        const ratio = natW / natH;
+        const baseW = ratio >= 1 ? targetSize * ratio : targetSize;
+        const baseH = ratio >= 1 ? targetSize : targetSize / ratio;
+
+        ctx.save();
+        ctx.translate(
+          targetSize / 2 + (ox * 0.5 * targetSize) / 100,
+          targetSize / 2 + (oy * 0.5 * targetSize) / 100,
+        );
+        ctx.scale(effectiveScale, effectiveScale);
+        ctx.drawImage(img, -baseW / 2, -baseH / 2, baseW, baseH);
+        ctx.restore();
+
         canvas.toBlob(
           async (blob) => {
             try {
@@ -95,4 +134,14 @@ export async function renderLocalAssetUrlToJpegBytes(
     img.onerror = () => resolve(null);
     img.src = assetUrl;
   });
+}
+
+/**
+ * Converts a local bundled demo portrait URL into JPEG bytes via HTMLImageElement + Canvas
+ * without making any network fetch calls, so exported PDFs stay 100% local and embeddable.
+ */
+export async function renderLocalAssetUrlToJpegBytes(
+  assetUrl: string,
+): Promise<{ bytes: Uint8Array; mime: 'image/jpeg' } | null> {
+  return cropPortraitToJpegBytes(assetUrl);
 }

@@ -71,7 +71,7 @@ export const STATIC_PAGE_ROUTES: readonly StaticPageRouteConfig[] = [
     description:
       'Important disclaimers regarding client-side file processing, output verification, and service availability across AHADEX Tools.',
     indexable: true,
-    sitemap: false,
+    sitemap: true,
     priority: '0.3',
   },
   {
@@ -81,7 +81,7 @@ export const STATIC_PAGE_ROUTES: readonly StaticPageRouteConfig[] = [
     description:
       'Details on how AHADEX Tools uses essential browser storage, consent preferences, and optional analytics cookies cleanly and transparently.',
     indexable: true,
-    sitemap: false,
+    sitemap: true,
     priority: '0.3',
   },
 ] as const;

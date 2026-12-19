@@ -94,14 +94,14 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
   return (
     <section
       aria-label={`${t.ariaPrefix} ${title}`}
-      className="rounded-xl border border-[#e6e2d8] bg-[#f4f1ea]/80 p-5"
+      className="ahadex-panel-glass rounded-2xl border p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-display text-sm font-bold text-slate-900">
             {t.headingPrefix} {title}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">{t.description}</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">{t.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +109,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
             <button
               type="button"
               onClick={handleNativeShare}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-600 px-3.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-brand-700 active:scale-[0.98]"
+              className="ahadex-btn inline-flex h-9 items-center justify-center rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 px-3.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-all duration-150 hover:from-brand-700 hover:to-sky-700 active:scale-[0.98]"
             >
               {t.shareNative}
             </button>
@@ -118,7 +118,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-[#d5cfc2] bg-white px-3.5 text-xs font-semibold text-slate-800 whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#faf8f5] active:scale-[0.98]"
+            className="ahadex-btn inline-flex h-9 items-center justify-center rounded-xl border border-white/75 bg-white/52 px-3.5 text-xs font-semibold text-slate-900 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-sky-300 hover:bg-white/85 active:scale-[0.98]"
           >
             {copied ? t.linkCopied : t.copyLink}
           </button>
@@ -130,7 +130,7 @@ export default function ShareToolCard({ title, path, summary }: ShareToolCardPro
               target="_blank"
               rel="noopener noreferrer"
               aria-label={channel.ariaLabel}
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-[#e6e2d8] bg-white px-3 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-brand-300 hover:text-brand-700 active:scale-[0.98]"
+              className="ahadex-btn inline-flex h-9 items-center justify-center rounded-xl border border-white/75 bg-white/48 px-3 text-xs font-medium text-slate-900 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-sky-300 hover:bg-white/85 hover:text-brand-700 active:scale-[0.98]"
             >
               {channel.label}
             </a>

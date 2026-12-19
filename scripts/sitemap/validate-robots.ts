@@ -71,11 +71,27 @@ export async function runRobotsAndLlmsValidation(
 
     for (const agent of [
       'Googlebot',
+      'Googlebot-Image',
+      'Google-InspectionTool',
       'Mediapartners-Google',
       'Bingbot',
       'Yandex',
+      'DuckDuckBot',
+      'Applebot',
       'OAI-SearchBot',
+      'ChatGPT-User',
+      'GPTBot',
+      'GoogleOther',
+      'Google-Extended',
+      'ClaudeBot',
+      'Claude-SearchBot',
+      'Claude-User',
       'PerplexityBot',
+      'Perplexity-User',
+      'Applebot-Extended',
+      'Meta-ExternalAgent',
+      'DuckAssistBot',
+      'cohere-ai',
     ]) {
       checkedCount++;
       if (!robots.includes(`User-agent: ${agent}`)) {
@@ -170,6 +186,18 @@ export async function runRobotsAndLlmsValidation(
             message: `Live tool ${tool.canonicalUrl} is missing from llms-full.txt.`,
           });
         }
+      }
+      checkedCount++;
+      if (
+        !llmsFull.includes(SITE_CONFIG.contactEmail) ||
+        !llmsFull.includes(SITE_CONFIG.contactWhatsApp)
+      ) {
+        issues.push({
+          code: 'LLMS_FULL_MISSING_CONTACT',
+          severity: 'warning',
+          target: llmsFullPath,
+          message: `llms-full.txt should include official contact channels (${SITE_CONFIG.contactEmail}, ${SITE_CONFIG.contactWhatsApp}).`,
+        });
       }
     }
   }

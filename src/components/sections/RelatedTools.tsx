@@ -26,18 +26,18 @@ export default function RelatedTools({ currentPath, limit = 4 }: RelatedToolsPro
   const viewAllText = t.viewAllTools.replace(/\s*→$/, '');
 
   return (
-    <section aria-label={t.ariaLabel} className="border-t border-[#e6e2d8] pt-12">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-label={t.ariaLabel} className="border-t border-white/65 pt-12">
+      <div className="ahadex-panel-glass flex flex-col gap-1 rounded-2xl border px-5 py-3.5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {t.heading}
           </h2>
-          <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
+          <p className="mt-1 text-sm text-slate-700">{t.subheading}</p>
         </div>
         {isToolPage && (
           <Link
             to={localizeHref('/#tools')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"
           >
             <span>{viewAllText}</span>
             <span aria-hidden="true" className="inline-block rtl:rotate-180">

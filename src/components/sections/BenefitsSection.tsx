@@ -13,21 +13,21 @@ export default function BenefitsSection() {
   const t = HOME_TRANSLATIONS[locale].benefits;
 
   return (
-    <section id="benefits" className="scroll-mt-24 border-t border-[#e6e2d8] pt-12">
-      <div>
+    <section id="benefits" className="scroll-mt-24 border-t border-white/65 pt-12">
+      <div className="ahadex-panel-glass inline-block rounded-2xl border px-5 py-3.5">
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           {t.heading}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
+        <p className="mt-1 text-sm text-slate-700">{t.subheading}</p>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {t.items.map((benefit) => (
           <div
             key={benefit.title}
-            className="ahadex-card flex items-start gap-4 rounded-xl border border-[#e6e2d8] bg-white p-5"
+            className="ahadex-card group flex items-start gap-4 rounded-2xl border border-white/80 p-5"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+            <div className="ahadex-orbit-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50/90 text-brand-700 transition-transform duration-200 group-hover:rotate-[5deg]">
               <svg
                 className="h-5 w-5"
                 fill="none"
@@ -43,7 +43,7 @@ export default function BenefitsSection() {
               <h3 className="font-display text-base font-semibold text-slate-900">
                 {benefit.title}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">{benefit.description}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">{benefit.description}</p>
             </div>
           </div>
         ))}

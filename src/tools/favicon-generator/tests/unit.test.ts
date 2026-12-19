@@ -162,6 +162,6 @@ describe('Favicon Generator Engine', () => {
     expect(manifest.slug).toBe('favicon-generator');
     expect(manifest.path).toBe('/favicon-generator/');
     const schema = buildSchema('https://ahadex.online', 'ar');
-    expect(schema['@graph'].length).toBe(3);
+    expect(schema['@graph'].length).toBe(4);
   });
 });

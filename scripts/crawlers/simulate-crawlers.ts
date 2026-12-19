@@ -82,10 +82,45 @@ export const CRAWLER_PROFILES: readonly CrawlerProfile[] = [
     category: 'ai',
   },
   {
+    name: 'ChatGPT-User',
+    agentMatch: 'ChatGPT-User',
+    userAgent:
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
+    category: 'ai',
+  },
+  {
     name: 'PerplexityBot',
     agentMatch: 'PerplexityBot',
     userAgent:
       'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot',
+    category: 'ai',
+  },
+  {
+    name: 'Perplexity-User',
+    agentMatch: 'Perplexity-User',
+    userAgent:
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user',
+    category: 'ai',
+  },
+  {
+    name: 'ClaudeBot',
+    agentMatch: 'ClaudeBot',
+    userAgent:
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +claudebot@anthropic.com',
+    category: 'ai',
+  },
+  {
+    name: 'Claude-SearchBot',
+    agentMatch: 'Claude-SearchBot',
+    userAgent:
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Claude-SearchBot/1.0; +claudebot@anthropic.com',
+    category: 'ai',
+  },
+  {
+    name: 'Claude-User',
+    agentMatch: 'Claude-User',
+    userAgent:
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Claude-User/1.0; +claudebot@anthropic.com',
     category: 'ai',
   },
 ];

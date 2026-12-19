@@ -1,11 +1,10 @@
 /**
  * Interactive 4-Stage Free CV Builder Studio (English, বাংলা, العربية RTL).
- * - Stage 1 (gallery): Only the 20 distinct template cards displaying full localized demo CVs
- *   (no profession dropdown or extra filter clutter).
- * - Stage 2 (template-preview): Enlarged selected template demo + Back & "Use This Template"
- *   buttons below the CV -> then Profession & CV Output Language selection + Next.
- * - Stage 3 (editor): Top live CV preview + bottom structured Step-by-Step Editor ending with Export CV.
- * - Stage 4 (export): Distraction-free completed CV preview + Page Setup (A4/Letter/Legal) & Download PDF below.
+ * - Stage 1 (gallery): 20 distinct template cards displaying full localized demo CVs + Recent Use drafts.
+ * - Stage 2 (template-preview): Enlarged selected template demo + Back & Use This Template buttons.
+ * - Stage 3 (editor): Responsive split workspace (Mobile: Preview Top / Editor Bottom;
+ *   Desktop: Preview Left / Editor Right) with sequential 8-step wizard and Back/Next navigation.
+ * - Stage 4 (export): Final CV Preview + Page Format (A4/Letter/Legal), Filename, Print, Download & Back.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,10 +19,7 @@ import RecentDraftsPanel from './components/RecentDraftsPanel';
 import TemplateThumbnail, {
   type TemplateThumbnailDemoPerson,
 } from './components/TemplateThumbnail';
-import {
-  renderLocalAssetUrlToJpegBytes,
-  resolvePortraitDisplaySrc,
-} from './components/demo-portraits';
+import { cropPortraitToJpegBytes, resolvePortraitDisplaySrc } from './components/demo-portraits';
 import {
   BLANK_PROFESSION_PRESET,
   createCvFormFromPreset,
@@ -57,11 +53,11 @@ import type {
   CvExperienceItem,
   CvFormData,
   CvPageSize,
+  CvPhotoPlacement,
   CvWorkspaceView,
 } from './types';
 
 const PAGE_SIZE_ORDER: readonly CvPageSize[] = ['A4', 'Letter', 'Legal'];
-const CV_OUTPUT_LOCALES: readonly AppLocale[] = ['en', 'bn', 'ar'];
 
 type SaveStatusKey = 'default' | 'restored' | 'saved' | 'reset';
 
@@ -72,7 +68,7 @@ async function normalizePhotoToJpeg(file: File): Promise<{
   const bitmap = await createImageBitmap(file);
   let canvas: HTMLCanvasElement | null = null;
   try {
-    const maxDim = 360;
+    const maxDim = 480;
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(64, Math.round(bitmap.width * scale));
     const height = Math.max(64, Math.round(bitmap.height * scale));
@@ -91,12 +87,12 @@ async function normalizePhotoToJpeg(file: File): Promise<{
       canvas!.toBlob(
         (b) => (b ? resolve(b) : reject(new Error('Could not encode portrait photo.'))),
         'image/jpeg',
-        0.88,
+        0.9,
       );
     });
     const buffer = await blob.arrayBuffer();
     const bytes = new Uint8Array(buffer);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     return { bytes, dataUrl };
   } finally {
     bitmap.close();
@@ -115,9 +111,10 @@ export default function Tool() {
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
   const [recentDrafts, setRecentDrafts] = useState<RecentCvDraft[]>([]);
   const [templateConfirmed, setTemplateConfirmed] = useState(false);
-  const [activeSection, setActiveSection] = useState<CvEditorSectionId>('personal');
+  const [activeSection, setActiveSection] = useState<CvEditorSectionId>('setup');
   const [pageSize, setPageSize] = useState<CvPageSize>('A4');
   const [hasCustomTemplateChoice, setHasCustomTemplateChoice] = useState(false);
+  const [photoAdjustUnlocked, setPhotoAdjustUnlocked] = useState(false);
   const [formData, setFormData] = useState<CvFormData>(() =>
     createCvFormFromPreset('electrician', 'obsidian-rail', locale),
   );
@@ -128,7 +125,6 @@ export default function Tool() {
   const [newLanguage, setNewLanguage] = useState('');
   const [newCertification, setNewCertification] = useState('');
   const [previewExpanded, setPreviewExpanded] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [draftHydrated, setDraftHydrated] = useState(false);
   const [saveStatusKey, setSaveStatusKey] = useState<SaveStatusKey>('default');
   const [isExporting, setIsExporting] = useState(false);
@@ -144,7 +140,6 @@ export default function Tool() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
 
-  // On mount/entry, always open fresh at the 20-template gallery while surfacing saved drafts in Recent Use.
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
@@ -155,6 +150,7 @@ export default function Tool() {
         const params = new URLSearchParams(window.location.search);
         if (params.get('autostart') === '1') {
           setView('editor');
+          setActiveSection('setup');
           setTemplateConfirmed(true);
           setHasCustomTemplateChoice(true);
         }
@@ -167,7 +163,6 @@ export default function Tool() {
     };
   }, []);
 
-  // Re-sync untouched gallery demo data when route locale changes, without wiping an active edit.
   useEffect(() => {
     if (activeDraftId || view !== 'gallery' || hasCustomTemplateChoice) return;
     let cancelled = false;
@@ -181,7 +176,6 @@ export default function Tool() {
     };
   }, [activeDraftId, hasCustomTemplateChoice, locale, view]);
 
-  // Persist edits locally to Recent Use only after the user confirms a template or enters editor/export.
   useEffect(() => {
     if (!draftHydrated || !activeDraftId) return;
     if (!templateConfirmed && view !== 'editor' && view !== 'export') return;
@@ -220,6 +214,7 @@ export default function Tool() {
 
   const activeCvLanguage: AppLocale = formData.cvLanguage ?? locale;
   const activeTemplate = useMemo(() => getTemplateById(formData.templateId), [formData.templateId]);
+  const templateSupportsPhotoSlot = activeTemplate.supportsPhotoSlot !== false;
   const activeTemplateMeta = t.templates[activeTemplate.id] ?? {
     name: activeTemplate.name,
     badge: activeTemplate.badge,
@@ -228,10 +223,6 @@ export default function Tool() {
   const activePresetInCvLang = useMemo(
     () => getProfessionPresetById(formData.professionId, activeCvLanguage),
     [activeCvLanguage, formData.professionId],
-  );
-  const activePresetInSiteLang = useMemo(
-    () => getProfessionPresetById(formData.professionId, locale),
-    [formData.professionId, locale],
   );
   const professionOptions = useMemo(() => {
     const baseList = getLocalizedProfessionPresets(locale);
@@ -248,7 +239,6 @@ export default function Tool() {
           ? t.tool.saveNoticeReset
           : t.tool.saveNoticeDefault;
 
-  // Stage 1 gallery renders complete Electrician demo CV in the website's active locale.
   const galleryDemoPerson = useMemo<TemplateThumbnailDemoPerson>(() => {
     const elec = getProfessionPresetById('electrician', locale);
     const firstExp = elec.experiences[0];
@@ -294,6 +284,7 @@ export default function Tool() {
       });
       setHasCustomTemplateChoice(true);
       setTemplateConfirmed(false);
+      setPhotoAdjustUnlocked(false);
       setExportStatus(null);
       setErrorMessage(null);
       setView('template-preview');
@@ -307,18 +298,29 @@ export default function Tool() {
     setActiveDraftId(null);
     setTemplateConfirmed(false);
     setHasCustomTemplateChoice(false);
-    setActiveSection('personal');
+    setPhotoAdjustUnlocked(false);
+    setActiveSection('setup');
     setPageSize('A4');
     setCustomFilename('');
     setPhotoBytes(undefined);
     setExportStatus(null);
     setErrorMessage(null);
-    setConfirmReset(false);
     setFormData(createCvFormFromPreset('electrician', 'obsidian-rail', locale));
     setRecentDrafts(loadRecentCvDrafts());
     setSaveStatusKey('default');
     scrollToWorkspaceTop();
   }, [locale, scrollToWorkspaceTop]);
+
+  const handleUseThisTemplate = useCallback(() => {
+    setErrorMessage(null);
+    setActiveDraftId((prev) => prev ?? createCvDraftId());
+    setTemplateConfirmed(true);
+    setHasCustomTemplateChoice(true);
+    setPhotoAdjustUnlocked(Boolean(formData.personal.photoDataUrl?.startsWith('data:image/')));
+    setActiveSection('setup');
+    setView('editor');
+    scrollToWorkspaceTop();
+  }, [formData.personal.photoDataUrl, scrollToWorkspaceTop]);
 
   const handleResumeRecentDraft = useCallback(
     (draft: RecentCvDraft) => {
@@ -335,11 +337,12 @@ export default function Tool() {
       setPageSize(draft.pageSize);
       setHasCustomTemplateChoice(true);
       setCustomFilename(draft.customFilename);
+      const hasUploaded = Boolean(draft.formData.personal.photoDataUrl?.startsWith('data:image/'));
+      setPhotoAdjustUnlocked(hasUploaded);
       const recoveredPhoto = dataUrlToImageBytes(draft.formData.personal.photoDataUrl);
       setPhotoBytes(recoveredPhoto ? recoveredPhoto.bytes : undefined);
       setExportStatus(null);
       setErrorMessage(null);
-      setConfirmReset(false);
       setSaveStatusKey('restored');
       scrollToWorkspaceTop();
     },
@@ -376,13 +379,6 @@ export default function Tool() {
     setView('export');
     scrollToWorkspaceTop();
   }, [scrollToWorkspaceTop]);
-
-  const selectTemplate = useCallback((templateId: string) => {
-    setFormData((prev) => ({ ...prev, templateId }));
-    setHasCustomTemplateChoice(true);
-    setExportStatus(null);
-    setErrorMessage(null);
-  }, []);
 
   const selectCvLanguage = useCallback(
     (nextLang: AppLocale) => {
@@ -453,17 +449,10 @@ export default function Tool() {
   );
 
   const selectProfession = useCallback(
-    (professionId: string, replaceAllDemo = false) => {
+    (professionId: string) => {
       setFormData((prev) => {
         const cvLang = prev.cvLanguage ?? locale;
         const fresh = createCvFormFromPreset(professionId, prev.templateId, cvLang);
-        if (replaceAllDemo) {
-          return {
-            ...fresh,
-            templateId: prev.templateId,
-            cvLanguage: cvLang,
-          };
-        }
         const currentPreset = getProfessionPresetById(prev.professionId, cvLang);
         const isDefaultName =
           !prev.personal.fullName.trim() || prev.personal.fullName === currentPreset.demoName;
@@ -488,6 +477,16 @@ export default function Tool() {
             photoDataUrl: isUploadedPhoto
               ? prev.personal.photoDataUrl
               : fresh.personal.photoDataUrl,
+            ...(isUploadedPhoto
+              ? {
+                  photoOffsetX: prev.personal.photoOffsetX,
+                  photoOffsetY: prev.personal.photoOffsetY,
+                  photoZoom: prev.personal.photoZoom,
+                  photoPlacement: prev.personal.photoPlacement,
+                  photoPageX: prev.personal.photoPageX,
+                  photoPageY: prev.personal.photoPageY,
+                }
+              : {}),
           },
         };
       });
@@ -496,22 +495,6 @@ export default function Tool() {
     },
     [locale],
   );
-
-  const handleResetDraft = useCallback(() => {
-    if (activeDraftId) {
-      setRecentDrafts(removeRecentCvDraft(activeDraftId));
-    }
-    setActiveDraftId(createCvDraftId());
-    setPhotoBytes(undefined);
-    setCustomFilename('');
-    setExportStatus(null);
-    setErrorMessage(null);
-    setConfirmReset(false);
-    setFormData((prev) =>
-      createCvFormFromPreset(prev.professionId, prev.templateId, prev.cvLanguage ?? locale),
-    );
-    setSaveStatusKey('reset');
-  }, [activeDraftId, locale]);
 
   const handlePhotoUpload = useCallback(
     async (files: FileList | null) => {
@@ -531,38 +514,142 @@ export default function Tool() {
         setErrorMessage(null);
         const { bytes, dataUrl } = await normalizePhotoToJpeg(file);
         setPhotoBytes(bytes);
-        setFormData((prev) => ({
-          ...prev,
-          personal: { ...prev.personal, photoDataUrl: dataUrl },
-        }));
+        setPhotoAdjustUnlocked(true);
+        setFormData((prev) => {
+          const tpl = getTemplateById(prev.templateId);
+          const supportsSlot = tpl.supportsPhotoSlot !== false;
+          const cvDir = (prev.cvLanguage ?? locale) === 'ar' ? 'rtl' : 'ltr';
+          return {
+            ...prev,
+            personal: {
+              ...prev.personal,
+              photoDataUrl: dataUrl,
+              photoOffsetX: 0,
+              photoOffsetY: 0,
+              photoZoom: 1,
+              photoPlacement: supportsSlot ? 'slot' : 'custom',
+              photoPageX: prev.personal.photoPageX ?? (cvDir === 'rtl' ? 4 : 78),
+              photoPageY: prev.personal.photoPageY ?? 4,
+            },
+          };
+        });
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : t.tool.invalidPhotoFallback);
       }
     },
-    [t.tool.invalidPhotoFallback],
+    [locale, t.tool.invalidPhotoFallback],
   );
 
   const removePhoto = useCallback(() => {
     setPhotoBytes(undefined);
+    setPhotoAdjustUnlocked(false);
     setFormData((prev) => ({
       ...prev,
-      personal: { ...prev.personal, photoDataUrl: null },
+      personal: {
+        ...prev.personal,
+        photoDataUrl: null,
+        photoOffsetX: 0,
+        photoOffsetY: 0,
+        photoZoom: 1,
+        photoPlacement: undefined,
+      },
     }));
     if (photoInputRef.current) {
       photoInputRef.current.value = '';
     }
   }, []);
 
-  const restoreDemoPhoto = useCallback(() => {
-    setPhotoBytes(undefined);
-    setFormData((prev) => ({
-      ...prev,
-      personal: {
-        ...prev.personal,
-        photoDataUrl: `demo:${activePresetInCvLang.demoPortraitKey}`,
-      },
-    }));
-  }, [activePresetInCvLang.demoPortraitKey]);
+  const handlePhotoNudge = useCallback(
+    (dx: number, dy: number) => {
+      setFormData((prev) => {
+        const tpl = getTemplateById(prev.templateId);
+        const placement =
+          prev.personal.photoPlacement ?? (tpl.supportsPhotoSlot !== false ? 'slot' : 'custom');
+        const cvDir = (prev.cvLanguage ?? locale) === 'ar' ? 'rtl' : 'ltr';
+
+        if (placement === 'custom') {
+          const nextPageX = Math.max(
+            2,
+            Math.min(86, (prev.personal.photoPageX ?? (cvDir === 'rtl' ? 4 : 78)) + dx * 4),
+          );
+          const nextPageY = Math.max(2, Math.min(82, (prev.personal.photoPageY ?? 4) + dy * 4));
+          return {
+            ...prev,
+            personal: {
+              ...prev.personal,
+              photoPlacement: 'custom',
+              photoPageX: nextPageX,
+              photoPageY: nextPageY,
+            },
+          };
+        }
+
+        const nextOffsetX = Math.max(-35, Math.min(35, (prev.personal.photoOffsetX ?? 0) + dx * 7));
+        const nextOffsetY = Math.max(-35, Math.min(35, (prev.personal.photoOffsetY ?? 0) + dy * 7));
+        return {
+          ...prev,
+          personal: {
+            ...prev.personal,
+            photoOffsetX: nextOffsetX,
+            photoOffsetY: nextOffsetY,
+          },
+        };
+      });
+    },
+    [locale],
+  );
+
+  const handlePhotoZoomChange = useCallback((delta: number) => {
+    setFormData((prev) => {
+      const currentZoom = prev.personal.photoZoom ?? 1;
+      const nextZoom = Math.max(1, Math.min(2, Math.round((currentZoom + delta) * 100) / 100));
+      return {
+        ...prev,
+        personal: {
+          ...prev.personal,
+          photoZoom: nextZoom,
+        },
+      };
+    });
+  }, []);
+
+  const handlePhotoPlacementChange = useCallback(
+    (mode: CvPhotoPlacement) => {
+      setFormData((prev) => {
+        const cvDir = (prev.cvLanguage ?? locale) === 'ar' ? 'rtl' : 'ltr';
+        return {
+          ...prev,
+          personal: {
+            ...prev.personal,
+            photoPlacement: mode,
+            photoPageX: prev.personal.photoPageX ?? (cvDir === 'rtl' ? 4 : 78),
+            photoPageY: prev.personal.photoPageY ?? 4,
+          },
+        };
+      });
+    },
+    [locale],
+  );
+
+  const handlePhotoResetPosition = useCallback(() => {
+    setFormData((prev) => {
+      const tpl = getTemplateById(prev.templateId);
+      const supportsSlot = tpl.supportsPhotoSlot !== false;
+      const cvDir = (prev.cvLanguage ?? locale) === 'ar' ? 'rtl' : 'ltr';
+      return {
+        ...prev,
+        personal: {
+          ...prev.personal,
+          photoOffsetX: 0,
+          photoOffsetY: 0,
+          photoZoom: 1,
+          photoPlacement: supportsSlot ? 'slot' : 'custom',
+          photoPageX: cvDir === 'rtl' ? 4 : 78,
+          photoPageY: 4,
+        },
+      };
+    });
+  }, [locale]);
 
   const handlePersonalFieldChange = useCallback(
     (
@@ -760,27 +847,31 @@ export default function Tool() {
     try {
       const { generateCvPdf } = await import('./engine/pdf-generator');
 
-      let resolvedPhotoBytes = photoBytes;
-      let resolvedPhotoMime: 'image/jpeg' | 'image/png' | undefined = photoBytes
-        ? 'image/jpeg'
-        : undefined;
+      let resolvedPhotoBytes: Uint8Array | undefined;
+      let resolvedPhotoMime: 'image/jpeg' | 'image/png' | undefined;
 
-      if (!resolvedPhotoBytes && formData.personal.photoDataUrl) {
-        const fromDataUrl = dataUrlToImageBytes(formData.personal.photoDataUrl);
-        if (fromDataUrl) {
-          resolvedPhotoBytes = fromDataUrl.bytes;
-          resolvedPhotoMime = fromDataUrl.mime;
-        } else if (formData.personal.photoDataUrl.startsWith('demo:')) {
-          const demoSrc = resolvePortraitDisplaySrc(
-            formData.personal.photoDataUrl,
-            activePresetInCvLang.demoPortraitKey,
-          );
-          if (demoSrc) {
-            const converted = await renderLocalAssetUrlToJpegBytes(demoSrc);
-            if (converted) {
-              resolvedPhotoBytes = converted.bytes;
-              resolvedPhotoMime = converted.mime;
-            }
+      const portraitSrc = resolvePortraitDisplaySrc(
+        formData.personal.photoDataUrl,
+        activePresetInCvLang.demoPortraitKey,
+      );
+
+      if (portraitSrc) {
+        const cropped = await cropPortraitToJpegBytes(portraitSrc, {
+          offsetX: formData.personal.photoOffsetX,
+          offsetY: formData.personal.photoOffsetY,
+          zoom: formData.personal.photoZoom,
+        });
+        if (cropped) {
+          resolvedPhotoBytes = cropped.bytes;
+          resolvedPhotoMime = cropped.mime;
+        } else if (photoBytes) {
+          resolvedPhotoBytes = photoBytes;
+          resolvedPhotoMime = 'image/jpeg';
+        } else {
+          const fallbackData = dataUrlToImageBytes(formData.personal.photoDataUrl);
+          if (fallbackData) {
+            resolvedPhotoBytes = fallbackData.bytes;
+            resolvedPhotoMime = fallbackData.mime;
           }
         }
       }
@@ -795,7 +886,6 @@ export default function Tool() {
       });
 
       const resolvedName = sanitizeCustomPdfFilename(customFilename, formData.personal.fullName);
-
       const blob = new Blob([new Uint8Array(result.bytes)], { type: 'application/pdf' });
       triggerBlobDownload(blob, resolvedName);
       setExportStatus({
@@ -853,7 +943,7 @@ export default function Tool() {
         </div>
       )}
 
-      {/* STAGE 1: FRESH 20-TEMPLATE GALLERY + OPTIONAL RECENT USE RESUME PANEL */}
+      {/* STAGE 1: 20 READY-MADE TEMPLATES GALLERY + OPTIONAL RECENT USE DRAFTS */}
       {view === 'gallery' && (
         <div className="cv-maker-panel-enter space-y-6 rounded-2xl border border-[#e6e2d8] bg-gradient-to-b from-[#fbfaf7] to-[#f4f1ea] p-4 shadow-sm sm:p-6 lg:p-7">
           <RecentDraftsPanel
@@ -922,283 +1012,73 @@ export default function Tool() {
         </div>
       )}
 
-      {/* STAGE 2: FULL DEMO PREVIEW + BACK / USE THIS TEMPLATE -> PROFESSION & CV LANGUAGE SETUP */}
+      {/* STAGE 2: FULL READY-MADE TEMPLATE DEMO + BACK & USE THIS TEMPLATE */}
       {view === 'template-preview' && (
         <div
           data-testid="cv-template-preview-stage"
           className="cv-maker-panel-enter scroll-mt-24 space-y-6 rounded-2xl border border-[#e6e2d8] bg-gradient-to-b from-[#fbfaf7] to-[#f4f1ea] p-4 shadow-sm sm:p-6"
         >
-          {!templateConfirmed ? (
-            <>
-              <div className="mx-auto max-w-4xl text-center">
-                <h2 className="font-display text-lg font-bold text-slate-900 sm:text-2xl">
-                  {activeTemplateMeta.name}
-                </h2>
-                <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                  {activeTemplateMeta.badge} <span aria-hidden="true">·</span>{' '}
-                  {activeTemplateMeta.tagline}
-                </p>
-              </div>
+          <div className="mx-auto max-w-4xl text-center">
+            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-2xl">
+              {activeTemplateMeta.name}
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+              {activeTemplateMeta.badge} <span aria-hidden="true">·</span>{' '}
+              {activeTemplateMeta.tagline}
+            </p>
+          </div>
 
-              <div className="mx-auto max-w-4xl">
-                <CvLivePreview
-                  data={formData}
-                  template={activeTemplate}
-                  pageSize={pageSize}
-                  maxWidthClass="max-w-[740px]"
-                />
-              </div>
+          <div className="mx-auto max-w-4xl">
+            <CvLivePreview
+              data={formData}
+              template={activeTemplate}
+              pageSize={pageSize}
+              maxWidthClass="max-w-[740px]"
+            />
+          </div>
 
-              <div className="mx-auto flex max-w-[740px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e2d8] bg-white p-4 shadow-xs sm:p-5">
-                <button
-                  type="button"
-                  onClick={handleStartNewCv}
-                  className="min-h-[48px] flex-1 rounded-xl border border-[#e6e2d8] bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap sm:flex-initial"
-                >
-                  {t.tool.backToGallery}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveDraftId((prev) => prev ?? createCvDraftId());
-                    setHasCustomTemplateChoice(true);
-                    setTemplateConfirmed(true);
-                    scrollToWorkspaceTop();
-                  }}
-                  className="min-h-[48px] flex-1 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap sm:flex-initial"
-                >
-                  {t.tool.useThisTemplate}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e2d8] bg-white p-5 shadow-sm sm:p-6">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                    {t.tool.setupTitle}
-                  </h2>
-                  <p className="mt-1 text-xs text-slate-600 sm:text-sm">{t.tool.setupSubtitle}</p>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="cv-profession-select"
-                      className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-                    >
-                      {t.tool.professionLabel}
-                    </label>
-                    <select
-                      id="cv-profession-select"
-                      value={formData.professionId}
-                      onChange={(e) => selectProfession(e.target.value, true)}
-                      className="mt-1.5 min-h-[46px] w-full rounded-xl border border-brand-500 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-brand-700 focus:outline-none"
-                    >
-                      {professionOptions.map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.title} — {preset.categoryLabel}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="cv-language-select"
-                      className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-                    >
-                      {t.tool.cvLanguageLabel}
-                    </label>
-                    <select
-                      id="cv-language-select"
-                      value={activeCvLanguage}
-                      onChange={(e) => selectCvLanguage(e.target.value as AppLocale)}
-                      className="mt-1.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none"
-                    >
-                      {CV_OUTPUT_LOCALES.map((langCode) => (
-                        <option key={langCode} value={langCode}>
-                          {t.tool.cvLanguageOptions[langCode]}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="mt-1.5 text-xs text-slate-600">{t.tool.cvLanguageHint}</p>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTemplateConfirmed(false);
-                      scrollToWorkspaceTop();
-                    }}
-                    className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    {t.tool.backToGallery}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEditorView('personal')}
-                    className="min-h-[48px] rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
-                  >
-                    {t.tool.startEditingButton}
-                  </button>
-                </div>
-              </div>
-
-              <div className="mx-auto max-w-4xl">
-                <CvLivePreview
-                  data={formData}
-                  template={activeTemplate}
-                  pageSize={pageSize}
-                  maxWidthClass="max-w-[740px]"
-                />
-              </div>
-            </>
-          )}
+          <div className="mx-auto flex max-w-[740px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e2d8] bg-white p-4 shadow-xs sm:p-5">
+            <button
+              type="button"
+              onClick={handleStartNewCv}
+              className="min-h-[48px] flex-1 rounded-xl border border-[#e6e2d8] bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap sm:flex-initial"
+            >
+              {t.tool.backToGallery}
+            </button>
+            <button
+              type="button"
+              onClick={handleUseThisTemplate}
+              className="min-h-[48px] flex-1 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap sm:flex-initial"
+            >
+              {t.tool.useThisTemplate}
+            </button>
+          </div>
         </div>
       )}
 
-      {/* STAGE 3: LIVE EDITOR (TOP = LIVE CV PREVIEW, BOTTOM = STEP-BY-STEP EDIT PANEL + EXPORT CV) */}
+      {/* STAGE 3: RESPONSIVE SPLIT STUDIO (Mobile: Top Preview / Bottom Editor; Desktop: Left Preview / Right Editor) */}
       {view === 'editor' && (
-        <div className="cv-maker-panel-enter space-y-6">
-          <div className="cv-maker-glass rounded-2xl border border-[#e6e2d8] p-3.5 sm:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleStartNewCv}
-                  className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  {t.tool.startNewCv}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('template-preview');
-                    setTemplateConfirmed(true);
-                    scrollToWorkspaceTop();
-                  }}
-                  className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  {t.tool.changeTemplateOrRole}
-                </button>
-                <span className="text-xs font-medium text-slate-600">{saveNotice}</span>
-              </div>
-
-              <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-                <div className="min-w-0">
-                  <label htmlFor="cv-editor-language-select" className="sr-only">
-                    {t.tool.cvLanguageLabel}
-                  </label>
-                  <select
-                    id="cv-editor-language-select"
-                    value={activeCvLanguage}
-                    onChange={(e) => selectCvLanguage(e.target.value as AppLocale)}
-                    className="min-h-[44px] w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none lg:w-auto"
-                  >
-                    {CV_OUTPUT_LOCALES.map((langCode) => (
-                      <option key={langCode} value={langCode}>
-                        {t.tool.editorCvLanguagePrefix}
-                        {t.tool.cvLanguageOptions[langCode]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="cv-editor-profession-select" className="sr-only">
-                    {t.tool.professionLabel}
-                  </label>
-                  <select
-                    id="cv-editor-profession-select"
-                    value={formData.professionId}
-                    onChange={(e) => selectProfession(e.target.value, false)}
-                    className="min-h-[44px] w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none lg:w-auto"
-                  >
-                    {professionOptions.map((preset) => (
-                      <option key={preset.id} value={preset.id}>
-                        {t.tool.editorProfessionPrefix}
-                        {preset.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="cv-editor-template-select" className="sr-only">
-                    {t.tool.editorTemplatePrefix}
-                  </label>
-                  <select
-                    id="cv-editor-template-select"
-                    value={formData.templateId}
-                    onChange={(e) => selectTemplate(e.target.value)}
-                    className="min-h-[44px] w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none lg:w-auto"
-                  >
-                    {CV_TEMPLATES.map((tpl) => {
-                      const tplMeta = t.templates[tpl.id] ?? tpl;
-                      return (
-                        <option key={tpl.id} value={tpl.id}>
-                          {t.tool.editorTemplatePrefix}
-                          {tplMeta.name} ({tplMeta.badge})
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-
-                {!confirmReset ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset(true)}
-                    className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    {t.tool.resetDraft}
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleResetDraft}
-                      className="min-h-[44px] rounded-xl bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 whitespace-nowrap"
-                    >
-                      {t.tool.confirmReset}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmReset(false)}
-                      className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                    >
-                      {t.tool.cancel}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* TOP: LIVE CV PREVIEW */}
+        <div
+          dir="ltr"
+          className="cv-maker-panel-enter grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]"
+        >
+          {/* LIVE CV PREVIEW (Top on Mobile, Left on Desktop) */}
           <section
             data-testid="cv-preview-pane"
             aria-label={t.tool.livePreviewTitle}
-            className="min-w-0 max-w-full scroll-mt-24 rounded-2xl border border-[#e6e2d8] bg-white p-3.5 shadow-sm sm:p-5"
+            className="min-w-0 max-w-full scroll-mt-24 rounded-2xl border border-[#e6e2d8] bg-white p-3.5 shadow-sm sm:p-5 lg:sticky lg:top-24"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div>
                 <h2 className="font-display text-sm font-bold text-slate-900 sm:text-base">
                   {t.tool.livePreviewTitle}
                 </h2>
-                <p className="text-xs text-slate-600">
-                  {activeTemplateMeta.name} <span aria-hidden="true">·</span>{' '}
-                  {activePresetInSiteLang.title} <span aria-hidden="true">·</span>{' '}
-                  {t.tool.realTimeSyncLabel}
-                </p>
+                <p className="text-xs text-slate-600">{activeTemplateMeta.name}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewExpanded((prev) => !prev)}
-                className="min-h-[44px] rounded-xl border border-slate-200 bg-[#faf8f5] px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-300"
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-[#faf8f5] px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-300"
               >
                 {previewExpanded ? t.tool.compactPreview : t.tool.expandPreview}
               </button>
@@ -1208,19 +1088,30 @@ export default function Tool() {
               className={
                 previewExpanded
                   ? 'mx-auto max-w-3xl'
-                  : 'mx-auto max-h-[380px] max-w-3xl overflow-y-auto sm:max-h-[480px]'
+                  : 'mx-auto max-h-[380px] max-w-3xl overflow-y-auto lg:max-h-[calc(100vh-12rem)]'
               }
             >
               <CvLivePreview data={formData} template={activeTemplate} pageSize={pageSize} />
             </div>
           </section>
 
-          {/* BOTTOM: STEP-BY-STEP EDIT PANEL */}
+          {/* SEQUENTIAL EDITING PANEL (Bottom on Mobile, Right on Desktop) */}
           <CvEditorPanel
             activeSection={activeSection}
             onSelectSection={setActiveSection}
+            onBackToPreview={() => {
+              setView('template-preview');
+              setTemplateConfirmed(false);
+              scrollToWorkspaceTop();
+            }}
             formData={formData}
             activePreset={activePresetInCvLang}
+            professionOptions={professionOptions}
+            activeCvLanguage={activeCvLanguage}
+            onSelectProfession={selectProfession}
+            onSelectCvLanguage={selectCvLanguage}
+            templateSupportsPhotoSlot={templateSupportsPhotoSlot}
+            photoAdjustUnlocked={photoAdjustUnlocked}
             currentPortraitSrc={currentPortraitSrc}
             photoInputRef={photoInputRef}
             newSkill={newSkill}
@@ -1243,7 +1134,10 @@ export default function Tool() {
             onSummaryChange={handleSummaryChange}
             onPhotoUpload={handlePhotoUpload}
             onRemovePhoto={removePhoto}
-            onRestoreDemoPhoto={restoreDemoPhoto}
+            onPhotoNudge={handlePhotoNudge}
+            onPhotoZoomChange={handlePhotoZoomChange}
+            onPhotoPlacementChange={handlePhotoPlacementChange}
+            onPhotoResetPosition={handlePhotoResetPosition}
             onAddExperience={addExperience}
             onUpdateExperience={updateExperience}
             onRemoveExperience={removeExperience}
@@ -1258,164 +1152,160 @@ export default function Tool() {
         </div>
       )}
 
-      {/* STAGE 4: DISTRACTION-FREE COMPLETED CV PREVIEW + PAGE SETUP & DOWNLOAD PDF BELOW */}
+      {/* STAGE 4: FINAL EXPORT & PAGE FORMAT / FILENAME / PRINT / DOWNLOAD */}
       {view === 'export' && (
-        <div data-testid="cv-export-stage" className="cv-maker-panel-enter scroll-mt-24 space-y-6">
+        <div
+          dir="ltr"
+          data-testid="cv-export-stage"
+          className="cv-maker-panel-enter scroll-mt-24 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]"
+        >
           <div
-            data-cv-no-print="true"
-            className="flex flex-wrap items-center justify-between gap-2.5"
+            data-cv-print-sheet="true"
+            className="min-w-0 rounded-2xl border border-[#e6e2d8] bg-[#f4f1ea] p-4 shadow-inner sm:p-6"
           >
-            <div className="flex flex-wrap items-center gap-2">
+            <CvLivePreview
+              data={formData}
+              template={activeTemplate}
+              pageSize={pageSize}
+              maxWidthClass="max-w-[740px]"
+            />
+          </div>
+
+          <section
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
+            data-cv-no-print="true"
+            className="cv-maker-glass min-w-0 rounded-2xl border border-[#e6e2d8] p-5 shadow-sm sm:p-6"
+          >
+            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+              {t.tool.exportStageTitle}
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">{t.tool.exportStageSubtitle}</p>
+
+            <div className="mt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                {t.tool.pageFormatLabel}
+              </p>
+              <div
+                role="group"
+                aria-label={t.tool.pageFormatLabel}
+                className="mt-2 grid grid-cols-3 gap-2.5"
+              >
+                {PAGE_SIZE_ORDER.map((sizeId) => {
+                  const opt = t.tool.pageSizes[sizeId];
+                  const isSelected = pageSize === sizeId;
+                  return (
+                    <button
+                      key={sizeId}
+                      type="button"
+                      data-testid="cv-page-size-option"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setPageSize(sizeId);
+                        setExportStatus(null);
+                      }}
+                      className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center ${
+                        isSelected
+                          ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
+                          : 'border-slate-300 bg-white text-slate-800 hover:border-brand-500'
+                      }`}
+                    >
+                      <span className="text-sm font-bold">{opt.label}</span>
+                      <span
+                        className={`text-[11px] tabular-nums ${isSelected ? 'text-white/90' : 'text-slate-600'}`}
+                      >
+                        {opt.dimensions}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label
+                htmlFor="cv-output-filename"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                {t.tool.filenameLabel}
+              </label>
+              <input
+                id="cv-output-filename"
+                type="text"
+                value={customFilename}
+                onChange={(e) => setCustomFilename(e.target.value)}
+                placeholder={buildSafePdfFilename(formData.personal.fullName)}
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+              />
+            </div>
+
+            <button
+              type="button"
+              data-testid="cv-download-pdf-btn"
+              onClick={handleDownloadPdf}
+              disabled={isExporting}
+              className="mt-5 min-h-[52px] w-full rounded-xl bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60"
+            >
+              {isExporting ? t.tool.generatingPdf : t.tool.downloadBtn}
+            </button>
+
+            <button
+              type="button"
+              data-testid="cv-print-searchable-pdf"
+              onClick={handlePrintSearchablePdf}
+              className="mt-2.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50"
+            >
+              {t.tool.printSearchablePdf}
+            </button>
+
+            {activeCvLanguage === 'bn' || activeCvLanguage === 'ar' ? (
+              <div
+                role="note"
+                data-testid="cv-raster-pdf-notice"
+                className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
+              >
+                {t.tool.rasterPdfNotice}
+              </div>
+            ) : (
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+                {t.tool.vectorPdfNote}
+              </p>
+            )}
+
+            {exportStatus && (
+              <div
+                role="status"
+                className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-3.5 text-xs text-teal-900"
+              >
+                <p className="font-bold">
+                  {t.tool.downloadedPrefix}
+                  {exportStatus.fileName}
+                </p>
+                <p className="mt-0.5 tabular-nums">
+                  {exportStatus.pageSize} <span aria-hidden="true">·</span> {exportStatus.pageCount}{' '}
+                  {exportStatus.pageCount === 1 ? t.tool.pageSingular : t.tool.pagePlural}{' '}
+                  <span aria-hidden="true">·</span> {formatBytes(exportStatus.outputSize)}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
               <button
                 type="button"
-                onClick={() => openEditorView(activeSection)}
-                className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50"
+                data-testid="cv-export-back-btn"
+                onClick={() => openEditorView('hobbies')}
+                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 sm:flex-initial"
               >
-                {t.tool.backToEditor}
+                {t.editor.backBtn}
               </button>
               <button
                 type="button"
                 onClick={handleStartNewCv}
-                className="min-h-[44px] rounded-xl border border-[#e6e2d8] bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 sm:flex-initial"
               >
                 {t.tool.startNewCv}
               </button>
             </div>
-            <span className="text-xs font-medium text-slate-600">{saveNotice}</span>
-          </div>
-
-          <div className="mx-auto max-w-4xl space-y-6">
-            {/* Completed Full CV Preview Canvas */}
-            <div
-              data-cv-print-sheet="true"
-              className="min-w-0 rounded-2xl border border-[#e6e2d8] bg-[#f4f1ea] p-4 shadow-inner sm:p-8"
-            >
-              <CvLivePreview
-                data={formData}
-                template={activeTemplate}
-                pageSize={pageSize}
-                maxWidthClass="max-w-[740px]"
-              />
-            </div>
-
-            {/* Page Setup (A4 / Letter / Legal) & Download Button Below the Final CV */}
-            <section
-              data-cv-no-print="true"
-              className="cv-maker-glass mx-auto max-w-[740px] rounded-2xl border border-[#e6e2d8] p-5 shadow-sm sm:p-6"
-            >
-              <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                {t.tool.exportStageTitle}
-              </h2>
-              <p className="mt-1 text-xs text-slate-600 sm:text-sm">{t.tool.exportStageSubtitle}</p>
-
-              <div className="mt-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  {t.tool.pageSetupLabel}
-                </p>
-                <div
-                  role="group"
-                  aria-label={t.tool.pageSetupLabel}
-                  className="mt-2 grid grid-cols-3 gap-2.5"
-                >
-                  {PAGE_SIZE_ORDER.map((sizeId) => {
-                    const opt = t.tool.pageSizes[sizeId];
-                    const isSelected = pageSize === sizeId;
-                    return (
-                      <button
-                        key={sizeId}
-                        type="button"
-                        data-testid="cv-page-size-option"
-                        aria-pressed={isSelected}
-                        onClick={() => {
-                          setPageSize(sizeId);
-                          setExportStatus(null);
-                        }}
-                        className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center ${
-                          isSelected
-                            ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
-                            : 'border-slate-300 bg-white text-slate-800 hover:border-brand-500'
-                        }`}
-                      >
-                        <span className="text-sm font-bold">{opt.label}</span>
-                        <span
-                          className={`text-[11px] tabular-nums ${isSelected ? 'text-white/90' : 'text-slate-600'}`}
-                        >
-                          {opt.dimensions}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <label
-                  htmlFor="cv-output-filename"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  {t.tool.filenameLabel}
-                </label>
-                <input
-                  id="cv-output-filename"
-                  type="text"
-                  value={customFilename}
-                  onChange={(e) => setCustomFilename(e.target.value)}
-                  placeholder={buildSafePdfFilename(formData.personal.fullName)}
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleDownloadPdf}
-                disabled={isExporting}
-                className="mt-5 min-h-[52px] w-full rounded-xl bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60"
-              >
-                {isExporting ? t.tool.generatingPdf : t.tool.downloadPdf}
-              </button>
-
-              <button
-                type="button"
-                data-testid="cv-print-searchable-pdf"
-                onClick={handlePrintSearchablePdf}
-                className="mt-2.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50"
-              >
-                {t.tool.printSearchablePdf}
-              </button>
-
-              {activeCvLanguage === 'bn' || activeCvLanguage === 'ar' ? (
-                <div
-                  role="note"
-                  data-testid="cv-raster-pdf-notice"
-                  className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
-                >
-                  {t.tool.rasterPdfNotice}
-                </div>
-              ) : (
-                <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                  {t.tool.vectorPdfNote}
-                </p>
-              )}
-
-              {exportStatus && (
-                <div
-                  role="status"
-                  className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-3.5 text-xs text-teal-900"
-                >
-                  <p className="font-bold">
-                    {t.tool.downloadedPrefix}
-                    {exportStatus.fileName}
-                  </p>
-                  <p className="mt-0.5 tabular-nums">
-                    {exportStatus.pageSize} <span aria-hidden="true">·</span>{' '}
-                    {exportStatus.pageCount}{' '}
-                    {exportStatus.pageCount === 1 ? t.tool.pageSingular : t.tool.pagePlural}{' '}
-                    <span aria-hidden="true">·</span> {formatBytes(exportStatus.outputSize)}
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
+          </section>
         </div>
       )}
     </div>

@@ -41,7 +41,7 @@ export default function Sidebar() {
                 <li key={route.path}>
                   <Link
                     to={localizePath(route.path)}
-                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/80 hover:text-brand-700"
                   >
                     <ToolVectorIcon kind={detectToolVisualKind(route)} size="xs" />
                     <span className="truncate">
@@ -64,7 +64,7 @@ export default function Sidebar() {
                 <li key={route.path}>
                   <Link
                     to={localizePath(route.path)}
-                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/80 hover:text-brand-700"
                   >
                     <ToolVectorIcon kind={detectToolVisualKind(route)} size="xs" />
                     <span className="truncate">
@@ -87,7 +87,7 @@ export default function Sidebar() {
                 <li key={route.path}>
                   <Link
                     to={localizePath(route.path)}
-                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/80 hover:text-brand-700"
                   >
                     <ToolVectorIcon kind={detectToolVisualKind(route)} size="xs" />
                     <span className="truncate">
@@ -110,7 +110,7 @@ export default function Sidebar() {
                 <li key={route.path}>
                   <Link
                     to={localizePath(route.path)}
-                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                    className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/80 hover:text-brand-700"
                   >
                     <ToolVectorIcon kind={detectToolVisualKind(route)} size="xs" />
                     <span className="truncate">
@@ -132,7 +132,7 @@ export default function Sidebar() {
               <a
                 key={item.href}
                 href={item.href}
-                className="block rounded-md px-2 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                className="block rounded-md px-2 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white/80 hover:text-brand-700"
               >
                 {item.label}
               </a>

@@ -36,7 +36,9 @@ export default function Home() {
         '@id': `${localizedHomeUrl}#website`,
         url: localizedHomeUrl,
         name: seo.siteName,
+        alternateName: 'AHADEX',
         inLanguage: descriptor.htmlLang,
+        isAccessibleForFree: true,
         publisher: { '@id': `${origin}/#organization` },
         description: seo.websiteDescription,
       },
@@ -52,6 +54,11 @@ export default function Home() {
           height: 512,
         },
         sameAs: ['https://github.com/mdahadvi91/ahadex-tools-v2'],
+        knowsAbout: [
+          'Client-side PDF compression, merging, splitting, and PDF-to-JPG conversion',
+          'Browser-based image compression, resizing, EXIF metadata removal, and background removal',
+          'Privacy-first CV Maker and structured developer/productivity utilities',
+        ],
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: seo.contactType,

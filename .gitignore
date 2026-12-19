@@ -15,3 +15,7 @@ coverage/
 
 playwright-report/
 test-results/
+.playwright-cli/
+.aistudio/
+Screenshot_*
+

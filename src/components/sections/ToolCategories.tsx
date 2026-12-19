@@ -25,34 +25,34 @@ export default function ToolCategories() {
   if (populatedCategories.length === 0) return null;
 
   return (
-    <section id="categories" className="scroll-mt-24 border-t border-[#e6e2d8] pt-12">
-      <div>
+    <section id="categories" className="scroll-mt-24 border-t border-white/65 pt-12">
+      <div className="ahadex-panel-glass inline-block rounded-2xl border px-5 py-3.5">
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           {t.heading}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
+        <p className="mt-1 text-sm text-slate-700">{t.subheading}</p>
       </div>
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         {populatedCategories.map((cat) => (
-          <div key={cat.key} className="rounded-xl border border-[#e6e2d8] bg-[#f4f1ea]/70 p-6">
+          <div key={cat.key} className="ahadex-panel-glass rounded-2xl border p-6">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-display text-lg font-semibold text-slate-900">{cat.title}</h3>
-              <span className="text-xs font-medium text-slate-600 tabular-nums">
+              <span className="text-xs font-medium text-slate-700 tabular-nums">
                 {cat.tools.length} {cat.tools.length === 1 ? t.toolSingular : t.toolPlural}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.description}</p>
-            <ul className="mt-4 divide-y divide-[#e6e2d8] rounded-lg border border-[#e6e2d8] bg-white">
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{cat.description}</p>
+            <ul className="mt-4 divide-y divide-slate-200/60 rounded-xl border border-white/70 bg-white/44">
               {cat.tools.map((tool) => (
                 <li key={tool.path}>
                   <Link
                     to={localizePath(tool.path)}
-                    className="group flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:bg-[#faf8f5] hover:text-brand-600"
+                    className="group flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-900 transition-colors hover:bg-white/70 hover:text-brand-700"
                   >
                     <span>{getLocalizedRouteMeta(tool.meta, locale).shortName}</span>
                     <span
-                      className="inline-block text-slate-600 transition-transform duration-150 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-brand-600"
+                      className="inline-block text-slate-600 transition-transform duration-150 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-brand-700"
                       aria-hidden="true"
                     >
                       →

@@ -3,7 +3,10 @@
  */
 
 import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { buildHowToSchemaNode } from '../../platform/seo/howto-schema';
+import { GUIDE_STEP_ASSETS } from './data/guide-steps';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
+import { VISUAL_GUIDE_TRANSLATIONS } from './visual-guide';
 
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
@@ -69,9 +72,19 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
     ],
   };
 
+  const howTo = buildHowToSchemaNode({
+    cleanOrigin,
+    pageUrl,
+    inLanguage: descriptor.htmlLang,
+    toolName: t.schema.name,
+    assets: GUIDE_STEP_ASSETS,
+    guide: VISUAL_GUIDE_TRANSLATIONS[locale],
+    totalTime: 'PT1M',
+  });
+
   return {
     '@context': 'https://schema.org',
-    '@graph': [webApp, faqPage, breadcrumb],
+    '@graph': [webApp, howTo, faqPage, breadcrumb],
   };
 }
 

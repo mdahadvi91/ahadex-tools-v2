@@ -5,6 +5,7 @@
  */
 
 import type { AppLocale } from '../../i18n/config';
+import type { GuideStepCopy } from './components/CvStepGuide';
 import {
   DIRECT_ANSWER,
   FAQ,
@@ -116,6 +117,8 @@ export interface CvMakerTranslations {
       readonly Letter: { readonly label: string; readonly dimensions: string };
       readonly Legal: { readonly label: string; readonly dimensions: string };
     };
+    readonly pageFormatLabel: string;
+    readonly downloadBtn: string;
     readonly startNewCv: string;
     readonly recentSectionTitle: string;
     readonly recentSectionSubtitle: string;
@@ -138,6 +141,8 @@ export interface CvMakerTranslations {
   readonly editor: {
     readonly tablistAria: string;
     readonly sections: {
+      readonly setup: { readonly label: string; readonly shortLabel: string };
+      readonly photo: { readonly label: string; readonly shortLabel: string };
       readonly personal: { readonly label: string; readonly shortLabel: string };
       readonly summary: { readonly label: string; readonly shortLabel: string };
       readonly experience: { readonly label: string; readonly shortLabel: string };
@@ -145,6 +150,25 @@ export interface CvMakerTranslations {
       readonly skills: { readonly label: string; readonly shortLabel: string };
       readonly hobbies: { readonly label: string; readonly shortLabel: string };
     };
+    readonly setupStepTitle: string;
+    readonly setupStepSubtitle: string;
+    readonly photoStepTitle: string;
+    readonly photoStepSubtitleSlot: string;
+    readonly photoStepSubtitleOptional: string;
+    readonly selectPhotoBtn: string;
+    readonly changePhotoBtn: string;
+    readonly adjustPhotoBtn: string;
+    readonly adjustSectionTitle: string;
+    readonly placementModeLabel: string;
+    readonly placementSlotBtn: string;
+    readonly placementCustomBtn: string;
+    readonly moveUpBtn: string;
+    readonly moveDownBtn: string;
+    readonly moveLeftBtn: string;
+    readonly moveRightBtn: string;
+    readonly zoomInBtn: string;
+    readonly zoomOutBtn: string;
+    readonly resetPositionBtn: string;
     readonly personalTitle: string;
     readonly personalSubtitle: string;
     readonly fullNameLabel: string;
@@ -217,6 +241,8 @@ export interface CvMakerTranslations {
     readonly addHobbyBtn: string;
     readonly removeHobbyAriaTemplate: string;
     readonly suggestedForTemplate: string;
+    readonly backBtn: string;
+    readonly nextBtn: string;
     readonly previousStepBtn: string;
     readonly stepProgressTemplate: string;
     readonly nextStepTemplate: string;
@@ -262,6 +288,11 @@ export interface CvMakerTranslations {
     }>;
     readonly relatedWorkflowsHeading: string;
     readonly internalLinks: ReadonlyArray<{ readonly label: string; readonly path: string }>;
+  };
+  readonly visualGuide: {
+    readonly heading: string;
+    readonly intro: string;
+    readonly steps: readonly GuideStepCopy[];
   };
   readonly schema: {
     readonly name: string;
@@ -575,6 +606,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         Letter: { label: 'Letter', dimensions: '8.5 × 11 in' },
         Legal: { label: 'Legal', dimensions: '8.5 × 14 in' },
       },
+      pageFormatLabel: 'Page Format',
+      downloadBtn: 'Download',
       startNewCv: '← New CV (20 Templates)',
       recentSectionTitle: 'Recent Use — Previous Saved CVs',
       recentSectionSubtitle:
@@ -598,16 +631,40 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
     editor: {
       tablistAria: 'CV editor sections',
       sections: {
-        personal: { label: '1. Name & Photo', shortLabel: 'Name & Photo' },
-        summary: { label: '2. Summary', shortLabel: 'Summary' },
-        experience: { label: '3. Experience', shortLabel: 'Experience' },
-        education: { label: '4. Education', shortLabel: 'Education' },
-        skills: { label: '5. Skills', shortLabel: 'Skills' },
-        hobbies: { label: '6. Hobby', shortLabel: 'Hobby' },
+        setup: { label: '1. Profession & Language', shortLabel: 'Profession' },
+        photo: { label: '2. Photo', shortLabel: 'Photo' },
+        personal: { label: '3. Personal Details', shortLabel: 'Personal' },
+        summary: { label: '4. Summary', shortLabel: 'Summary' },
+        experience: { label: '5. Experience', shortLabel: 'Experience' },
+        education: { label: '6. Education', shortLabel: 'Education' },
+        skills: { label: '7. Skills', shortLabel: 'Skills' },
+        hobbies: { label: '8. Hobbies', shortLabel: 'Hobbies' },
       },
-      personalTitle: 'Step 1: Name, Contact & Portrait Photo',
+      setupStepTitle: 'Choose Profession & CV Language',
+      setupStepSubtitle:
+        'Select your profession and CV output language to update the live CV preview immediately.',
+      photoStepTitle: 'Profile Photo',
+      photoStepSubtitleSlot:
+        'This template includes a portrait frame. Select your photo, then adjust how it sits in the frame.',
+      photoStepSubtitleOptional:
+        'Photo is optional on this clean template. Select a photo if you want one, then position it anywhere on your CV.',
+      selectPhotoBtn: 'Select Photo',
+      changePhotoBtn: 'Change Photo',
+      adjustPhotoBtn: 'Adjust Photo Position',
+      adjustSectionTitle: 'Adjust Photo',
+      placementModeLabel: 'Placement Mode',
+      placementSlotBtn: 'Template Slot',
+      placementCustomBtn: 'Move Anywhere on CV',
+      moveUpBtn: 'Up',
+      moveDownBtn: 'Down',
+      moveLeftBtn: 'Left',
+      moveRightBtn: 'Right',
+      zoomInBtn: 'Zoom +',
+      zoomOutBtn: 'Zoom -',
+      resetPositionBtn: 'Reset',
+      personalTitle: 'Personal Information',
       personalSubtitle:
-        'Update your name, job title, contact details, or portrait photo and watch the CV preview above change instantly.',
+        'Update your name, job title, and contact details and watch the live CV preview update immediately.',
       fullNameLabel: 'Full Name',
       fullNamePlaceholder: 'Alex Morgan',
       headlineLabel: 'Professional Headline',
@@ -621,16 +678,16 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         'Processed locally in your browser (JPG, PNG, or WebP up to 10 MB). Never uploaded.',
       noPhoto: 'No photo',
       uploadPhoto: 'Upload Portrait Photo',
-      removePhoto: 'Remove photo',
+      removePhoto: 'Remove Photo',
       useDemoAvatar: 'Use Demo Avatar',
-      summaryTitle: 'Step 2: Professional Summary',
+      summaryTitle: 'Professional Summary',
       summarySubtitleTemplate:
         'Starter summary tailored for {title}. Edit freely or tap an achievement idea below to append.',
       restoreStarterTemplate: 'Restore {title} Starter',
       summaryFieldLabel: 'Summary Statement',
       summaryPlaceholder: 'Summarize your core experience, licenses, and key achievements...',
       quickIdeasLabel: 'Quick achievement ideas (tap to append)',
-      experienceTitle: 'Step 3: Work Experience',
+      experienceTitle: 'Work Experience',
       experienceSubtitle: 'Edit positions, contracts, or freelance gigs, or add more employers.',
       addExperienceBtn: '+ Add Work Experience',
       emptyExperience: 'No work experience added yet. Tap "+ Add Work Experience" above.',
@@ -649,7 +706,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       bulletPlaceholder: 'Describe measurable responsibility or result...',
       removeBulletAriaTemplate: 'Remove bullet {index}',
       removeBtn: 'Remove',
-      educationTitle: 'Step 4: Education, Schools & Trade Training',
+      educationTitle: 'Education, Schools & Trade Training',
       educationSubtitle:
         'Add degrees, vocational certificates, apprenticeships, or training programs.',
       addEducationBtn: '+ Add School / Degree',
@@ -661,7 +718,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       graduationYearLabel: 'Graduation / Completion Year',
       graduationYearPlaceholder: '2024',
       eduDetailsLabel: 'Honors, Apprenticeship, or Details (Optional)',
-      skillsTitle: 'Step 5: Skills, Languages & Trade Licenses',
+      skillsTitle: 'Skills, Languages & Trade Licenses',
       skillsSubtitle: 'Customize key strengths, spoken languages, and verified certifications.',
       coreSkillsLabel: 'Core Skills ({count}/{max})',
       newSkillPlaceholder: 'e.g., Three-Phase Wiring, HVLP Spraying, Forklift Operation',
@@ -674,7 +731,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       certificationsLabel: 'Certifications & Trade Licenses',
       newCertPlaceholder: 'e.g., OSHA 30, CSCS Card, PMP',
       removeCertAriaTemplate: 'Remove certification {item}',
-      hobbiesTitle: 'Step 6: Hobbies & Personal Interests',
+      hobbiesTitle: 'Hobbies & Personal Interests',
       hobbiesSubtitle:
         'Add hobbies or volunteer interests that showcase teamwork, focus, and personality.',
       hobbyFieldLabel: 'Hobby / Interest ({count}/{max})',
@@ -682,14 +739,16 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       addHobbyBtn: 'Add Hobby',
       removeHobbyAriaTemplate: 'Remove hobby {item}',
       suggestedForTemplate: 'Suggested for {title}:',
-      previousStepBtn: '← Previous',
+      backBtn: 'Back',
+      nextBtn: 'Next',
+      previousStepBtn: 'Back',
       stepProgressTemplate: 'Step {current} of {total}',
-      nextStepTemplate: 'Next: {nextLabel} →',
+      nextStepTemplate: 'Next',
       allStepsReady: 'All Steps Complete',
-      exportCardTitle: 'Ready to inspect your finished CV?',
+      exportCardTitle: 'Ready to export your finished CV?',
       exportCardSubtitle:
-        'Open the final CV page to choose Page Setup (A4, Letter, Legal) and download your PDF.',
-      exportCvBtn: 'Export CV →',
+        'Choose your Page Format (A4, Letter, Legal), filename, print, or download PDF.',
+      exportCvBtn: 'Export Your CV',
     },
     content: {
       sections: SECTIONS,
@@ -712,6 +771,239 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       references: REFERENCES,
       relatedWorkflowsHeading: 'Related AHADEX Tools',
       internalLinks: INTERNAL_LINKS,
+    },
+    visualGuide: {
+      heading: 'How to Use AHADEX CV Maker: Complete Visual Step-by-Step Guide',
+      intro:
+        'Follow this illustrated walkthrough from start to finish. Each real interface preview marks exact buttons, selectors, and live-preview areas with numbered arrows so anyone—on mobile or desktop—can craft and download a polished CV in minutes.',
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Choose from 20 Ready-Made CV Templates (Gallery View)',
+          caption:
+            'Stage 1 shows 20 complete demo CV designs. Click any card—portrait sidebar or clean ATS layout—to open a full preview.',
+          alt: 'CV Maker template gallery showing Obsidian Rail, Zurich Timeline, and 18 additional ready-made demo templates with numbered guide arrows',
+          summary:
+            'When CV Maker opens, you immediately see 20 distinct layouts filled with real sample content (contact info, experience, skills, and hobbies) instead of blank forms. If you previously worked on drafts in this browser, a Recent Use bar also appears at the top so you can resume older CVs in one tap without losing past files.',
+          proTipLabel: 'Which template should you pick',
+          proTip:
+            'Choose clean single-column templates such as Manhattan ATS, Diplomat Clean, or Monogram Noir when applying through corporate ATS portals (no portrait required by default). Choose visual sidebar or timeline cards like Obsidian Rail, Cobalt Banner, or Zurich Timeline for direct applications, hospitality, trades, or creative studios.',
+          callouts: [
+            {
+              id: 'sidebar-template',
+              pointerLabel: 'Sidebar & Portrait Layouts',
+              explanation:
+                'Templates like Obsidian Rail display a dedicated frame for your portrait alongside compact contact details and core skills.',
+            },
+            {
+              id: 'timeline-template',
+              pointerLabel: 'Click Any Card to Preview',
+              explanation:
+                'Clicking Zurich Timeline—or any of the 20 cards—opens an enlarged demo sheet where you inspect spacing before editing.',
+            },
+          ],
+        },
+        {
+          stepNumber: 2,
+          title: 'Inspect the Ready-Made Full Sheet & Click "Use This Template"',
+          caption:
+            'Stage 2 displays a clear full-size CV sheet with two simple controls at the bottom: Back to 20 Templates and Use This Template.',
+          alt: 'Full-page CV preview of Zurich Timeline showing Back to 20 Templates and Use This Template buttons marked with numbered arrows',
+          summary:
+            'Before committing to a layout, inspect typography sizing, section dividers, and paper proportions on the ready-made CV demo. Nothing is locked behind sign-ups—you can compare as many templates as you want in seconds.',
+          proTipLabel: 'Quick comparison tip',
+          proTip:
+            'Use Back to 20 Templates if the heading alignment or sidebar balance does not match your job field, or tap Use This Template to enter the live side-by-side studio immediately.',
+          callouts: [
+            {
+              id: 'back-gallery',
+              pointerLabel: 'Back to 20 Templates',
+              explanation:
+                'Returns cleanly to the full 20-template gallery without overwriting any saved Recent Use CVs.',
+            },
+            {
+              id: 'use-template',
+              pointerLabel: 'Use This Template',
+              explanation:
+                'Confirms this design and opens the live split editor directly on Step 1 (Profession & CV Output Language).',
+            },
+          ],
+        },
+        {
+          stepNumber: 3,
+          title: 'Step 1 of 8 — Select Profession (21 Roles) & CV Output Language',
+          caption:
+            'Inside the split editor, live CV sheet stays visible (left on desktop, top on mobile) while Step 1 sets Profession and CV Language.',
+          alt: 'Split CV Maker editor Step 1 highlighting the Profession dropdown, CV Output Language selector, and Next button next to the live CV preview',
+          summary:
+            'Instead of staring at empty sections, choose your closest occupation—such as Electrician, Painter, Plumber, Driver, Nurse, Teacher, Accountant, or Software Engineer—or pick Custom Blank. The live preview updates headline, summary, sample job bullets, trade certifications, skills, and hobbies automatically.',
+          proTipLabel: 'Website language vs. CV language',
+          proTip:
+            'Changing CV Output Language converts the resume itself to English, বাংলা (Bengali), or العربية (Arabic RTL) while keeping all menus and buttons on the page in your preferred website language.',
+          callouts: [
+            {
+              id: 'choose-profession',
+              pointerLabel: 'Pick Profession (21 Starters)',
+              explanation:
+                'Selecting Painter or any trade swaps sample titles, bullet points, and domain skills inside the live CV immediately.',
+            },
+            {
+              id: 'choose-language',
+              pointerLabel: 'CV Output Language',
+              explanation:
+                'Switch the CV sheet independently between English LTR, বাংলা LTR, and العربية RTL layout orientation.',
+            },
+            {
+              id: 'next-to-photo',
+              pointerLabel: 'Next Button (Step 2)',
+              explanation:
+                'Moves cleanly from setup to the Profile Photo step—no clutter tabs or hidden popups.',
+            },
+          ],
+        },
+        {
+          stepNumber: 4,
+          title: 'Step 2 of 8 — Select Photo & Move/Zoom Anywhere on the CV',
+          caption:
+            'Initially only Select Photo is shown. Once you pick an image, full framing arrows, zoom, and Move Anywhere controls unlock automatically.',
+          alt: 'Step 2 Profile Photo panel showing Select Photo button, Move Anywhere on CV controls, live floating portrait on the CV sheet, and Next button',
+          summary:
+            'All uploaded photos are resized locally inside your browser canvas (JPG, PNG, or WebP up to 10 MB) and never touch any upload server. After selecting your headshot, fine-tune framing inside the template frame—or switch to Move Anywhere on CV to position it freely on any corner, including clean ATS templates without a built-in photo slot.',
+          proTipLabel: 'ATS & photo privacy note',
+          proTip:
+            'For photo-optional ATS layouts (Manhattan ATS, Diplomat Clean, Monogram Noir, Saffron Ribbon), no placeholder avatar appears until you upload one—keeping clean applications clean unless you explicitly place your photo.',
+          callouts: [
+            {
+              id: 'select-photo',
+              pointerLabel: 'Select or Change Photo',
+              explanation:
+                'Choose a clear headshot from your phone or computer; image processing runs 100% locally in memory.',
+            },
+            {
+              id: 'move-anywhere',
+              pointerLabel: 'Move Anywhere + Arrows',
+              explanation:
+                'Unlocked after photo upload: toggle free CV placement and use Up, Down, Left, Right, and Zoom +/- buttons.',
+            },
+            {
+              id: 'live-portrait',
+              pointerLabel: 'Instant Visual Check',
+              explanation:
+                'Verify exact portrait alignment directly on the live CV sheet before tapping Next to enter Personal Information.',
+            },
+          ],
+        },
+        {
+          stepNumber: 5,
+          title: 'Steps 3 & 4 of 8 — Edit Personal Details & Professional Summary Live',
+          caption:
+            'Every keystroke inside Full Name, Headline, Contact fields, or Summary reflects instantaneously in the live CV preview.',
+          alt: 'Split CV Maker Step 3 Personal Details form showing Full Name input syncing live into the top header of the CV preview',
+          summary:
+            'Replace the sample contact header with your authentic Full Name, Headline, Email, Phone, City/Country, and Portfolio or LinkedIn URL. On Step 4 (Summary), customize the role starter paragraph or tap one-click Quick Ideas phrases to highlight safety compliance, years of experience, or leadership metrics.',
+          proTipLabel: 'Recruiter scanning tip',
+          proTip:
+            'Keep your headline under 8 words with exact job title clarity (for example, "Licensed Commercial Electrician — OSHA 30") so hiring managers grasp your seniority in 3 seconds.',
+          callouts: [
+            {
+              id: 'edit-name-contact',
+              pointerLabel: 'Edit Name & Contact Fields',
+              explanation:
+                'Type your full name, headline, phone, email, and city; invalid characters are safely sanitized on export.',
+            },
+            {
+              id: 'live-sync-sheet',
+              pointerLabel: 'Real-Time Live Sheet Sync',
+              explanation:
+                'Watch line wrapping, header spacing, and typography balance update immediately without page reloads.',
+            },
+          ],
+        },
+        {
+          stepNumber: 6,
+          title: 'Steps 5 & 6 of 8 — Customize Work Experience & Education',
+          caption:
+            'Manage chronological Work History cards, add measurable highlight bullets, and update Degrees or Trade Certificates in Steps 5 and 6.',
+          alt: 'CV Maker Step 5 Work Experience editor highlighting Add Work Experience button and Add Bullet controls',
+          summary:
+            'Add multiple previous positions, edit dates cleanly, and break duties into short bullet statements that describe real tools, inspections, or revenue outcomes. On Step 6 (Education), include university degrees, vocational diplomas, or trade training institutes with graduation years.',
+          proTipLabel: 'Writing stronger bullets',
+          proTip:
+            'Lead each bullet with an action verb plus measurable scope (such as "Completed 40+ commercial panel upgrades with 100% NEC inspection pass rate") instead of generic job descriptions.',
+          callouts: [
+            {
+              id: 'add-experience',
+              pointerLabel: '+ Add Work Experience',
+              explanation:
+                'Insert a new employment card (up to 15 roles); multi-page PDF pagination automatically splits long histories cleanly.',
+            },
+            {
+              id: 'add-bullet',
+              pointerLabel: '+ Add Bullet Point',
+              explanation:
+                'Append concise achievement lines under any job entry, or use Back anytime to refine earlier sections.',
+            },
+          ],
+        },
+        {
+          stepNumber: 7,
+          title: 'Steps 7 & 8 of 8 — Finalize Skills, Languages & Hobbies -> Export Your CV',
+          caption:
+            'Curate core technical skills, spoken languages, certifications, and personal hobbies, then click Export Your CV on the final step.',
+          alt: 'Step 8 Hobbies & Interests panel highlighting the hobby input field and primary Export Your CV button',
+          summary:
+            'Step 7 lets you add or remove core skill tags, known languages, and trade licenses/certifications. Step 8 adds relevant Hobbies & Interests—either by typing custom interests or clicking one-tap suggestions tailored to your selected profession—before opening the dedicated Export stage.',
+          proTipLabel: 'Browser auto-save protection',
+          proTip:
+            'Every edit across all 8 steps is stored automatically inside your browser localStorage, so accidental refreshes never erase your CV progress.',
+          callouts: [
+            {
+              id: 'add-hobby',
+              pointerLabel: 'Add Hobbies & Skills',
+              explanation:
+                'Type custom hobbies or click profession-matched suggestions below the input to personalize your CV footer.',
+            },
+            {
+              id: 'export-cv-cta',
+              pointerLabel: 'Export Your CV Button',
+              explanation:
+                'Replaces Next on Step 8 and opens Stage 4 for distraction-free paper setup and local PDF download.',
+            },
+          ],
+        },
+        {
+          stepNumber: 8,
+          title: 'Final Stage — Select Page Format (A4 / Letter / Legal), Filename & Download PDF',
+          caption:
+            'Review the finished document side-by-side with Page Format buttons, custom PDF Filename input, Download, and Print / Save Searchable PDF.',
+          alt: 'CV Maker Final Export screen showing A4/Letter/Legal Page Format buttons, PDF Filename input, Download button, and Print option',
+          summary:
+            'On the final screen, inspect your entire CV margins cleanly, pick the paper dimension expected in your target country (A4 for UK/Europe/Middle East/Asia, Letter or Legal for US/Canada), set a professional filename (for example samir-hasan-cv), and click Download.',
+          proTipLabel: 'Vector ATS PDF vs. Bengali/Arabic Print PDF',
+          proTip:
+            'English 1-click Download exports selectable vector PDFs parsed cleanly by ATS portals. For Bengali or Arabic, 1-click Download produces high-DPI pixel-exact script pages, while clicking Print / Save Searchable PDF generates selectable Unicode text PDFs via your browser.',
+          callouts: [
+            {
+              id: 'choose-page-format',
+              pointerLabel: 'Page Format (A4 / Letter / Legal)',
+              explanation:
+                'Updates both the preview paper aspect ratio and the exact PDF page geometry in points.',
+            },
+            {
+              id: 'set-pdf-filename',
+              pointerLabel: 'Custom PDF Filename',
+              explanation:
+                'Set a clean job-application filename before exporting; disallowed path characters are sanitized automatically.',
+            },
+            {
+              id: 'download-or-print',
+              pointerLabel: 'Download & Print Options',
+              explanation:
+                'Generate your watermark-free PDF locally in milliseconds with zero network uploads.',
+            },
+          ],
+        },
+      ],
     },
     schema: {
       name: manifest.locales?.en?.title ?? manifest.title,
@@ -834,6 +1126,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         Letter: { label: 'Letter', dimensions: '৮.৫ × ১১ ইঞ্চি' },
         Legal: { label: 'Legal', dimensions: '৮.৫ × ১৪ ইঞ্চি' },
       },
+      pageFormatLabel: 'পেজ ফরম্যাট',
+      downloadBtn: 'ডাউনলোড',
       startNewCv: '← নতুন CV (২০টি টেমপ্লেট)',
       recentSectionTitle: 'সাম্প্রতিক ব্যবহার (Recent Use)',
       recentSectionSubtitle:
@@ -857,16 +1151,39 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
     editor: {
       tablistAria: 'CV সম্পাদনার ধাপসমূহ',
       sections: {
-        personal: { label: '১. নাম ও ছবি', shortLabel: 'নাম ও ছবি' },
-        summary: { label: '২. সারসংক্ষেপ', shortLabel: 'সারসংক্ষেপ' },
-        experience: { label: '৩. অভিজ্ঞতা', shortLabel: 'অভিজ্ঞতা' },
-        education: { label: '৪. শিক্ষা', shortLabel: 'শিক্ষা' },
-        skills: { label: '৫. দক্ষতা', shortLabel: 'দক্ষতা' },
-        hobbies: { label: '৬. শখ ও আগ্রহ', shortLabel: 'শখ ও আগ্রহ' },
+        setup: { label: '১. পেশা ও ভাষা', shortLabel: 'পেশা ও ভাষা' },
+        photo: { label: '২. ছবি', shortLabel: 'ছবি' },
+        personal: { label: '৩. ব্যক্তিগত তথ্য', shortLabel: 'ব্যক্তিগত তথ্য' },
+        summary: { label: '৪. সারসংক্ষেপ', shortLabel: 'সারসংক্ষেপ' },
+        experience: { label: '৫. অভিজ্ঞতা', shortLabel: 'অভিজ্ঞতা' },
+        education: { label: '৬. শিক্ষা', shortLabel: 'শিক্ষা' },
+        skills: { label: '৭. দক্ষতা', shortLabel: 'দক্ষতা' },
+        hobbies: { label: '৮. শখ ও আগ্রহ', shortLabel: 'শখ ও আগ্রহ' },
       },
-      personalTitle: 'ধাপ ১: আপনার নাম, যোগাযোগ ও ছবি',
+      setupStepTitle: 'পেশা ও CV-এর ভাষা নির্বাচন করুন',
+      setupStepSubtitle: 'আপনার পেশা এবং CV ভাষা বেছে নিন—লাইভ প্রিভিউ সাথে সাথেই পরিবর্তিত হবে।',
+      photoStepTitle: 'প্রোফাইল ছবি',
+      photoStepSubtitleSlot:
+        'এই টেমপ্লেটে নির্ধারিত ছবির ফ্রেম রয়েছে। ছবি নির্বাচন করার পর প্রয়োজনমতো ফ্রেম ও অবস্থান ঠিক করুন।',
+      photoStepSubtitleOptional:
+        'এই পরিচ্ছন্ন টেমপ্লেটে ছবি ঐচ্ছিক। চাইলে ছবি নির্বাচন করে CV-এর যেকোনো পছন্দের জায়গায় সরিয়ে বসাতে পারবেন।',
+      selectPhotoBtn: 'ছবি নির্বাচন করুন',
+      changePhotoBtn: 'ছবি বদলান',
+      adjustPhotoBtn: 'ছবির অবস্থান ঠিক করুন',
+      adjustSectionTitle: 'ছবি এডজাস্ট করুন',
+      placementModeLabel: 'বসানোর ধরন',
+      placementSlotBtn: 'টেমপ্লেট স্লট',
+      placementCustomBtn: 'CV-এর যেকোনো জায়গায় সরান',
+      moveUpBtn: 'উপরে',
+      moveDownBtn: 'নিচে',
+      moveLeftBtn: 'বামে',
+      moveRightBtn: 'ডানে',
+      zoomInBtn: 'জুম +',
+      zoomOutBtn: 'জুম -',
+      resetPositionBtn: 'রিসেট',
+      personalTitle: 'ব্যক্তিগত তথ্য',
       personalSubtitle:
-        'নাম, পদবি, ইমেইল, ফোন, ঠিকানা ও প্রোফাইল ছবি লিখুন—উপরের লাইভ প্রিভিউতে সাথে সাথেই পরিবর্তন দেখা যাবে।',
+        'আপনার নাম, পদবি ও যোগাযোগের তথ্য লিখুন—লাইভ প্রিভিউতে সাথে সাথেই পরিবর্তন দেখা যাবে।',
       fullNameLabel: 'পূর্ণ নাম',
       fullNamePlaceholder: 'সজল আহমেদ',
       headlineLabel: 'পেশাগত শিরোনাম / পদবি',
@@ -881,14 +1198,14 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       uploadPhoto: 'ছবি আপলোড করুন',
       removePhoto: 'ছবি মুছুন',
       useDemoAvatar: 'ডেমো ছবি ব্যবহার করুন',
-      summaryTitle: 'ধাপ ২: পেশাগত সারসংক্ষেপ',
+      summaryTitle: 'পেশাগত সারসংক্ষেপ',
       summarySubtitleTemplate:
         '{title} পেশার জন্য প্রস্তুত সারসংক্ষেপ। নিজের মতো এডিট করুন অথবা নিচের আইডিয়া যোগ করুন।',
       restoreStarterTemplate: '{title} নমুনা ফিরিয়ে আনুন',
       summaryFieldLabel: 'সারসংক্ষেপ বিবরণ',
       summaryPlaceholder: 'আপনার কাজের অভিজ্ঞতা, লাইসেন্স ও মূল সাফল্য সংক্ষেপে লিখুন...',
       quickIdeasLabel: 'দ্রুত যোগ করার বাক্য (ট্যাপ করুন)',
-      experienceTitle: 'ধাপ ৩: কর্মঅভিজ্ঞতা',
+      experienceTitle: 'কর্মঅভিজ্ঞতা',
       experienceSubtitle: 'আপনার পূর্ববর্তী ও বর্তমান চাকরির তথ্য এডিট করুন বা নতুন পদ যোগ করুন।',
       addExperienceBtn: '+ নতুন অভিজ্ঞতা যোগ করুন',
       emptyExperience:
@@ -908,7 +1225,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       bulletPlaceholder: 'আপনার কাজের দায়িত্ব বা পরিমাপযোগ্য ফলাফল লিখুন...',
       removeBulletAriaTemplate: 'পয়েন্ট {index} মুছুন',
       removeBtn: 'মুছুন',
-      educationTitle: 'ধাপ ৪: শিক্ষাগত যোগ্যতা ও প্রশিক্ষণ',
+      educationTitle: 'শিক্ষাগত যোগ্যতা ও প্রশিক্ষণ',
       educationSubtitle: 'আপনার ডিগ্রি, ডিপ্লোমা, কারিগরি সনদ বা প্রশিক্ষণ কোর্স যুক্ত করুন।',
       addEducationBtn: '+ শিক্ষা / ডিগ্রি যোগ করুন',
       emptyEducation: 'কোনো শিক্ষাগত তথ্য নেই। উপরের "+ শিক্ষা / ডিগ্রি যোগ করুন" বাটনে ট্যাপ করুন।',
@@ -919,7 +1236,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       graduationYearLabel: 'পাসের বছর / সময়কাল',
       graduationYearPlaceholder: '২০২৪',
       eduDetailsLabel: 'বিভাগ, ফলাফল বা বিস্তারিত (ঐচ্ছিক)',
-      skillsTitle: 'ধাপ ৫: দক্ষতা, ভাষা ও পেশাগত সনদ',
+      skillsTitle: 'দক্ষতা, ভাষা ও পেশাগত সনদ',
       skillsSubtitle: 'আপনার কারিগরি দক্ষতা, জানা ভাষা এবং প্রশিক্ষণ সনদগুলো কাস্টমাইজ করুন।',
       coreSkillsLabel: 'মূল দক্ষতা ({count}/{max})',
       newSkillPlaceholder: 'যেমন: থ্রি-ফেজ ওয়্যারিং, এক্সেল মডেলিং, React',
@@ -932,21 +1249,23 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       certificationsLabel: 'সনদপত্র ও ট্রেড লাইসেন্স',
       newCertPlaceholder: 'যেমন: OSHA 30, কারিগরি সনদ',
       removeCertAriaTemplate: 'সনদ {item} মুছুন',
-      hobbiesTitle: 'ধাপ ৬: শখ ও ব্যক্তিগত আগ্রহ',
+      hobbiesTitle: 'শখ ও ব্যক্তিগত আগ্রহ',
       hobbiesSubtitle: 'আপনার শখ ও স্বেচ্ছাসেবী আগ্রহ যুক্ত করুন যা কাজের বাইরে আপনার ব্যক্তিত্ব তুলে ধরে।',
       hobbyFieldLabel: 'শখ / আগ্রহ ({count}/{max})',
       newHobbyPlaceholder: 'যেমন: বাগান করা, সাইক্লিং, বই পড়া',
       addHobbyBtn: 'শখ যোগ করুন',
       removeHobbyAriaTemplate: 'শখ {item} মুছুন',
       suggestedForTemplate: '{title}-এর জন্য প্রস্তাবিত শখ:',
-      previousStepBtn: '← পূর্ববর্তী ধাপ',
+      backBtn: 'পেছনে',
+      nextBtn: 'পরবর্তী',
+      previousStepBtn: 'পেছনে',
       stepProgressTemplate: 'ধাপ {current} / {total}',
-      nextStepTemplate: 'পরবর্তী: {nextLabel} →',
+      nextStepTemplate: 'পরবর্তী',
       allStepsReady: 'সকল ধাপ সম্পন্ন',
       exportCardTitle: 'আপনার সম্পূর্ণ CV কি প্রস্তুত?',
       exportCardSubtitle:
-        'চূড়ান্ত পৃষ্ঠায় গিয়ে আপনার তথ্যসমৃদ্ধ পূর্ণাঙ্গ CV দেখুন, পেজ সেটআপ নির্বাচন করুন এবং PDF ডাউনলোড করুন।',
-      exportCvBtn: 'CV এক্সপোর্ট করুন →',
+        'পেজ ফরম্যাট (A4, Letter, Legal), ফাইলের নাম, প্রিন্ট ও PDF ডাউনলোড করতে এগিয়ে যান।',
+      exportCvBtn: 'আপনার CV এক্সপোর্ট করুন',
     },
     content: {
       sections: [
@@ -1175,6 +1494,237 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         { label: 'সকল AHADEX টুলস', path: '/' },
       ],
     },
+    visualGuide: {
+      heading: 'ছবিসহ ধাপে ধাপে নির্দেশিকা: কীভাবে AHADEX CV মেকার ব্যবহার করবেন',
+      intro:
+        'শুরু থেকে PDF ডাউনলোড পর্যন্ত প্রতিটি ধাপ নিচের বাস্তব স্ক্রিনশট ও লাল তীর চিহ্ন দেখে সহজে শিখে নিন। প্রতিটি বাটন, ছবি সমন্বয় এবং ভাষা পরিবর্তনের কাজ পরিষ্কারভাবে ব্যাখ্যা করা হয়েছে।',
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'ধাপ ১: ২০টি তৈরি CV টেমপ্লেট থেকে আপনার পছন্দের ডিজাইন বাছাই করুন',
+          caption:
+            'প্রথম স্ক্রিনে সম্পূর্ণ নমুনা তথ্যসহ ২০টি আলাদা টেমপ্লেট থাকে। যেকোনো কার্ডে ক্লিক করলেই বড় প্রিভিউ খুলবে।',
+          alt: 'CV মেকারের ২০টি প্রস্তুত টেমপ্লেট গ্যালারি যেখানে নম্বরযুক্ত লাল তীর দিয়ে টেমপ্লেট কার্ড চিহ্নিত করা হয়েছে',
+          summary:
+            'টুলটি খোলার সাথে সাথেই আপনি ফাঁকা ফর্মের বদলে বাস্তব নাম, অভিজ্ঞতা, দক্ষতা ও ছবিসহ ২০টি সম্পূর্ণ ডেমো CV দেখতে পাবেন। আপনি আগে এই ব্রাউজারে কোনো CV তৈরি করে থাকলে উপরের Recent Use অংশ থেকে এক ক্লিকেই আগের কাজ আবার শুরু করতে পারবেন।',
+          proTipLabel: 'কোন টেমপ্লেট বেছে নেবেন',
+          proTip:
+            'কর্পোরেট বা অনলাইন ATS পোর্টালে আবেদনের জন্য Manhattan ATS, Diplomat Clean বা Monogram Noir-এর মতো এক-কলাম ডিজাইন ভালো। আর সরাসরি সিভি জমা, টেকনিক্যাল ট্রেড, হসপিটালিটি বা প্রবাসী চাকরির জন্য Obsidian Rail বা Zurich Timeline-এর মতো ভিজ্যুয়াল টেমপ্লেট চমৎকার।',
+          callouts: [
+            {
+              id: 'sidebar-template',
+              pointerLabel: 'সাইডবার ও ছবিসহ ডিজাইন',
+              explanation:
+                'Obsidian Rail-এর মতো কার্ডগুলোতে প্রোফাইল ছবি, যোগাযোগের তথ্য ও দক্ষতার জন্য আলাদা সাইডবার থাকে।',
+            },
+            {
+              id: 'timeline-template',
+              pointerLabel: 'যেকোনো কার্ডে ক্লিক করুন',
+              explanation:
+                'Zurich Timeline বা পছন্দের যেকোনো কার্ডে ট্যাপ করলে পরবর্তী স্ক্রিনে পূর্ণ মাপের ডেমো CV দেখা যাবে।',
+            },
+          ],
+        },
+        {
+          stepNumber: 2,
+          title: 'ধাপ ২: সম্পূর্ণ CV প্রিভিউ দেখুন এবং "এই টেমপ্লেট ব্যবহার করুন" চাপুন',
+          caption:
+            'দ্বিতীয় পর্দায় নির্বাচিত টেমপ্লেটের পূর্ণ আকারের ডেমো ও নিচে দুটি সহজ বাটন (ফিরে যান ও ব্যবহার করুন) থাকে।',
+          alt: 'Zurich Timeline টেমপ্লেটের পূর্ণ স্ক্রিন প্রিভিউ যেখানে ফিরে যান এবং ব্যবহার করুন বাটন চিহ্নিত করা আছে',
+          summary:
+            'সম্পাদনা শুরু করার আগে ফন্টের আকার, লাইন স্পেসিং ও ডিজাইনের ভারসাম্য ভালোভাবে দেখে নিন। কোনো লগইন ছাড়াই আপনি ইচ্ছামতো একাধিক টেমপ্লেট ঘুরিয়ে দেখতে পারবেন।',
+          proTipLabel: 'দ্রুত তুলনা টিপস',
+          proTip:
+            'লেআউট পছন্দ না হলে "২০টি টেমপ্লেটে ফিরুন" চাপুন; এতে আপনার পুরোনো সংরক্ষিত Recent Use ড্রাফটের কোনো ক্ষতি হবে না। আর পছন্দ হলে "এই টেমপ্লেট ব্যবহার করুন" বাটনে ক্লিক করুন।',
+          callouts: [
+            {
+              id: 'back-gallery',
+              pointerLabel: '২০টি টেমপ্লেটে ফিরুন',
+              explanation: 'আগের সব ২০টি ডিজাইনের তালিকায় নিরাপদে ফিরে যেতে এই বাটনটি ব্যবহার করুন।',
+            },
+            {
+              id: 'use-template',
+              pointerLabel: 'এই টেমপ্লেট ব্যবহার করুন',
+              explanation:
+                'ডিজাইন চূড়ান্ত করে সরাসরি লাইভ প্রিভিউ এডিটরের ধাপ ১-এ (পেশা ও ভাষা নির্বাচন) নিয়ে যাবে।',
+            },
+          ],
+        },
+        {
+          stepNumber: 3,
+          title: 'ধাপ ৩ (এডিটর ১/৮): পেশা (২১টি ভূমিকা) ও CV-এর ভাষা নির্বাচন করুন',
+          caption:
+            'কম্পিউটারে বাম পাশে (এবং মোবাইলে উপরে) লাইভ CV রেখে ডান/নিচের প্যানেল থেকে পেশা ও CV-এর ভাষা সেট করুন।',
+          alt: 'CV মেকারের স্প্লিট এডিটরের প্রথম ধাপে পেশা তালিকা, CV ভাষা নির্বাচন ও পরবর্তী বাটন চিহ্নিত স্ক্রিনশট',
+          summary:
+            'নিজে সব লিখতে না চাইলে ইলেকট্রিশিয়ান, পেইন্টার, প্লাম্বার, ড্রাইভার, নার্স, শিক্ষক, অ্যাকাউন্ট্যান্ট বা সফটওয়্যার ইঞ্জিনিয়ারসহ ২১টি পেশা থেকে বেছে নিন—অথবা Custom Blank নিন। পেশা বদলালেই লাইভ CV-তে কাজের শিরোনাম, সারসংক্ষেপ, অভিজ্ঞতা, দক্ষতা ও শখ স্বয়ংক্রিয়ভাবে বসে যাবে।',
+          proTipLabel: 'ওয়েবসাইটের ভাষা বনাম CV-এর ভাষা',
+          proTip:
+            'এখান থেকে CV ভাষা বাংলা, ইংরেজি বা আরবি (RTL) বদলালে শুধুমাত্র আপনার CV ও PDF কাগজটির ভাষা ও দিক বদলাবে—ওয়েবসাইটের মেনু ও বাটন আপনার পছন্দের ভাষাতেই থাকবে।',
+          callouts: [
+            {
+              id: 'choose-profession',
+              pointerLabel: 'পেশা বেছে নিন (২১টি)',
+              explanation:
+                'পেশা সিলেক্ট করলেই সেই কাজের উপযোগী বাস্তব পয়েন্ট ও দক্ষতা দিয়ে লাইভ CV-টি মুহূর্তেই আপডেট হয়ে যায়।',
+            },
+            {
+              id: 'choose-language',
+              pointerLabel: 'CV আউটপুট ভাষা',
+              explanation:
+                'আপনার CV নথিটি ইংরেজি, বাংলা নাকি আরবি RTL ফরম্যাটে তৈরি হবে তা এখান থেকে ঠিক করুন।',
+            },
+            {
+              id: 'next-to-photo',
+              pointerLabel: 'পরবর্তী বাটন (ধাপ ২)',
+              explanation:
+                'পেশা ও ভাষা ঠিক হয়ে গেলে প্রোফাইল ছবি যোগ করার ধাপে যেতে এই বাটনে ক্লিক করুন।',
+            },
+          ],
+        },
+        {
+          stepNumber: 4,
+          title: 'ধাপ ৪ (এডিটর ২/৮): প্রোফাইল ছবি আপলোড ও CV-এর যেকোনো স্থানে সরানো',
+          caption:
+            'শুরুতে কেবল ছবি বাছাই করার বাটন দেখাবে। ছবি যুক্ত করলেই ফ্রেম জুম ও CV-তে অবাধে সরানোর নিয়ন্ত্রণ চালু হয়।',
+          alt: 'প্রোফাইল ছবি ধাপে ছবি বাছাই, Move Anywhere অন CV বাটন ও লাইভ CV পাতায় ভাসমান ছবির প্রিভিউ',
+          summary:
+            'আপনার বাছাই করা ছবি (JPG, PNG বা WebP) সম্পূর্ণভাবে আপনার ব্রাউজারের ভেতরেই রিসাইজ হয়—কোনো সার্ভারে আপলোড হয় না। ছবি যোগ করার পর ফ্রেমের ভেতর ডানে-বামে ও জুম ঠিক করুন অথবা "Move Anywhere on CV" চালু করে CV-এর যেকোনো কোনায় ছবি বসিয়ে নিন।',
+          proTipLabel: 'ছবি-ঐচ্ছিক ATS টেমপ্লেট সুবিধা',
+          proTip:
+            'Manhattan ATS বা Diplomat Clean-এর মতো যেসব টেমপ্লেটে সাধারণত ছবির ঘর নেই, সেখানেও আপনি ছবি চাইলে Move Anywhere ব্যবহার করে উপযুক্ত স্থানে সুন্দরভাবে বসাতে পারবেন।',
+          callouts: [
+            {
+              id: 'select-photo',
+              pointerLabel: 'ছবি বেছে নিন / বদলান',
+              explanation:
+                'ফোন বা কম্পিউটার থেকে স্পষ্ট পাসপোর্ট বা প্রোফাইল ছবি সিলেক্ট করুন; প্রসেসিং ১০০% অফলাইন-সদৃশ লোকাল মেমোরিতে হয়।',
+            },
+            {
+              id: 'move-anywhere',
+              pointerLabel: 'যেকোনো স্থানে সরান + তীর',
+              explanation:
+                'ছবি নেওয়ার পর আনলক হয়: উপরে, নিচে, ডানে, বামে ও Zoom +/- চেপে একদম নিখুঁত জায়গায় বসান।',
+            },
+            {
+              id: 'live-portrait',
+              pointerLabel: 'লাইভ ছবি যাচাই',
+              explanation:
+                'পরবর্তী ধাপে যাওয়ার আগেই লাইভ কাগজের ওপর ছবিটি ঠিকমতো বসেছে কিনা সরাসরি দেখে নিন।',
+            },
+          ],
+        },
+        {
+          stepNumber: 5,
+          title: 'ধাপ ৫ (এডিটর ৩ ও ৪/৮): ব্যক্তিগত তথ্য ও পেশাগত সারসংক্ষেপ লাইভ সম্পাদনা',
+          caption:
+            'পুরো নাম, পদবি, ফোন, ইমেইল বা সারসংক্ষেপ লেখার সাথে সাথেই লাইভ CV প্রিভিউতে লেখা বদলে যায়।',
+          alt: 'ব্যক্তিগত তথ্য ধাপে পূর্ণ নাম লেখার সাথে সাথেই লাইভ CV হেডারে নাম পরিবর্তনের প্রদর্শনী',
+          summary:
+            'নমুনা নাম ও ঠিকানা মুছে আপনার নিজের পুরো নাম, কাজের শিরোনাম, ইমেইল, ফোন নম্বর, শহর/দেশ এবং LinkedIn বা পোর্টফোলিও লিংক দিন। ধাপ ৪-এ আপনার কাজের অভিজ্ঞতার মূল সারসংক্ষেপ লিখুন অথবা প্রস্তুত "Quick Ideas" বাক্যে ক্লিক করে দ্রুত সাজান।',
+          proTipLabel: 'নিয়োগকর্তার দৃষ্টি আকর্ষণ টিপস',
+          proTip:
+            'আপনার শিরোনাম বা Headline সংক্ষিপ্ত ও সুনির্দিষ্ট রাখুন (যেমন: "অভিজ্ঞ কমার্শিয়াল ইলেকট্রিশিয়ান — ৫+ বছর"), যাতে HR মাত্র ৩ সেকেন্ডেই আপনার দক্ষতা বুঝতে পারেন।',
+          callouts: [
+            {
+              id: 'edit-name-contact',
+              pointerLabel: 'নাম ও যোগাযোগের ঘর',
+              explanation:
+                'নাম, পদবি, ফোন ও ইমেইল লিখুন; রপ্তানির সময় অনিরাপদ চিহ্ন স্বয়ংক্রিয়ভাবে পরিশোধিত হয়।',
+            },
+            {
+              id: 'live-sync-sheet',
+              pointerLabel: 'তাৎক্ষণিক লাইভ আপডেট',
+              explanation:
+                'পেজ রিলোড ছাড়াই হেডারের ফন্ট, লাইন ব্রেক ও মার্জিনের ভারসাম্য সরাসরি দেখতে পাবেন।',
+            },
+          ],
+        },
+        {
+          stepNumber: 6,
+          title: 'ধাপ ৬ (এডিটর ৫ ও ৬/৮): কর্ম-অভিজ্ঞতা ও শিক্ষাগত যোগ্যতা সাজান',
+          caption:
+            'ধাপ ৫ ও ৬-এ একাধিক চাকরির অভিজ্ঞতা, কাজের অর্জন বুলেট পয়েন্ট এবং ডিগ্রি বা ট্রেড সার্টিফিকেট যোগ করুন।',
+          alt: 'কর্ম-অভিজ্ঞতা সম্পাদনা ধাপে Add Work Experience এবং Add Bullet বাটন চিহ্নিত স্ক্রিনশট',
+          summary:
+            'প্রতিটি চাকরির পদবি, কোম্পানির নাম ও সময়কাল লিখে নিচে সংক্ষিপ্ত পয়েন্ট আকারে আপনার আসল দায়িত্ব ও সাফল্য লিখুন। বড় অভিজ্ঞতা হলে স্বয়ংক্রিয়ভাবে একাধিক PDF পৃষ্ঠায় বিন্যস্ত হবে। পরের ধাপে স্কুল, কলেজ, বিশ্ববিদ্যালয় বা কারিগরি প্রশিক্ষণ সনদ যুক্ত করুন।',
+          proTipLabel: 'শক্তিশালী বুলেট পয়েন্ট লেখার কৌশল',
+          proTip:
+            'সাধারণ কাজের বিবরণের বদলে সংখ্যা বা ফলাফল লিখুন—যেমন: "দৈনিক ৩০+ বৈদ্যুতিক ফল্ট নির্ণয় ও নিরাপত্তার সাথে সমাধান" বা "গুণগত মান বজায় রেখে ১৫+ কমার্শিয়াল প্রজেক্ট সম্পন্ন"।',
+          callouts: [
+            {
+              id: 'add-experience',
+              pointerLabel: '+ নতুন অভিজ্ঞতা যোগ করুন',
+              explanation:
+                'প্রয়োজনমতো সর্বোচ্চ ১৫টি পর্যন্ত পূর্ববর্তী চাকরির কার্ড যুক্ত করুন বা যেকোনো সময় পূর্ববর্তী ধাপে ফিরুন।',
+            },
+            {
+              id: 'add-bullet',
+              pointerLabel: '+ নতুন বুলেট পয়েন্ট',
+              explanation:
+                'প্রতিটি চাকরির নিচে আপনার গুরুত্বপূর্ণ অর্জন ও দক্ষতার সংক্ষিপ্ত লাইন যোগ করতে এটি চাপুন।',
+            },
+          ],
+        },
+        {
+          stepNumber: 7,
+          title: 'ধাপ ৭ (এডিটর ৭ ও ৮/৮): দক্ষতা, ভাষা ও শখ চূড়ান্ত করে "Export Your CV" চাপুন',
+          caption:
+            'দক্ষতা, জানা ভাষা ও সার্টিফিকেট যোগ করার পর শেষ ধাপে শখ যুক্ত করুন এবং Export Your CV বাটনে ক্লিক করুন।',
+          alt: 'শেষ ধাপে শখ ইনপুট ঘর এবং পরবর্তী বাটনের বদলে Export Your CV বাটন চিহ্নিত স্ক্রিনশট',
+          summary:
+            'ধাপ ৭-এ আপনার কারিগরি দক্ষতা, জানা ভাষা ও লাইসেন্স ট্যাগ যোগ বা বাদ দিন। ধাপ ৮-এ পছন্দের শখ ও আগ্রহ লিখুন অথবা আপনার পেশার সাথে মানানসই সাজেশন ট্যাগ থেকে বেছে নিন—তারপর নিচের মূল Export Your CV বাটনে ট্যাপ করুন।',
+          proTipLabel: 'অটো-সেভ সুরক্ষা',
+          proTip:
+            '৮টি ধাপের প্রতিটি পরিবর্তন আপনার ব্রাউজারের localStorage-এ তাৎক্ষণিক সংরক্ষিত থাকে, তাই ভুলবশত পেজ বন্ধ হলেও কোনো লেখা হারাবে না।',
+          callouts: [
+            {
+              id: 'add-hobby',
+              pointerLabel: 'শখ ও দক্ষতা যোগ করুন',
+              explanation:
+                'নিজে লিখে বা নিচের সাজেশন থেকে ট্যাগ বেছে CV-এর শেষ অংশটিকে আরও ব্যক্তিত্বপূর্ণ করে তুলুন।',
+            },
+            {
+              id: 'export-cv-cta',
+              pointerLabel: 'Export Your CV বাটন',
+              explanation:
+                'শেষ ধাপে Next-এর বদলে এই বাটনটি আসে; এটি চাপলে চূড়ান্ত কাগজের মাপ ও ডাউনলোড পর্দা খুলবে।',
+            },
+          ],
+        },
+        {
+          stepNumber: 8,
+          title: 'ধাপ ৮ (চূড়ান্ত রপ্তানি): কাগজের মাপ, ফাইলের নাম ও PDF ডাউনলোড',
+          caption:
+            'শেষ স্ক্রিনে A4/Letter/Legal কাগজের মাপ, কাস্টম ফাইলের নাম এবং Download বা Print PDF বাটন থেকে চূড়ান্ত ফাইল নিন।',
+          alt: 'চূড়ান্ত রপ্তানি স্ক্রিনে কাগজের মাপ A4/Letter/Legal, ফাইলের নাম ইনপুট ও Download PDF বাটন',
+          summary:
+            'আপনার দেশের চাকরির বাজার অনুযায়ী কাগজের মাপ বেছে নিন (বাংলাদেশ, মধ্যপ্রাচ্য, ইউরোপ ও এশিয়ার জন্য A4 এবং যুক্তরাষ্ট্র বা কানাডার জন্য Letter/Legal), সুন্দর একটি ফাইলের নাম লিখুন (যেমন samir-hasan-cv) এবং Download বাটনে ক্লিক করুন।',
+          proTipLabel: 'বাংলা ও আরবি সার্চেবল PDF টিপস',
+          proTip:
+            'ইংরেজি CV ১-ক্লিক Download-এ সরাসরি ATS-উপযোগী টেক্সট ভেক্টর PDF তৈরি করে। আর বাংলা বা আরবি যুক্তাক্ষর হুবহু ঠিক রাখতে ১-ক্লিক Download উচ্চ-মানের ইমেজ-ভিত্তিক PDF দেয়, তবে টেক্সট কপিযোগ্য বাংলা/আরবি PDF চাইলে নিচের Print / Save Searchable PDF বাটন ব্যবহার করুন।',
+          callouts: [
+            {
+              id: 'choose-page-format',
+              pointerLabel: 'কাগজের মাপ (A4 / Letter / Legal)',
+              explanation:
+                'বাছাই করার সাথে সাথেই ডান/উপরের প্রিভিউ ও আসল PDF পয়েন্ট ডাইমেনশন আপডেট হয়।',
+            },
+            {
+              id: 'set-pdf-filename',
+              pointerLabel: 'কাস্টম PDF ফাইলের নাম',
+              explanation:
+                'আবেদন করার উপযোগী পরিষ্কার নাম সেট করুন; অবৈধ চিহ্ন স্বয়ংক্রিয়ভাবে বাদ দেওয়া হয়।',
+            },
+            {
+              id: 'download-or-print',
+              pointerLabel: 'ডাউনলোড ও প্রিন্ট বিকল্প',
+              explanation: 'সার্ভার ছাড়াই সম্পূর্ণ ওয়াটারমার্ক-মুক্ত PDF মুহূর্তেই আপনার ডিভাইসে সংরক্ষণ করুন।',
+            },
+          ],
+        },
+      ],
+    },
     schema: {
       name: manifest.locales?.bn?.title ?? manifest.title,
       description: manifest.locales?.bn?.description ?? manifest.description,
@@ -1296,6 +1846,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         Letter: { label: 'Letter', dimensions: '٨.٥ × ١١ بوصة' },
         Legal: { label: 'Legal', dimensions: '٨.٥ × ١٤ بوصة' },
       },
+      pageFormatLabel: 'مقاس الصفحة',
+      downloadBtn: 'تنزيل',
       startNewCv: 'سيرة جديدة (٢٠ قالباً) →',
       recentSectionTitle: 'الاستخدام الأخير (المسودات المحفوظة)',
       recentSectionSubtitle:
@@ -1319,16 +1871,39 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
     editor: {
       tablistAria: 'أقسام تعديل السيرة الذاتية',
       sections: {
-        personal: { label: '١. الاسم والصورة', shortLabel: 'الاسم والصورة' },
-        summary: { label: '٢. الملخص', shortLabel: 'الملخص' },
-        experience: { label: '٣. الخبرة', shortLabel: 'الخبرة' },
-        education: { label: '٤. التعليم', shortLabel: 'التعليم' },
-        skills: { label: '٥. المهارات', shortLabel: 'المهارات' },
-        hobbies: { label: '٦. الهوايات', shortLabel: 'الهوايات' },
+        setup: { label: '١. المهنة واللغة', shortLabel: 'المهنة واللغة' },
+        photo: { label: '٢. الصورة', shortLabel: 'الصورة' },
+        personal: { label: '٣. المعلومات الشخصية', shortLabel: 'الشخصية' },
+        summary: { label: '٤. الملخص', shortLabel: 'الملخص' },
+        experience: { label: '٥. الخبرة', shortLabel: 'الخبرة' },
+        education: { label: '٦. التعليم', shortLabel: 'التعليم' },
+        skills: { label: '٧. المهارات', shortLabel: 'المهارات' },
+        hobbies: { label: '٨. الهوايات', shortLabel: 'الهوايات' },
       },
-      personalTitle: 'الخطوة ١: الاسم وبيانات التواصل والصورة الشخصية',
+      setupStepTitle: 'اختر المهنة ولغة السيرة الذاتية',
+      setupStepSubtitle: 'حدد مهنتك ولغة السيرة الذاتية لتتحدث المعاينة المباشرة فوراً.',
+      photoStepTitle: 'الصورة الشخصية',
+      photoStepSubtitleSlot:
+        'يحتوي هذا القالب على موضع مخصص للصورة. اختر صورتك أولاً ثم اضبط موضعها وإطارها.',
+      photoStepSubtitleOptional:
+        'الصورة اختيارية في هذا القالب. يمكنك اختيار صورة وتحريكها إلى أي موضع يناسبك في السيرة الذاتية.',
+      selectPhotoBtn: 'اختيار صورة',
+      changePhotoBtn: 'تغيير الصورة',
+      adjustPhotoBtn: 'ضبط موضع الصورة',
+      adjustSectionTitle: 'تعديل موضع الصورة',
+      placementModeLabel: 'وضع التموضع',
+      placementSlotBtn: 'إطار القالب',
+      placementCustomBtn: 'تحريك حر في السيرة',
+      moveUpBtn: 'أعلى',
+      moveDownBtn: 'أسفل',
+      moveLeftBtn: 'يسار',
+      moveRightBtn: 'يمين',
+      zoomInBtn: 'تكبير +',
+      zoomOutBtn: 'تصغير -',
+      resetPositionBtn: 'إعادة ضبط',
+      personalTitle: 'المعلومات الشخصية',
       personalSubtitle:
-        'أدخل اسمك والمسمى الوظيفي وبيانات التواصل أو ارفع صورتك لتشاهد التحديث الفوري في المعاينة بالأعلى.',
+        'أدخل اسمك والمسمى الوظيفي وبيانات التواصل لتشاهد التحديث الفوري في المعاينة.',
       fullNameLabel: 'الاسم الكامل',
       fullNamePlaceholder: 'أحمد العتيبي',
       headlineLabel: 'المسمى الوظيفي / العنوان المهني',
@@ -1343,14 +1918,14 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       uploadPhoto: 'رفع صورة شخصية',
       removePhoto: 'إزالة الصورة',
       useDemoAvatar: 'استخدام الصورة الافتراضية',
-      summaryTitle: 'الخطوة ٢: الملخص المهني',
+      summaryTitle: 'الملخص المهني',
       summarySubtitleTemplate:
         'ملخص ابتدائي مخصص لمهنة {title}. يمكنك تعديله بحرية أو إضافة جمل إنجاز جاهزة بالأسفل.',
       restoreStarterTemplate: 'استعادة نموذج {title}',
       summaryFieldLabel: 'نص الملخص المهني',
       summaryPlaceholder: 'اكتب نبذة موجزة عن خبرتك العملية وتراخيصك وأبرز إنجازاتك...',
       quickIdeasLabel: 'أفكار إنجازات سريعة (اضغط للإضافة)',
-      experienceTitle: 'الخطوة ٣: الخبرة العملية',
+      experienceTitle: 'الخبرة العملية',
       experienceSubtitle: 'عدّل وظائفك السابقة والحالية أو أضف خبرات وعقود عمل جديدة.',
       addExperienceBtn: '+ إضافة خبرة عملية',
       emptyExperience: 'لم تُضف خبرات بعد. اضغط على "+ إضافة خبرة عملية" بالأعلى.',
@@ -1369,7 +1944,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       bulletPlaceholder: 'صف مسؤولية رئيسية أو نتيجة قابلة للقياس...',
       removeBulletAriaTemplate: 'حذف النقطة {index}',
       removeBtn: 'حذف',
-      educationTitle: 'الخطوة ٤: التعليم والشهادات والتدريب المهني',
+      educationTitle: 'التعليم والشهادات والتدريب المهني',
       educationSubtitle: 'أضف الدرجات الجامعية أو الدبلومات أو الشهادات المهنية وبرامج التدريب.',
       addEducationBtn: '+ إضافة مؤهل دراسي',
       emptyEducation: 'لم يُضف مؤهل تعليمي بعد. اضغط على "+ إضافة مؤهل دراسي" بالأعلى.',
@@ -1380,7 +1955,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       graduationYearLabel: 'سنة التخرج أو الإتمام',
       graduationYearPlaceholder: '2024',
       eduDetailsLabel: 'التخصص أو التقدير أو التفاصيل (اختياري)',
-      skillsTitle: 'الخطوة ٥: المهارات واللغات والتراخيص المهنية',
+      skillsTitle: 'المهارات واللغات والتراخيص المهنية',
       skillsSubtitle: 'خصص مهاراتك الأساسية واللغات التي تتقنها والشهادات المعتمدة.',
       coreSkillsLabel: 'المهارات الأساسية ({count}/{max})',
       newSkillPlaceholder: 'مثال: التمديدات الكهربائية، إدارة المشاريع، TypeScript',
@@ -1393,21 +1968,22 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
       certificationsLabel: 'الشهادات والتراخيص المهنية',
       newCertPlaceholder: 'مثال: OSHA 30، شهادة PMP',
       removeCertAriaTemplate: 'حذف شهادة {item}',
-      hobbiesTitle: 'الخطوة ٦: الهوايات والاهتمامات الشخصية',
+      hobbiesTitle: 'الهوايات والاهتمامات الشخصية',
       hobbiesSubtitle: 'أضف هواياتك أو أنشطتك التطوعية التي تعكس روح الفريق والشغف الشخصي.',
       hobbyFieldLabel: 'الهواية / الاهتمام ({count}/{max})',
       newHobbyPlaceholder: 'مثال: القراءة، ركوب الدراجات، العمل التطوعي',
       addHobbyBtn: 'إضافة هواية',
       removeHobbyAriaTemplate: 'حذف هواية {item}',
       suggestedForTemplate: 'اقتراحات لمهنة {title}:',
-      previousStepBtn: 'الخطوة السابقة →',
+      backBtn: 'رجوع',
+      nextBtn: 'التالي',
+      previousStepBtn: 'رجوع',
       stepProgressTemplate: 'الخطوة {current} من {total}',
-      nextStepTemplate: 'التالي: {nextLabel} ←',
+      nextStepTemplate: 'التالي',
       allStepsReady: 'اكتملت جميع الخطوات',
       exportCardTitle: 'هل أصبحت سيرتك الذاتية جاهزة؟',
-      exportCardSubtitle:
-        'انتقل إلى صفحة المعاينة النهائية لاختيار مقاس الورق (A4 أو Letter أو Legal) وتنزيل ملف PDF.',
-      exportCvBtn: 'تصدير السيرة الذاتية ←',
+      exportCardSubtitle: 'اختر مقاس الورق (A4 أو Letter أو Legal) واسم الملف ثم اطبع أو حمّل PDF.',
+      exportCvBtn: 'تصدير السيرة الذاتية',
     },
     content: {
       sections: [
@@ -1635,6 +2211,236 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
         { label: 'ضغط ملفات PDF', path: '/pdf-compressor/' },
         { label: 'تغيير حجم الصور', path: '/image-resizer/' },
         { label: 'جميع أدوات AHADEX', path: '/' },
+      ],
+    },
+    visualGuide: {
+      heading: 'دليل الاستخدام المصور خطوة بخطوة لصانع السيرة الذاتية من AHADEX',
+      intro:
+        'اتبع هذا الشرح التوضيحي الكامل بالصور الحقيقية والأسهم المرقمة. تشرح كل لقطة شاشة بدقة أين تضغط على الجوال أو الكمبيوتر لتعديل سيرتك الذاتية وتنزيلها بصيغة PDF باحترافية وخلال دقائق.',
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'الخطوة ١: اختر من بين ٢٠ قالب سيرة ذاتية جاهزاً (معرض القوالب)',
+          caption:
+            'تعرض المرحلة الأولى ٢٠ تصميماً متكاملاً ببيانات نموذجية. اضغط على أي بطاقة لفتح معاينة مكبرة.',
+          alt: 'معرض قوالب صانع السيرة الذاتية الذي يعرض قوالب Obsidian Rail وZurich Timeline و١٨ قالباً إضافياً مع أسهم مرقمة',
+          summary:
+            'عند فتح الأداة، تظهر لك فوراً ٢٠ سيرة ذاتية جاهزة مكتملة المحتوى بدلاً من النماذج الفارغة. وإذا كنت قد حفظت مسودات سابقة في هذا المتصفح، سيظهر شريط «الاستخدامات الأخيرة» في الأعلى لاستئناف عملك بضغطة واحدة.',
+          proTipLabel: 'أي قالب تختار لهدفك الوظيفي',
+          proTip:
+            'اختر القوالب النظيفة أحادية العمود مثل Manhattan ATS أو Diplomat Clean أو Monogram Noir عند التقديم عبر بوابات التوظيف الآلية (ATS). أما قوالب الشريط الجانبي والخط الزمني مثل Obsidian Rail وZurich Timeline فمثالية للتقديم المباشر والمهن الفنية والإدارية.',
+          callouts: [
+            {
+              id: 'sidebar-template',
+              pointerLabel: 'تصاميم الشريط الجانبي والصورة',
+              explanation:
+                'تخصص قوالب مثل Obsidian Rail إطاراً واضحاً للصورة الشخصية مع تنسيق موجز لبيانات الاتصال والمهارات.',
+            },
+            {
+              id: 'timeline-template',
+              pointerLabel: 'اضغط على أي قالب للمعاينة',
+              explanation:
+                'النقر على Zurich Timeline أو أي بطاقة يفتح ورقة السيرة بالحجم الكامل لمراجعتها قبل التعديل.',
+            },
+          ],
+        },
+        {
+          stepNumber: 2,
+          title: 'الخطوة ٢: افحص السيرة الكاملة ثم اضغط «استخدام هذا القالب»',
+          caption:
+            'تعرض المرحلة الثانية السيرة الذاتية بالحجم الكامل مع زرين واضحين في الأسفل: الرجوع إلى المعرض أو استخدام القالب.',
+          alt: 'معاينة كاملة لقالب Zurich Timeline توضح زري الرجوع إلى ٢٠ قالباً واستخدام هذا القالب بالأسهم المرقمة',
+          summary:
+            'قبل اعتماد التصميم، تأكد من وضوح الخطوط وتوازن الأقسام والمسافات. لا يوجد أي قيد أو تسجيل دخول، ويمكنك مقارنة جميع القوالب العشرين بسهولة.',
+          proTipLabel: 'نصيحة المقارنة السريعة',
+          proTip:
+            'اضغط «رجوع إلى ٢٠ قالباً» لتجربة تصميم آخر دون التأثير على مسوداتك المحفوظة، أو اضغط «استخدام هذا القالب» لبدء التعديل الفوري.',
+          callouts: [
+            {
+              id: 'back-gallery',
+              pointerLabel: 'رجوع إلى ٢٠ قالباً',
+              explanation: 'يعيدك فوراً إلى شبكة القوالب الكاملة لاختيار تنسيق مختلف.',
+            },
+            {
+              id: 'use-template',
+              pointerLabel: 'استخدام هذا القالب',
+              explanation:
+                'يثبت هذا التصميم وينقلك مباشرة إلى استوديو التعديل المباشر في الخطوة ١ (المهنة واللغة).',
+            },
+          ],
+        },
+        {
+          stepNumber: 3,
+          title: 'الخطوة ٣ (المحرر ١/٨): حدد المهنة (٢١ دوراً) ولغة السيرة الذاتية',
+          caption:
+            'تبقى الورقة الحية ظاهرة باستمرار (بجانب المحرر على الكمبيوتر أو أعلاه على الجوال) بينما تحدد المهنة واللغة.',
+          alt: 'الخطوة الأولى في محرر صانع السيرة الذاتية تبرز قائمة المهنة واختيار لغة السيرة وزر التالي',
+          summary:
+            'بدلاً من الكتابة من الصفر، اختر مهنتك من بين ٢١ تخصصاً جاهزاً مثل الكهربائي، الدهان، السباك، السائق، الممرضة، المعلم، المحاسب، أو مهندس البرمجيات (أو اختر نموذجاً فارغاً). يتحدث العنوان والملخص والخبرات والمهارات تلقائياً في المعاينة الحية.',
+          proTipLabel: 'لغة الموقع مقابل لغة السيرة الذاتية',
+          proTip:
+            'تغيير «لغة السيرة الذاتية المطلوبة» يحوّل ملف السيرة نفسه إلى العربية (RTL) أو الإنجليزية أو البنغالية مع الإبقاء على قوائم الموقع بلغتك الحالية.',
+          callouts: [
+            {
+              id: 'choose-profession',
+              pointerLabel: 'اختر المهنة (٢١ نموذجاً)',
+              explanation:
+                'اختيار أي مهنة يملأ المعاينة الحية فوراً بمسميات وظيفية ونقاط خبرة ومهارات متخصصة.',
+            },
+            {
+              id: 'choose-language',
+              pointerLabel: 'لغة السيرة الذاتية (RTL / LTR)',
+              explanation:
+                'بدّل اتجاه وتخطيط السيرة الذاتية بين العربية RTL والإنجليزية والبنغالية باستقلالية تامة.',
+            },
+            {
+              id: 'next-to-photo',
+              pointerLabel: 'زر التالي (للخطوة ٢)',
+              explanation:
+                'ينقلك بنقرة واحدة إلى خطوة الصورة الشخصية دون أي نوافذ منبثقة أو تبويبات مزدحمة.',
+            },
+          ],
+        },
+        {
+          stepNumber: 4,
+          title: 'الخطوة ٤ (المحرر ٢/٨): اختر صورتك وحرّكها في أي مكان على السيرة',
+          caption:
+            'يظهر زر اختيار الصورة أولاً؛ وبعد رفع الصورة تظهر أزرار التحريك والتكبير وخيار الوضع الحر تلقائياً.',
+          alt: 'لوحة الصورة الشخصية في صانع السيرة الذاتية تعرض زر اختيار الصورة وأدوات Move Anywhere والصورة الحية على الورقة',
+          summary:
+            'تُعالج الصور محلياً بالكامل داخل متصفحك (JPG أو PNG أو WebP حتى ١٠ ميجابايت) ولا تُرفع إلى أي خادم. بعد اختيار الصورة، يمكنك ضبط تمركزها داخل الإطار أو تفعيل «التحريك في أي مكان» لوضعها بحرية حتى في قوالب ATS الخالية من خانة صورة.',
+          proTipLabel: 'خصوصية وتوافق ATS',
+          proTip:
+            'في القوالب الاختيارية للصور (مثل Manhattan ATS)، لا يظهر أي إطار افتراضي مزعج؛ وتُعرض الصورة فقط إذا قررت إضافتها وضبط موضعها بنفسك.',
+          callouts: [
+            {
+              id: 'select-photo',
+              pointerLabel: 'اختر أو غيّر الصورة',
+              explanation:
+                'اختر صورة واضحة من جهازك؛ يتم تصغيرها ومعالجتها محلياً داخل الذاكرة بأمان.',
+            },
+            {
+              id: 'move-anywhere',
+              pointerLabel: 'تحريك حر + أسهم الضبط',
+              explanation:
+                'تظهر بعد اختيار الصورة لضبط الموقع (أعلى، أسفل، يمين، يسار) والتكبير والتصغير بدقة.',
+            },
+            {
+              id: 'live-portrait',
+              pointerLabel: 'معاينة فورية على الورقة',
+              explanation:
+                'تحقق من تناسق الصورة مباشرة على السيرة الذاتية قبل الانتقال إلى البيانات الشخصية.',
+            },
+          ],
+        },
+        {
+          stepNumber: 5,
+          title: 'الخطوة ٥ (المحرر ٣ و٤/٨): تعديل البيانات الشخصية والملخص المهني مباشرة',
+          caption:
+            'كل حرف تكتبه في الاسم الكامل أو المسمى الوظيفي أو بيانات الاتصال والملخص يظهر لحظياً في الورقة.',
+          alt: 'شاشة البيانات الشخصية في صانع السيرة الذاتية تظهر تحديث الاسم الكامل لحظياً في ترويسة المعاينة الحية',
+          summary:
+            'استبدل البيانات النموذجية باسمك الحقيقي ومسمى وظيفتك وبريدك الإلكتروني ورقم هاتفك ومدينتك ورابط أعمالك. وفي الخطوة ٤، عدّل الملخص المهني أو استخدم عبارات «أفكار سريعة» الجاهزة لتسليط الضوء على سنوات الخبرة.',
+          proTipLabel: 'نصيحة لجذب انتباه مسؤولي التوظيف',
+          proTip:
+            'اجعل المسمى الوظيفي تحت اسمك واضحاً ومختصراً (أقل من ٨ كلمات، مثل: "فني كهرباء تجارية معتمد — خبرة ٦ سنوات") ليصل تخصصك خلال ثوانٍ.',
+          callouts: [
+            {
+              id: 'edit-name-contact',
+              pointerLabel: 'حقول الاسم والاتصال',
+              explanation:
+                'أدخل الاسم، المسمى، الهاتف، البريد، والمدينة؛ مع تنقية تلقائية لأي رموز غير صالحة عند التصدير.',
+            },
+            {
+              id: 'live-sync-sheet',
+              pointerLabel: 'تحديث لحظي في الورقة',
+              explanation: 'راقب التفاف السطور وتناسق الترويسة لحظياً دون إعادة تحميل الصفحة.',
+            },
+          ],
+        },
+        {
+          stepNumber: 6,
+          title: 'الخطوة ٦ (المحرر ٥ و٦/٨): ترتيب الخبرات العملية والمؤهلات التعليمية',
+          caption:
+            'أضف وظائفك السابقة، واكتب إنجازاتك في نقاط مختصرة، وحدّث شهاداتك الأكاديمية والمهنية في الخطوتين ٥ و٦.',
+          alt: 'لوحة الخبرة العملية تعرض زري إضافة خبرة عملية وإضافة نقطة إنجاز مع الأسهم المرقمة',
+          summary:
+            'أدرج أدوارك الوظيفية بالترتيب الزمني، واستخدم النقاط لتوضيح الأدوات التي تتقنها ونتائج عملك القابلة للقياس. وفي خطوة التعليم، أضف الدرجات الجامعية أو الدبلومات الفنية أو الدورات المعتمدة مع سنوات التخرج.',
+          proTipLabel: 'صياغة نقاط خبرة مؤثرة',
+          proTip:
+            'ابدأ كل نقطة بفعل إنجاز ورقم ملموس (مثل: "تنفيذ صيانة وقائية لأكثر من ٤٥ لوحة توزيع مع التزام كامل بمعايير السلامة") بدلاً من الوصف العام.',
+          callouts: [
+            {
+              id: 'add-experience',
+              pointerLabel: '+ إضافة خبرة عملية',
+              explanation:
+                'أضف بطاقة عمل جديدة (حتى ١٥ وظيفة)؛ ويتولى المحرك تقسيم الصفحات الطويلة تلقائياً في ملف PDF.',
+            },
+            {
+              id: 'add-bullet',
+              pointerLabel: '+ إضافة نقطة جديدة',
+              explanation:
+                'أدرج نقاط إنجاز محددة تحت أي وظيفة، أو استخدم زر السابق للعودة وتعديل أي قسم سابق.',
+            },
+          ],
+        },
+        {
+          stepNumber: 7,
+          title: 'الخطوة ٧ (المحرر ٧ و٨/٨): إتمام المهارات واللغات والهوايات ثم «تصدير السيرة»',
+          caption:
+            'أضف المهارات واللغات والشهادات ثم الهوايات في الخطوة الأخيرة واضغط زر تصدير السيرة الذاتية.',
+          alt: 'الخطوة الثامنة للهوايات والاهتمامات تبرز حقل إدخال الهواية وزر تصدير السيرة الذاتية الرئيسي',
+          summary:
+            'تتيح الخطوة ٧ إضافة أو حذف وسوم المهارات الأساسية واللغات والتراخيص المهنية. وتسمح الخطوة ٨ بإضافة الهوايات سواء بكتابتها أو باختيار اقتراحات سريعة مرتبطة بمهنتك، قبل الانتقال إلى مرحلة التصدير النهائي.',
+          proTipLabel: 'الحفظ التلقائي داخل المتصفح',
+          proTip:
+            'تُحفظ جميع تعديلاتك تلقائياً في localStorage الخاص بمتصفحك مع كل خطوة، حتى لا تفقد أي معلومة عند تحديث الصفحة.',
+          callouts: [
+            {
+              id: 'add-hobby',
+              pointerLabel: 'إضافة الهوايات والمهارات',
+              explanation:
+                'اكتب اهتماماتك أو انقر على الاقتراحات الجاهزة أسفل الحقل لإكمال تذييل سيرتك الذاتية.',
+            },
+            {
+              id: 'export-cv-cta',
+              pointerLabel: 'زر تصدير السيرة الذاتية',
+              explanation:
+                'يظهر في الخطوة الثامنة بدلاً من زر التالي وينقلك إلى شاشة إعداد الورق والتنزيل النظيفة.',
+            },
+          ],
+        },
+        {
+          stepNumber: 8,
+          title: 'الخطوة ٨ (المرحلة النهائية): مقاس الورق، اسم الملف وتنزيل PDF',
+          caption:
+            'راجع السيرة كاملة واختر مقاس الورق (A4 أو Letter أو Legal) واكتب اسم الملف ثم اضغط تنزيل PDF.',
+          alt: 'شاشة التصدير النهائية لصانع السيرة الذاتية وتظهر أزرار مقاس الورق وحقل اسم الملف وزر تنزيل PDF وخيار الطباعة',
+          summary:
+            'في الشاشة الأخيرة، راجع الهوامش والتنسيق العام، واختر مقاس الورق المعتمد في بلد التقديم (A4 للشرق الأوسط وأوروبا وآسيا، وLetter أو Legal لأمريكا وكندا)، واكتب اسماً احترافياً للملف ثم اضغط «تنزيل PDF».',
+          proTipLabel: 'ملف PDF عربي/بنغالي قابل للبحث عبر الطباعة',
+          proTip:
+            'التنزيل الفوري بالإنجليزية ينتج ملف PDF متجهياً قابلاً للنسخ لأنظمة ATS. وللحفاظ على دقة الحروف العربية RTL وترابطها دون خوادم، ينتج التنزيل المباشر صفحات فائقة الدقة، بينما يوفر زر «طباعة / حفظ كـ PDF نصي» استخراج نص عربي قابل للتحديد والبحث مباشرة عبر متصفحك.',
+          callouts: [
+            {
+              id: 'choose-page-format',
+              pointerLabel: 'مقاس الورق (A4 / Letter / Legal)',
+              explanation: 'يحدّث نسبة عرض المعاينة وأبعاد ملف PDF النهائي بالنقاط القياسية.',
+            },
+            {
+              id: 'set-pdf-filename',
+              pointerLabel: 'تسمية ملف PDF',
+              explanation:
+                'حدد اسماً احترافياً لسيرتك (مثل ahmed-cv) مع تنظيف أي رموز غير مسموحة تلقائياً.',
+            },
+            {
+              id: 'download-or-print',
+              pointerLabel: 'التنزيل والطباعة المحلية',
+              explanation:
+                'احصل على ملف PDF خالٍ تماماً من العلامات المائية خلال لحظات ودون أي رفع للخوادم.',
+            },
+          ],
+        },
       ],
     },
     schema: {

@@ -1,10 +1,18 @@
 /**
- * Bottom Live Edit Panel for AHADEX CV Builder (Stage 3).
- * Provides touch-friendly structured step-by-step editing for Name & Contact, Photo, Summary,
- * Work Experience, Education, Skills/Licenses, and Hobbies, ending with "Export CV".
+ * Sequential Step-by-Step CV Editing Panel for AHADEX CV Builder (Stage 3).
+ * Navigated strictly via Back / Next (ending with Export Your CV on the final step):
+ * 1. Profession & CV Language
+ * 2. Profile Photo (Select Photo first; Adjust framing/position controls appear only after selection)
+ * 3. Personal Details
+ * 4. Summary
+ * 5. Work Experience
+ * 6. Education
+ * 7. Skills, Languages & Certifications
+ * 8. Hobbies & Interests -> Export Your CV
  */
 
 import type { ChangeEvent, RefObject } from 'react';
+import type { AppLocale } from '../../../i18n/config';
 import { useLocale } from '../../../i18n/context';
 import {
   MAX_EDUCATION_ITEMS,
@@ -18,25 +26,13 @@ import type {
   CvEducationItem,
   CvExperienceItem,
   CvFormData,
+  CvPhotoPlacement,
   ProfessionPreset,
 } from '../types';
 
-export interface EditorSectionMeta {
-  readonly id: CvEditorSectionId;
-  readonly label: string;
-  readonly shortLabel: string;
-}
-
-export const EDITOR_SECTIONS: readonly EditorSectionMeta[] = [
-  { id: 'personal', label: '1. Name & Photo', shortLabel: 'Name & Photo' },
-  { id: 'summary', label: '2. Summary', shortLabel: 'Summary' },
-  { id: 'experience', label: '3. Experience', shortLabel: 'Experience' },
-  { id: 'education', label: '4. Education', shortLabel: 'Education' },
-  { id: 'skills', label: '5. Skills', shortLabel: 'Skills' },
-  { id: 'hobbies', label: '6. Hobby', shortLabel: 'Hobby' },
-];
-
-const SECTION_ORDER: readonly CvEditorSectionId[] = [
+export const EDITOR_SECTION_ORDER: readonly CvEditorSectionId[] = [
+  'setup',
+  'photo',
   'personal',
   'summary',
   'experience',
@@ -44,6 +40,8 @@ const SECTION_ORDER: readonly CvEditorSectionId[] = [
   'skills',
   'hobbies',
 ];
+
+const CV_OUTPUT_LOCALES: readonly AppLocale[] = ['en', 'bn', 'ar'];
 
 function formatText(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) =>
@@ -54,8 +52,15 @@ function formatText(template: string, vars: Record<string, string | number>): st
 interface CvEditorPanelProps {
   readonly activeSection: CvEditorSectionId;
   readonly onSelectSection: (section: CvEditorSectionId) => void;
+  readonly onBackToPreview: () => void;
   readonly formData: CvFormData;
   readonly activePreset: ProfessionPreset;
+  readonly professionOptions: readonly ProfessionPreset[];
+  readonly activeCvLanguage: AppLocale;
+  readonly onSelectProfession: (professionId: string) => void;
+  readonly onSelectCvLanguage: (lang: AppLocale) => void;
+  readonly templateSupportsPhotoSlot: boolean;
+  readonly photoAdjustUnlocked: boolean;
   readonly currentPortraitSrc: string | null;
   readonly photoInputRef: RefObject<HTMLInputElement | null>;
   readonly newSkill: string;
@@ -81,7 +86,10 @@ interface CvEditorPanelProps {
   readonly onSummaryChange: (summary: string) => void;
   readonly onPhotoUpload: (files: FileList | null) => void;
   readonly onRemovePhoto: () => void;
-  readonly onRestoreDemoPhoto: () => void;
+  readonly onPhotoNudge: (dx: number, dy: number) => void;
+  readonly onPhotoZoomChange: (delta: number) => void;
+  readonly onPhotoPlacementChange: (mode: CvPhotoPlacement) => void;
+  readonly onPhotoResetPosition: () => void;
   readonly onAddExperience: () => void;
   readonly onUpdateExperience: (id: string, patch: Partial<CvExperienceItem>) => void;
   readonly onRemoveExperience: (id: string) => void;
@@ -97,8 +105,15 @@ interface CvEditorPanelProps {
 export default function CvEditorPanel({
   activeSection,
   onSelectSection,
+  onBackToPreview,
   formData,
   activePreset,
+  professionOptions,
+  activeCvLanguage,
+  onSelectProfession,
+  onSelectCvLanguage,
+  templateSupportsPhotoSlot,
+  photoAdjustUnlocked,
   currentPortraitSrc,
   photoInputRef,
   newSkill,
@@ -121,7 +136,10 @@ export default function CvEditorPanel({
   onSummaryChange,
   onPhotoUpload,
   onRemovePhoto,
-  onRestoreDemoPhoto,
+  onPhotoNudge,
+  onPhotoZoomChange,
+  onPhotoPlacementChange,
+  onPhotoResetPosition,
   onAddExperience,
   onUpdateExperience,
   onRemoveExperience,
@@ -133,53 +151,268 @@ export default function CvEditorPanel({
   onRemoveEducation,
   onExploreCv,
 }: CvEditorPanelProps) {
-  const { locale } = useLocale();
-  const eT = CV_MAKER_TRANSLATIONS[locale].editor;
-  const currentSectionIndex = SECTION_ORDER.indexOf(activeSection);
+  const { locale, dir } = useLocale();
+  const dict = CV_MAKER_TRANSLATIONS[locale];
+  const eT = dict.editor;
+  const toolT = dict.tool;
+
+  const currentSectionIndex = Math.max(0, EDITOR_SECTION_ORDER.indexOf(activeSection));
+  const isFirstStep = currentSectionIndex === 0;
+  const isFinalStep = activeSection === 'hobbies';
+  const prevSectionId =
+    currentSectionIndex > 0 ? EDITOR_SECTION_ORDER[currentSectionIndex - 1] : null;
   const nextSectionId =
-    currentSectionIndex >= 0 && currentSectionIndex < SECTION_ORDER.length - 1
-      ? SECTION_ORDER[currentSectionIndex + 1]
+    currentSectionIndex < EDITOR_SECTION_ORDER.length - 1
+      ? EDITOR_SECTION_ORDER[currentSectionIndex + 1]
       : null;
 
   const handlePhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
     onPhotoUpload(e.target.files);
   };
 
+  const handleBack = () => {
+    if (isFirstStep || !prevSectionId) {
+      onBackToPreview();
+      return;
+    }
+    onSelectSection(prevSectionId);
+  };
+
+  const handleNext = () => {
+    if (isFinalStep) {
+      onExploreCv();
+      return;
+    }
+    if (nextSectionId) {
+      onSelectSection(nextSectionId);
+    }
+  };
+
+  const currentPlacement: CvPhotoPlacement =
+    formData.personal.photoPlacement ?? (templateSupportsPhotoSlot ? 'slot' : 'custom');
+
   return (
     <div
+      dir={dir}
       data-testid="cv-editor-panel"
       className="min-w-0 max-w-full rounded-2xl border border-[#e6e2d8] bg-[#faf8f5] p-4 shadow-sm sm:p-6"
     >
-      {/* Section Switcher Tabs */}
-      <div
-        className="mb-5 flex gap-1.5 overflow-x-auto pb-1.5"
-        role="tablist"
-        aria-label={eT.tablistAria}
-      >
-        {SECTION_ORDER.map((sectionId) => {
-          const isActive = activeSection === sectionId;
-          const meta = eT.sections[sectionId];
-          return (
-            <button
-              key={sectionId}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => onSelectSection(sectionId)}
-              className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                isActive
-                  ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
-                  : 'border-[#e6e2d8] bg-white text-slate-700 hover:border-slate-300'
-              }`}
-            >
-              <span className="sm:hidden">{meta.shortLabel}</span>
-              <span className="hidden sm:inline">{meta.label}</span>
-            </button>
-          );
-        })}
+      {/* Clean step counter bar (no clickable tab strip clutter) */}
+      <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#e6e2d8] pb-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-brand-700">
+          {eT.sections[activeSection]?.shortLabel}
+        </span>
+        <span className="text-xs font-semibold text-slate-600 tabular-nums">
+          {formatText(eT.stepProgressTemplate, {
+            current: currentSectionIndex + 1,
+            total: EDITOR_SECTION_ORDER.length,
+          })}
+        </span>
       </div>
 
-      {/* SECTION 1: NAME, CONTACT & PHOTO */}
+      {/* STEP 1: PROFESSION & CV LANGUAGE */}
+      {activeSection === 'setup' && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+              {eT.setupStepTitle}
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.setupStepSubtitle}</p>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="cv-profession-select"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              >
+                {toolT.professionLabel}
+              </label>
+              <select
+                id="cv-profession-select"
+                value={formData.professionId}
+                onChange={(e) => onSelectProfession(e.target.value)}
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-brand-500 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-brand-700 focus:outline-none"
+              >
+                {professionOptions.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.title} — {preset.categoryLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="cv-language-select"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              >
+                {toolT.cvLanguageLabel}
+              </label>
+              <select
+                id="cv-language-select"
+                value={activeCvLanguage}
+                onChange={(e) => onSelectCvLanguage(e.target.value as AppLocale)}
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none"
+              >
+                {CV_OUTPUT_LOCALES.map((langCode) => (
+                  <option key={langCode} value={langCode}>
+                    {toolT.cvLanguageOptions[langCode]}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs text-slate-600">{toolT.cvLanguageHint}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: PROFILE PHOTO (Select first; adjust controls reveal only after selecting photo) */}
+      {activeSection === 'photo' && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+              {eT.photoStepTitle}
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+              {templateSupportsPhotoSlot ? eT.photoStepSubtitleSlot : eT.photoStepSubtitleOptional}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
+            <label
+              htmlFor="cv-photo-input"
+              className="flex min-h-[50px] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-brand-500 bg-brand-50/40 px-4 py-3 text-sm font-bold text-brand-700 transition-colors hover:bg-brand-50"
+            >
+              {photoAdjustUnlocked && currentPortraitSrc ? eT.changePhotoBtn : eT.selectPhotoBtn}
+            </label>
+            <input
+              id="cv-photo-input"
+              ref={photoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              className="sr-only"
+            />
+            <p className="mt-2 text-center text-xs text-slate-600">{eT.photoHelp}</p>
+
+            {photoAdjustUnlocked && currentPortraitSrc && (
+              <div
+                data-testid="cv-photo-adjust-controls"
+                className="mt-5 space-y-4 border-t border-slate-100 pt-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    {eT.adjustSectionTitle}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onRemovePhoto}
+                    className="min-h-[36px] rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+                  >
+                    {eT.removePhoto}
+                  </button>
+                </div>
+
+                {templateSupportsPhotoSlot && (
+                  <div>
+                    <p className="mb-1.5 text-xs font-semibold text-slate-600">
+                      {eT.placementModeLabel}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={currentPlacement === 'slot'}
+                        onClick={() => onPhotoPlacementChange('slot')}
+                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                          currentPlacement === 'slot'
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+                        }`}
+                      >
+                        {eT.placementSlotBtn}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={currentPlacement === 'custom'}
+                        onClick={() => onPhotoPlacementChange('custom')}
+                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                          currentPlacement === 'custom'
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+                        }`}
+                      >
+                        {eT.placementCustomBtn}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-col items-center gap-2 rounded-xl bg-[#faf8f5] p-3">
+                  <button
+                    type="button"
+                    onClick={() => onPhotoNudge(0, -1)}
+                    className="min-h-[40px] min-w-[88px] rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-800 hover:border-brand-600 hover:text-brand-700"
+                  >
+                    ↑ {eT.moveUpBtn}
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onPhotoNudge(-1, 0)}
+                      className="min-h-[40px] min-w-[88px] rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-800 hover:border-brand-600 hover:text-brand-700"
+                    >
+                      ← {eT.moveLeftBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPhotoNudge(1, 0)}
+                      className="min-h-[40px] min-w-[88px] rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-800 hover:border-brand-600 hover:text-brand-700"
+                    >
+                      {eT.moveRightBtn} →
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onPhotoNudge(0, 1)}
+                    className="min-h-[40px] min-w-[88px] rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-800 hover:border-brand-600 hover:text-brand-700"
+                  >
+                    ↓ {eT.moveDownBtn}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onPhotoZoomChange(-0.12)}
+                      className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                      {eT.zoomOutBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPhotoZoomChange(0.12)}
+                      className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                      {eT.zoomInBtn}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onPhotoResetPosition}
+                    className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {eT.resetPositionBtn}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3: PERSONAL INFORMATION */}
       {activeSection === 'personal' && (
         <div className="space-y-5">
           <div>
@@ -189,7 +422,7 @@ export default function CvEditorPanel({
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">{eT.personalSubtitle}</p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cv-full-name" className="block text-sm font-semibold text-slate-800">
                 {eT.fullNameLabel}
@@ -265,64 +498,10 @@ export default function CvEditorPanel({
               />
             </div>
           </div>
-
-          <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 sm:p-5">
-            <p className="text-sm font-bold text-slate-900">{eT.photoTitle}</p>
-            <p className="mt-1 text-xs text-slate-600">{eT.photoHelp}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              {currentPortraitSrc ? (
-                <img
-                  src={currentPortraitSrc}
-                  alt={formData.personal.fullName || eT.fullNamePlaceholder}
-                  referrerPolicy="no-referrer"
-                  className="h-20 w-20 rounded-full border-2 border-brand-600 object-cover"
-                />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-medium text-slate-600">
-                  {eT.noPhoto}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <label
-                  htmlFor="cv-photo-input"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  {eT.uploadPhoto}
-                </label>
-                <input
-                  id="cv-photo-input"
-                  ref={photoInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handlePhotoChange}
-                  className="sr-only"
-                />
-
-                {currentPortraitSrc ? (
-                  <button
-                    type="button"
-                    onClick={onRemovePhoto}
-                    className="min-h-[44px] rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
-                  >
-                    {eT.removePhoto}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onRestoreDemoPhoto}
-                    className="min-h-[44px] rounded-xl border border-slate-200 bg-[#faf8f5] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                  >
-                    {eT.useDemoAvatar}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* SECTION 2: SUMMARY */}
+      {/* STEP 4: SUMMARY */}
       {activeSection === 'summary' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -384,7 +563,7 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* SECTION 3: EXPERIENCE */}
+      {/* STEP 5: WORK EXPERIENCE */}
       {activeSection === 'experience' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -557,7 +736,7 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* SECTION 4: EDUCATION */}
+      {/* STEP 6: EDUCATION */}
       {activeSection === 'education' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -690,7 +869,7 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* SECTION 5: SKILLS, LANGUAGES & CERTIFICATIONS */}
+      {/* STEP 7: SKILLS, LANGUAGES & CERTIFICATIONS */}
       {activeSection === 'skills' && (
         <div className="space-y-5">
           <div>
@@ -845,7 +1024,7 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* SECTION 6: HOBBIES & INTERESTS */}
+      {/* STEP 8: HOBBIES & INTERESTS (Final step ends with Export Your CV) */}
       {activeSection === 'hobbies' && (
         <div className="space-y-5">
           <div>
@@ -926,58 +1105,25 @@ export default function CvEditorPanel({
         </div>
       )}
 
-      {/* Bottom Step Navigation + Prominent "Export CV" CTA at the End of Editor */}
-      <div className="mt-6 space-y-4 border-t border-[#e6e2d8] pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={currentSectionIndex <= 0}
-            onClick={() => {
-              const prev = SECTION_ORDER[currentSectionIndex - 1];
-              if (prev) onSelectSection(prev);
-            }}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
-          >
-            {eT.previousStepBtn}
-          </button>
+      {/* Strictly ONLY Back and Next (or Export Your CV on the final step) */}
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#e6e2d8] pt-5">
+        <button
+          type="button"
+          data-testid="cv-step-back-btn"
+          onClick={handleBack}
+          className="min-h-[48px] flex-1 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap sm:flex-initial"
+        >
+          {eT.backBtn}
+        </button>
 
-          <span className="text-xs font-medium text-slate-600 tabular-nums">
-            {formatText(eT.stepProgressTemplate, {
-              current: currentSectionIndex + 1,
-              total: SECTION_ORDER.length,
-            })}
-          </span>
-
-          <button
-            type="button"
-            disabled={!nextSectionId}
-            onClick={() => {
-              if (nextSectionId) onSelectSection(nextSectionId);
-            }}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
-          >
-            {nextSectionId
-              ? formatText(eT.nextStepTemplate, {
-                  nextLabel: eT.sections[nextSectionId].shortLabel,
-                })
-              : eT.allStepsReady}
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-2 rounded-xl border border-brand-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-bold text-slate-900">{eT.exportCardTitle}</p>
-            <p className="text-xs text-slate-600">{eT.exportCardSubtitle}</p>
-          </div>
-          <button
-            type="button"
-            data-testid="cv-explore-btn"
-            onClick={onExploreCv}
-            className="min-h-[48px] rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
-          >
-            {eT.exportCvBtn}
-          </button>
-        </div>
+        <button
+          type="button"
+          data-testid={isFinalStep ? 'cv-explore-btn' : 'cv-step-next-btn'}
+          onClick={handleNext}
+          className="min-h-[48px] flex-1 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap sm:flex-initial"
+        >
+          {isFinalStep ? eT.exportCvBtn : eT.nextBtn}
+        </button>
       </div>
     </div>
   );

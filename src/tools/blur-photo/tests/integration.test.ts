@@ -18,7 +18,7 @@ describe('blur-photo manifest, SEO, schema, and SSR HTML', () => {
     expect(seo.title.toLowerCase()).toContain('blur photo online');
 
     const schemaEn = buildSchema('https://ahadex.online', 'en');
-    expect(schemaEn['@graph']).toHaveLength(3);
+    expect(schemaEn['@graph']).toHaveLength(4);
     expect((schemaEn['@graph'][0] as { url: string }).url).toBe(
       'https://ahadex.online/blur-photo/',
     );

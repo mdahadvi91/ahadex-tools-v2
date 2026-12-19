@@ -357,7 +357,7 @@ export default function Tool() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <div
         ref={containerRef}
-        className={`rounded-2xl border border-[#e6e2d8] bg-white p-5 shadow-xs sm:p-7 ${
+        className={`ahadex-panel-glass rounded-2xl border p-5 sm:p-7 ${
           isFullscreen ? 'flex min-h-screen flex-col justify-center bg-[#faf8f5]' : ''
         }`}
       >

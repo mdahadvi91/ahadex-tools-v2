@@ -20,25 +20,25 @@ export default function FAQSection() {
   };
 
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-[#e6e2d8] pt-12">
+    <section id="faq" className="scroll-mt-24 border-t border-white/65 pt-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
-      <div>
+      <div className="ahadex-panel-glass inline-block rounded-2xl border px-5 py-3.5">
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           {t.heading}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
+        <p className="mt-1 text-sm text-slate-700">{t.subheading}</p>
       </div>
 
       <div className="mt-6 space-y-3">
         {t.items.map((faq) => (
           <details
             key={faq.question}
-            className="group rounded-xl border border-[#e6e2d8] bg-white px-5 py-4 transition-colors hover:border-brand-300"
+            className="ahadex-panel-glass group rounded-2xl border px-5 py-4 transition-colors hover:border-sky-300"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 hover:text-brand-600">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 hover:text-brand-700">
               <span>{faq.question}</span>
               <span
                 className="text-slate-600 transition-transform group-open:rotate-180"
@@ -47,7 +47,7 @@ export default function FAQSection() {
                 ▾
               </span>
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">{faq.answer}</p>
           </details>
         ))}
       </div>

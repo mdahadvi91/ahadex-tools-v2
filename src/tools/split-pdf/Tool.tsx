@@ -293,7 +293,7 @@ export default function Tool() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="rounded-xl border border-[#e6e2d8] bg-white p-6 shadow-xs">
+      <div className="ahadex-panel-glass rounded-2xl border p-6">
         <Dropzone
           accept="application/pdf,.pdf"
           multiple={false}

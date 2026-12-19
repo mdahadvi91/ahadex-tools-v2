@@ -783,7 +783,7 @@ export default function Tool() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="rounded-xl border border-[#e6e2d8] bg-white p-5 shadow-xs sm:p-6">
+      <div className="ahadex-panel-glass rounded-2xl border p-5 sm:p-6">
         {!photo ? (
           <Dropzone
             accept={ACCEPT}

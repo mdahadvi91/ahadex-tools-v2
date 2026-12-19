@@ -604,6 +604,10 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
   const fullName = sanitizePdfText(data.personal.fullName) || 'Curriculum Vitae';
   const headline = sanitizePdfText(data.personal.headline);
 
+  const isCustomPhotoPlacement = data.personal.photoPlacement === 'custom';
+  const slotPhotoImage =
+    !isCustomPhotoPlacement && template.supportsPhotoSlot !== false ? photoImage : null;
+
   const cursor = new PdfFlowCursor(doc, fonts, template, firstPage, pageWidth, pageHeight);
 
   if (template.layout === 'left-sidebar' || template.layout === 'right-sidebar') {
@@ -632,7 +636,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       fonts,
       template,
       input,
-      photoImage,
+      slotPhotoImage,
     );
 
     cursor.y = pageHeight - 46;
@@ -669,7 +673,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       color: hexToRgb(template.primaryColor),
     });
 
-    const headerTextWidth = photoImage ? pageWidth - 160 : pageWidth - 80;
+    const headerTextWidth = slotPhotoImage ? pageWidth - 160 : pageWidth - 80;
     firstPage.drawText(fullName, {
       x: PAGE_MARGIN_X,
       y: pageHeight - 44,
@@ -713,8 +717,8 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
         cy -= 11;
       }
     }
-    if (photoImage) {
-      firstPage.drawImage(photoImage, {
+    if (slotPhotoImage) {
+      firstPage.drawImage(slotPhotoImage, {
         x: pageWidth - 98,
         y: pageHeight - 92,
         width: 64,
@@ -811,8 +815,8 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       titleX = marginX + 56;
     }
 
-    if (photoImage) {
-      firstPage.drawImage(photoImage, {
+    if (slotPhotoImage) {
+      firstPage.drawImage(slotPhotoImage, {
         x: pageWidth - PAGE_MARGIN_X - 58,
         y: pageHeight - 94,
         width: 58,
@@ -820,7 +824,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       });
     }
 
-    const nameMaxW = photoImage ? pageWidth - titleX - 110 : pageWidth - titleX - PAGE_MARGIN_X;
+    const nameMaxW = slotPhotoImage ? pageWidth - titleX - 110 : pageWidth - titleX - PAGE_MARGIN_X;
     cursor.y = pageHeight - 46;
     cursor.drawWrapped(fullName, titleX, nameMaxW, 21, bold, primary, 24, decoratePage);
     if (headline) {
@@ -840,7 +844,7 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
       cursor.drawWrapped(contactLine, titleX, nameMaxW, 8.7, regular, slate, 12, decoratePage);
     }
 
-    cursor.y = Math.min(cursor.y, isMonogram || photoImage ? pageHeight - 102 : cursor.y) - 6;
+    cursor.y = Math.min(cursor.y, isMonogram || slotPhotoImage ? pageHeight - 102 : cursor.y) - 6;
     firstPage.drawLine({
       start: { x: marginX, y: cursor.y },
       end: { x: pageWidth - PAGE_MARGIN_X, y: cursor.y },
@@ -893,6 +897,30 @@ export async function generateCvPdf(input: CvPdfBuildInput): Promise<CvPdfBuildR
         cursor.drawWrapped(extraLine, marginX, bodyWidth, 9.1, regular, ink, 13, decoratePage);
       }
     }
+  }
+
+  if (isCustomPhotoPlacement && photoImage) {
+    const customSize = 62;
+    const pctX = Math.max(2, Math.min(86, data.personal.photoPageX ?? 78)) / 100;
+    const pctY = Math.max(2, Math.min(82, data.personal.photoPageY ?? 4)) / 100;
+    const drawX = Math.max(16, Math.min(pageWidth - customSize - 16, pctX * pageWidth));
+    const drawY = Math.max(
+      16,
+      Math.min(pageHeight - customSize - 16, pageHeight - pctY * pageHeight - customSize),
+    );
+    firstPage.drawRectangle({
+      x: drawX - 2,
+      y: drawY - 2,
+      width: customSize + 4,
+      height: customSize + 4,
+      color: accent,
+    });
+    firstPage.drawImage(photoImage, {
+      x: drawX,
+      y: drawY,
+      width: customSize,
+      height: customSize,
+    });
   }
 
   const bytes = await doc.save({ useObjectStreams: true });

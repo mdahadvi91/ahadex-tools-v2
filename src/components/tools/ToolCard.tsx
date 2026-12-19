@@ -30,10 +30,10 @@ export default function ToolCard({
     <div
       data-testid="tool-card"
       data-tool-path={route.path}
-      className={`ahadex-card ahadex-enter group relative flex min-w-0 flex-col rounded-2xl border backdrop-blur-md transition-colors ${
+      className={`ahadex-card ahadex-enter group relative flex min-w-0 flex-col rounded-2xl border transition-colors ${
         isFavorite
-          ? 'border-rose-200/90 bg-gradient-to-br from-white/95 via-rose-50/45 to-[#eff5ff]/90 shadow-sm ring-1 ring-rose-500/10 hover:border-rose-300'
-          : 'border-[#e4dfd3]/90 bg-gradient-to-br from-white/92 via-[#fdfcf9]/90 to-[#eef4ff]/88 shadow-xs hover:border-brand-300 hover:to-[#e5efff]'
+          ? 'border-rose-300/80 ring-1 ring-rose-500/15 hover:border-rose-400'
+          : 'border-white/80 hover:border-sky-300'
       } ${isCompact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-6'}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -49,10 +49,10 @@ export default function ToolCard({
               { tool: shortTitle },
             )}
             onClick={() => onToggleFavorite(route.path)}
-            className={`relative z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-150 ${
+            className={`ahadex-btn-circle relative z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-150 ${
               isFavorite
-                ? 'border-rose-200 bg-rose-50 text-rose-600 shadow-2xs hover:bg-rose-100'
-                : 'border-slate-200/90 bg-white/85 text-slate-600 hover:border-rose-200 hover:bg-rose-50/70 hover:text-rose-600'
+                ? 'border-rose-200 bg-rose-50/90 text-rose-600 shadow-2xs hover:bg-rose-100'
+                : 'border-white/90 bg-white/85 text-slate-600 hover:border-rose-200 hover:bg-rose-50/80 hover:text-rose-600'
             }`}
           >
             <svg

@@ -35,10 +35,10 @@ export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
             type="button"
             aria-selected={isActive}
             onClick={() => onChange(tab.key)}
-            className={`whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+            className={`ahadex-btn whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
               isActive
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-slate-900 via-slate-800 to-brand-700 text-white shadow-sm'
+                : 'border border-white/75 bg-white/50 text-slate-900 hover:border-sky-300 hover:bg-white/75 hover:text-brand-700'
             }`}
           >
             {tab.label}

@@ -96,6 +96,9 @@ function DemoPortrait({
   size?: 'sm' | 'md';
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  if (template.supportsPhotoSlot === false) {
+    return null;
+  }
   const radius =
     template.photoShape === 'circle'
       ? 'rounded-full'

@@ -5,6 +5,7 @@
  * both `public/sitemap.xml` and `dist/sitemap.xml` (if built).
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
@@ -28,7 +29,10 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-export function buildSitemapXml(routes: readonly DiscoveredRoute[], lastmod: string): string {
+export function buildSitemapXml(
+  routes: readonly DiscoveredRoute[],
+  lastmod: string | ((route: DiscoveredRoute) => string),
+): string {
   const localeRank = new Map<string, number>(SUPPORTED_LOCALES.map((loc, idx) => [loc, idx]));
   const included = routes
     .filter((route) => route.indexable && route.sitemap)
@@ -46,6 +50,7 @@ export function buildSitemapXml(routes: readonly DiscoveredRoute[], lastmod: str
       const changefreq =
         route.basePath === '/' ? 'weekly' : route.kind === 'tool' ? 'weekly' : 'monthly';
       const alternates = buildAlternateUrls(route.basePath, SITE_CONFIG.origin);
+      const resolvedLastmod = typeof lastmod === 'function' ? lastmod(route) : lastmod;
       return [
         '  <url>',
         `    <loc>${escapeXml(route.canonicalUrl)}</loc>`,
@@ -53,7 +58,7 @@ export function buildSitemapXml(routes: readonly DiscoveredRoute[], lastmod: str
           (alt) =>
             `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`,
         ),
-        `    <lastmod>${lastmod}</lastmod>`,
+        `    <lastmod>${resolvedLastmod}</lastmod>`,
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${route.priority}</priority>`,
         '  </url>',
@@ -66,6 +71,48 @@ export function buildSitemapXml(routes: readonly DiscoveredRoute[], lastmod: str
   return lines.join('\n');
 }
 
+function resolveRouteLastmod(route: DiscoveredRoute, fallbackDate: string): string {
+  try {
+    const candidateFiles: string[] = [];
+    if (route.kind === 'tool') {
+      const toolDir = resolveFromRoot('src', 'tools', route.slug);
+      candidateFiles.push(
+        path.join(toolDir, 'content.ts'),
+        path.join(toolDir, 'translations.ts'),
+        path.join(toolDir, 'Tool.tsx'),
+      );
+    } else if (route.basePath === '/') {
+      candidateFiles.push(resolveFromRoot('src', 'pages', 'Home.tsx'));
+    } else {
+      const pageMap: Record<string, string> = {
+        about: 'About.tsx',
+        contact: 'Contact.tsx',
+        'privacy-policy': 'PrivacyPolicy.tsx',
+        terms: 'Terms.tsx',
+        disclaimer: 'Disclaimer.tsx',
+        'cookie-policy': 'CookiePolicy.tsx',
+      };
+      const fileName = pageMap[route.slug];
+      if (fileName) {
+        candidateFiles.push(resolveFromRoot('src', 'pages', fileName));
+      }
+    }
+    let newestMs = 0;
+    for (const filePath of candidateFiles) {
+      if (fs.existsSync(filePath)) {
+        const mtime = fs.statSync(filePath).mtimeMs;
+        if (mtime > newestMs) newestMs = mtime;
+      }
+    }
+    if (newestMs > 0) {
+      return new Date(newestMs).toISOString().slice(0, 10);
+    }
+  } catch {
+    // Fall back to build date cleanly.
+  }
+  return fallbackDate;
+}
+
 export async function generateSitemapFiles(
   options: {
     toolsRoot?: string;
@@ -74,8 +121,8 @@ export async function generateSitemapFiles(
   } = {},
 ): Promise<SitemapGenerationResult> {
   const routes = await discoverPublishedRoutes(options.toolsRoot);
-  const lastmod = new Date().toISOString().slice(0, 10);
-  const xml = buildSitemapXml(routes, lastmod);
+  const fallbackDate = new Date().toISOString().slice(0, 10);
+  const xml = buildSitemapXml(routes, (route) => resolveRouteLastmod(route, fallbackDate));
 
   const includedUrls = routes.filter((r) => r.indexable && r.sitemap).map((r) => r.canonicalUrl);
 

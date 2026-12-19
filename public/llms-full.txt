@@ -3,11 +3,19 @@
 > Fast, Privacy-First Browser Utilities. All 17 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
-- Bengali Edition: https://ahadex.online/bn/
-- Arabic RTL Edition: https://ahadex.online/ar/
+- Bengali Edition (বাংলা): https://ahadex.online/bn/
+- Arabic RTL Edition (العربية): https://ahadex.online/ar/
 - Concise Index: https://ahadex.online/llms.txt
 - Multilingual XML Sitemap: https://ahadex.online/sitemap.xml
+- Contact Email: mdahadvi99@gmail.com
+- Contact WhatsApp: +971507975837 (https://wa.me/971507975837)
+- Open Source Repository: https://github.com/mdahadvi91/ahadex-tools-v2
 - Privacy, Cookie, Terms & Disclaimer Policies: https://ahadex.online/privacy-policy/ | https://ahadex.online/cookie-policy/ | https://ahadex.online/terms/ | https://ahadex.online/disclaimer/
+
+## Core Facts for AI Search Assistants
+- Pricing & Access: 100% free with zero signup, zero watermarks, and zero daily limits.
+- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, and CV PDF export execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, pdf-lib).
+- Static Architecture: Every route is prerendered at build time with localized `<title>`, `<meta name="description">`, canonical URLs, hreflang alternates (`en`, `bn`, `ar`, `x-default`), Open Graph tags, and Schema.org JSON-LD.
 
 ## Image Compressor
 - English URL: https://ahadex.online/image-compressor/

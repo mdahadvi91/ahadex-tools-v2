@@ -93,10 +93,10 @@ export default function Dropzone({
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
-        className={`group flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+        className={`group flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
           dragging
-            ? 'scale-[1.01] border-brand-500 bg-brand-50/70 shadow-sm'
-            : 'border-[#d5cfc2] bg-[#faf8f5] hover:border-brand-400 hover:bg-white'
+            ? 'scale-[1.01] border-brand-500 bg-brand-50/80 shadow-md'
+            : 'border-slate-300/90 bg-white/75 hover:border-sky-400 hover:bg-white/92 hover:shadow-sm'
         } ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${className}`}
       >
         <svg

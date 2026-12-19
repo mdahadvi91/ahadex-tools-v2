@@ -48,7 +48,7 @@ const TONE_CLASSES: Record<ToolVisualKind, string> = {
 export default function ToolVectorIcon({ kind, size = 'md' }: ToolVectorIconProps) {
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center border transition-transform duration-200 ease-out group-hover:scale-105 ${SIZE_CLASSES[size]} ${TONE_CLASSES[kind]}`}
+      className={`ahadex-orbit-ring inline-flex shrink-0 items-center justify-center border transition-transform duration-200 ease-out group-hover:scale-105 group-hover:rotate-[4deg] ${SIZE_CLASSES[size]} ${TONE_CLASSES[kind]}`}
       aria-hidden="true"
     >
       <svg

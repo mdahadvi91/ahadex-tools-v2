@@ -540,7 +540,7 @@ export default function Tool() {
         {statusAnnouncement}
       </div>
 
-      <div className="rounded-xl border border-[#e6e2d8] bg-white p-4 shadow-xs sm:p-6">
+      <div className="ahadex-panel-glass rounded-2xl border p-4 sm:p-6">
         {queue.length === 0 ? (
           <Dropzone
             accept={ACCEPT}

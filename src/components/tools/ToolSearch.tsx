@@ -35,7 +35,7 @@ export default function ToolSearch({ value, onChange, placeholder }: ToolSearchP
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? t.searchPlaceholder}
         aria-label={t.searchAria}
-        className="h-11 w-full rounded-xl border border-[#d5cfc2] bg-white/90 ps-10 pe-10 text-sm text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
+        className="h-11 w-full rounded-xl border border-white/75 bg-white/58 ps-10 pe-10 text-sm text-slate-900 placeholder:text-slate-600 shadow-2xs focus:border-brand-600 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-brand-600/15"
       />
       {value && (
         <button

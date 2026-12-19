@@ -211,7 +211,7 @@ export default function Tool() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="space-y-6 rounded-2xl border border-[#e6e2d8] bg-white p-5 shadow-xs sm:p-7">
+      <div className="ahadex-panel-glass space-y-6 rounded-2xl border p-5 sm:p-7">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {primaryStats.map((stat) => (
             <div

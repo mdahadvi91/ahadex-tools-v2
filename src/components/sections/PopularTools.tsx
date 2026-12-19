@@ -18,15 +18,15 @@ export default function PopularTools() {
   if (featured.length === 0) return null;
 
   return (
-    <section id="popular-tools" className="scroll-mt-24 border-t border-[#e6e2d8] pt-10">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <section id="popular-tools" className="scroll-mt-24 border-t border-white/65 pt-10">
+      <div className="ahadex-panel-glass flex flex-col gap-1 rounded-2xl border px-5 py-3.5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {t.heading}
           </h2>
-          <p className="mt-1 text-sm text-slate-600">{t.subheading}</p>
+          <p className="mt-1 text-sm text-slate-700">{t.subheading}</p>
         </div>
-        <a href="#tools" className="text-xs font-semibold text-brand-600 hover:underline">
+        <a href="#tools" className="text-xs font-semibold text-brand-700 hover:underline">
           {t.browseDirectory}
         </a>
       </div>
@@ -42,7 +42,7 @@ export default function PopularTools() {
               key={route.path}
               to={localizePath(route.path)}
               style={{ animationDelay: `${idx * 45}ms` }}
-              className="ahadex-card ahadex-enter group flex min-w-0 items-center gap-4 rounded-2xl border border-[#e4dfd3]/90 bg-gradient-to-br from-white/92 via-[#fcfbf8]/90 to-[#eef4ff]/88 p-4.5 shadow-xs backdrop-blur-md hover:border-brand-300 hover:from-white hover:to-[#e5efff] hover:shadow-md"
+              className="ahadex-card ahadex-enter group flex min-w-0 items-center gap-4 rounded-2xl border border-white/80 p-4.5 hover:border-sky-300"
             >
               <ToolVectorIcon kind={visualKind} size="sm" />
               <div className="min-w-0 flex-1">

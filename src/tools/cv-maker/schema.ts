@@ -3,6 +3,7 @@
  */
 
 import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
+import { CV_GUIDE_STEP_ASSETS } from './data/guide-steps';
 import { CV_MAKER_TRANSLATIONS } from './translations';
 
 export interface JsonLdGraph {
@@ -35,6 +36,46 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
       availability: 'https://schema.org/InStock',
     },
     featureList: t.schema.featureList,
+  };
+
+  const howToSteps = CV_GUIDE_STEP_ASSETS.map((asset) => {
+    const copy = t.visualGuide.steps.find((s) => s.stepNumber === asset.stepNumber);
+    return {
+      '@type': 'HowToStep',
+      position: asset.stepNumber,
+      name: copy?.title ?? `Step ${asset.stepNumber}`,
+      text: copy ? `${copy.summary} ${copy.proTipLabel}: ${copy.proTip}` : '',
+      url: `${pageUrl}#${asset.anchorId}`,
+      image: {
+        '@type': 'ImageObject',
+        url: `${cleanOrigin}${asset.imagePath}`,
+        width: asset.width,
+        height: asset.height,
+        caption: copy?.caption ?? '',
+      },
+    };
+  });
+
+  const howTo = {
+    '@type': 'HowTo',
+    '@id': `${pageUrl}#howto`,
+    name: t.visualGuide.heading,
+    description: t.visualGuide.intro,
+    inLanguage: descriptor.htmlLang,
+    totalTime: 'PT3M',
+    tool: [
+      {
+        '@type': 'HowToTool',
+        name: t.schema.name,
+      },
+    ],
+    image: {
+      '@type': 'ImageObject',
+      url: `${cleanOrigin}${CV_GUIDE_STEP_ASSETS[0].imagePath}`,
+      width: CV_GUIDE_STEP_ASSETS[0].width,
+      height: CV_GUIDE_STEP_ASSETS[0].height,
+    },
+    step: howToSteps,
   };
 
   const faqPage = {
@@ -72,7 +113,7 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [webApp, faqPage, breadcrumb],
+    '@graph': [webApp, howTo, faqPage, breadcrumb],
   };
 }
 

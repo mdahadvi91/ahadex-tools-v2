@@ -1,33 +1,25 @@
 /**
- * 3-step guidance header wrapping the interactive Scientific Calculator workspace.
+ * Interactive workspace wrapper for Scientific Calculator with collapsible quick visual guide.
  */
 
+import QuickVisualGuideDrawer from '../../components/tools/QuickVisualGuideDrawer';
 import { useLocale } from '../../i18n/context';
+import { GUIDE_STEP_ASSETS } from './data/guide-steps';
 import Tool from './Tool';
 import { SCIENTIFIC_CALCULATOR_TRANSLATIONS } from './translations';
+import { VISUAL_GUIDE_TRANSLATIONS } from './visual-guide';
 
 export default function Wizard() {
   const { locale } = useLocale();
   const w = SCIENTIFIC_CALCULATOR_TRANSLATIONS[locale].wizard;
 
   return (
-    <section aria-label={w.workspaceAria} className="bg-white">
-      <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {w.steps.map((step) => (
-            <li
-              key={step.number}
-              className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"
-            >
-              <span className="font-mono text-xs font-semibold text-brand-600 tabular-nums">
-                {step.number}.
-              </span>{' '}
-              <span className="text-xs font-semibold text-slate-900">{step.title}</span>
-              <p className="mt-0.5 text-xs text-slate-600">{step.detail}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section aria-label={w.workspaceAria} className="bg-white/35 backdrop-blur-[2px]">
+      <QuickVisualGuideDrawer
+        slug="scientific-calculator"
+        assets={GUIDE_STEP_ASSETS}
+        guide={VISUAL_GUIDE_TRANSLATIONS[locale]}
+      />
       <Tool />
     </section>
   );

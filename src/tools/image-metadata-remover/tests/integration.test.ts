@@ -57,7 +57,7 @@ describe('image-metadata-remover manifest, SEO, schema, SSR, and ZIP extraction 
     expect(seo.title.toLowerCase()).toContain('image metadata remover');
 
     const schemaEn = buildSchema('https://ahadex.online', 'en');
-    expect(schemaEn['@graph']).toHaveLength(3);
+    expect(schemaEn['@graph']).toHaveLength(4);
     expect((schemaEn['@graph'][0] as { url: string }).url).toBe(
       'https://ahadex.online/image-metadata-remover/',
     );

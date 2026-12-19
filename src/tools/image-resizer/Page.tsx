@@ -31,7 +31,7 @@ export default function Page() {
   const jsonLd = buildSchema(origin, locale);
 
   return (
-    <div className="bg-[#faf8f5]">
+    <div className="bg-transparent">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

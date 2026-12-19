@@ -86,19 +86,21 @@ export default function Header() {
     }`;
 
   return (
-    <header className="ahadex-glass sticky top-0 z-40 border-b border-[#e6e2d8]/90 shadow-2xs">
+    <header className="ahadex-glass sticky top-0 z-40 border-b border-white/70">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:gap-6">
         <Link
           to={localizePath('/')}
           className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap text-slate-900 no-underline"
         >
-          <img
-            src="/brand-logo.png"
-            alt={t.brand.logoAlt}
-            width={36}
-            height={36}
-            className="h-9 w-9 shrink-0 rounded-full object-cover shadow-xs ring-1 ring-slate-900/10 transition-transform duration-150 group-hover:scale-105"
-          />
+          <span className="ahadex-orbit-ring inline-flex rounded-full">
+            <img
+              src="/brand-logo.png"
+              alt={t.brand.logoAlt}
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full object-cover shadow-xs ring-1 ring-slate-900/10 transition-transform duration-200 group-hover:scale-105 group-hover:rotate-6"
+            />
+          </span>
           <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-slate-900 sm:text-[19px]">
             {t.brand.primary}{' '}
             <span className="bg-gradient-to-r from-brand-700 via-brand-600 to-sky-600 bg-clip-text font-bold text-transparent">
@@ -173,7 +175,7 @@ export default function Header() {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder={t.header.searchPlaceholder}
-                className="h-9 w-44 rounded-xl border border-[#dfd9cc] bg-white/85 ps-9 pe-3 text-xs font-medium text-slate-900 placeholder:text-slate-500 shadow-2xs backdrop-blur-sm transition-all duration-150 focus:w-56 focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/15 focus:outline-none lg:w-52"
+                className="h-9 w-44 rounded-xl border border-white/75 bg-white/50 ps-9 pe-3 text-xs font-medium text-slate-900 placeholder:text-slate-700 shadow-2xs transition-all duration-150 focus:w-56 focus:border-brand-600 focus:bg-white/92 focus:ring-2 focus:ring-brand-600/20 focus:outline-none lg:w-52"
               />
             </div>
 
@@ -182,7 +184,7 @@ export default function Header() {
                 id="header-search-results"
                 role="listbox"
                 aria-label={t.header.matchingToolsAria}
-                className="ahadex-dropdown absolute end-0 mt-2 w-80 overflow-hidden rounded-xl border border-[#e6e2d8] bg-white/95 shadow-lg backdrop-blur-md"
+                className="ahadex-dropdown absolute end-0 mt-2 w-80 overflow-hidden rounded-xl border border-white/80 bg-white/92 shadow-xl backdrop-blur-xl"
               >
                 {matches.length === 0 ? (
                   <p className="px-4 py-3 text-xs text-slate-600">
@@ -233,7 +235,7 @@ export default function Header() {
 
           <a
             href={localizeHref('/#tools')}
-            className="hidden whitespace-nowrap shrink-0 rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-brand-700 active:scale-[0.98] sm:inline-flex"
+            className="ahadex-btn hidden whitespace-nowrap shrink-0 rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:from-brand-700 hover:to-sky-700 sm:inline-flex"
           >
             {t.header.browseToolsCta}
           </a>

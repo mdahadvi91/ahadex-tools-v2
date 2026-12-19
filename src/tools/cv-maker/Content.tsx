@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { localizePath } from '../../i18n/config';
 import { useLocale } from '../../i18n/context';
 import FAQ from './FAQ';
+import CvStepGuide from './components/CvStepGuide';
 import { CV_MAKER_TRANSLATIONS } from './translations';
 
 export default function Content() {
@@ -13,7 +14,7 @@ export default function Content() {
   const c = CV_MAKER_TRANSLATIONS[locale].content;
 
   return (
-    <article className="mt-14 space-y-12">
+    <article className="ahadex-panel-glass mt-14 space-y-12 rounded-2xl border p-6 sm:p-8">
       {c.sections.map((section) => (
         <section key={section.heading}>
           <h2 className="font-display text-2xl font-bold text-slate-900">{section.heading}</h2>
@@ -32,31 +33,13 @@ export default function Content() {
         </section>
       ))}
 
-      <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900">{c.howItWorksHeading}</h2>
-        <ol className="mt-6 space-y-4">
-          {c.howItWorks.map((step) => (
-            <li key={step.step} className="flex gap-4">
-              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white tabular-nums">
-                {step.step}
-              </span>
-              <div>
-                <h3 className="font-semibold text-slate-900">{step.title}</h3>
-                <p className="mt-1 text-slate-700">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <CvStepGuide />
 
       <section>
         <h2 className="font-display text-2xl font-bold text-slate-900">{c.useCasesHeading}</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {c.useCases.map((useCase) => (
-            <li
-              key={useCase.title}
-              className="rounded-xl border border-[#e6e2d8] bg-white p-5 shadow-xs"
-            >
+            <li key={useCase.title} className="ahadex-card rounded-xl border border-white/75 p-5">
               <h3 className="font-semibold text-slate-900">{useCase.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">{useCase.body}</p>
             </li>
@@ -68,7 +51,7 @@ export default function Content() {
         <h2 className="font-display text-2xl font-bold text-slate-900">
           {c.supportedFormatsHeading}
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-[#e6e2d8] bg-white p-4">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-white/75 bg-white/50 p-4">
           <table className="min-w-full divide-y divide-[#e6e2d8] text-sm">
             <thead>
               <tr className="text-start text-slate-600">
@@ -138,14 +121,14 @@ export default function Content() {
       {c.internalLinks.length > 0 && (
         <section
           aria-label={c.relatedWorkflowsHeading}
-          className="rounded-xl border border-[#e6e2d8] bg-white p-5"
+          className="ahadex-card rounded-xl border border-white/75 p-5"
         >
           <ul className="flex flex-wrap gap-3">
             {c.internalLinks.map((link) => (
               <li key={link.path}>
                 <Link
                   to={localizePath(link.path, locale)}
-                  className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200 bg-[#faf8f5] px-3.5 py-1.5 text-sm font-medium text-brand-700 hover:border-brand-500 hover:underline"
+                  className="inline-flex min-h-[40px] items-center rounded-lg border ahadex-btn border-white/75 bg-white/54 px-3.5 py-1.5 text-sm font-medium text-brand-700 hover:border-brand-500 hover:underline"
                 >
                   {link.label}
                 </Link>

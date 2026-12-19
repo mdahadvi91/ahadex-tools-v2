@@ -231,12 +231,18 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
     const formData = createCvFormFromPreset('painter', 'bento-sand', 'bn');
     formData.personal.fullName = 'Tariq Ahmed';
     formData.hobbies = ['Architectural Sketching', 'Furniture Restoration'];
+    formData.personal.photoOffsetX = 999; // Should clamp to 50
+    formData.personal.photoOffsetY = -999; // Should clamp to -50
+    formData.personal.photoZoom = 8; // Should clamp to 2
+    formData.personal.photoPlacement = 'custom';
+    formData.personal.photoPageX = 120; // Should clamp to 86
+    formData.personal.photoPageY = -10; // Should clamp to 2
 
     const ok = saveCvDraft(
       {
         view: 'export',
         templateConfirmed: true,
-        activeSection: 'hobbies',
+        activeSection: 'photo',
         pageSize: 'Letter',
         hasCustomTemplateChoice: true,
         customFilename: 'tariq-painter.pdf',
@@ -251,12 +257,18 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
     expect(loaded).not.toBeNull();
     expect(loaded?.view).toBe('export');
     expect(loaded?.templateConfirmed).toBe(true);
-    expect(loaded?.activeSection).toBe('hobbies');
+    expect(loaded?.activeSection).toBe('photo');
     expect(loaded?.pageSize).toBe('Letter');
     expect(loaded?.formData.professionId).toBe('painter');
     expect(loaded?.formData.cvLanguage).toBe('bn');
     expect(loaded?.formData.personal.fullName).toBe('Tariq Ahmed');
     expect(loaded?.formData.hobbies).toEqual(['Architectural Sketching', 'Furniture Restoration']);
+    expect(loaded?.formData.personal.photoOffsetX).toBe(50);
+    expect(loaded?.formData.personal.photoOffsetY).toBe(-50);
+    expect(loaded?.formData.personal.photoZoom).toBe(2);
+    expect(loaded?.formData.personal.photoPlacement).toBe('custom');
+    expect(loaded?.formData.personal.photoPageX).toBe(86);
+    expect(loaded?.formData.personal.photoPageY).toBe(2);
     expect(loaded?.customFilename).toBe('tariq-painter.pdf');
 
     expect(parseCvDraft('not valid json')).toBeNull();
@@ -265,7 +277,7 @@ describe('cv-maker validation, localStorage draft persistence, and text helpers'
       serializeCvDraft({
         view: 'gallery',
         templateConfirmed: false,
-        activeSection: 'personal',
+        activeSection: 'setup',
         pageSize: 'A4',
         hasCustomTemplateChoice: false,
         customFilename: '',
@@ -455,6 +467,40 @@ describe('cv-maker PDF generation engine', () => {
     const arPdf = await PDFDocument.load(arResult.bytes);
     expect(Math.round(arPdf.getPage(0).getSize().width)).toBe(612);
     expect(Math.round(arPdf.getPage(0).getSize().height)).toBe(792);
+  });
+
+  it('embeds user photos at custom coordinates on both photo-optional and photo-slot templates', async () => {
+    const pngPhoto = createMinimalPngBytes();
+    const atsData = createCvFormFromPreset('electrician', 'manhattan-ats', 'en');
+    atsData.personal.photoPlacement = 'custom';
+    atsData.personal.photoPageX = 72;
+    atsData.personal.photoPageY = 8;
+
+    const atsResult = await generateCvPdf({
+      data: atsData,
+      template: getTemplateById('manhattan-ats'),
+      pageSize: 'A4',
+      photoBytes: pngPhoto,
+      photoMime: 'image/png',
+    });
+    expect(atsResult.pageCount).toBeGreaterThanOrEqual(1);
+    expect(atsResult.outputSize).toBeGreaterThan(800);
+
+    const slotData = createCvFormFromPreset('painter', 'zurich-timeline', 'en');
+    slotData.personal.photoPlacement = 'custom';
+    slotData.personal.photoPageX = 14;
+    slotData.personal.photoPageY = 12;
+
+    const slotResult = await generateCvPdf({
+      data: slotData,
+      template: getTemplateById('zurich-timeline'),
+      pageSize: 'Letter',
+      photoBytes: pngPhoto,
+      photoMime: 'image/png',
+    });
+    expect(slotResult.pageCount).toBeGreaterThanOrEqual(1);
+    const loaded = await PDFDocument.load(slotResult.bytes);
+    expect(Math.round(loaded.getPage(0).getSize().width)).toBe(612);
   });
 
   it('sanitizes custom PDF filenames by stripping illegal path characters and falling back when blank', () => {

@@ -199,10 +199,32 @@ export function App({ resolvedToolComponents, resolvedStaticComponents }: AppPro
               const prefix = locale === 'en' ? '' : `/${locale}`;
               const homeRoutes =
                 locale === 'en'
-                  ? [<Route key={`${locale}-home`} path="/" element={<Home />} />]
+                  ? [
+                      <Route key={`${locale}-home`} path="/" element={<Home />} />,
+                      <Route
+                        key={`${locale}-tools-dir`}
+                        path="/tools"
+                        element={<Navigate to="/#tools" replace />}
+                      />,
+                      <Route
+                        key={`${locale}-tools-dir-slash`}
+                        path="/tools/"
+                        element={<Navigate to="/#tools" replace />}
+                      />,
+                    ]
                   : [
                       <Route key={`${locale}-home-noslash`} path={prefix} element={<Home />} />,
                       <Route key={`${locale}-home-slash`} path={`${prefix}/`} element={<Home />} />,
+                      <Route
+                        key={`${locale}-tools-dir`}
+                        path={`${prefix}/tools`}
+                        element={<Navigate to={`${prefix}/#tools`} replace />}
+                      />,
+                      <Route
+                        key={`${locale}-tools-dir-slash`}
+                        path={`${prefix}/tools/`}
+                        element={<Navigate to={`${prefix}/#tools`} replace />}
+                      />,
                     ];
 
               const toolElements = toolRoutes.flatMap((route) => {
@@ -225,6 +247,20 @@ export function App({ resolvedToolComponents, resolvedStaticComponents }: AppPro
                       key={`${locale}-${withoutTrailing}`}
                       path={withoutTrailing}
                       element={<Component />}
+                    />,
+                  );
+                }
+                if (baseSlug) {
+                  items.push(
+                    <Route
+                      key={`tools-dir-${locale}-${baseSlug}`}
+                      path={`${prefix}/tools/${baseSlug}`}
+                      element={<Navigate to={localizedFull} replace />}
+                    />,
+                    <Route
+                      key={`tools-dir-${locale}-${baseSlug}-slash`}
+                      path={`${prefix}/tools/${baseSlug}/`}
+                      element={<Navigate to={localizedFull} replace />}
                     />,
                   );
                 }

@@ -2,10 +2,11 @@
  * Automated Open Graph PNG & Favicon Asset Pipeline for AHADEX Tools.
  *
  * Uses pure Node built-ins (node:zlib + CRC32 + SHA-256) to synthesize:
- *   - Unique 1200x630 Open Graph PNG banners per tool (`src/tools/<slug>/assets/og-image.png`)
- *     and site default (`public/og/default.png`), regenerating any missing, mis-sized,
- *     or duplicate-binary OG image automatically.
- *   - A genuine 32x32 Windows `.ico` (PNG-inside-ICO container) for `public/favicon.ico`.
+ *   - Visually & cryptographically distinct 1200x630 Open Graph PNG banners per tool
+ *     (`src/tools/<slug>/assets/og-image.png`) and site default (`public/og/default.png`),
+ *     with category-calibrated palettes, crisp bitmap typography (tool title, category,
+ *     canonical route, and privacy tagline), and bespoke geometric tool emblems.
+ *   - A genuine 32x32+48x48 multi-entry Windows `.ico` for `public/favicon.ico`.
  *   - Keeps per-tool `tool-icon.svg` independent under `src/tools/<slug>/assets/`
  *     without duplicating files into `public/icons/`.
  */
@@ -20,6 +21,7 @@ import { discoverToolsFromFilesystem } from '../utils/route-discovery';
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ICO_HEADER_PREFIX = Buffer.from([0x00, 0x00, 0x01, 0x00]);
+const OG_FORMAT_MARKER = Buffer.from('AHADEX-OG-V2', 'ascii');
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -236,8 +238,8 @@ function resizeRgbaAreaAverage(
 function buildMultiEntryIco(entries: readonly { size: number; png: Buffer }[]): Buffer {
   const count = entries.length;
   const header = Buffer.alloc(6 + count * 16);
-  header.writeUInt16LE(0, 0); // reserved
-  header.writeUInt16LE(1, 2); // image type: ICO
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
   header.writeUInt16LE(count, 4);
 
   let dataOffset = header.length;
@@ -271,105 +273,730 @@ function sha256File(filePath: string): string {
   return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function isExactPngSize(filePath: string, expectedWidth: number, expectedHeight: number): boolean {
+function isExactCurrentOgPng(
+  filePath: string,
+  expectedWidth: number,
+  expectedHeight: number,
+): boolean {
   const buf = fs.readFileSync(filePath);
-  if (buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
+  if (buf.length < 36 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
     return false;
   }
-  return buf.readUInt32BE(16) === expectedWidth && buf.readUInt32BE(20) === expectedHeight;
+  if (buf.readUInt32BE(16) !== expectedWidth || buf.readUInt32BE(20) !== expectedHeight) {
+    return false;
+  }
+  return buf.includes(OG_FORMAT_MARKER);
 }
 
-/**
- * Generates a unique 1200x630 RGB PNG with an AHADEX architectural card and
- * deterministic per-slug stripe pattern so every tool has a visually and
- * cryptographically distinct OG image.
- */
-export function createBrandedOgPng(seedName: string, width = 1200, height = 630): Buffer {
-  const seed = hashSeed(seedName);
-  const accentBlueR = 24 + (seed % 28);
-  const accentBlueG = 72 + ((seed >> 4) % 44);
-  const accentBlueB = 200 + ((seed >> 8) % 48);
-  const badgeBarOffset = 460 + (seed % 220);
+// ============================================================================
+// Pure-Node Rasterizer for Distinct Per-Tool 1200x630 Open Graph Images
+// ============================================================================
 
-  const stride = 1 + width * 3;
-  const raw = Buffer.alloc(stride * height);
+type Rgb = readonly [number, number, number];
 
-  const cardLeft = 96;
-  const cardRight = width - 96;
-  const cardTop = 84;
-  const cardBottom = height - 84;
+interface OgPalette {
+  readonly bgStart: Rgb;
+  readonly bgEnd: Rgb;
+  readonly accent: Rgb;
+  readonly accentSoft: Rgb;
+  readonly emblemBg: Rgb;
+  readonly categoryLabel: string;
+}
 
-  for (let y = 0; y < height; y++) {
-    const rowStart = y * stride;
-    raw[rowStart] = 0;
+const FONT_5X7: Record<string, readonly number[]> = {
+  A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
+  B: [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
+  C: [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
+  D: [0b11100, 0b10010, 0b10001, 0b10001, 0b10001, 0b10010, 0b11100],
+  E: [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
+  F: [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b10000],
+  G: [0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01111],
+  H: [0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
+  I: [0b01110, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
+  J: [0b00111, 0b00010, 0b00010, 0b00010, 0b10010, 0b10010, 0b01100],
+  K: [0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001],
+  L: [0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111],
+  M: [0b10001, 0b11011, 0b10101, 0b10101, 0b10001, 0b10001, 0b10001],
+  N: [0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001],
+  O: [0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+  P: [0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000],
+  Q: [0b01110, 0b10001, 0b10001, 0b10001, 0b10101, 0b10010, 0b01101],
+  R: [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
+  S: [0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110],
+  T: [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
+  U: [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+  V: [0b10001, 0b10001, 0b10001, 0b10001, 0b01010, 0b01010, 0b00100],
+  W: [0b10001, 0b10001, 0b10001, 0b10101, 0b10101, 0b11011, 0b10001],
+  X: [0b10001, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b10001],
+  Y: [0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b00100],
+  Z: [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111],
+  '0': [0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110],
+  '1': [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
+  '2': [0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111],
+  '3': [0b11110, 0b00001, 0b00001, 0b01110, 0b00001, 0b00001, 0b11110],
+  '4': [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
+  '5': [0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110],
+  '6': [0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110],
+  '7': [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
+  '8': [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
+  '9': [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100],
+  '-': [0b00000, 0b00000, 0b00000, 0b11111, 0b00000, 0b00000, 0b00000],
+  '+': [0b00000, 0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00000],
+  '/': [0b00001, 0b00010, 0b00010, 0b00100, 0b01000, 0b01000, 0b10000],
+  '.': [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01100, 0b01100],
+  ':': [0b00000, 0b01100, 0b01100, 0b00000, 0b01100, 0b01100, 0b00000],
+  '&': [0b01100, 0b10010, 0b10100, 0b01000, 0b10101, 0b10010, 0b01101],
+  '|': [0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
+  '%': [0b11001, 0b11010, 0b00010, 0b00100, 0b01000, 0b01011, 0b10011],
+  '(': [0b00010, 0b00100, 0b01000, 0b01000, 0b01000, 0b00100, 0b00010],
+  ')': [0b01000, 0b00100, 0b00010, 0b00010, 0b00010, 0b00100, 0b01000],
+  '{': [0b00110, 0b01000, 0b01000, 0b10000, 0b01000, 0b01000, 0b00110],
+  '}': [0b01100, 0b00010, 0b00010, 0b00001, 0b00010, 0b00010, 0b01100],
+  '*': [0b00000, 0b10101, 0b01110, 0b11111, 0b01110, 0b10101, 0b00000],
+  ',': [0b00000, 0b00000, 0b00000, 0b00000, 0b00110, 0b00100, 0b01000],
+  '·': [0b00000, 0b00000, 0b00000, 0b00100, 0b00000, 0b00000, 0b00000],
+  ' ': [0, 0, 0, 0, 0, 0, 0],
+};
 
-    for (let x = 0; x < width; x++) {
-      const idx = rowStart + 1 + x * 3;
-      let r = 248;
-      let g = 250;
-      let b = 252;
+function getSlugPalette(slug: string, category?: string): OgPalette {
+  const presets: Record<string, OgPalette> = {
+    'ahadex-default': {
+      bgStart: [15, 23, 42],
+      bgEnd: [29, 78, 216],
+      accent: [37, 99, 235],
+      accentSoft: [219, 234, 254],
+      emblemBg: [239, 246, 255],
+      categoryLabel: 'PRIVACY-FIRST BROWSER SUITE',
+    },
+    'split-pdf': {
+      bgStart: [127, 29, 29],
+      bgEnd: [220, 38, 38],
+      accent: [220, 38, 38],
+      accentSoft: [254, 226, 226],
+      emblemBg: [254, 242, 242],
+      categoryLabel: 'PDF DOCUMENT TOOL',
+    },
+    'merge-pdf': {
+      bgStart: [30, 58, 138],
+      bgEnd: [79, 70, 229],
+      accent: [67, 56, 202],
+      accentSoft: [224, 231, 255],
+      emblemBg: [238, 242, 255],
+      categoryLabel: 'PDF DOCUMENT TOOL',
+    },
+    'pdf-compressor': {
+      bgStart: [6, 78, 59],
+      bgEnd: [5, 150, 105],
+      accent: [5, 150, 105],
+      accentSoft: [209, 250, 229],
+      emblemBg: [236, 253, 245],
+      categoryLabel: 'PDF OPTIMIZER',
+    },
+    'pdf-to-jpg': {
+      bgStart: [146, 64, 14],
+      bgEnd: [217, 119, 6],
+      accent: [217, 119, 6],
+      accentSoft: [254, 243, 199],
+      emblemBg: [255, 251, 235],
+      categoryLabel: 'PDF CONVERTER',
+    },
+    'image-to-pdf': {
+      bgStart: [19, 78, 74],
+      bgEnd: [13, 148, 136],
+      accent: [13, 148, 136],
+      accentSoft: [204, 251, 241],
+      emblemBg: [240, 253, 250],
+      categoryLabel: 'IMAGE & PDF CONVERTER',
+    },
+    'image-compressor': {
+      bgStart: [12, 74, 110],
+      bgEnd: [2, 132, 199],
+      accent: [2, 132, 199],
+      accentSoft: [224, 242, 254],
+      emblemBg: [240, 249, 255],
+      categoryLabel: 'IMAGE STUDIO',
+    },
+    'image-resizer': {
+      bgStart: [30, 64, 175],
+      bgEnd: [14, 165, 233],
+      accent: [14, 165, 233],
+      accentSoft: [224, 242, 254],
+      emblemBg: [240, 249, 255],
+      categoryLabel: 'IMAGE STUDIO',
+    },
+    'blur-photo': {
+      bgStart: [76, 29, 149],
+      bgEnd: [124, 58, 237],
+      accent: [124, 58, 237],
+      accentSoft: [237, 233, 254],
+      emblemBg: [245, 243, 255],
+      categoryLabel: 'PHOTO PRIVACY TOOL',
+    },
+    'remove-background': {
+      bgStart: [136, 19, 55],
+      bgEnd: [225, 29, 72],
+      accent: [225, 29, 72],
+      accentSoft: [255, 228, 230],
+      emblemBg: [255, 241, 242],
+      categoryLabel: 'AI CUTOUT STUDIO',
+    },
+    'image-metadata-remover': {
+      bgStart: [15, 23, 42],
+      bgEnd: [71, 85, 105],
+      accent: [51, 65, 85],
+      accentSoft: [226, 232, 240],
+      emblemBg: [248, 250, 252],
+      categoryLabel: 'EXIF PRIVACY CLEANER',
+    },
+    'favicon-generator': {
+      bgStart: [55, 48, 163],
+      bgEnd: [99, 102, 241],
+      accent: [79, 70, 229],
+      accentSoft: [224, 231, 255],
+      emblemBg: [238, 242, 255],
+      categoryLabel: 'WEB DEVELOPER TOOL',
+    },
+    'cv-maker': {
+      bgStart: [6, 95, 70],
+      bgEnd: [217, 119, 6],
+      accent: [15, 118, 110],
+      accentSoft: [204, 251, 241],
+      emblemBg: [240, 253, 250],
+      categoryLabel: '20 TEMPLATES · EN / BN / AR',
+    },
+    'word-counter': {
+      bgStart: [29, 78, 216],
+      bgEnd: [8, 145, 178],
+      accent: [29, 78, 216],
+      accentSoft: [219, 234, 254],
+      emblemBg: [239, 246, 255],
+      categoryLabel: 'WRITING & TEXT UTILITY',
+    },
+    'json-to-csv': {
+      bgStart: [49, 46, 129],
+      bgEnd: [16, 185, 129],
+      accent: [5, 150, 105],
+      accentSoft: [209, 250, 229],
+      emblemBg: [236, 253, 245],
+      categoryLabel: 'DATA & DEVELOPER TOOL',
+    },
+    'online-timer': {
+      bgStart: [120, 53, 15],
+      bgEnd: [234, 88, 12],
+      accent: [234, 88, 12],
+      accentSoft: [255, 237, 213],
+      emblemBg: [255, 247, 237],
+      categoryLabel: 'TIME & FOCUS UTILITY',
+    },
+    'online-stopwatch': {
+      bgStart: [17, 24, 39],
+      bgEnd: [37, 99, 235],
+      accent: [37, 99, 235],
+      accentSoft: [219, 234, 254],
+      emblemBg: [239, 246, 255],
+      categoryLabel: 'PRECISION LAP TIMING',
+    },
+    'scientific-calculator': {
+      bgStart: [88, 28, 135],
+      bgEnd: [30, 58, 138],
+      accent: [109, 40, 217],
+      accentSoft: [237, 233, 254],
+      emblemBg: [245, 243, 255],
+      categoryLabel: 'MATH & SCIENCE ENGINE',
+    },
+  };
 
-      if (x % 48 === 0 || y % 48 === 0) {
-        r = 238;
-        g = 242;
-        b = 247;
-      }
+  if (presets[slug]) {
+    return presets[slug];
+  }
 
-      if (x >= cardLeft && x <= cardRight && y >= cardTop && y <= cardBottom) {
-        r = 255;
-        g = 255;
-        b = 255;
+  const h = hashSeed(slug);
+  const accentChoices: readonly Rgb[] = [
+    [37, 99, 235],
+    [5, 150, 105],
+    [217, 119, 6],
+    [124, 58, 237],
+    [220, 38, 38],
+    [13, 148, 136],
+  ];
+  const accent = accentChoices[h % accentChoices.length];
+  return {
+    bgStart: [
+      Math.max(15, Math.floor(accent[0] * 0.4)),
+      Math.max(20, Math.floor(accent[1] * 0.4)),
+      Math.max(35, Math.floor(accent[2] * 0.45)),
+    ],
+    bgEnd: accent,
+    accent,
+    accentSoft: [226, 232, 240],
+    emblemBg: [248, 250, 252],
+    categoryLabel: `${(category ?? 'ONLINE').toUpperCase()} UTILITY`,
+  };
+}
 
-        if (y <= cardTop + 14) {
-          r = accentBlueR;
-          g = accentBlueG;
-          b = accentBlueB;
-        } else if (x === cardLeft || x === cardRight || y === cardBottom) {
-          r = 226;
-          g = 232;
-          b = 240;
-        } else if (x >= 160 && x <= 256 && y >= 156 && y <= 252) {
-          r = accentBlueR;
-          g = accentBlueG;
-          b = accentBlueB;
-        } else if (x >= 160 && x <= badgeBarOffset + 220 && y >= 292 && y <= 324) {
-          r = 15;
-          g = 23;
-          b = 42;
-        } else if (x >= 160 && x <= 620 && y >= 348 && y <= 368) {
-          r = 71;
-          g = 85;
-          b = 105;
-        } else if (x >= 160 && x <= 380 && y >= 430 && y <= 466) {
-          r = accentBlueR;
-          g = accentBlueG;
-          b = accentBlueB;
-        }
-      }
+class PixelCanvas {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8Array;
 
-      raw[idx] = r;
-      raw[idx + 1] = g;
-      raw[idx + 2] = b;
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+    this.data = new Uint8Array(width * height * 3);
+  }
+
+  setPixel(x: number, y: number, color: Rgb, alpha = 1): void {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || ix >= this.width || iy < 0 || iy >= this.height) return;
+    const idx = (iy * this.width + ix) * 3;
+    if (alpha >= 0.999) {
+      this.data[idx] = color[0];
+      this.data[idx + 1] = color[1];
+      this.data[idx + 2] = color[2];
+    } else if (alpha > 0) {
+      const inv = 1 - alpha;
+      this.data[idx] = Math.round(this.data[idx] * inv + color[0] * alpha);
+      this.data[idx + 1] = Math.round(this.data[idx + 1] * inv + color[1] * alpha);
+      this.data[idx + 2] = Math.round(this.data[idx + 2] * inv + color[2] * alpha);
     }
   }
 
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+  fillRect(x: number, y: number, w: number, h: number, color: Rgb, alpha = 1): void {
+    const x0 = Math.max(0, Math.floor(x));
+    const y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(this.width, Math.ceil(x + w));
+    const y1 = Math.min(this.height, Math.ceil(y + h));
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        this.setPixel(px, py, color, alpha);
+      }
+    }
+  }
 
-  const compressed = deflateSync(raw, { level: 6 });
+  fillRoundedRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    color: Rgb,
+    alpha = 1,
+  ): void {
+    const r = Math.min(radius, w / 2, h / 2);
+    const x0 = Math.max(0, Math.floor(x));
+    const y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(this.width, Math.ceil(x + w));
+    const y1 = Math.min(this.height, Math.ceil(y + h));
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        let inside = true;
+        if (px < x + r && py < y + r) {
+          inside = Math.hypot(px - (x + r), py - (y + r)) <= r;
+        } else if (px >= x + w - r && py < y + r) {
+          inside = Math.hypot(px - (x + w - r), py - (y + r)) <= r;
+        } else if (px < x + r && py >= y + h - r) {
+          inside = Math.hypot(px - (x + r), py - (y + h - r)) <= r;
+        } else if (px >= x + w - r && py >= y + h - r) {
+          inside = Math.hypot(px - (x + w - r), py - (y + h - r)) <= r;
+        }
+        if (inside) {
+          this.setPixel(px, py, color, alpha);
+        }
+      }
+    }
+  }
 
-  return Buffer.concat([
-    PNG_SIGNATURE,
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', compressed),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
+  strokeRoundedRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    thickness: number,
+    color: Rgb,
+    alpha = 1,
+  ): void {
+    const r = Math.min(radius, w / 2, h / 2);
+    for (let py = Math.floor(y); py < Math.ceil(y + h); py++) {
+      for (let px = Math.floor(x); px < Math.ceil(x + w); px++) {
+        const dx = Math.max(x + r - px, 0, px - (x + w - r));
+        const dy = Math.max(y + r - py, 0, py - (y + h - r));
+        const dist = Math.hypot(dx, dy);
+        if (dist <= r && dist >= Math.max(0, r - thickness)) {
+          this.setPixel(px, py, color, alpha);
+        }
+      }
+    }
+  }
+
+  fillCircle(cx: number, cy: number, radius: number, color: Rgb, alpha = 1): void {
+    const x0 = Math.max(0, Math.floor(cx - radius));
+    const y0 = Math.max(0, Math.floor(cy - radius));
+    const x1 = Math.min(this.width, Math.ceil(cx + radius));
+    const y1 = Math.min(this.height, Math.ceil(cy + radius));
+    for (let py = y0; py <= y1; py++) {
+      for (let px = x0; px <= x1; px++) {
+        const dist = Math.hypot(px - cx, py - cy);
+        if (dist <= radius) {
+          this.setPixel(px, py, color, alpha);
+        }
+      }
+    }
+  }
+
+  drawLine(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    thickness: number,
+    color: Rgb,
+    alpha = 1,
+  ): void {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    const radius = Math.max(1, thickness / 2);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const cx = x0 + (x1 - x0) * t;
+      const cy = y0 + (y1 - y0) * t;
+      this.fillCircle(cx, cy, radius, color, alpha);
+    }
+  }
+
+  drawText(
+    text: string,
+    x: number,
+    y: number,
+    scale: number,
+    color: Rgb,
+    spacing = Math.max(2, Math.round(scale * 0.9)),
+  ): number {
+    const upper = text.toUpperCase();
+    let cursorX = x;
+    for (const ch of upper) {
+      const rows = FONT_5X7[ch] ?? FONT_5X7[' '];
+      for (let row = 0; row < 7; row++) {
+        const bits = rows[row];
+        for (let col = 0; col < 5; col++) {
+          if ((bits & (1 << (4 - col))) !== 0) {
+            this.fillRect(
+              cursorX + col * scale,
+              y + row * scale,
+              Math.max(1, scale),
+              Math.max(1, scale),
+              color,
+            );
+          }
+        }
+      }
+      cursorX += 5 * scale + spacing;
+    }
+    return cursorX - x;
+  }
+
+  toRgbPng(): Buffer {
+    const stride = 1 + this.width * 3;
+    const raw = Buffer.alloc(stride * this.height);
+    for (let y = 0; y < this.height; y++) {
+      const rowStart = y * stride;
+      raw[rowStart] = 0;
+      const srcOffset = y * this.width * 3;
+      raw.set(this.data.subarray(srcOffset, srcOffset + this.width * 3), rowStart + 1);
+    }
+
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(this.width, 0);
+    ihdr.writeUInt32BE(this.height, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 2; // RGB
+    ihdr[10] = 0;
+    ihdr[11] = 0;
+    ihdr[12] = 0;
+
+    return Buffer.concat([
+      PNG_SIGNATURE,
+      pngChunk('IHDR', ihdr),
+      pngChunk('IDAT', deflateSync(raw, { level: 6 })),
+      pngChunk('tEXt', Buffer.concat([Buffer.from('Software\0', 'ascii'), OG_FORMAT_MARKER])),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+  }
+}
+
+function drawToolEmblem(
+  canvas: PixelCanvas,
+  slug: string,
+  cx: number,
+  cy: number,
+  palette: OgPalette,
+): void {
+  const accent = palette.accent;
+  const dark: Rgb = [15, 23, 42];
+  const white: Rgb = [255, 255, 255];
+  const slate: Rgb = [148, 163, 184];
+
+  // Outer emblem tile
+  canvas.fillRoundedRect(cx - 120, cy - 120, 240, 240, 32, palette.emblemBg);
+  canvas.strokeRoundedRect(cx - 120, cy - 120, 240, 240, 32, 3, accent, 0.25);
+
+  if (slug === 'split-pdf') {
+    canvas.fillRoundedRect(cx - 82, cy - 68, 72, 136, 12, white);
+    canvas.strokeRoundedRect(cx - 82, cy - 68, 72, 136, 12, 3, accent);
+    canvas.fillRoundedRect(cx + 10, cy - 68, 72, 136, 12, white);
+    canvas.strokeRoundedRect(cx + 10, cy - 68, 72, 136, 12, 3, accent);
+    for (let y = cy - 78; y <= cy + 78; y += 22) {
+      canvas.fillRect(cx - 2, y, 4, 12, dark);
+    }
+    canvas.fillCircle(cx - 46, cy - 10, 14, accent, 0.22);
+    canvas.fillCircle(cx + 46, cy - 10, 14, accent, 0.22);
+    return;
+  }
+
+  if (slug === 'merge-pdf') {
+    canvas.fillRoundedRect(cx - 84, cy - 74, 96, 124, 14, accent, 0.16);
+    canvas.fillRoundedRect(cx - 12, cy - 50, 96, 124, 14, white);
+    canvas.strokeRoundedRect(cx - 12, cy - 50, 96, 124, 14, 4, accent);
+    canvas.fillRect(cx + 14, cy + 2, 44, 10, accent);
+    canvas.fillRect(cx + 31, cy - 15, 10, 44, accent);
+    return;
+  }
+
+  if (slug === 'pdf-compressor' || slug === 'image-compressor') {
+    canvas.fillRoundedRect(cx - 56, cy - 56, 112, 112, 18, accent);
+    canvas.fillRoundedRect(cx - 34, cy - 34, 68, 68, 10, white);
+    canvas.drawLine(cx - 94, cy, cx - 64, cy, 8, dark);
+    canvas.drawLine(cx + 94, cy, cx + 64, cy, 8, dark);
+    canvas.drawLine(cx, cy - 94, cx, cy - 64, 8, dark);
+    canvas.drawLine(cx, cy + 94, cx, cy + 64, 8, dark);
+    return;
+  }
+
+  if (slug === 'pdf-to-jpg' || slug === 'image-to-pdf') {
+    const leftAccent = slug === 'pdf-to-jpg' ? accent : dark;
+    const rightAccent = slug === 'pdf-to-jpg' ? dark : accent;
+    canvas.fillRoundedRect(cx - 92, cy - 56, 76, 104, 12, white);
+    canvas.strokeRoundedRect(cx - 92, cy - 56, 76, 104, 12, 4, leftAccent);
+    canvas.fillRoundedRect(cx + 16, cy - 48, 76, 104, 12, white);
+    canvas.strokeRoundedRect(cx + 16, cy - 48, 76, 104, 12, 4, rightAccent);
+    canvas.drawLine(cx - 12, cy, cx + 12, cy, 7, accent);
+    canvas.fillCircle(cx + 42, cy - 18, 10, accent);
+    return;
+  }
+
+  if (slug === 'image-resizer') {
+    canvas.strokeRoundedRect(cx - 78, cy - 78, 156, 156, 12, 4, slate);
+    canvas.fillRoundedRect(cx - 52, cy - 36, 104, 88, 10, accent, 0.22);
+    canvas.strokeRoundedRect(cx - 52, cy - 36, 104, 88, 10, 4, accent);
+    canvas.fillRect(cx - 84, cy - 84, 18, 18, dark);
+    canvas.fillRect(cx + 66, cy - 84, 18, 18, dark);
+    canvas.fillRect(cx - 84, cy + 66, 18, 18, dark);
+    canvas.fillRect(cx + 66, cy + 66, 18, 18, dark);
+    return;
+  }
+
+  if (slug === 'blur-photo') {
+    for (let gy = -2; gy <= 2; gy++) {
+      for (let gx = -2; gx <= 2; gx++) {
+        const shade = (gx + gy) % 2 === 0 ? 0.85 : 0.35;
+        canvas.fillRoundedRect(cx + gx * 32 - 14, cy + gy * 32 - 14, 28, 28, 6, accent, shade);
+      }
+    }
+    return;
+  }
+
+  if (slug === 'remove-background') {
+    for (let gy = 0; gy < 6; gy++) {
+      for (let gx = 0; gx < 6; gx++) {
+        const tileColor: Rgb = (gx + gy) % 2 === 0 ? [226, 232, 240] : white;
+        canvas.fillRect(cx - 78 + gx * 26, cy - 78 + gy * 26, 26, 26, tileColor);
+      }
+    }
+    canvas.fillCircle(cx, cy - 22, 30, accent);
+    canvas.fillRoundedRect(cx - 46, cy + 12, 92, 54, 24, accent);
+    return;
+  }
+
+  if (slug === 'image-metadata-remover') {
+    canvas.fillRoundedRect(cx - 76, cy - 58, 152, 116, 16, dark);
+    canvas.fillCircle(cx, cy + 4, 34, white);
+    canvas.fillCircle(cx, cy + 4, 20, accent);
+    canvas.drawLine(cx - 64, cy + 64, cx + 64, cy - 64, 10, [220, 38, 38]);
+    return;
+  }
+
+  if (slug === 'favicon-generator') {
+    canvas.fillRoundedRect(cx - 82, cy - 76, 164, 152, 18, white);
+    canvas.strokeRoundedRect(cx - 82, cy - 76, 164, 152, 18, 4, accent);
+    canvas.fillRoundedRect(cx - 62, cy - 48, 68, 68, 12, accent);
+    canvas.fillRoundedRect(cx + 16, cy - 48, 44, 44, 8, dark);
+    canvas.fillRoundedRect(cx + 16, cy + 12, 30, 30, 6, accent, 0.55);
+    return;
+  }
+
+  if (slug === 'cv-maker') {
+    canvas.fillRoundedRect(cx - 68, cy - 84, 136, 168, 12, white);
+    canvas.strokeRoundedRect(cx - 68, cy - 84, 136, 168, 12, 4, accent);
+    canvas.fillRect(cx - 68, cy - 84, 44, 168, accent);
+    canvas.fillCircle(cx - 46, cy - 50, 14, white);
+    canvas.fillRect(cx - 10, cy - 58, 64, 12, dark);
+    canvas.fillRect(cx - 10, cy - 36, 48, 8, slate);
+    canvas.fillRect(cx - 10, cy - 10, 60, 8, accent);
+    canvas.fillRect(cx - 10, cy + 12, 56, 8, slate);
+    canvas.fillRect(cx - 10, cy + 34, 60, 8, slate);
+    return;
+  }
+
+  if (slug === 'word-counter') {
+    canvas.fillRoundedRect(cx - 72, cy - 82, 144, 164, 14, white);
+    canvas.strokeRoundedRect(cx - 72, cy - 82, 144, 164, 14, 4, accent);
+    canvas.fillRect(cx - 48, cy - 50, 96, 12, accent);
+    canvas.fillRect(cx - 48, cy - 22, 74, 10, dark);
+    canvas.fillRect(cx - 48, cy + 4, 92, 10, slate);
+    canvas.fillRect(cx - 48, cy + 30, 62, 10, slate);
+    return;
+  }
+
+  if (slug === 'json-to-csv') {
+    canvas.drawText('{ }', cx - 86, cy - 38, 7, accent, 5);
+    canvas.fillRect(cx - 8, cy - 52, 86, 104, white);
+    canvas.strokeRoundedRect(cx - 8, cy - 52, 86, 104, 8, 3, dark);
+    canvas.fillRect(cx - 8, cy - 18, 86, 3, dark);
+    canvas.fillRect(cx - 8, cy + 16, 86, 3, dark);
+    canvas.fillRect(cx + 34, cy - 52, 3, 104, dark);
+    return;
+  }
+
+  if (slug === 'online-timer' || slug === 'online-stopwatch') {
+    canvas.strokeRoundedRect(cx - 76, cy - 76, 152, 152, 76, 8, accent);
+    canvas.fillRect(cx - 18, cy - 92, 36, 14, dark);
+    canvas.fillCircle(cx, cy, 10, dark);
+    canvas.drawLine(cx, cy, cx, cy - 48, 7, dark);
+    canvas.drawLine(cx, cy, cx + 38, cy + 16, 6, accent);
+    return;
+  }
+
+  if (slug === 'scientific-calculator') {
+    canvas.fillRoundedRect(cx - 66, cy - 84, 132, 168, 16, dark);
+    canvas.fillRoundedRect(cx - 48, cy - 66, 96, 34, 8, [209, 250, 229]);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const keyColor = row === 2 && col === 2 ? accent : white;
+        canvas.fillRoundedRect(cx - 48 + col * 34, cy - 18 + row * 30, 26, 22, 5, keyColor);
+      }
+    }
+    return;
+  }
+
+  // Fallback geometric mosaic emblem (handles ahadex-default & future tools cleanly)
+  canvas.fillRoundedRect(cx - 72, cy - 72, 64, 64, 14, accent);
+  canvas.fillRoundedRect(cx + 8, cy - 72, 64, 64, 14, dark);
+  canvas.fillRoundedRect(cx - 72, cy + 8, 64, 64, 14, dark, 0.78);
+  canvas.fillRoundedRect(cx + 8, cy + 8, 64, 64, 14, accent, 0.52);
+}
+
+function wrapOgTitleLines(title: string, maxCharsPerLine = 17): string[] {
+  const clean = title
+    .replace(/^Free\s+/i, '')
+    .replace(/\s*[-–|].*$/, '')
+    .replace(/[^A-Za-z0-9 &/+.-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const words = (clean || 'AHADEX TOOL').split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word.slice(0, maxCharsPerLine);
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 2);
+}
+
+export interface BrandedOgOptions {
+  readonly title?: string;
+  readonly category?: string;
+  readonly tagline?: string;
+}
+
+/**
+ * Generates a unique, human-readable 1200x630 RGB PNG Open Graph card for any tool or site route.
+ */
+export function createBrandedOgPng(
+  seedName: string,
+  width = 1200,
+  height = 630,
+  options: BrandedOgOptions = {},
+): Buffer {
+  const palette = getSlugPalette(seedName, options.category);
+  const canvas = new PixelCanvas(width, height);
+
+  // 1. Rich diagonal gradient canvas
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const t = Math.min(1, Math.max(0, (x / width) * 0.65 + (y / height) * 0.35));
+      const r = Math.round(palette.bgStart[0] + (palette.bgEnd[0] - palette.bgStart[0]) * t);
+      const g = Math.round(palette.bgStart[1] + (palette.bgEnd[1] - palette.bgStart[1]) * t);
+      const b = Math.round(palette.bgStart[2] + (palette.bgEnd[2] - palette.bgStart[2]) * t);
+      canvas.setPixel(x, y, [r, g, b]);
+    }
+  }
+
+  // Subtle geometric dot matrix accent in outer border
+  for (let y = 32; y < height; y += 36) {
+    for (let x = 32; x < width; x += 36) {
+      canvas.fillRect(x, y, 2, 2, [255, 255, 255], 0.14);
+    }
+  }
+
+  // 2. Crisp elevated editorial card
+  const cardX = 56;
+  const cardY = 54;
+  const cardW = width - 112;
+  const cardH = height - 108;
+  canvas.fillRoundedRect(cardX, cardY, cardW, cardH, 28, [255, 255, 255]);
+  canvas.fillRoundedRect(cardX, cardY, cardW, 14, 14, palette.accent);
+
+  // 3. Brand + Category Header
+  const leftX = 112;
+  canvas.fillRoundedRect(leftX, 110, 32, 32, 8, palette.accent);
+  canvas.drawText('A', leftX + 8, 116, 3, [255, 255, 255], 2);
+  canvas.drawText('AHADEX.ONLINE', leftX + 46, 115, 3, [15, 23, 42], 3);
+
+  const badgeText = palette.categoryLabel.slice(0, 28);
+  canvas.fillRoundedRect(leftX, 166, badgeText.length * 14 + 34, 34, 10, palette.accentSoft);
+  canvas.drawText(badgeText, leftX + 16, 174, 2, palette.accent, 2);
+
+  // 4. Primary Display Tool Title (2 lines max)
+  const rawTitle =
+    options.title ??
+    (seedName === 'ahadex-default' ? 'AHADEX TOOLS' : seedName.replace(/-/g, ' ').toUpperCase());
+  const titleLines = wrapOgTitleLines(rawTitle, 15);
+  let titleY = 232;
+  for (const line of titleLines) {
+    canvas.drawText(line, leftX, titleY, 7, [15, 23, 42], 4);
+    titleY += 68;
+  }
+
+  // 5. Subtitle & Canonical Route Footer
+  const tagline = (options.tagline ?? '100% BROWSER · ZERO UPLOADS · FREE').slice(0, 42);
+  canvas.drawText(tagline, leftX, Math.max(titleY + 14, 386), 2, [71, 85, 105], 2);
+
+  const routeLabel =
+    seedName === 'ahadex-default' ? 'AHADEX.ONLINE/' : `/${seedName.toUpperCase()}/`;
+  canvas.fillRoundedRect(leftX, 464, routeLabel.length * 17 + 44, 48, 12, palette.accent);
+  canvas.drawText(routeLabel, leftX + 20, 478, 3, [255, 255, 255], 2);
+
+  // 6. Right-side Bespoke Emblem unique to this slug
+  drawToolEmblem(canvas, seedName, width - 256, height / 2, palette);
+
+  return canvas.toRgbPng();
 }
 
 /**
@@ -418,6 +1045,7 @@ export async function generateAndSyncAssets(
     toolsRoot?: string;
     publicDir?: string;
     distDir?: string;
+    forceOg?: boolean;
   } = {},
 ): Promise<AssetGenerationSummary> {
   const publicDir = options.publicDir ?? resolveFromRoot('public');
@@ -447,7 +1075,7 @@ export async function generateAndSyncAssets(
 
     for (const target of iconTargets) {
       const targetPath = path.join(publicDir, target.name);
-      if (!fileExists(targetPath) || !isExactPngSize(targetPath, target.size, target.size)) {
+      if (!fileExists(targetPath) || !isExactCurrentPngSize(targetPath, target.size, target.size)) {
         const resized =
           decodedBrand.width === target.size && decodedBrand.height === target.size
             ? decodedBrand.pixels
@@ -518,9 +1146,20 @@ export async function generateAndSyncAssets(
 
   // 3. Default site OG banner -> public/og/default.png (must be unique 1200x630 PNG)
   const defaultOgPublic = path.join(publicDir, 'og', 'default.png');
-  if (!fileExists(defaultOgPublic) || !isExactPngSize(defaultOgPublic, 1200, 630)) {
+  if (
+    options.forceOg ||
+    !fileExists(defaultOgPublic) ||
+    !isExactCurrentOgPng(defaultOgPublic, 1200, 630)
+  ) {
     ensureDir(path.dirname(defaultOgPublic));
-    fs.writeFileSync(defaultOgPublic, createBrandedOgPng('ahadex-default'));
+    fs.writeFileSync(
+      defaultOgPublic,
+      createBrandedOgPng('ahadex-default', 1200, 630, {
+        title: 'AHADEX TOOLS',
+        category: 'SUITE',
+        tagline: 'PRIVACY-FIRST ONLINE TOOLS · ZERO UPLOADS',
+      }),
+    );
     generatedCount++;
     generatedPaths.push(path.relative(process.cwd(), defaultOgPublic));
   }
@@ -533,7 +1172,7 @@ export async function generateAndSyncAssets(
     syncedDistCount++;
   }
 
-  // 4. Per-tool 1200x630 OG banners (regenerate missing, wrong-sized, or duplicate images)
+  // 4. Per-tool 1200x630 OG banners (regenerate missing, wrong-sized, v1 lookalikes, or duplicate images)
   const tools = await discoverToolsFromFilesystem(options.toolsRoot);
   for (const tool of tools) {
     if (!tool.implemented) continue;
@@ -542,13 +1181,21 @@ export async function generateAndSyncAssets(
     const sourceOg = path.join(toolAssetsDir, 'og-image.png');
 
     const exists = fileExists(sourceOg);
-    const validSize = exists && isExactPngSize(sourceOg, 1200, 630);
+    const validCurrent = exists && isExactCurrentOgPng(sourceOg, 1200, 630);
     const currentHash = exists ? sha256File(sourceOg) : '';
     const duplicate = exists && seenOgHashes.has(currentHash);
 
-    if (!exists || !validSize || duplicate) {
+    if (options.forceOg || !exists || !validCurrent || duplicate) {
       ensureDir(toolAssetsDir);
-      fs.writeFileSync(sourceOg, createBrandedOgPng(tool.slug, 1200, 630));
+      const displayTitle = tool.locales?.en?.shortName ?? tool.metadata?.name ?? tool.title;
+      fs.writeFileSync(
+        sourceOg,
+        createBrandedOgPng(tool.slug, 1200, 630, {
+          title: displayTitle,
+          category: tool.metadata?.category,
+          tagline: '100% CLIENT-SIDE · NO SERVER UPLOAD · FREE',
+        }),
+      );
       generatedCount++;
       generatedPaths.push(path.relative(process.cwd(), sourceOg));
     }
@@ -566,6 +1213,29 @@ export async function generateAndSyncAssets(
       fs.copyFileSync(sourceOg, distOg);
       syncedDistCount++;
     }
+
+    // 5. Sync per-tool annotated guide WebP screenshots into public/guide/<slug>/ and dist/guide/<slug>/
+    const srcGuideDir = path.join(toolAssetsDir, 'guide');
+    if (fs.existsSync(srcGuideDir)) {
+      const guideFiles = fs
+        .readdirSync(srcGuideDir)
+        .filter((f) => f.toLowerCase().endsWith('.webp'))
+        .sort();
+      for (const fileName of guideFiles) {
+        const srcGuideFile = path.join(srcGuideDir, fileName);
+        const publicGuideFile = path.join(publicDir, 'guide', tool.slug, fileName);
+        ensureDir(path.dirname(publicGuideFile));
+        fs.copyFileSync(srcGuideFile, publicGuideFile);
+        syncedPublicCount++;
+
+        if (hasDist) {
+          const distGuideFile = path.join(distDir, 'guide', tool.slug, fileName);
+          ensureDir(path.dirname(distGuideFile));
+          fs.copyFileSync(srcGuideFile, distGuideFile);
+          syncedDistCount++;
+        }
+      }
+    }
   }
 
   return {
@@ -576,11 +1246,24 @@ export async function generateAndSyncAssets(
   };
 }
 
+function isExactCurrentPngSize(
+  filePath: string,
+  expectedWidth: number,
+  expectedHeight: number,
+): boolean {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    return false;
+  }
+  return buf.readUInt32BE(16) === expectedWidth && buf.readUInt32BE(20) === expectedHeight;
+}
+
 const isDirectExecution =
   Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectExecution) {
-  const summary = await generateAndSyncAssets();
+  const forceOg = process.argv.includes('--force');
+  const summary = await generateAndSyncAssets({ forceOg });
   console.log(
     `[PASS] assets:generate — generated=${summary.generatedCount}, public_synced=${summary.syncedPublicCount}, dist_synced=${summary.syncedDistCount}`,
   );

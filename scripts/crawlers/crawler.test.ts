@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SITE_CONFIG } from '../../config/site.config';
 import { buildAlternateUrls, getLocaleDescriptor } from '../../src/i18n/config';
 import {
+  CRAWLER_PROFILES,
   extractHtmlSignals,
   isAllowedByRobots,
   parseRobotsTxt,
@@ -112,6 +113,8 @@ Sitemap: https://ahadex.online/sitemap.xml
     expect(isAllowedByRobots(parsed, 'Mediapartners-Google', '/blur-photo/')).toBe(true);
     expect(isAllowedByRobots(parsed, 'PerplexityBot', '/')).toBe(true);
     expect(isAllowedByRobots(parsed, 'GPTBot', '/image-compressor/')).toBe(true);
+    expect(isAllowedByRobots(parsed, 'ClaudeBot', '/cv-maker/')).toBe(true);
+    expect(isAllowedByRobots(parsed, 'Perplexity-User', '/')).toBe(true);
     expect(isAllowedByRobots(parsed, 'GPTBot', '/404.html')).toBe(false);
     expect(isAllowedByRobots(parsed, 'Googlebot', '/404.html')).toBe(false);
   });
@@ -148,7 +151,7 @@ Sitemap: https://ahadex.online/sitemap.xml
 });
 
 describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
-  it('crawls all published routes across all 9 crawler profiles and catches broken internal links on defect injection', async () => {
+  it('crawls all published routes across all 14 crawler profiles and catches broken internal links on defect injection', async () => {
     const fixtureDist = createTempDir('ahadex-crawler-dist-');
     const routes = await discoverPublishedRoutes();
     const tinyPng = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -240,7 +243,8 @@ describe('Phase 8 local HTTP crawler simulation end-to-end', () => {
     expect(passing.externalNetworkVerified).toBe(false);
     expect(passing.report.status).toBe('PASS');
     expect(passing.crawledRoutes.length).toBe(routes.length);
-    expect(passing.crawlerMatrix.length).toBe(9);
+    expect(passing.crawlerMatrix.length).toBe(CRAWLER_PROFILES.length);
+    expect(passing.crawlerMatrix.length).toBe(14);
     expect(passing.crawlerMatrix.every((row) => row.routesTested === routes.length)).toBe(true);
 
     // Inject broken internal link & localhost leak into about page to verify failure detection.

@@ -483,7 +483,7 @@ test.describe('Local browser-only tool workflows', () => {
     expect(zipBytes.subarray(0, 2).toString('ascii')).toBe('PK');
   });
 
-  test('CV Maker executes 4-stage flow: 20 Electrician cards -> Preview & Painter swap -> Top-Preview Live Editor + Hobby -> Explore CV & Letter PDF export', async ({
+  test('CV Maker executes 4-stage sequential wizard: 20 cards -> Ready Preview -> Left-Preview/Right-Editor (Profession, Photo Select+Adjust, Hobby) -> Format & Filename Export', async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -500,50 +500,78 @@ test.describe('Local browser-only tool workflows', () => {
       }
     });
 
-    // STAGE 1: 20-Template Gallery with full Electrician demo CV and NO profession dropdown
+    // STAGE 1: 20-Template Gallery with full demo CVs and NO profession dropdown
     await page.goto('/cv-maker/');
     await expect(page.locator('h1')).toContainText('CV Maker');
     await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
     await expect(page.locator('#cv-profession-select')).toHaveCount(0);
 
-    // STAGE 2: Click a template -> Enlarged Preview + "Use This Template" -> Profession Dropdown ("Painter")
+    // STAGE 2: Click Zurich Timeline -> Enlarged Ready-Made Preview + Back / Use This Template
     await page.getByTestId('cv-template-card').filter({ hasText: 'Zurich Timeline' }).click();
     await expect(page.getByTestId('cv-template-preview-stage')).toBeVisible();
     await expect(page.getByTestId('cv-live-preview')).toContainText('Sarah Jenkins');
 
+    // STAGE 3: Click Use This Template -> Left Live Preview / Right Sequential Editing Panel (NO tab strip)
     await page.getByRole('button', { name: 'Use This Template' }).click();
-    const professionSelect = page.getByLabel('Profession', { exact: true });
-    await expect(professionSelect).toBeVisible();
-    await professionSelect.selectOption('painter');
-
-    await expect(page.getByTestId('cv-live-preview')).toContainText('Daniela Morales');
-    await expect(page.getByTestId('cv-live-preview')).toContainText('Architectural Sketching');
-
-    // STAGE 3: Live Editor (Top Preview + Bottom Edit Panel ending with "Explore CV")
-    await page.getByRole('button', { name: /Start Editing CV/i }).click();
     const previewPane = page.getByTestId('cv-preview-pane');
     const editorPanel = page.getByTestId('cv-editor-panel');
     await expect(previewPane).toBeVisible();
     await expect(editorPanel).toBeVisible();
+    await expect(editorPanel.getByRole('tab')).toHaveCount(0);
 
     const previewBox = await previewPane.boundingBox();
     const editorBox = await editorPanel.boundingBox();
     expect(previewBox).not.toBeNull();
     expect(editorBox).not.toBeNull();
     if (previewBox && editorBox) {
-      expect(previewBox.y).toBeLessThan(editorBox.y);
+      expect(previewBox.x).toBeLessThan(editorBox.x);
     }
 
-    await page.getByLabel('Full Name').fill('Samir Hasan');
+    // Step 1: Profession & CV Language
+    const professionSelect = page.locator('#cv-profession-select');
+    await expect(professionSelect).toBeVisible();
+    await expect(page.locator('#cv-language-select')).toBeVisible();
+    await professionSelect.selectOption('painter');
+
+    await expect(page.getByTestId('cv-live-preview')).toContainText('Daniela Morales');
+    await expect(page.getByTestId('cv-live-preview')).toContainText('Architectural Sketching');
+
+    // Next -> Step 2: Profile Photo (Adjust controls MUST be hidden until user selects a photo)
+    await page.getByTestId('cv-step-next-btn').click();
+    await expect(page.locator('#cv-photo-input')).toBeAttached();
+    await expect(page.getByTestId('cv-photo-adjust-controls')).toHaveCount(0);
+
+    await page.locator('#cv-photo-input').setInputFiles({
+      name: 'avatar.png',
+      mimeType: 'image/png',
+      buffer: createSamplePngBuffer(64, 64),
+    });
+    const adjustControls = page.getByTestId('cv-photo-adjust-controls');
+    await expect(adjustControls).toBeVisible();
+
+    await adjustControls.getByRole('button', { name: 'Move Anywhere on CV' }).click();
+    await adjustControls.getByRole('button', { name: /Right/i }).click();
+    await adjustControls.getByRole('button', { name: /Down/i }).click();
+    await expect(page.getByTestId('cv-custom-floating-photo')).toBeVisible();
+
+    // Next -> Step 3: Personal Information
+    await page.getByTestId('cv-step-next-btn').click();
+    await page.locator('#cv-full-name').fill('Samir Hasan');
     await expect(page.getByTestId('cv-live-preview')).toContainText('Samir Hasan');
 
-    await page.getByRole('tab', { name: /Hobby/i }).click();
+    // Walk Next through Summary -> Experience -> Education -> Skills -> Step 8 Hobbies
+    await page.getByTestId('cv-step-next-btn').click(); // summary
+    await page.getByTestId('cv-step-next-btn').click(); // experience
+    await page.getByTestId('cv-step-next-btn').click(); // education
+    await page.getByTestId('cv-step-next-btn').click(); // skills
+    await page.getByTestId('cv-step-next-btn').click(); // hobbies
+
     await page.getByLabel(/Hobby \/ Interest/i).fill('Watercolor Painting');
     await page.getByRole('button', { name: 'Add Hobby' }).click();
     await expect(page.getByTestId('cv-live-preview')).toContainText('Watercolor Painting');
 
-    // Reload page and verify CV Builder starts FRESH at Stage 1 (20 templates) while preserving
-    // the saved draft in the Recent Use panel for 1-click resumption without losing progress.
+    // Reload page and verify CV Builder starts FRESH at Stage 1 while preserving
+    // the saved draft in Recent Use for 1-click resumption.
     await page.reload();
     await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
     await expect(page.getByTestId('cv-editor-panel')).toHaveCount(0);
@@ -559,19 +587,22 @@ test.describe('Local browser-only tool workflows', () => {
     await expect(page.getByTestId('cv-live-preview')).toContainText('Watercolor Painting');
     await expect(page.getByTestId('cv-preview-pane')).toContainText('Zurich Timeline');
 
-    // STAGE 4: Click "Explore CV" -> Distraction-free Final Preview + A4/Letter/Legal + Download PDF
+    // STAGE 4: Click "Export Your CV" -> Page Format, Filename, Print, Download
     await page.getByTestId('cv-explore-btn').click();
     await expect(page.getByTestId('cv-export-stage')).toBeVisible();
     await expect(page.getByTestId('cv-editor-panel')).toHaveCount(0);
     await expect(page.getByTestId('cv-page-size-option')).toHaveCount(3);
+    await expect(page.locator('#cv-output-filename')).toBeVisible();
+    await expect(page.getByTestId('cv-print-searchable-pdf')).toBeVisible();
 
     await page.getByTestId('cv-page-size-option').filter({ hasText: 'Letter' }).click();
     await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('data-page-size', 'Letter');
+    await page.locator('#cv-output-filename').fill('samir-painter-cv');
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download PDF' }).click();
+    await page.getByTestId('cv-download-pdf-btn').click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('samir-hasan-cv.pdf');
+    expect(download.suggestedFilename()).toBe('samir-painter-cv.pdf');
 
     const outputBytes = await readDownloadBuffer(download);
     expect(outputBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
@@ -581,7 +612,7 @@ test.describe('Local browser-only tool workflows', () => {
     expect(Math.round(loaded.getPage(0).getSize().height)).toBe(792);
     expect(externalRequests).toEqual([]);
 
-    // Start New CV returns to fresh 20 templates, keeps Samir Hasan in Recent Use,
+    // New CV returns to 20 templates, keeps Samir Hasan in Recent Use,
     // preview->back does NOT pollute Recent Use, creating a 2nd CV preserves both, and Remove cleans up.
     await page.getByRole('button', { name: /New CV \(20 Templates\)/i }).click();
     await expect(page.getByTestId('cv-template-card')).toHaveCount(20);
@@ -593,8 +624,15 @@ test.describe('Local browser-only tool workflows', () => {
 
     await page.getByTestId('cv-template-card').filter({ hasText: 'Manhattan ATS' }).click();
     await page.getByRole('button', { name: 'Use This Template' }).click();
-    await page.getByRole('button', { name: /Start Editing CV/i }).click();
-    await page.getByLabel('Full Name').fill('Nadia Karim');
+    await page.getByTestId('cv-step-next-btn').click(); // -> photo
+    await page.getByTestId('cv-step-next-btn').click(); // -> personal
+    await page.locator('#cv-full-name').fill('Nadia Karim');
+    await page.getByTestId('cv-step-next-btn').click(); // -> summary
+    await page.getByTestId('cv-step-next-btn').click(); // -> experience
+    await page.getByTestId('cv-step-next-btn').click(); // -> education
+    await page.getByTestId('cv-step-next-btn').click(); // -> skills
+    await page.getByTestId('cv-step-next-btn').click(); // -> hobbies
+    await page.getByTestId('cv-explore-btn').click(); // -> export
     await page.getByRole('button', { name: /New CV \(20 Templates\)/i }).click();
 
     await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(2);
@@ -607,7 +645,7 @@ test.describe('Local browser-only tool workflows', () => {
     await expect(page.getByTestId('cv-recent-use-panel')).toHaveCount(0);
   });
 
-  test('CV Maker renders cleanly across all 4 stages on mobile viewport with zero horizontal overflow', async ({
+  test('CV Maker renders cleanly across all 4 stages on mobile viewport (Top Preview / Bottom Editor) with zero horizontal overflow', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -618,27 +656,27 @@ test.describe('Local browser-only tool workflows', () => {
     );
     expect(galleryOverflow).toBe(false);
 
-    // Stage 2: Preview
+    // Stage 2: Preview (Manhattan ATS photo-optional clean template)
     await page.getByTestId('cv-template-card').filter({ hasText: 'Manhattan ATS' }).click();
-    await page.getByRole('button', { name: 'Use This Template' }).click();
+    await expect(page.getByTestId('cv-template-preview-stage')).toBeVisible();
     const previewStageOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(previewStageOverflow).toBe(false);
 
-    // Stage 3: Editor (Live Preview strictly above Full Name input)
-    await page.getByRole('button', { name: /Start Editing CV/i }).click();
+    // Stage 3: Mobile split (Live Preview strictly ABOVE Editing Panel)
+    await page.getByRole('button', { name: 'Use This Template' }).click();
     const previewPane = page.getByTestId('cv-preview-pane');
-    const fullNameInput = page.getByLabel('Full Name');
+    const editorPanel = page.getByTestId('cv-editor-panel');
     await expect(previewPane).toBeVisible();
-    await expect(fullNameInput).toBeVisible();
+    await expect(editorPanel).toBeVisible();
 
     const previewBox = await previewPane.boundingBox();
-    const inputBox = await fullNameInput.boundingBox();
+    const editorBox = await editorPanel.boundingBox();
     expect(previewBox).not.toBeNull();
-    expect(inputBox).not.toBeNull();
-    if (previewBox && inputBox) {
-      expect(previewBox.y).toBeLessThan(inputBox.y);
+    expect(editorBox).not.toBeNull();
+    if (previewBox && editorBox) {
+      expect(previewBox.y).toBeLessThan(editorBox.y);
     }
 
     const editorOverflow = await page.evaluate(
@@ -646,7 +684,10 @@ test.describe('Local browser-only tool workflows', () => {
     );
     expect(editorOverflow).toBe(false);
 
-    // Stage 4: Explore CV Final Export
+    // Step through to final step Hobbies -> Export Your CV
+    for (let i = 0; i < 7; i += 1) {
+      await page.getByTestId('cv-step-next-btn').click();
+    }
     await page.getByTestId('cv-explore-btn').click();
     await expect(page.getByTestId('cv-export-stage')).toBeVisible();
     const exportOverflow = await page.evaluate(
@@ -682,27 +723,29 @@ test.describe('Local browser-only tool workflows', () => {
     await expect(page.getByTestId('cv-template-preview-stage')).toBeVisible();
     await page.getByRole('button', { name: 'এই টেমপ্লেট ব্যবহার করুন' }).click();
 
+    // Step 1 inside Editor: Select Arabic CV output language while website remains Bengali
     const cvLangSelect = page.locator('#cv-language-select');
     await expect(cvLangSelect).toBeVisible();
     await cvLangSelect.selectOption('ar');
 
-    // Website stays on Bengali route while only the CV document switches to Arabic RTL.
     await expect(page).toHaveURL(/\/bn\/cv-maker\/$/);
     await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('data-cv-lang', 'ar');
 
-    await page.getByRole('button', { name: /তথ্য এডিট শুরু করুন/ }).click();
-    await expect(page.getByTestId('cv-editor-panel')).toBeVisible();
-
+    await page.getByTestId('cv-step-next-btn').click(); // -> photo
+    await page.getByTestId('cv-step-next-btn').click(); // -> personal
     await page.locator('#cv-full-name').fill('أحمد العتيبي');
     await expect(page.getByTestId('cv-live-preview')).toContainText('أحمد العتيبي');
 
+    for (let i = 0; i < 5; i += 1) {
+      await page.getByTestId('cv-step-next-btn').click();
+    }
     await page.getByTestId('cv-explore-btn').click();
     await expect(page.getByTestId('cv-export-stage')).toBeVisible();
     await expect(page.getByTestId('cv-live-preview')).toHaveAttribute('dir', 'rtl');
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'PDF ডাউনলোড করুন' }).click();
+    await page.getByTestId('cv-download-pdf-btn').click();
     const download = await downloadPromise;
 
     const outputBytes = await readDownloadBuffer(download);
@@ -711,6 +754,33 @@ test.describe('Local browser-only tool workflows', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
     expect(Math.round(loaded.getPage(0).getSize().width)).toBe(595);
     expect(externalRequests).toEqual([]);
+  });
+
+  test('CV Maker visual step-by-step guide renders 8 lazy-loaded 960x560 WebP figures across EN, BN, and AR RTL', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    for (const route of ['/cv-maker/', '/bn/cv-maker/', '/ar/cv-maker/']) {
+      await page.goto(route);
+      const steps = page.locator('#how-to-use-visual-guide [data-testid="cv-guide-step"]');
+      await expect(steps).toHaveCount(8);
+
+      const count = await steps.count();
+      for (let i = 0; i < count; i += 1) {
+        const img = steps.nth(i).locator('img');
+        await expect(img).toHaveAttribute('loading', 'lazy');
+        await expect(img).toHaveAttribute('width', '960');
+        await expect(img).toHaveAttribute('height', '560');
+        await img.scrollIntoViewIfNeeded();
+        await expect
+          .poll(async () => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+          .toBe(960);
+      }
+    }
+
+    expect(pageErrors).toEqual([]);
   });
 });
 
@@ -724,7 +794,10 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
     expect(sitemapText).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(sitemapText).toContain('https://ahadex.online/bn/cv-maker/');
     expect(sitemapText).toContain('https://ahadex.online/ar/cv-maker/');
+    expect(sitemapText).toContain('https://ahadex.online/disclaimer/');
+    expect(sitemapText).toContain('https://ahadex.online/cookie-policy/');
     expect(sitemapText).toContain('hreflang="x-default"');
+    expect(sitemapText.match(/<loc>/g)?.length).toBe(72);
 
     const llmsRes = await request.get('/llms.txt');
     expect(llmsRes.status()).toBe(200);
@@ -738,12 +811,18 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
     const llmsFullText = await llmsFullRes.text();
     expect(llmsFullText).toContain('https://ahadex.online/privacy-policy/');
     expect(llmsFullText).toContain('https://ahadex.online/ar/image-compressor/');
+    expect(llmsFullText).toContain('mdahadvi99@gmail.com');
+    expect(llmsFullText).toContain('+971507975837');
 
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
     const robotsText = await robotsRes.text();
     expect(robotsText).toContain('Mediapartners-Google');
     expect(robotsText).toContain('GPTBot');
+    expect(robotsText).toContain('OAI-SearchBot');
+    expect(robotsText).toContain('ClaudeBot');
+    expect(robotsText).toContain('Perplexity-User');
+    expect(robotsText).toContain('GoogleOther');
     expect(robotsText).toContain('Sitemap: https://ahadex.online/sitemap.xml');
 
     const adsRes = await request.get('/ads.txt');
@@ -811,5 +890,34 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
       expect(bodyText).toContain('mdahadvi99@gmail.com');
       expect(bodyText).not.toMatch(/(?:contact|business|privacy|legal)@ahadex\.online/i);
     }
+  });
+
+  test('renders rotating natural landscape backdrop on a 60-second schedule and supports manual preview', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto('/');
+
+    const backdrop = page.getByTestId('ambient-nature-backdrop');
+    await expect(backdrop).toBeVisible();
+    await expect(backdrop).toHaveAttribute('data-scene-id', 'misty-mountains');
+
+    await page.clock.runFor(60_500);
+    await expect(backdrop).toHaveAttribute('data-scene-id', 'turquoise-coast');
+
+    const rejectBtn = page.getByRole('button', { name: 'Reject All' });
+    if (await rejectBtn.isVisible()) {
+      await rejectBtn.click();
+    }
+
+    const cycleBtn = page.getByTestId('nature-scene-cycle-btn');
+    await cycleBtn.scrollIntoViewIfNeeded();
+    await cycleBtn.click();
+    await expect(backdrop).toHaveAttribute('data-scene-id', 'alpine-lake');
+    await expect(cycleBtn).toContainText('3/4');
+
+    await cycleBtn.click();
+    await expect(backdrop).toHaveAttribute('data-scene-id', 'forest-waterfall');
+    await expect(cycleBtn).toContainText('4/4');
   });
 });

@@ -11,7 +11,7 @@ import { getProfessionPresetById } from '../data/professions';
 import { extractInitials } from '../engine/validation';
 import { CV_MAKER_TRANSLATIONS } from '../translations';
 import type { CvFormData, CvPageSize, CvTemplate } from '../types';
-import { resolvePortraitDisplaySrc } from './demo-portraits';
+import { getPortraitTransformStyle, resolvePortraitDisplaySrc } from './demo-portraits';
 
 interface CvLivePreviewProps {
   readonly data: CvFormData;
@@ -94,17 +94,21 @@ function AvatarBox({
   template,
   darkBg = false,
   portraitAltSuffix,
+  isCustomFloating = false,
 }: {
   data: CvFormData;
   template: CvTemplate;
   darkBg?: boolean;
   portraitAltSuffix: string;
+  isCustomFloating?: boolean;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const cvLang: AppLocale = data.cvLanguage ?? 'en';
   const preset = getProfessionPresetById(data.professionId, cvLang);
   const portraitSrc = resolvePortraitDisplaySrc(data.personal.photoDataUrl, preset.demoPortraitKey);
   const imgError = portraitSrc !== null && failedSrc === portraitSrc;
+  const isCustomPlacement = data.personal.photoPlacement === 'custom';
+  const slotAllowsPhoto = template.supportsPhotoSlot !== false;
 
   const radius =
     template.photoShape === 'circle'
@@ -113,20 +117,39 @@ function AvatarBox({
         ? 'rounded-xl'
         : 'rounded-sm';
 
-  if (portraitSrc && !imgError) {
+  const shouldRenderImage =
+    portraitSrc &&
+    !imgError &&
+    ((isCustomFloating && isCustomPlacement) ||
+      (!isCustomFloating && !isCustomPlacement && slotAllowsPhoto));
+
+  if (shouldRenderImage) {
+    const { transform } = getPortraitTransformStyle({
+      offsetX: data.personal.photoOffsetX,
+      offsetY: data.personal.photoOffsetY,
+      zoom: data.personal.photoZoom,
+    });
     return (
-      <img
-        src={portraitSrc}
-        alt={`${data.personal.fullName || 'Applicant'} ${portraitAltSuffix}`}
-        referrerPolicy="no-referrer"
-        onError={() => setFailedSrc(portraitSrc)}
-        className={`h-14 w-14 flex-none border-2 object-cover sm:h-16 sm:w-16 ${radius}`}
-        style={{ borderColor: darkBg ? 'rgba(255,255,255,0.65)' : template.accentColor }}
-      />
+      <div
+        className={`h-14 w-14 flex-none overflow-hidden border-2 sm:h-16 sm:w-16 ${radius}`}
+        style={{
+          borderColor: darkBg ? 'rgba(255,255,255,0.65)' : template.accentColor,
+          backgroundColor: '#ffffff',
+        }}
+      >
+        <img
+          src={portraitSrc}
+          alt={`${data.personal.fullName || 'Applicant'} ${portraitAltSuffix}`}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSrc(portraitSrc)}
+          className="h-full w-full object-cover transition-transform duration-150"
+          style={transform ? { transform } : undefined}
+        />
+      </div>
     );
   }
 
-  if (template.layout === 'monogram-corner') {
+  if (!isCustomFloating && template.layout === 'monogram-corner') {
     return (
       <div
         className={`flex h-12 w-12 flex-none items-center justify-center font-display text-base font-extrabold text-white sm:h-14 sm:w-14 sm:text-lg ${radius}`}
@@ -137,7 +160,7 @@ function AvatarBox({
     );
   }
 
-  if (darkBg) {
+  if (!isCustomFloating && darkBg && slotAllowsPhoto) {
     return (
       <div
         className={`flex h-12 w-12 flex-none items-center justify-center border font-display text-sm font-bold sm:h-14 sm:w-14 sm:text-base ${radius}`}
@@ -183,6 +206,13 @@ export default function CvLivePreview({
     data.personal.photoDataUrl,
     preset.demoPortraitKey,
   );
+  const isCustomFloatingPhoto =
+    data.personal.photoPlacement === 'custom' && resolvedPortrait !== null;
+  const customPageX = Math.max(
+    2,
+    Math.min(86, data.personal.photoPageX ?? (cvDir === 'rtl' ? 4 : 78)),
+  );
+  const customPageY = Math.max(2, Math.min(82, data.personal.photoPageY ?? 4));
 
   const sidebarContent = (
     <aside
@@ -454,9 +484,26 @@ export default function CvLivePreview({
       data-cv-lang={cvLang}
       dir={cvDir}
       lang={cvLang}
-      className={`cv-maker-paper ${PAGE_RATIO_CLASS[pageSize]} mx-auto w-full ${maxWidthClass} overflow-hidden rounded-xl border border-slate-300 text-start shadow-sm ${fontClass}`}
+      className={`cv-maker-paper ${PAGE_RATIO_CLASS[pageSize]} relative mx-auto w-full ${maxWidthClass} overflow-hidden rounded-xl border border-slate-300 text-start shadow-sm ${fontClass}`}
       style={{ backgroundColor: template.surfaceColor }}
     >
+      {isCustomFloatingPhoto && (
+        <div
+          data-testid="cv-custom-floating-photo"
+          className="pointer-events-none absolute z-10 shadow-md"
+          style={{
+            left: `${customPageX}%`,
+            top: `${customPageY}%`,
+          }}
+        >
+          <AvatarBox
+            data={data}
+            template={template}
+            portraitAltSuffix={labels.portraitAltSuffix}
+            isCustomFloating
+          />
+        </div>
+      )}
       {template.layout === 'left-sidebar' && (
         <div className="grid min-h-full grid-cols-[34%_66%]">
           {sidebarContent}
@@ -563,13 +610,15 @@ export default function CvLivePreview({
                 )}
               </div>
             </div>
-            {template.layout !== 'monogram-corner' && resolvedPortrait && (
-              <AvatarBox
-                data={data}
-                template={template}
-                portraitAltSuffix={labels.portraitAltSuffix}
-              />
-            )}
+            {template.layout !== 'monogram-corner' &&
+              resolvedPortrait &&
+              template.supportsPhotoSlot !== false && (
+                <AvatarBox
+                  data={data}
+                  template={template}
+                  portraitAltSuffix={labels.portraitAltSuffix}
+                />
+              )}
           </header>
           {mainSections}
         </div>

@@ -129,6 +129,6 @@ describe('JSON to CSV Converter Engine', () => {
     expect(manifest.slug).toBe('json-to-csv');
     expect(manifest.path).toBe('/json-to-csv/');
     const schema = buildSchema('https://ahadex.online', 'bn');
-    expect(schema['@graph'].length).toBe(3);
+    expect(schema['@graph'].length).toBe(4);
   });
 });

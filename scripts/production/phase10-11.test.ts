@@ -97,6 +97,16 @@ describe('Phase 11 Cloudflare Pages deployment config validation', () => {
     ]);
 
     expect(content).toContain('https://www.ahadex.online/* https://ahadex.online/:splat 301');
+    expect(content).toContain('/tools / 301');
+    expect(content).toContain('/tools/ / 301');
+    expect(content).toContain('/bn/tools /bn/ 301');
+    expect(content).toContain('/bn/tools/ /bn/ 301');
+    expect(content).toContain('/ar/tools /ar/ 301');
+    expect(content).toContain('/ar/tools/ /ar/ 301');
+    expect(content).toContain('/tools/pdf-compressor /pdf-compressor/ 301');
+    expect(content).toContain('/tools/pdf-compressor/ /pdf-compressor/ 301');
+    expect(content).toContain('/bn/tools/cv-maker /bn/cv-maker/ 301');
+    expect(content).toContain('/ar/tools/cv-maker /ar/cv-maker/ 301');
     expect(content).toContain('/bn /bn/ 301');
     expect(content).toContain('/ar /ar/ 301');
     expect(content).toContain('/about /about/ 301');

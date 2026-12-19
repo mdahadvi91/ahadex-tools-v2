@@ -304,7 +304,7 @@ export default function Tool() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="rounded-2xl border border-[#e6e2d8] bg-white p-4 shadow-sm sm:p-6">
+      <div className="ahadex-panel-glass rounded-2xl border p-4 sm:p-6">
         {!pdfFile ? (
           <div>
             <p className="mb-3 text-sm font-semibold text-slate-900">{t.dropzoneLabel}</p>

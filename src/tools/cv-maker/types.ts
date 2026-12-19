@@ -29,7 +29,9 @@ export type CvDemoPortraitKey = 'trades' | 'creative' | 'healthcare' | 'executiv
 export type CvWorkspaceView = 'gallery' | 'template-preview' | 'editor' | 'export';
 
 export type CvEditorSectionId =
-  'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'hobbies';
+  'setup' | 'photo' | 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'hobbies';
+
+export type CvPhotoPlacement = 'slot' | 'custom';
 
 export type CvPageSize = 'A4' | 'Letter' | 'Legal';
 
@@ -48,6 +50,7 @@ export interface CvTemplate {
   readonly photoShape: CvPhotoShape;
   readonly sectionStyle: CvSectionStyle;
   readonly badge: string;
+  readonly supportsPhotoSlot?: boolean;
 }
 
 export interface CvPersonalDetails {
@@ -58,6 +61,12 @@ export interface CvPersonalDetails {
   location: string;
   website: string;
   photoDataUrl: string | null;
+  photoOffsetX?: number;
+  photoOffsetY?: number;
+  photoZoom?: number;
+  photoPlacement?: CvPhotoPlacement;
+  photoPageX?: number;
+  photoPageY?: number;
 }
 
 export interface CvExperienceItem {

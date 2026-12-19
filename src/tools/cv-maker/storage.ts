@@ -54,6 +54,8 @@ const VALID_VIEWS = new Set<CvWorkspaceView>(['gallery', 'template-preview', 'ed
 const VALID_PAGE_SIZES = new Set<CvPageSize>(['A4', 'Letter', 'Legal']);
 const VALID_CV_LANGUAGES = new Set<AppLocale>(['en', 'bn', 'ar']);
 const VALID_SECTIONS = new Set<CvEditorSectionId>([
+  'setup',
+  'photo',
   'personal',
   'summary',
   'experience',
@@ -62,6 +64,11 @@ const VALID_SECTIONS = new Set<CvEditorSectionId>([
   'hobbies',
 ]);
 const LEGACY_V2_MIGRATED_ID = 'legacy-v2-draft';
+
+function clampNumber(value: unknown, min: number, max: number): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(max, Math.max(min, Math.round(value * 100) / 100));
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -134,6 +141,16 @@ export function sanitizeSavedFormData(raw: unknown): CvFormData | null {
       })
     : [];
 
+  const photoOffsetX = clampNumber(personal.photoOffsetX, -50, 50);
+  const photoOffsetY = clampNumber(personal.photoOffsetY, -50, 50);
+  const photoZoom = clampNumber(personal.photoZoom, 1, 2);
+  const photoPageX = clampNumber(personal.photoPageX, 2, 86);
+  const photoPageY = clampNumber(personal.photoPageY, 2, 82);
+  const photoPlacement =
+    personal.photoPlacement === 'custom' || personal.photoPlacement === 'slot'
+      ? personal.photoPlacement
+      : undefined;
+
   return {
     templateId: asString(raw.templateId, 'obsidian-rail'),
     professionId: asString(raw.professionId, 'electrician'),
@@ -146,6 +163,12 @@ export function sanitizeSavedFormData(raw: unknown): CvFormData | null {
       location: asString(personal.location),
       website: asString(personal.website),
       photoDataUrl: safePhoto,
+      ...(photoOffsetX !== undefined ? { photoOffsetX } : {}),
+      ...(photoOffsetY !== undefined ? { photoOffsetY } : {}),
+      ...(photoZoom !== undefined ? { photoZoom } : {}),
+      ...(photoPlacement ? { photoPlacement } : {}),
+      ...(photoPageX !== undefined ? { photoPageX } : {}),
+      ...(photoPageY !== undefined ? { photoPageY } : {}),
     },
     summary: asString(raw.summary),
     experiences,

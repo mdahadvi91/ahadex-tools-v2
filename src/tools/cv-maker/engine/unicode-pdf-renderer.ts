@@ -627,6 +627,9 @@ export async function renderUnicodeCvPagesToPngs(
   const isRtl = lang === 'ar';
   const fontFamily = resolveCanvasFontFamily(template, lang);
   const bitmap = await decodePhotoBitmap(input.photoBytes, input.photoMime);
+  const isCustomPhotoPlacement = data.personal.photoPlacement === 'custom';
+  const slotBitmap =
+    !isCustomPhotoPlacement && template.supportsPhotoSlot !== false ? bitmap : null;
   const canvases: HTMLCanvasElement[] = [];
 
   try {
@@ -698,7 +701,7 @@ export async function renderUnicodeCvPagesToPngs(
         template,
         lang,
         fontFamily,
-        bitmap,
+        slotBitmap,
       );
 
       state.y = MARGIN_TOP;
@@ -714,15 +717,15 @@ export async function renderUnicodeCvPagesToPngs(
       firstCtx.fillRect(0, 0, pageWidth, bannerHeight);
 
       const photoSize = 60;
-      const textWidth = bitmap
+      const textWidth = slotBitmap
         ? pageWidth - MARGIN_X * 2 - photoSize - 16
         : pageWidth - MARGIN_X * 2;
-      const textX = isRtl && bitmap ? MARGIN_X + photoSize + 16 : MARGIN_X;
-      if (bitmap) {
+      const textX = isRtl && slotBitmap ? MARGIN_X + photoSize + 16 : MARGIN_X;
+      if (slotBitmap) {
         const photoX = isRtl ? MARGIN_X : pageWidth - MARGIN_X - photoSize;
         drawPortraitOnCanvas(
           firstCtx,
-          bitmap,
+          slotBitmap,
           photoX,
           26,
           photoSize,
@@ -767,11 +770,11 @@ export async function renderUnicodeCvPagesToPngs(
         if (!isRtl) titleX += 56;
       }
 
-      if (bitmap) {
+      if (slotBitmap) {
         const photoX = isRtl ? MARGIN_X : pageWidth - MARGIN_X - photoSize;
         drawPortraitOnCanvas(
           firstCtx,
-          bitmap,
+          slotBitmap,
           photoX,
           MARGIN_TOP,
           photoSize,
@@ -818,7 +821,7 @@ export async function renderUnicodeCvPagesToPngs(
         );
       }
 
-      state.y = Math.max(state.y, MARGIN_TOP + (bitmap || isMonogram ? 64 : 20)) + 6;
+      state.y = Math.max(state.y, MARGIN_TOP + (slotBitmap || isMonogram ? 64 : 20)) + 6;
       firstCtx.strokeStyle = template.primaryColor;
       firstCtx.lineWidth = 1.6;
       firstCtx.beginPath();
@@ -828,6 +831,23 @@ export async function renderUnicodeCvPagesToPngs(
       state.y += 14;
 
       drawMainBodySections(state, mainX, mainWidth, data, template, lang, true);
+    }
+
+    if (isCustomPhotoPlacement && bitmap) {
+      const customSize = 62;
+      const pctX = Math.max(2, Math.min(86, data.personal.photoPageX ?? (isRtl ? 4 : 78))) / 100;
+      const pctY = Math.max(2, Math.min(82, data.personal.photoPageY ?? 4)) / 100;
+      const drawX = Math.max(16, Math.min(pageWidth - customSize - 16, pctX * pageWidth));
+      const drawY = Math.max(16, Math.min(pageHeight - customSize - 16, pctY * pageHeight));
+      drawPortraitOnCanvas(
+        firstCtx,
+        bitmap,
+        drawX,
+        drawY,
+        customSize,
+        template,
+        template.accentColor,
+      );
     }
 
     const pngPages: Uint8Array[] = [];

@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
+# Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
 Disallow: /404.html
@@ -10,17 +11,7 @@ User-agent: Googlebot-Image
 Allow: /
 Disallow: /404.html
 
-User-agent: Mediapartners-Google
-Allow: /
-
-User-agent: AdsBot-Google
-Allow: /
-
-User-agent: GoogleOther
-Allow: /
-Disallow: /404.html
-
-User-agent: Google-Extended
+User-agent: Google-InspectionTool
 Allow: /
 Disallow: /404.html
 
@@ -44,10 +35,14 @@ User-agent: Applebot
 Allow: /
 Disallow: /404.html
 
-User-agent: Applebot-Extended
+# Google AdSense & Ads Verification Crawlers
+User-agent: Mediapartners-Google
 Allow: /
-Disallow: /404.html
 
+User-agent: AdsBot-Google
+Allow: /
+
+# Licensed AI Search, Assistant & Knowledge Crawlers
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /404.html
@@ -60,7 +55,11 @@ User-agent: GPTBot
 Allow: /
 Disallow: /404.html
 
-User-agent: PerplexityBot
+User-agent: GoogleOther
+Allow: /
+Disallow: /404.html
+
+User-agent: Google-Extended
 Allow: /
 Disallow: /404.html
 
@@ -68,7 +67,43 @@ User-agent: ClaudeBot
 Allow: /
 Disallow: /404.html
 
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /404.html
+
+User-agent: Claude-User
+Allow: /
+Disallow: /404.html
+
 User-agent: Anthropic-ai
+Allow: /
+Disallow: /404.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /404.html
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /404.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /404.html
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /404.html
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Disallow: /404.html
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /404.html
+
+User-agent: cohere-ai
 Allow: /
 Disallow: /404.html
 

@@ -99,7 +99,7 @@ describe('image-to-pdf manifest & SEO', () => {
 
     const schema = buildSchema('https://ahadex.online');
     expect(schema['@context']).toBe('https://schema.org');
-    expect(schema['@graph'].length).toBe(3);
+    expect(schema['@graph'].length).toBe(4);
   });
 
   it('meets 600+ word helpfulness depth and verifiable-claim rules', () => {

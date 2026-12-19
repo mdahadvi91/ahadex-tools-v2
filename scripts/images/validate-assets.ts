@@ -189,6 +189,60 @@ export async function runAssetValidation(
         });
       }
     }
+
+    const srcGuideDir = path.join(tool.directory, 'assets', 'guide');
+    if (fs.existsSync(srcGuideDir)) {
+      const guideFiles = fs
+        .readdirSync(srcGuideDir)
+        .filter((f) => f.toLowerCase().endsWith('.webp'))
+        .sort();
+      for (const fileName of guideFiles) {
+        checkedCount++;
+        const srcGuideFile = path.join(srcGuideDir, fileName);
+        const guideBuf = fs.readFileSync(srcGuideFile);
+        const isWebp =
+          guideBuf.length >= 12 &&
+          guideBuf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+          guideBuf.subarray(8, 12).toString('ascii') === 'WEBP';
+        if (!isWebp) {
+          issues.push({
+            code: 'ASSET_GUIDE_INVALID_WEBP',
+            severity: 'critical',
+            target: `${tool.slug}:guide/${fileName}`,
+            message: `Guide screenshot ${srcGuideFile} is not a valid RIFF/WEBP container.`,
+          });
+        }
+        if (guideBuf.byteLength > 180 * 1024) {
+          issues.push({
+            code: 'ASSET_GUIDE_OVERSIZE',
+            severity: 'critical',
+            target: `${tool.slug}:guide/${fileName}`,
+            message: `Guide screenshot ${fileName} exceeds 180 KB lightweight speed budget (${Math.round(guideBuf.byteLength / 1024)} KB).`,
+          });
+        }
+        const publicGuideFile = path.join(publicDir, 'guide', tool.slug, fileName);
+        if (!fileExists(publicGuideFile)) {
+          issues.push({
+            code: 'ASSET_PUBLIC_GUIDE_MISSING',
+            severity: 'critical',
+            target: `public/guide/${tool.slug}/${fileName}`,
+            message: `Published guide asset missing at public/guide/${tool.slug}/${fileName}. Run \`npm run generate:assets\`.`,
+          });
+        }
+        if (options.verifyDist) {
+          checkedCount++;
+          const distGuideFile = path.join(distDir, 'guide', tool.slug, fileName);
+          if (!fileExists(distGuideFile)) {
+            issues.push({
+              code: 'ASSET_DIST_GUIDE_MISSING',
+              severity: 'critical',
+              target: `dist/guide/${tool.slug}/${fileName}`,
+              message: `Built dist folder missing guide screenshot: dist/guide/${tool.slug}/${fileName}`,
+            });
+          }
+        }
+      }
+    }
   }
 
   return createValidationReport('assets:integrity', checkedCount, issues);

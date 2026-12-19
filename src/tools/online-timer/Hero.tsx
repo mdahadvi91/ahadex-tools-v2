@@ -11,7 +11,7 @@ export default function Hero() {
   const h = ONLINE_TIMER_TRANSLATIONS[locale].hero;
 
   return (
-    <section className="border-b border-[#e6e2d8] bg-gradient-to-b from-[#f4f1ea] via-[#f8f6f0] to-[#faf8f5] py-9 sm:py-12">
+    <section className="ahadex-hero-glass border-b border-white/70 py-9 sm:py-12">
       <div className="ahadex-enter mx-auto max-w-4xl px-4 text-center sm:px-6">
         <div className="flex justify-center">
           <ToolVectorIcon kind="timer" size="lg" />

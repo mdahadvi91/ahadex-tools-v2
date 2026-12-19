@@ -306,7 +306,7 @@ export default function Tool() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         {/* Main Calculator Chassis */}
-        <div className="rounded-2xl border border-[#e6e2d8] bg-white p-4 shadow-sm sm:p-6">
+        <div className="ahadex-panel-glass rounded-2xl border p-4 sm:p-6">
           {/* Top Mode & Memory Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6e2d8] pb-3.5">
             <div className="flex items-center gap-2">
@@ -465,7 +465,7 @@ export default function Tool() {
         </div>
 
         {/* Right Column: Clickable Session History */}
-        <aside className="flex flex-col rounded-2xl border border-[#e6e2d8] bg-white p-4 shadow-sm sm:p-5">
+        <aside className="ahadex-panel-glass flex flex-col rounded-2xl border p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-[#e6e2d8] pb-3">
             <h2 className="font-display text-base font-bold text-slate-900">{t.historyHeading}</h2>
             <Button

@@ -33,13 +33,16 @@ describe('Phase 7 sitemap, robots, llms, and asset validators', () => {
     }
   });
 
-  it('generates multilingual xhtml:link hreflang alternates across EN, BN, and AR routes', async () => {
+  it('generates multilingual xhtml:link hreflang alternates across EN, BN, and AR routes including all legal pages', async () => {
     const routes = await discoverPublishedRoutes();
     const xml = buildSitemapXml(routes, '2026-12-05');
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(xml).toContain('<loc>https://ahadex.online/</loc>');
     expect(xml).toContain('<loc>https://ahadex.online/bn/</loc>');
     expect(xml).toContain('<loc>https://ahadex.online/ar/cv-maker/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/disclaimer/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/cookie-policy/</loc>');
+    expect(extractSitemapLocs(xml).length).toBe(72);
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />',
     );

@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../i18n/context';
 import Header from './Header';
 
@@ -52,10 +52,11 @@ describe('Header LanguageSwitcher integration', () => {
         new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
       );
     });
-    await new Promise((resolve) => setTimeout(resolve, 25));
 
-    expect(document.documentElement.lang).toBe('ar');
-    expect(document.documentElement.dir).toBe('rtl');
+    await vi.waitFor(() => {
+      expect(document.documentElement.lang).toBe('ar');
+      expect(document.documentElement.dir).toBe('rtl');
+    });
     expect(switcherWrap?.querySelector('button')?.textContent).toContain('عربي');
     expect(document.head.querySelector('link[data-ahadex-locale-font="ar"]')).not.toBeNull();
 

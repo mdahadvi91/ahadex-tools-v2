@@ -50,13 +50,29 @@ export function buildCloudflareRedirectsContent(
   const legacyToolRedirects = toolSlugs.flatMap((slug) => [
     `/tool/${slug} /${slug}/ 301`,
     `/tool/${slug}/ /${slug}/ 301`,
+    `/tools/${slug} /${slug}/ 301`,
+    `/tools/${slug}/ /${slug}/ 301`,
+    `/bn/tools/${slug} /bn/${slug}/ 301`,
+    `/bn/tools/${slug}/ /bn/${slug}/ 301`,
+    `/ar/tools/${slug} /ar/${slug}/ 301`,
+    `/ar/tools/${slug}/ /ar/${slug}/ 301`,
   ]);
+
+  const toolsDirectoryRedirects = [
+    '/tools / 301',
+    '/tools/ / 301',
+    '/bn/tools /bn/ 301',
+    '/bn/tools/ /bn/ 301',
+    '/ar/tools /ar/ 301',
+    '/ar/tools/ /ar/ 301',
+  ];
 
   return [
     '# Canonical host redirect (www -> apex)',
     `https://www.${canonicalDomain}/* ${SITE_CONFIG.origin}/:splat 301`,
     '',
-    '# Legacy /tool/* redirects -> canonical tool URLs (301)',
+    '# Legacy /tool/* and /tools/* redirects -> canonical URLs (301)',
+    ...toolsDirectoryRedirects,
     ...legacyToolRedirects,
     '',
     '# Canonical trailing-slash redirects for static & tool routes',
@@ -211,6 +227,18 @@ export async function runDeploymentValidation(
       });
     }
 
+    for (const requiredToolsRule of ['/tools / 301', '/tools/ / 301']) {
+      checkedCount++;
+      if (!redirects.includes(requiredToolsRule)) {
+        issues.push({
+          code: 'DEPLOY_MISSING_TOOLS_DIR_REDIRECT',
+          severity: 'critical',
+          target: requiredToolsRule,
+          message: `_redirects is missing /tools/ directory redirect "${requiredToolsRule}".`,
+        });
+      }
+    }
+
     const routes = await discoverPublishedRoutes(options.toolsRoot);
     for (const route of routes) {
       if (route.path === '/') continue;
@@ -227,7 +255,12 @@ export async function runDeploymentValidation(
       }
 
       if (route.kind === 'tool' && route.locale === 'en') {
-        for (const legacyPrefix of [`/tool/${route.slug}`, `/tool/${route.slug}/`]) {
+        for (const legacyPrefix of [
+          `/tool/${route.slug}`,
+          `/tool/${route.slug}/`,
+          `/tools/${route.slug}`,
+          `/tools/${route.slug}/`,
+        ]) {
           checkedCount++;
           const expectedLegacyRule = `${legacyPrefix} ${route.path} 301`;
           if (!redirects.includes(expectedLegacyRule)) {

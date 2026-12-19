@@ -8,7 +8,7 @@
     padding: 0;
     font-family: var(--font-sans);
     color: var(--color-ink-primary);
-    background-color: var(--color-surface-canvas);
+    background-color: #e8f1ee;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -78,36 +78,310 @@
   }
 }
 
-.ahadex-enter {
-  animation: ahadexRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes ahadexNatureDrift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.045) translate3d(-0.6%, -0.4%, 0);
+  }
 }
 
-.ahadex-dropdown {
-  animation: ahadexDropdown 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes ahadexOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.ahadex-glass {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
+@layer components {
+  .ahadex-enter {
+    animation: ahadexRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 
-.ahadex-card {
-  transition:
-    transform 210ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 210ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 210ms ease-out;
-}
+  .ahadex-dropdown {
+    animation: ahadexDropdown 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 
-.ahadex-card:hover {
-  transform: translate3d(0, -3px, 0) scale(1.012);
-  box-shadow:
-    0 14px 30px -14px rgba(29, 78, 216, 0.16),
-    0 4px 12px -4px rgba(15, 23, 42, 0.06);
-}
+  .ahadex-nature-photo {
+    animation: ahadexNatureDrift 60s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
 
-.ahadex-card:active {
-  transform: translate3d(0, 0, 0) scale(0.996);
+  /* Crystal-clear translucent glass layers preserving sharp dark-ink contrast over living nature scenes without heavy GPU blur lag */
+  .ahadex-glass {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.46), rgba(244, 250, 255, 0.36));
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 8px 24px -14px rgba(15, 23, 42, 0.14);
+  }
+
+  .ahadex-hero-glass {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(244, 250, 255, 0.42) 55%,
+      rgba(255, 255, 255, 0.32) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      0 12px 30px -22px rgba(15, 23, 42, 0.14);
+  }
+
+  .ahadex-hero-glass h1,
+  .ahadex-hero-glass p,
+  .ahadex-hero-glass span,
+  .ahadex-hero-glass li {
+    text-shadow:
+      0 1px 12px rgba(255, 255, 255, 0.95),
+      0 0 2px rgba(255, 255, 255, 0.9);
+  }
+
+  .ahadex-hero-glass .text-slate-600,
+  .ahadex-hero-glass .text-slate-700 {
+    color: #0f172a;
+  }
+
+  .ahadex-panel-glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.56), rgba(246, 251, 255, 0.46));
+    border-color: rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 10px 28px -18px rgba(15, 23, 42, 0.14);
+  }
+
+  .ahadex-footer-glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(244, 249, 253, 0.6));
+  }
+
+  .ahadex-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(244, 250, 255, 0.5) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.86),
+      0 6px 18px -12px rgba(15, 23, 42, 0.12);
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+
+  .ahadex-card::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: -34px;
+    top: -34px;
+    width: 112px;
+    height: 112px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(56, 189, 248, 0.22) 0%,
+      rgba(37, 99, 235, 0.08) 48%,
+      transparent 72%
+    );
+    opacity: 0;
+    transform: scale(0.7) rotate(-12deg);
+    transition:
+      opacity 220ms ease-out,
+      transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .ahadex-card:hover {
+    transform: translate3d(0, -3px, 0) scale(1.012);
+    border-color: rgba(56, 189, 248, 0.58);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 0 0 1px rgba(56, 189, 248, 0.24),
+      0 16px 34px -14px rgba(29, 78, 216, 0.22),
+      0 0 24px -8px rgba(14, 165, 233, 0.24);
+  }
+
+  .ahadex-card:hover::after {
+    opacity: 1;
+    transform: scale(1.12) rotate(16deg);
+  }
+
+  .ahadex-card:active {
+    transform: translate3d(0, 0, 0) scale(0.996);
+  }
+
+  /*
+   * Subtle Signature Button Effects (Neon Rim + Circular Radial Bloom + Soft Rotation Sheen)
+   * Applied cleanly to .ahadex-btn and native interactive buttons inside main content without overriding utilities.
+   */
+  .ahadex-btn,
+  main button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(.ahadex-no-fx) {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms ease-out,
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+
+  .ahadex-btn::before,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    )::before {
+    content: '';
+    position: absolute;
+    inset: -35%;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.36) 48%,
+      rgba(56, 189, 248, 0.22) 54%,
+      transparent 70%
+    );
+    transform: translate3d(-115%, 0, 0) rotate(12deg);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .ahadex-btn::after,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    )::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 135%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(56, 189, 248, 0.24) 0%,
+      rgba(37, 99, 235, 0.1) 46%,
+      transparent 70%
+    );
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.28);
+    transition:
+      opacity 220ms ease-out,
+      transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .ahadex-btn:hover,
+  .ahadex-btn:focus-visible,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):hover,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):focus-visible {
+    box-shadow:
+      0 0 0 1px rgba(56, 189, 248, 0.36),
+      0 6px 18px -6px rgba(37, 99, 235, 0.34),
+      0 0 18px -5px rgba(14, 165, 233, 0.4);
+  }
+
+  .ahadex-btn:hover::before,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):hover::before {
+    transform: translate3d(115%, 0, 0) rotate(12deg);
+  }
+
+  .ahadex-btn:hover::after,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):hover::after {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .ahadex-btn:active,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):active {
+    transform: scale(0.975);
+  }
+
+  .ahadex-btn:active::after,
+  main
+    button:not(:disabled):not(.absolute):not(.sr-only):not([role='switch']):not(
+      .ahadex-no-fx
+    ):active::after {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  /* Subtle circular orbit & gentle rotation accent for circular icon controls & tool badges */
+  .ahadex-btn-circle {
+    position: relative;
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ahadex-btn-circle:hover {
+    transform: rotate(6deg) scale(1.06);
+  }
+
+  .ahadex-btn-circle:active {
+    transform: rotate(-4deg) scale(0.95);
+  }
+
+  .ahadex-orbit-ring {
+    position: relative;
+  }
+
+  .ahadex-orbit-ring::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from 0deg,
+      rgba(56, 189, 248, 0.65),
+      rgba(37, 99, 235, 0.25),
+      rgba(16, 185, 129, 0.55),
+      rgba(56, 189, 248, 0.65)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition:
+      opacity 220ms ease-out,
+      transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .group:hover .ahadex-orbit-ring::before,
+  .ahadex-orbit-ring:hover::before {
+    opacity: 0.95;
+    animation: ahadexOrbitSpin 5s linear infinite;
+  }
 }
 
 .tabular-nums {

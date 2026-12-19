@@ -58,11 +58,11 @@ export default function AllToolsSection() {
   return (
     <section id="tools" className="scroll-mt-24">
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="flex flex-wrap items-baseline justify-center gap-2">
+        <div className="ahadex-panel-glass inline-flex flex-wrap items-baseline justify-center gap-2 rounded-2xl border px-5 py-2.5">
           <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {t.heading}
           </h2>
-          <span className="text-xs font-medium text-slate-600 tabular-nums">
+          <span className="text-xs font-medium text-slate-700 tabular-nums">
             {interpolateTemplate(t.countTemplate, {
               filtered: filteredRoutes.length,
               total: toolRoutes.length,
