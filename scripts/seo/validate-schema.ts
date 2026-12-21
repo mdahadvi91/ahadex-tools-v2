@@ -90,6 +90,24 @@ export function validateToolSchemaGraph(
         message: 'WebApplication.offers must specify price "0" and priceCurrency.',
       });
     }
+    if (typeof webApp.image !== 'string' || !webApp.image.startsWith('https://')) {
+      issues.push({
+        code: 'SCHEMA_WEBAPP_MISSING_IMAGE',
+        severity: 'warning',
+        target,
+        message:
+          'WebApplication should declare an absolute HTTPS image URL referencing its unique /og/<slug>.png card.',
+      });
+    }
+    if (!webApp.publisher || !webApp.isPartOf) {
+      issues.push({
+        code: 'SCHEMA_WEBAPP_MISSING_ENTITY_LINKS',
+        severity: 'warning',
+        target,
+        message:
+          'WebApplication should link publisher (#organization) and isPartOf (#website) to strengthen the AHADEX brand entity graph.',
+      });
+    }
   }
 
   const faqPage = graph.find((node) => node['@type'] === 'FAQPage');

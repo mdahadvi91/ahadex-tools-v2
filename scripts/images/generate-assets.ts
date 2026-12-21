@@ -22,6 +22,7 @@ import { discoverToolsFromFilesystem } from '../utils/route-discovery';
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ICO_HEADER_PREFIX = Buffer.from([0x00, 0x00, 0x01, 0x00]);
 const OG_FORMAT_MARKER = Buffer.from('AHADEX-OG-V2', 'ascii');
+const OG_V3_MARKER = Buffer.from('AHADEX-OG-V3', 'ascii');
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -285,7 +286,7 @@ function isExactCurrentOgPng(
   if (buf.readUInt32BE(16) !== expectedWidth || buf.readUInt32BE(20) !== expectedHeight) {
     return false;
   }
-  return buf.includes(OG_FORMAT_MARKER);
+  return buf.includes(OG_V3_MARKER) || buf.includes(OG_FORMAT_MARKER);
 }
 
 // ============================================================================

@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  cloudflare-equivalent-build:
-    name: Cloudflare-Equivalent Build (Prettier, TS, ESLint, Coverage, SSG, Static Audit)
+  cloudflare-build-and-unit-tests:
+    name: Fast Build, Security Audit & Vitest Coverage
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,11 +26,14 @@ jobs:
       - name: Run dependency security audit (high & critical)
         run: npm run audit:deps
 
-      - name: Run Cloudflare-equivalent npm run build (SKIP_E2E=1)
+      - name: Run fast Cloudflare-equivalent npm run build
         run: npm run build
         env:
           VITE_SITE_URL: https://ahadex.online
-          SKIP_E2E: '1'
+          CF_PAGES: '1'
+
+      - name: Run full Vitest unit & security suite with coverage
+        run: npm run test:coverage
 
       - name: Upload audit & coverage reports
         if: always()
@@ -42,7 +45,7 @@ jobs:
             coverage/
 
   full-ci-with-playwright:
-    name: Full Build + Playwright Chromium E2E Verification
+    name: Playwright Chromium E2E & Accessibility Verification
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -60,18 +63,21 @@ jobs:
       - name: Install Playwright Chromium browser & OS dependencies
         run: npx playwright install --with-deps chromium
 
-      - name: Run full npm run build including Playwright E2E (REQUIRE_E2E=1)
+      - name: Build static dist/ site
         run: npm run build
         env:
           VITE_SITE_URL: https://ahadex.online
-          REQUIRE_E2E: '1'
 
-      - name: Upload full audit & Playwright reports
+      - name: Run Playwright E2E & 60-route WCAG 2.2 AA accessibility suite
+        run: npm run test:e2e -- --project=e2e-prod
+        env:
+          VITE_SITE_URL: https://ahadex.online
+
+      - name: Upload Playwright reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: full-ci-reports
           path: |
             reports/
-            coverage/
             playwright-report/

@@ -77,6 +77,7 @@ export default function Home() {
           position: index + 1,
           name: getLocalizedRouteMeta(route.meta, locale).shortName,
           url: `${origin}${localizePath(route.path)}`,
+          image: `${origin}/og/${route.slug}.png`,
         })),
       },
     ],

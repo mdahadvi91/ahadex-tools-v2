@@ -10,18 +10,24 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
-import { STATIC_PAGE_ROUTES } from '../../src/config/static-routes';
 import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, readTextFile, resolveFromRoot, writeTextFile } from '../utils/file-utils';
 import { discoverPublishedRoutes } from '../utils/route-discovery';
 import { assertReportPassed, createValidationReport } from '../utils/validation-utils';
 
-const STATIC_ROUTE_PATHS = new Set(STATIC_PAGE_ROUTES.map((r) => r.path));
+export const CLOUDFLARE_MAX_STATIC_REDIRECTS = 2000;
+export const WILDCARD_LEGACY_TOOL_REDIRECTS = [
+  '/tool/:slug /:slug/ 301',
+  '/tool/:slug/ /:slug/ 301',
+  '/tools/:slug /:slug/ 301',
+  '/tools/:slug/ /:slug/ 301',
+  '/bn/tools/:slug /bn/:slug/ 301',
+  '/bn/tools/:slug/ /bn/:slug/ 301',
+  '/ar/tools/:slug /ar/:slug/ 301',
+  '/ar/tools/:slug/ /ar/:slug/ 301',
+] as const;
 
-export function buildCloudflareRedirectsContent(
-  routePaths: readonly string[],
-  explicitToolSlugs?: readonly string[],
-): string {
+export function buildCloudflareRedirectsContent(routePaths: readonly string[]): string {
   const canonicalDomain = SITE_CONFIG.domain;
   const nonTrailingRedirects = Array.from(
     new Set(
@@ -30,33 +36,6 @@ export function buildCloudflareRedirectsContent(
         .map((p) => `${p.replace(/\/+$/, '')} ${p} 301`),
     ),
   ).sort();
-
-  const toolSlugs = Array.from(
-    new Set(
-      explicitToolSlugs ??
-        routePaths
-          .filter(
-            (p) =>
-              p !== '/' &&
-              p !== '/bn/' &&
-              p !== '/ar/' &&
-              p.endsWith('/') &&
-              !STATIC_ROUTE_PATHS.has(p.replace(/^\/(?:bn|ar)(?=\/)/, '')),
-          )
-          .map((p) => p.replace(/^\/(?:bn|ar)\//, '').replace(/^\/+|\/+$/g, '')),
-    ),
-  ).sort();
-
-  const legacyToolRedirects = toolSlugs.flatMap((slug) => [
-    `/tool/${slug} /${slug}/ 301`,
-    `/tool/${slug}/ /${slug}/ 301`,
-    `/tools/${slug} /${slug}/ 301`,
-    `/tools/${slug}/ /${slug}/ 301`,
-    `/bn/tools/${slug} /bn/${slug}/ 301`,
-    `/bn/tools/${slug}/ /bn/${slug}/ 301`,
-    `/ar/tools/${slug} /ar/${slug}/ 301`,
-    `/ar/tools/${slug}/ /ar/${slug}/ 301`,
-  ]);
 
   const toolsDirectoryRedirects = [
     '/tools / 301',
@@ -71,9 +50,10 @@ export function buildCloudflareRedirectsContent(
     '# Canonical host redirect (www -> apex)',
     `https://www.${canonicalDomain}/* ${SITE_CONFIG.origin}/:splat 301`,
     '',
-    '# Legacy /tool/* and /tools/* redirects -> canonical URLs (301)',
+    '# Legacy /tool/* and /tools/* wildcard redirects -> canonical URLs (301)',
+    '# Constant 14 rules total regardless of tool count (supports 100+ tools under CF Pages 2,000-rule limit).',
     ...toolsDirectoryRedirects,
-    ...legacyToolRedirects,
+    ...WILDCARD_LEGACY_TOOL_REDIRECTS,
     '',
     '# Canonical trailing-slash redirects for static & tool routes',
     ...nonTrailingRedirects,
@@ -91,11 +71,7 @@ export async function generateDeploymentArtifacts(
   const publicDir = options.publicDir ?? resolveFromRoot('public');
   const distDir = options.distDir ?? resolveFromRoot('dist');
   const routes = await discoverPublishedRoutes(options.toolsRoot);
-  const toolSlugs = Array.from(new Set(routes.filter((r) => r.kind === 'tool').map((r) => r.slug)));
-  const redirectsContent = buildCloudflareRedirectsContent(
-    routes.map((r) => r.path),
-    toolSlugs,
-  );
+  const redirectsContent = buildCloudflareRedirectsContent(routes.map((r) => r.path));
 
   const redirectsPath = path.join(publicDir, '_redirects');
   writeTextFile(redirectsPath, redirectsContent);
@@ -227,7 +203,35 @@ export async function runDeploymentValidation(
       });
     }
 
-    for (const requiredToolsRule of ['/tools / 301', '/tools/ / 301']) {
+    const ruleLines = redirects
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith('#'));
+    checkedCount++;
+    if (ruleLines.length >= CLOUDFLARE_MAX_STATIC_REDIRECTS) {
+      issues.push({
+        code: 'DEPLOY_REDIRECTS_OVER_CF_LIMIT',
+        severity: 'critical',
+        target: redirectsPath,
+        message: `_redirects has ${ruleLines.length} rules (>= Cloudflare Pages ${CLOUDFLARE_MAX_STATIC_REDIRECTS} limit).`,
+      });
+    } else if (ruleLines.length >= 1500) {
+      issues.push({
+        code: 'DEPLOY_REDIRECTS_APPROACHING_CF_LIMIT',
+        severity: 'warning',
+        target: redirectsPath,
+        message: `_redirects has ${ruleLines.length} rules (approaching Cloudflare Pages ${CLOUDFLARE_MAX_STATIC_REDIRECTS} limit).`,
+      });
+    }
+
+    for (const requiredToolsRule of [
+      '/tools / 301',
+      '/tools/ / 301',
+      '/bn/tools /bn/ 301',
+      '/bn/tools/ /bn/ 301',
+      '/ar/tools /ar/ 301',
+      '/ar/tools/ /ar/ 301',
+    ]) {
       checkedCount++;
       if (!redirects.includes(requiredToolsRule)) {
         issues.push({
@@ -235,6 +239,18 @@ export async function runDeploymentValidation(
           severity: 'critical',
           target: requiredToolsRule,
           message: `_redirects is missing /tools/ directory redirect "${requiredToolsRule}".`,
+        });
+      }
+    }
+
+    for (const wildcardRule of WILDCARD_LEGACY_TOOL_REDIRECTS) {
+      checkedCount++;
+      if (!redirects.includes(wildcardRule)) {
+        issues.push({
+          code: 'DEPLOY_MISSING_LEGACY_TOOL_REDIRECT',
+          severity: 'critical',
+          target: wildcardRule,
+          message: `_redirects is missing wildcard legacy redirect "${wildcardRule}".`,
         });
       }
     }
@@ -252,26 +268,6 @@ export async function runDeploymentValidation(
           target: route.path,
           message: `_redirects is missing canonical redirect "${expectedRule}".`,
         });
-      }
-
-      if (route.kind === 'tool' && route.locale === 'en') {
-        for (const legacyPrefix of [
-          `/tool/${route.slug}`,
-          `/tool/${route.slug}/`,
-          `/tools/${route.slug}`,
-          `/tools/${route.slug}/`,
-        ]) {
-          checkedCount++;
-          const expectedLegacyRule = `${legacyPrefix} ${route.path} 301`;
-          if (!redirects.includes(expectedLegacyRule)) {
-            issues.push({
-              code: 'DEPLOY_MISSING_LEGACY_TOOL_REDIRECT',
-              severity: 'critical',
-              target: legacyPrefix,
-              message: `_redirects is missing legacy redirect "${expectedLegacyRule}".`,
-            });
-          }
-        }
       }
     }
   }

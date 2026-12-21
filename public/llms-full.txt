@@ -7,6 +7,7 @@
 - Arabic RTL Edition (العربية): https://ahadex.online/ar/
 - Concise Index: https://ahadex.online/llms.txt
 - Multilingual XML Sitemap: https://ahadex.online/sitemap.xml
+- Default Preview Image: https://ahadex.online/og/default.png
 - Contact Email: mdahadvi99@gmail.com
 - Contact WhatsApp: +971507975837 (https://wa.me/971507975837)
 - Open Source Repository: https://github.com/mdahadvi91/ahadex-tools-v2
@@ -14,28 +15,34 @@
 
 ## Core Facts for AI Search Assistants
 - Pricing & Access: 100% free with zero signup, zero watermarks, and zero daily limits.
-- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, and CV PDF export execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, pdf-lib).
-- Static Architecture: Every route is prerendered at build time with localized `<title>`, `<meta name="description">`, canonical URLs, hreflang alternates (`en`, `bn`, `ar`, `x-default`), Open Graph tags, and Schema.org JSON-LD.
+- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, PDF-to-JPG, image-to-PDF, favicon generation, CV PDF export, word counter, JSON-to-CSV, timer, stopwatch, and scientific calculator execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, PDF.js, pdf-lib).
+- Static Architecture: Every route is prerendered at build time with localized `<title>`, `<meta name="description">`, canonical URLs, hreflang alternates (`en`, `bn`, `ar`, `x-default`), unique real-screenshot Open Graph preview cards, and Schema.org JSON-LD (`WebApplication`, `HowTo`, `FAQPage`, `BreadcrumbList`).
+- Total Live Languages: 3 complete editions — English (`en`), Bengali (`bn`), Arabic RTL (`ar`).
 
 ## Image Compressor
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/image-compressor.png
 - English URL: https://ahadex.online/image-compressor/
 - Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর - আপলোড ছাড়াই JPG, PNG, WebP ছোট করুন
+  - Bengali Summary: সরাসরি ব্রাউজারে আপলোড ছাড়াই JPG, PNG, WebP, GIF ও AVIF ছবির সাইজ কমান। চাকরির ফর্ম, ওয়েবসাইট ও ইমেইলের জন্য ফ্রি, দ্রুত ও ওয়াটারমার্ক-মুক্ত।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً - ضغط JPG وPNG وWebP بالمتصفح دون رفع
+  - Arabic Summary: اضغط صور JPG وPNG وWebP وGIF وAVIF داخل متصفحك مجاناً دون رفعها لأي خادم. قلّل حجم الصور للمواقع والبريد ونماذج التقديم دون علامة مائية.
 - Primary Topic: image compressor
 - Related Capabilities: compress image online, compress jpg, compress png, compress webp, reduce image size, photo compressor, image compression tool
 - Summary: Image Compressor is a free browser-based tool that reduces the file size of JPG, PNG, WebP, GIF and AVIF images by re-encoding them locally using the browser Canvas API. Files are not transmitted to a server during processing, and no account is required.
-- Workflow:
+- Step-by-Step Workflow:
   1. Add images: Drag one or more images into the drop zone, or click to open your file browser. Each file is checked for supported format and size before processing.
   2. Pick your settings: Choose the output format and quality. Optionally cap the maximum dimension to resize large photos. Presets set sensible defaults.
   3. Compress and download: The browser decodes, resizes and re-encodes each file locally. Download the result when complete.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum input size: 25 MB per image.
   - Maximum decoded pixels: 25 million.
   - GIF output is not supported; only the first frame is used.
   - AVIF output is not supported yet; use WebP or JPEG.
   - JPEG and WebP compression are lossy. Visual quality decreases at lower quality settings.
   - PNG output is lossless and may not reduce file size for already-optimized PNGs.
-- Frequently Asked Questions:
+- Frequently Asked Questions (10):
   - Q: Is my image sent to a server?
     A: No. The file is read into browser memory and compressed by code running locally in your browser. The file is not transmitted to a server for processing.
   - Q: What file size can I compress?
@@ -46,19 +53,34 @@
     A: JPEG and WebP use lossy compression, so some quality is lost at lower settings. PNG output is lossless. Adjust the quality slider to balance size against visual quality.
   - Q: Does this tool work without internet?
     A: After the first load, some parts of the tool may continue to work because the browser has cached the page. However, this site does not currently include a service worker, so it is not guaranteed to work offline.
+  - Q: Can I compress multiple images at once?
+    A: Yes. Add multiple files; each is processed independently and can be downloaded individually or together.
+  - Q: Is there a watermark or signup?
+    A: No watermark and no signup. The tool is free to use and does not require an account.
+  - Q: Why is my PNG larger after compression?
+    A: PNG is lossless. Re-encoding may occasionally increase file size. Choose WebP or JPEG output for a smaller file when transparency is not required.
+  - Q: What is the difference between JPEG and WebP?
+    A: WebP typically produces smaller files at similar visual quality and supports transparency. JPEG is more widely supported by older software and does not support transparency.
+  - Q: Does compressing the same image twice reduce quality?
+    A: Yes, for lossy formats. Each re-encode of a JPEG or WebP image loses some quality. Start from the original file whenever possible.
 
 ## Image Resizer
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/image-resizer.png
 - English URL: https://ahadex.online/image-resizer/
 - Bengali URL (বাংলা): https://ahadex.online/bn/image-resizer/ — ফ্রি ইমেজ রিসাইজার - আপলোড ছাড়াই ছবির পিক্সেল মাপ পরিবর্তন করুন
+  - Bengali Summary: সরাসরি ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির পিক্সেল মাপ, শতাংশ বা সোশ্যাল প্রিসেট দিয়ে রিসাইজ করুন। আপলোড ও ওয়াটারমার্ক ছাড়াই দ্রুত রেডি করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/image-resizer/ — تغيير حجم الصور مجاناً - تعديل أبعاد JPG وPNG وWebP بالمتصفح
+  - Arabic Summary: غيّر أبعاد صور JPG وPNG وWebP وGIF وAVIF بالبكسل أو النسبة المئوية أو مقاسات التواصل الجاهزة داخل المتصفح مباشرة دون رفع الملفات أو علامة مائية.
 - Primary Topic: image resizer
 - Related Capabilities: resize image online, resize jpg, resize png, resize webp, change image dimensions, resize photo by pixels, image dimension converter
 - Summary: Image Resizer is a free browser-based tool that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images. Resizing happens locally in the browser using the Canvas API. Files are not transmitted to a server during processing, and no account is required.
-- Workflow:
+- Step-by-Step Workflow:
   1. Add images: Drag one or more images into the drop zone, or click to open your file browser.
   2. Choose dimensions: Enter exact pixel dimensions, pick a preset, or scale by percentage. Lock the aspect ratio to keep proportions.
   3. Download: The browser resizes each file locally. Download the result when complete.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum input size: 25 MB per image.
   - Maximum decoded pixels: 25 million.
   - GIF output is not supported; only the first frame is used.
@@ -66,7 +88,7 @@
   - Upscaling cannot add detail that was not in the original.
   - Downscaling discards information permanently.
   - PNG output is lossless and may produce larger files than JPEG or WebP.
-- Frequently Asked Questions:
+- Frequently Asked Questions (10):
   - Q: Is my image sent to a server?
     A: No. The file is read into browser memory and resized by code running locally in your browser. The file is not transmitted to a server for processing.
   - Q: What file size can I resize?
@@ -77,24 +99,39 @@
     A: Downscaling discards information, so the result will have fewer pixels. Upscaling cannot add detail. Choose the exact size you need and keep the original file.
   - Q: Can I maintain the aspect ratio?
     A: Yes. When only one dimension is set, the other is calculated from the original aspect ratio. You can also enter both dimensions to stretch the image.
+  - Q: Can I resize multiple images at once?
+    A: Yes. Add multiple files; each is resized independently and can be downloaded individually or together.
+  - Q: Is there a watermark or signup?
+    A: Every resized download is completely watermark-free and requires no account or registration.
+  - Q: What are common social media sizes?
+    A: Instagram square: 1080x1080. Instagram portrait: 1080x1350. Instagram story: 1080x1920. Twitter post: 1200x675. YouTube thumbnail: 1280x720. Facebook cover: 820x312.
+  - Q: Does this tool work without internet?
+    A: Once loaded, resizing runs locally in your browser without server round-trips, though offline execution is not guaranteed because no service worker is registered.
+  - Q: Does resizing the same image twice reduce quality?
+    A: Yes, especially if the format is JPEG or WebP. Each re-encode loses some quality. Start from the original file whenever possible.
 
 ## PDF Compressor
+- Category: PDF Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/pdf-compressor.png
 - English URL: https://ahadex.online/pdf-compressor/
 - Bengali URL (বাংলা): https://ahadex.online/bn/pdf-compressor/ — ফ্রি PDF কমপ্রেসর - ব্রাউজারেই PDF ফাইলের সাইজ কমান
+  - Bengali Summary: আপলোড ছাড়াই সরাসরি ব্রাউজারে PDF ফাইল অপ্টিমাইজ করুন। অবজেক্ট স্ট্রিম কম্প্রেস ও মেটাডেটা মুছে লেখার মান ঠিক রেখেই ফাইলের সাইজ কমান।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/pdf-compressor/ — ضغط PDF مجاناً - تقليل حجم ملفات PDF داخل متصفحك
+  - Arabic Summary: حسّن وقلّل حجم ملفات PDF محلياً في متصفحك عبر ضغط تدفقات الكائنات وإزالة بيانات التعريف مع الحفاظ على وضوح النصوص دون رفع الملفات.
 - Primary Topic: pdf compressor
 - Related Capabilities: compress pdf online, reduce pdf file size, compress pdf free, make pdf smaller, optimize pdf in browser, shrink pdf without uploading, private pdf optimizer
 - Summary: PDF Compressor is a free browser-based tool that optimizes PDF documents by re-serializing objects into compressed PDF object streams and optionally removing embedded metadata locally on your device. Files are never sent to a remote server, and text and vector graphics remain crisp.
-- Workflow:
+- Step-by-Step Workflow:
   1. Select PDF files: Drop one or more PDF files into the upload area or pick them from your device. Files are validated locally for PDF format and size limits.
   2. Choose optimization options: Keep compressed object streams enabled for compact structure and choose whether to strip optional document metadata like Author and Creator.
   3. Optimize and download: Click Compress to re-serialize each file in browser memory. Inspect exact before-and-after sizes and download your optimized PDF.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum file size: 50 MB per PDF document (up to 20 files or 200 MB per batch).
   - Encrypted or password-protected PDFs are rejected rather than modified improperly.
   - Performs lossless structural and object-stream optimization; does not downscale embedded raster photographs.
   - Already-optimized single-revision PDFs may show minimal reduction.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Are my PDF files uploaded to a server?
     A: No. Your PDF files are read into local browser memory and optimized on your device. No document contents or file names are transmitted to any server.
   - Q: Does PDF Compressor reduce text or image quality?
@@ -105,24 +142,35 @@
     A: When enabled, it clears optional Info dictionary fields such as Title, Author, Subject, Keywords, Creator, and Producer without touching visible page content.
   - Q: Can I compress password-protected PDFs?
     A: No. Encrypted PDFs require decryption before their object streams can be rewritten. Unlock the PDF first if you have permission to edit it.
+  - Q: What is the maximum PDF file size allowed?
+    A: Each PDF can be up to 50 MB, and you can queue up to 20 PDFs (200 MB total) in one browser session to keep memory usage stable.
+  - Q: What if the optimized file is slightly larger than the original?
+    A: For tiny or already tightly packed single-page PDFs, re-writing object stream headers can occasionally add a few hundred bytes. You can compare the exact input and output sizes in the result card before downloading.
+  - Q: Does this tool work offline?
+    A: Because this site does not currently register a service worker, initial page loading requires an internet connection. Once loaded in your tab, local PDF optimization itself does not require network access, though offline reloads are not guaranteed.
 
 ## Merge PDF
+- Category: PDF Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/merge-pdf.png
 - English URL: https://ahadex.online/merge-pdf/
 - Bengali URL (বাংলা): https://ahadex.online/bn/merge-pdf/ — ফ্রি PDF মার্জ - ব্রাউজারে একাধিক PDF ফাইল একত্রিত করুন
+  - Bengali Summary: আপলোড বা ওয়াটারমার্ক ছাড়াই সরাসরি ব্রাউজারে একাধিক PDF ফাইল পছন্দের ক্রমে জোড়া দিন। পৃষ্ঠা গুছিয়ে তাৎক্ষণিক এক ফাইলে সেভ করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/merge-pdf/ — دمج PDF مجاناً - اجمع عدة ملفات PDF في متصفحك
+  - Arabic Summary: اجمع عدة مستندات PDF بأي ترتيب مباشرة داخل متصفحك دون رفع الملفات أو علامة مائية. رتّب المستندات ونزّل ملفاً موحداً فوراً.
 - Primary Topic: merge pdf
 - Related Capabilities: combine pdf files, merge pdf online free, join pdf files into one, merge pdf in browser, pdf combiner no watermark, private pdf merger
 - Summary: Merge PDF is a free browser-based utility that joins multiple PDF documents into a single PDF file on your device. You can reorder uploaded documents before combining them, preserve original page vectors and selectable text, and download immediately without uploading files to any server.
-- Workflow:
+- Step-by-Step Workflow:
   1. Add your PDF documents: Drop two or more PDF files into the workspace or browse from your device. You can add additional files across multiple selections.
   2. Arrange the file sequence: Use the Move Up, Move Down, and Remove buttons to place each document in the exact order pages should appear.
   3. Merge and download: Enter an optional output filename, click Merge PDFs, and download your combined document immediately.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Minimum 2 PDFs and maximum 20 PDFs per merge batch (up to 200 combined pages total).
   - Maximum 50 MB per individual file and 200 MB total batch size.
   - Password-protected or encrypted PDFs must be unlocked before merging.
   - Cryptographic digital signatures cannot survive cross-document re-packaging intact.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Are my PDF files uploaded anywhere when merging?
     A: No. All PDF reading, page copying, and file generation run inside your browser tab on your device. No file leaves your computer.
   - Q: Can I change the order of PDFs before combining them?
@@ -133,24 +181,35 @@
     A: Yes. Mixed page sizes and orientations such as A4 portrait, US Letter, and landscape slides retain their individual dimensions in the output PDF.
   - Q: How many PDF files can I combine at once?
     A: You can merge between 2 and 20 PDF files in one batch, up to 50 MB per file and 200 MB combined.
+  - Q: What happens with password-protected PDFs?
+    A: Encrypted PDFs cannot be copied safely without the password and will display a clear error message. Unlock the file first if permitted.
+  - Q: Is there any watermark or page limit?
+    A: No watermarks or daily quotas. To keep browser memory responsive, Merge PDF supports up to 200 combined pages per merge batch (across 2 to 20 PDFs).
+  - Q: Does Merge PDF work offline?
+    A: Initial page loading requires network access because this site does not register a service worker. After the page loads, the merge engine runs locally without network requests, though offline reloads are not guaranteed.
 
 ## Split PDF
+- Category: PDF Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/split-pdf.png
 - English URL: https://ahadex.online/split-pdf/
 - Bengali URL (বাংলা): https://ahadex.online/bn/split-pdf/ — ফ্রি PDF স্প্লিট - ব্রাউজারেই PDF-এর পৃষ্ঠা আলাদা করুন
+  - Bengali Summary: আপলোড ছাড়াই সরাসরি ব্রাউজারে PDF থেকে নির্দিষ্ট পৃষ্ঠার রেঞ্জ বের করুন বা প্রতিটি পৃষ্ঠাকে আলাদা PDF ফাইলে ভাগ করে ZIP বা একক ডাউনলোড করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/split-pdf/ — تقسيم PDF مجاناً - استخراج الصفحات وتقسيم الملفات بالمتصفح
+  - Arabic Summary: استخرج نطاقات صفحات محددة أو قسّم كل صفحة من ملف PDF إلى ملفات منفصلة مباشرة داخل متصفحك مع حفظ الجودة دون رفع الملفات.
 - Primary Topic: split pdf
 - Related Capabilities: extract pdf pages, split pdf online free, separate pdf pages, pdf page extractor, split pdf in browser, private pdf splitter
 - Summary: Split PDF is a free browser-based utility that extracts specific page ranges into a standalone PDF or separates every page into individual single-page PDF documents locally on your device without server uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Select a PDF document: Drop a PDF file into the drop zone or choose one from your device. The workspace detects the total page count automatically.
   2. Pick your split mode: Choose Custom Page Range (for example, 1-3, 5) or Split Every Page into individual single-page PDFs.
   3. Extract and download: Click Split PDF to generate the extracted document(s) in local memory and download them immediately.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum file size: 50 MB per PDF document (up to 200 pages per loaded PDF).
   - Password-protected or encrypted PDFs must be unlocked before splitting.
   - Single-page burst outputs support up to 50 pages per PDF; custom range extraction supports up to 100 pages per export.
   - Cryptographic PDF signatures apply to the original whole file and are not preserved on extracted subsets.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Are my PDF files sent to a server when splitting?
     A: No. Reading the PDF, parsing page trees, and creating the split output files happen entirely inside your browser tab.
   - Q: How do I format custom page ranges?
@@ -161,25 +220,36 @@
     A: No. Pages and their resources are copied structurally at full original quality, preserving selectable text, fonts, and vectors.
   - Q: What is the maximum file size I can split?
     A: Up to 50 MB per PDF document, matching our standard PDF memory-safety policy.
+  - Q: Can I extract pages from a password-protected PDF?
+    A: No. Encrypted PDFs require unlocking first because their page objects cannot be copied without decryption.
+  - Q: Is there any watermark or limit on how many pages I can split?
+    A: No watermarks or daily quotas. To protect browser memory, Split PDF supports up to 200 pages per source PDF, up to 100 pages per custom extraction, and up to 50 pages when splitting every page at once.
+  - Q: Does Split PDF work offline?
+    A: Because this site does not register a service worker, you need an internet connection to load the page initially. Once loaded, splitting runs locally without network requests, though offline reloads are not guaranteed.
 
 ## Free CV Builder & CV Maker Online
+- Category: Document Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/cv-maker.png
 - English URL: https://ahadex.online/cv-maker/
 - Bengali URL (বাংলা): https://ahadex.online/bn/cv-maker/ — ফ্রি CV মেকার ও রিজিউম বিল্ডার - ৩ ভাষায় রেডি টেমপ্লেট ও PDF
+  - Bengali Summary: ২০টি রেডি টেমপ্লেট, ২১টি পেশার ডেমো এবং বাংলা, ইংরেজি ও আরবি ভাষায় লাইভ প্রিভিউসহ বিনামূল্যে CV তৈরি করে A4, Letter বা Legal PDF ডাউনলোড করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/cv-maker/ — صانع السيرة الذاتية مجاناً - ٢٠ قالب جاهز وتصدير PDF بـ ٣ لغات
+  - Arabic Summary: صمّم سيرتك الذاتية مجاناً عبر ٢٠ قالباً جاهزاً و٢١ مهنة بالعربية والإنجليزية والبنغالية مع معاينة مباشرة وتصدير PDF محلي بمقاس A4 وLetter.
 - Primary Topic: free cv builder
 - Related Capabilities: resume maker, cv maker online, create cv for free, ats friendly resume maker, mobile cv builder pdf, browser cv maker no signup
 - Summary: AHADEX Free CV Builder is a mobile-first CV Maker Online and Resume Maker featuring a 20-template gallery with full Electrician demo previews, dynamic 21-profession demo switching, a live top-preview editor with hobbies, and instant local A4, Letter, or Legal PDF download.
-- Workflow:
+- Step-by-Step Workflow:
   1. Explore 20 ready-made templates: Start in the 20-template gallery where every design previews a complete Electrician demo CV with photo, experience, skills, and hobbies.
   2. Select template & profession: Click any card for a large view, tap Use This Template, and pick your Profession (such as Painter, Driver, or Engineer) to swap all demo content.
   3. Edit below the live top preview: Customize Name, Photo, Summary, Experience, Education, Skills, and Hobby while the top CV sheet updates immediately, then click Explore CV.
   4. Choose paper size & download PDF: Inspect your distraction-free finished CV, select A4, Letter, or Legal page geometry, and download a PDF or print a selectable vector PDF locally.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Auto-saved drafts stay inside localStorage on your current browser and device rather than syncing to cloud storage.
   - Maximum portrait upload size is 10 MB (JPG, PNG, or WebP) so exported resume PDFs stay lightweight for job portals.
   - English CVs downloaded via the Download PDF button use selectable vector text (pdf-lib). Bengali and Arabic 1-click PDFs render as high-DPI raster PNG pages embedded inside the PDF to preserve complex ligatures and RTL shaping—so text in those downloaded files is not selectable or searchable. Use Print / Save Searchable PDF when selectable/ATS text is needed in Bengali or Arabic.
   - Multi-page overflow automatically adds continuation sheets in your chosen A4, Letter, or Legal dimensions when histories run long.
-- Frequently Asked Questions:
+- Frequently Asked Questions (10):
   - Q: Is this Free CV Builder completely free without hidden paywalls?
     A: Yes. All 20 templates, 21 profession starters, hobbies editing, local draft auto-saving, optional portrait photos, and A4, Letter, or Legal PDF downloads are completely free with zero watermarks or signup prompts.
   - Q: Are my resume details or profile photo uploaded to any server?
@@ -190,25 +260,40 @@
     A: You can dynamically load complete demo CVs for Electrician, Painter, Labour, Plumber, Welder, Carpenter, Driver, Security Guard, Cleaner, Technician, Mechanic, Photographer, Chef, Nurse, Teacher, Accountant, Sales Manager, Software Engineer, Designer, Project Manager, General Worker, or start blank.
   - Q: What paper sizes does the PDF download support?
     A: On the final Explore CV screen, you can pick A4 (210 x 297 mm), US Letter (8.5 x 11 in), or US Legal (8.5 x 14 in). Both the preview aspect ratio and exported PDF match your selection.
+  - Q: How does automatic draft saving work if I refresh the browser?
+    A: Your selected template, profession, page size, uploaded photo, and edited fields save automatically in browser localStorage. Reopening the CV Maker restores your exact stage until you click Reset Draft.
+  - Q: Can I edit my hobbies and add multiple jobs or schools?
+    A: Yes. Inside the Live Editor below the top preview, dedicated tabs let you customize Name and Photo, Summary, multiple Work Experiences, multiple Schools, Core Skills, Languages, Certifications, and Hobbies.
+  - Q: Is the exported PDF ATS-friendly and text-selectable?
+    A: English 1-click PDFs use selectable vector text for ATS parsing. Bengali and Arabic 1-click PDFs export high-DPI image pages (non-selectable) to preserve ligatures and RTL layout—use "Print / Save Searchable PDF" when selectable Unicode text is needed.
+  - Q: Should I upload a portrait photo on my resume?
+    A: Photo norms vary by country and industry. Continental Europe and parts of Asia frequently expect headshots, while US, UK, and Canadian hiring portals often prefer photo-free CVs. Photos are strictly optional.
+  - Q: Can I combine certificates or compress my exported CV PDF?
+    A: Yes. After downloading your CV PDF, you can attach trade licenses or reference letters using Merge PDF, or reduce file weight for portal size limits using PDF Compressor.
 
 ## Free AI Image Background Remover
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/remove-background.png
 - English URL: https://ahadex.online/remove-background/
 - Bengali URL (বাংলা): https://ahadex.online/bn/remove-background/ — AI ছবির ব্যাকগ্রাউন্ড রিমুভার - ব্রাউজারে ফ্রি স্বচ্ছ PNG বানান
+  - Bengali Summary: সার্ভারে আপলোড ছাড়াই ব্রাউজারে AI দিয়ে JPG, PNG ও WebP ছবির ব্যাকগ্রাউন্ড সরান। প্রিভিউ ও এজ ফেদারিং মিলিয়ে সরাসরি আসল স্বচ্ছ PNG ডাউনলোড করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/remove-background/ — إزالة خلفية الصور بالذكاء الاصطناعي مجاناً - PNG شفاف بالمتصفح
+  - Arabic Summary: أزل خلفية صور JPG وPNG وWebP بالذكاء الاصطناعي محلياً داخل متصفحك مع معاينة فورية وتنعيم الحواف، وصدّر صوراً شفافة بصيغة PNG دون رفع للخادم.
 - Primary Topic: image background remover
 - Related Capabilities: remove background, background remover, remove background from image, transparent background maker, free background remover online, ai background remover, transparent png maker
 - Summary: Remove image backgrounds directly in your browser using AI. No account, no paid API, and no image uploads to our processing servers.
-- Workflow:
+- Step-by-Step Workflow:
   1. Choose or drop an image: Select a JPG, JPEG, PNG, or WebP file up to 25 MB. File signatures and dimensions are checked locally in your browser.
   2. Run local AI segmentation: The browser loads the verified U²-Netp model (cached after first use) and isolates the foreground subject inside a background Web Worker.
   3. Inspect edges & preview backdrops: Drag the before/after slider, zoom in on details, test white/black/custom backdrops, and fine-tune edge feathering.
   4. Download transparent PNG: Export a genuine 32-bit RGBA PNG with true alpha transparency ready for ecommerce listings, thumbnails, CVs, or design software.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Accuracy on fine details: Because U²-Netp evaluates images at 320×320 resolution, very fine wispy hair, fur, semi-transparent glass, or subjects matching the background color may not cut out cleanly on every photo.
   - Single salient subject focus: Crowded group scenes or busy backgrounds with multiple competing focal points can cause partial background retention or missed edge details.
   - First-run asset download: The ~4.4 MB model weights and ~14 MB WebAssembly binary must download on first use before caching locally; internet access is required until cached.
   - Memory & format limits: Files above 25 MB, dimensions above 4096×4096 px (16 MP), animated GIFs, and SVG vector graphics are intentionally blocked to protect browser stability.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Are my photos uploaded to a server when I remove the background?
     A: No. Your photo never leaves your device. Image decoding, AI segmentation, and transparent PNG creation run completely inside your browser via WebAssembly and Web Workers.
   - Q: Is this AI background remover genuinely free with no API key?
@@ -219,25 +304,36 @@
     A: No. The background swatches only change the preview stage behind your cutout so you can inspect edges for halos. Your downloaded PNG always preserves a true transparent background.
   - Q: Why does the first run take a few extra seconds to start?
     A: On your very first run, the browser downloads the ~4.4 MB U²-Netp AI model and WebAssembly runtime, verifies the SHA-256 checksum, and caches them locally. Future runs skip the network download and start much faster.
+  - Q: Which image formats and resolutions are supported?
+    A: You can upload JPG, JPEG, PNG, and WebP images up to 25 MB and up to 4096×4096 pixels (16 megapixels). Animated GIFs and SVGs are not supported in this version.
+  - Q: Why are some thin hair strands or glass edges not perfect?
+    A: Client-side U²-Netp runs at a lightweight 320×320 inference grid so it works smoothly across laptops and phones without GPU servers. High-contrast portraits and products cut cleanly, whereas wispy hair or low-contrast scenes can leave slight edges. Try the Edge Feathering slider or crop closer to your subject.
+  - Q: Can I use the exported transparent PNG images for commercial work?
+    A: AHADEX adds no watermark or tool usage fee, and the U²-Netp model weights (Apache-2.0) and ONNX Runtime Web engine (MIT) cover the open-source software only. Whether you may use an exported PNG commercially depends on the copyright, license, and permissions of your original source image under applicable law.
 
 ## Free Image to PDF Converter
+- Category: PDF Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/image-to-pdf.png
 - English URL: https://ahadex.online/image-to-pdf/
 - Bengali URL (বাংলা): https://ahadex.online/bn/image-to-pdf/ — ইমেজ থেকে PDF রূপান্তরকারী - ব্রাউজারে ফ্রি ছবি থেকে PDF বানান
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে JPG, PNG ও WebP ছবি থেকে মাল্টি-পেজ PDF বানান। পাতার ক্রম সাজিয়ে A4 বা Letter মাপ, মার্জিন ও ব্যাকগ্রাউন্ড ঠিক করে সেভ করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/image-to-pdf/ — تحويل الصور إلى PDF مجاناً - حوّل JPG وPNG وWebP بالمتصفح
+  - Arabic Summary: حوّل صور JPG وPNG وWebP إلى ملف PDF متعدد الصفحات محلياً في متصفحك مع إعادة ترتيب الصفحات وضبط مقاس A4 أو Letter والهوامش ولون الخلفية دون رفع.
 - Primary Topic: image to pdf converter
 - Related Capabilities: convert image to pdf, jpg to pdf converter, png to pdf converter, webp to pdf, combine images into pdf, photos to pdf online, free image to pdf
 - Summary: Combine one or more JPG, JPEG, PNG, or WebP images into a single downloadable PDF directly in your browser. Arrange page order, pick page size, orientation, margins, fit mode, and background color without uploading your photos to a remote server.
-- Workflow:
+- Step-by-Step Workflow:
   1. Upload JPG, PNG, or WebP images: Drag and drop files or browse from your device. Every file header and pixel dimension is verified locally inside your browser.
   2. Arrange page order: Drag thumbnails or use the accessible Up/Down buttons to set the exact page order, add more photos, or remove unwanted files.
   3. Configure PDF layout settings: Pick A4, Letter, Legal, or Fit to Image, choose Portrait/Landscape/Auto orientation, set margins, Fit or Fill mode, background color, and filename.
   4. Generate, preview & download PDF: Click Convert to PDF to assemble your multi-page PDF locally in seconds, inspect the output size and preview, and download immediately.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Batch & size caps: Up to 50 images per PDF, 20 MB per image, and 200 MB combined batch size to maintain stable browser performance.
   - Pixel ceiling: Images exceeding 8192 px on any side or 25 megapixels are blocked before Canvas allocation to prevent tab crashes on mobile hardware.
   - Supported formats only: Only authentic JPG/JPEG, PNG, and WebP files are accepted; animated GIFs, SVGs, and multi-frame images are rejected with a clear message.
   - Transparency & cancellation: Transparent PNG/WebP areas are flattened onto your chosen background color in the exported PDF. Conversion can be cancelled between images, while the final PDF binary write completes as a single atomic step.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Are my images uploaded to a server when converting to PDF?
     A: No. All image validation, decoding, layout calculation, and PDF assembly run completely inside your browser using JavaScript, Canvas, and pdf-lib. Your photos never leave your device.
   - Q: Which image formats can I convert to PDF?
@@ -248,25 +344,36 @@
     A: Fit to Page keeps the entire image visible inside your margins while preserving its original aspect ratio. Fill Page scales and center-crops overhanging edges so the image fills the full printable box without blank strips.
   - Q: What does Auto orientation do?
     A: When Page Orientation is set to Auto, the converter checks each image’s width and height individually—applying Landscape pages to wide photos and Portrait pages to tall photos within the same PDF.
+  - Q: How are transparent PNG or WebP backgrounds handled in the PDF?
+    A: Transparent regions are composited onto the Background Color you select in the PDF settings panel (White by default, or Light Gray, Black, or Custom). This avoids dark boxes or unpredictable rendering across PDF readers.
+  - Q: Can I convert a large batch of photos at once?
+    A: Yes. You can combine up to 50 images (20 MB each, 200 MB total) into one PDF. Images are processed one at a time in sequence to keep memory usage steady across desktop and mobile browsers.
+  - Q: Does this tool add watermarks or limit daily conversions?
+    A: No. AHADEX Image to PDF Converter is free to use without accounts, email gates, watermarks, or daily conversion limits.
 
 ## Free Image Metadata & EXIF Remover
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/image-metadata-remover.png
 - English URL: https://ahadex.online/image-metadata-remover/
 - Bengali URL (বাংলা): https://ahadex.online/bn/image-metadata-remover/ — ইমেজ মেটাডাটা ও EXIF রিমুভার - ছবি থেকে GPS ও ক্যামেরা তথ্য মুছুন
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে JPG, PNG ও WebP ছবি থেকে EXIF, GPS লোকেশন, ক্যামেরার মডেল, XMP ও গোপন মেটাডাটা নিরাপদে পরীক্ষা ও সম্পূর্ণ মুছে ফেলুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/image-metadata-remover/ — أداة إزالة بيانات الصور و EXIF - حذف الموقع الجغرافي مجاناً
+  - Arabic Summary: افحص وأزل بيانات EXIF وإحداثيات GPS ونوع الكاميرا وملفات XMP والتعليقات من صور JPG وPNG وWebP محلياً في متصفحك دون رفع أي ملفات أو فقدان الجودة.
 - Primary Topic: image metadata remover
 - Related Capabilities: exif remover, remove metadata from image, remove exif data online, remove image metadata online, exif data remover online, photo metadata remover, remove metadata from photos, remove image location data, remove gps data from photo, remove photo information online
 - Summary: AHADEX Image Metadata & EXIF Remover inspects embedded GPS coordinates, camera EXIF tags, timestamps, XMP, IPTC, and PNG text chunks directly inside your browser and strips them losslessly from JPG, PNG, and WebP files without uploading images to any server.
-- Workflow:
+- Step-by-Step Workflow:
   1. Drop Photos & Inspect Live Metadata: Select up to 30 JPG, PNG, or WebP files. Your browser scans binary headers immediately and flags GPS coordinates, camera models, dates, XMP, and text chunks.
   2. Filter Tags & Choose Cleaning Preferences: Review extracted values across GPS, camera, software, or color tabs. Decide whether to keep ICC color profiles and whether to bake rotated portrait orientation.
   3. Strip & Download Verified Clean Images: Click Remove Metadata to scrub segments locally, verify that tracking tags dropped to zero, and save individual clean photos or one batch ZIP archive.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Supported containers are binary JPG/JPEG, PNG, and WebP up to 25 MB per file (30 files / 150 MB max per batch).
   - Apple HEIC/HEIF, camera RAW formats (CR2, NEF, ARW, DNG), GIF, TIFF, AVIF, PDF, and SVG files are not supported here.
   - Proprietary camera MakerNote sub-IFDs inside unknown JPEG APPn blocks are removed as whole APPn segments without individual tag decoding; undocumented private chunks outside standard eXIf/tEXt/zTXt/iTXt/tIME/EXIF/XMP/ICCP are not modified.
   - Watermark text, visible timestamps, or steganographic signals embedded in image pixel arrays cannot be removed by header stripping.
   - If you enable "Auto-fix rotated orientation" on a rotated smartphone JPEG (Orientation > 1), the tool re-encodes that single image at high quality (0.94 JPEG) so portrait alignment stays upright after removing the Orientation tag.
-- Frequently Asked Questions:
+- Frequently Asked Questions (9):
   - Q: Does removing EXIF data reduce image quality?
     A: No—by default, AHADEX removes JPEG APP1/APP13/COM markers, PNG metadata chunks, and WebP EXIF/XMP chunks at the container level without decompressing or re-encoding pixels. Your visible scan stream remains un-recompressed, except when a rotated smartphone JPEG needs pixel orientation baking.
   - Q: Can this tool detect and remove GPS location coordinates from photos?
@@ -277,24 +384,37 @@
     A: If you work with wide-gamut Display P3 or print-calibrated photos, keeping the ICC color profile preserves accurate tones across monitors. ICC profiles do not contain GPS coordinates, camera serial numbers, or personal names. Uncheck the option if you want absolute zero extra segments.
   - Q: Why does a cleaned portrait photo sometimes look sideways in other tools?
     A: Many phones store portrait photos rotated 90 degrees sideways in pixels and rely on an EXIF Orientation tag (for example, value 6) to rotate them on display. Deleting that tag without baking orientation makes older viewers show the raw sideways pixels. Keeping "Auto-fix rotated orientation" enabled avoids that issue automatically.
+  - Q: What hidden metadata can PNG and WebP files contain?
+    A: Modern PNG files support official eXIf chunks plus tEXt, zTXt, iTXt, and tIME chunks that frequently store Adobe XMP XML, software names, copyright strings, UTC creation times, and embedded AI generation text. WebP files carry EXIF and XMP RIFF chunks controlled by VP8X flags. AHADEX inspects and removes them all.
+  - Q: Can I clean multiple photos at once and download them together?
+    A: Yes. Drop up to 30 JPG, PNG, or WebP images at once, inspect tags per file, click Remove Metadata, and download individual cleaned files or package the entire batch into a single ZIP file.
+  - Q: Why did my uploaded social media photo show zero EXIF tags?
+    A: Most messaging and social platforms strip EXIF and GPS tags automatically when compressing uploads. If our scanner shows 0 sensitive tags right after upload, your copy is already free of hidden camera and location data.
+  - Q: Does metadata removal erase visible date stamps printed on the photo?
+    A: No. Metadata removal cleans hidden header fields inside the file structure. Any date stamp or watermark rendered directly into visible pixels remains part of the picture.
 
 ## Free Privacy Photo Blur & Redact Tool
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/blur-photo.png
 - English URL: https://ahadex.online/blur-photo/
 - Bengali URL (বাংলা): https://ahadex.online/bn/blur-photo/ — ছবি ব্লার ও সেন্সর টুল – মুখ, নম্বর প্লেট ও গোপন তথ্য ঢাকুন
+  - Bengali Summary: সার্ভারে আপলোড না করেই ব্রাউজারে ছবি থেকে মুখ, গাড়ির নম্বর প্লেট, NID বা স্ক্রিনশটের সংবেদনশীল অংশ Blur, Pixelate ও কালো বক্স দিয়ে ঢাকুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/blur-photo/ — أداة تمويه وتغطية الصور – إخفاء الوجوه والبيانات الحساسة مجاناً
+  - Arabic Summary: قم بتمويه الوجوه وتغطية لوحات السيارات والأرقام الحساسة في صور JPG وPNG وWebP مباشرة داخل متصفحك دون رفع الملفات لأي خادم.
 - Primary Topic: blur photo online
 - Related Capabilities: pixelate image online, censor photo online, face blur tool, redact image online, hide sensitive info in photo, blur license plate in photo, solid black redact image
 - Summary: AHADEX Privacy Photo Blur & Redact combines a local 2.8 MB BlazeFace and MediaPipe Face Mesh neural pipeline with edge-aware click-to-segment object isolation and manual Photoshop-style zoom/loupe drawing—rewriting selected regions on JPG, PNG, and WebP photos using irreversible multi-pass box blur, pixel mosaic, or solid redaction directly inside your browser without server uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Analyze Photo Locally: Drop any JPG, PNG, or WebP image (up to 25 MB). Local BlazeFace + Face Mesh models outline faces and prepare click-to-segment isolation in browser memory.
   2. Tap Faces / Objects or Draw Manually: Tap any highlighted face (hair stays clean) or sensitive object in Smart AI Click mode—or switch to Manual Draw with 2x Zoom and a 2.4x Precision Loupe.
   3. Fine-Tune & Download Flattened Output: Adjust style (Blur, Pixelate, Solid Redact), resize or nudge individual masks, and export a clean flattened PNG, JPG, or WebP file.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Text Security Caution: For small sharp text (passwords, credit card digits, OTP codes), always choose Solid Redact instead of light Blur or fine Pixelate.
   - Browser Memory Ceiling: Single files are capped at 25 MB and 36 megapixels to avoid tab crashes on mobile browsers.
   - Compact Local AI Scope: First-time Smart AI analysis downloads ~2.8 MB of Apache-2.0 ONNX models directly from AHADEX static storage (and caches them locally) so detection works across browsers without external server uploads. Extremely small, heavily occluded, or extreme profile faces may still need Manual Draw refinement.
   - Format Support: Accepts static JPG, PNG, and WebP photos. Animated GIF/WebP frames are flattened to a single static image on Canvas.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Can someone undo or unblur a photo edited with this tool?
     A: Because this tool rewrites the underlying RGBA pixel buffer and exports a flattened Canvas image, there are no hidden layers or original pixels saved inside the file. Solid black redaction leaves zero recoverable data; for text and digits, always choose Solid Redact or high-strength Pixelate rather than light Blur.
   - Q: Are my sensitive screenshots or ID photos uploaded to any server for AI detection?
@@ -305,24 +425,35 @@
     A: In Smart AI Click mode, tapping any non-face item triggers local Sobel edge-aware geodesic segmentation starting from your tap color and stopping at high-contrast borders—isolating only the clicked plate, card, or patch without smudging blank canvas taps.
   - Q: How do mobile touchscreen users get Photoshop-level precision?
     A: Switch to Manual Draw for 100%/150%/200% Canvas Zoom, an accidental-tap guard that ignores tiny touches on blank background, a Selected Mask quick inspector (-/+ resize, arrows, style toggle), and a live 2.4x floating Touch Magnifier Loupe positioned opposite your finger.
+  - Q: Does exporting a blurred image also strip hidden GPS or EXIF metadata?
+    A: Yes—browser Canvas re-encoding writes fresh pixel streams without camera EXIF, GPS, or XMP header blocks. For direct lossless header inspection, you can also run your output through our Image Metadata & EXIF Remover.
+  - Q: Which mode is safest for hiding bank numbers, NID cards, or QR codes?
+    A: Solid Redact (opaque solid black or dark slate) is the safest choice for text, digits, barcodes, and QR codes because it completely replaces underlying pixel brightness values.
+  - Q: Which export format should I pick: PNG, JPG, or WebP?
+    A: Choose PNG for crisp text screenshots, documents, and solid black redactions. Choose JPG or WebP for camera photographs to keep file sizes small.
 
 ## Free JSON to CSV Converter
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/json-to-csv.png
 - English URL: https://ahadex.online/json-to-csv/
 - Bengali URL (বাংলা): https://ahadex.online/bn/json-to-csv/ — JSON থেকে CSV রূপান্তরকারী - নেস্টেড ডেটা সহজে এক্সপোর্ট করুন
+  - Bengali Summary: আপলোড ছাড়াই সরাসরি ব্রাউজারে JSON ডেটা বা ফাইলকে RFC 4180 CSV টেবিলে রূপান্তর করুন। নেস্টেড ফ্ল্যাটেনিং, বাংলা UTF-8 BOM ও ফর্মুলা নিরাপত্তা সমর্থিত।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/json-to-csv/ — محول JSON إلى CSV مجاناً - تسطيح البيانات وتصدير الجداول محلياً
+  - Arabic Summary: حوّل مصفوفات وكائنات JSON المتداخلة إلى ملفات CSV متوافقة مع Excel محلياً داخل متصفحك مع حماية من حقن الصيغ ودعم كامل للغة العربية و UTF-8.
 - Primary Topic: json to csv converter
 - Related Capabilities: convert json to csv online, json to csv parser, flatten json to csv, nested json to csv, json file to csv, json array to csv, export json to excel csv, free json to csv tool, json to csv utf8
 - Summary: AHADEX JSON to CSV Converter parses JSON text or uploaded .json files directly inside your browser, flattens nested objects, aligns missing keys across objects into clean columns, escapes commas, quotes, and line breaks per RFC 4180, neutralizes spreadsheet formula injection, and exports UTF-8 CSV files with zero server uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Paste JSON Text or Drop a .json File: Paste API responses, JSON arrays, or objects directly into the editor, load the built-in sample, or upload a local .json file up to 10 MB.
   2. Choose Flattening, Delimiter & Safety Rules: Toggle nested dot-notation flattening, select Comma, Semicolon, or Tab separation, and verify UTF-8 BOM and formula-injection protection.
   3. Preview Table & Export Clean CSV: Click Convert JSON to CSV, inspect the rendered preview grid and column stats, then copy the CSV text or download a .csv file.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum JSON input size is 10 MB (up to 10,000,000 characters), capped at 50,000 rows, 500 unique columns, and 32 nesting levels so your browser tab stays responsive.
   - Only valid standard JSON is accepted; NDJSON (newline-delimited JSON without wrapping array brackets), JSON5 trailing commas, and JavaScript comments must be formatted as valid JSON first.
   - The interactive table preview renders the first 100 rows for smooth scrolling, while the downloaded CSV file and copy output always include the complete converted dataset.
   - Extremely huge 100 MB+ server dumps exceed browser tab RAM and are better processed via local command-line utilities such as jq or Python scripts.
-- Frequently Asked Questions:
+- Frequently Asked Questions (9):
   - Q: Is my JSON data uploaded to a server when converting to CSV?
     A: No. All JSON parsing, object flattening, CSV escaping, and file download generation happen exclusively inside your browser memory using JavaScript. Zero JSON bytes leave your device.
   - Q: How does nested JSON flattening work?
@@ -333,24 +464,37 @@
     A: Yes. Following RFC 4180, any value containing the active delimiter, double quotes, or CR/LF newlines is automatically wrapped in double quotes, with interior quotes escaped as doubled pairs ("").
   - Q: Does it preserve Bengali and other Unicode characters properly in Excel?
     A: Yes. All Unicode scripts including Bengali (বাংলা) and Arabic (العربية) are preserved natively, and keeping "Include UTF-8 BOM" checked adds a Byte Order Mark so Microsoft Excel displays non-ASCII text accurately.
+  - Q: What is CSV formula injection protection and why is it enabled by default?
+    A: Spreadsheet programs can execute cells starting with =, +, -, @, tab, or carriage return as formulas. Enabling formula protection prefixes untrusted string values starting with those characters using a leading apostrophe (') so they remain plain text.
+  - Q: Can I upload a .json file instead of pasting text?
+    A: Yes. Drag and drop any valid .json file up to 10 MB into the dropzone or click to browse. Its contents load straight into the local converter without any server upload.
+  - Q: Why did empty brackets [] or {} show an error?
+    A: An empty array ([]) has zero rows and an empty object ({}) has zero keys, so no meaningful CSV columns can be generated. Add at least one object or element and run Convert again.
+  - Q: How can I open the CSV correctly if my local Excel uses semicolons?
+    A: Choose Semicolon (;) in the Delimiter selector before converting. Regional Excel installations in several European and Latin American locales use semicolons as the default list separator.
 
 ## Free Favicon Generator
+- Category: Image Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/favicon-generator.png
 - English URL: https://ahadex.online/favicon-generator/
 - Bengali URL (বাংলা): https://ahadex.online/bn/favicon-generator/ — ফ্যাভিকন জেনারেটর - ওয়েবসাইটের ICO ও PNG আইকন তৈরি করুন
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে PNG, JPG বা SVG থেকে ১৬x১৬ থেকে ৫১২x৫১২ সাইজের PNG আইকন, Apple Touch Icon এবং মাল্টি-সাইজ favicon.ico তৈরি করে ZIP-এ ডাউনলোড করুন।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/favicon-generator/ — مولد Favicon مجاناً - إنشاء ملفات ICO وأيقونات PNG و PWA محلياً
+  - Arabic Summary: أنشئ أيقونات PNG بأحجام 16 إلى 512 بكسل و Apple Touch Icon وملف favicon.ico متعدد الأحجام من صور PNG أو JPG أو SVG مباشرة في متصفحك دون رفع ملفات.
 - Primary Topic: favicon generator
 - Related Capabilities: create favicon ico online, png to ico favicon converter, svg to favicon generator, apple touch icon generator, pwa icon generator, multi size favicon ico, website icon maker, free favicon maker, favicon zip generator
 - Summary: AHADEX Favicon Generator converts uploaded PNG, JPG, or SVG images directly in your browser into crisp 16x16, 32x32, 48x48, 180x180, 192x192, and 512x512 PNG icons, a multi-resolution favicon.ico file, a site.webmanifest file, and ready-to-paste HTML link tags inside one downloadable ZIP package with zero server uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Upload Your Logo or Square Emblem: Drop a high-resolution PNG, JPG/JPEG, or clean SVG logo (512x512 or larger recommended) up to 10 MB directly from your device.
   2. Choose Transparency, Solid Fill & Padding: Keep transparent alpha channels for clean tab integration or add a solid background hex color and optional padding (0-25%).
   3. Preview & Download Full Favicon ZIP: Inspect all 6 rendered PNG sizes across light, dark, and checkerboard previews, copy the <head> tags, and download individual files or the full ZIP pack.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Maximum upload size is 10 MB for raster PNG/JPEG files and 2 MB for SVG documents, with decoded source dimensions capped at 8192x8192 pixels (25 MP) to keep browser rendering responsive.
   - Because SVG sanitization blocks remote font links, external image URLs, and active scripts for security, convert embedded web fonts inside SVG logos to vector outlines before uploading.
   - Single-icon packs cannot automatically substitute different artwork per breakpoint; if your 16x16 tab needs a simpler glyph than your 512x512 splash icon, run the generator once for each variant.
   - Dark-mode and mask-icon SVG adaptive CSS styling inside ICO files are not generated automatically; edit downloaded icons manually if your brand needs monochrome macOS pinned-tab SVGs.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Which favicon sizes does this generator create?
     A: Every run generates six PNG icon sizes (16x16, 32x32, 48x48, 180x180 Apple Touch Icon, 192x192 Android Chrome, and 512x512 PWA icon) plus a multi-resolution favicon.ico containing 16x16, 32x32, and 48x48 frames.
   - Q: Does the favicon generator upload my logo to a remote server?
@@ -361,23 +505,34 @@
     A: No. The engine calculates proportional containment dimensions so wide or tall logos fit neatly inside each square canvas while preserving their original aspect ratio.
   - Q: Why are SVG scripts or external href attributes blocked?
     A: Allowing <script>, inline onload handlers, foreignObject HTML, or external network links inside uploaded SVG files introduces XSS and tracking risks. Stripping and blocking unsafe SVG constructs keeps icon conversion safe in your browser.
+  - Q: How do I install the generated files on my website?
+    A: Download the ZIP bundle, extract favicon.ico, the PNG icons, and site.webmanifest into your site root or public/ folder, and paste the provided <link> HTML snippet into your document <head>.
+  - Q: Can I download only favicon.ico or one individual PNG size?
+    A: Yes. In addition to the complete ZIP download, you can click Download favicon.ico directly or download any individual 16x16, 32x32, 48x48, 180x180, 192x192, or 512x512 PNG asset separately.
+  - Q: What source image dimensions give the cleanest favicon results?
+    A: A crisp square PNG or clean vector SVG of at least 512x512 pixels produces the sharpest scaling across both tiny 16x16 browser tabs and 512x512 PWA install icons.
 
 ## Free Online Timer
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/online-timer.png
 - English URL: https://ahadex.online/online-timer/
 - Bengali URL (বাংলা): https://ahadex.online/bn/online-timer/ — অনলাইন টাইমার - ফ্রি কাউন্টডাউন টাইমার ও অ্যালার্ম সাউন্ড
+  - Bengali Summary: প্রিসেট বা কাস্টম ঘণ্টা, মিনিট ও সেকেন্ড সেট করে ব্রাউজারে নির্ভুল কাউন্টডাউন টাইমার চালান। অ্যালার্ম সাউন্ড, ফোকাস মোড ও লাইভ ট্যাব ডিসপ্লে সহ সম্পূর্ণ ফ্রি।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/online-timer/ — مؤقت تنازلي مجاني عبر الإنترنت مع صوت تنبيه - مؤقت تركيز دقيق
+  - Arabic Summary: اضبط مؤقت عد تنازلي دقيقاً في متصفحك باستخدام الإعدادات السريعة أو الساعات والدقائق والثواني المخصصة مع أصوات تنبيه مدمجة ووضع ملء الشاشة مجاناً.
 - Primary Topic: online timer
 - Related Capabilities: countdown timer online, free online timer with alarm, study timer online, pomodoro countdown timer, browser countdown clock, 10 minute timer online, 25 minute timer with sound, fullscreen countdown timer
 - Summary: Set an accurate browser countdown timer using quick presets or custom hours, minutes, and seconds. AHADEX Online Timer tracks time via monotonic browser clocks to avoid background tab drift and plays a customizable Web Audio alarm when finished.
-- Workflow:
+- Step-by-Step Workflow:
   1. Choose a Preset or Enter Custom Time: Tap a quick preset such as 5m or 25m, or type exact hours, minutes, and seconds along with an optional timer label.
   2. Pick Alarm Tone & Display Options: Select Gentle Chime, Classic Beep, or Soft Bell, adjust volume or mute, and preview your sound with Test Sound.
   3. Run, Pause, Extend, or Enter Focus View: Start the countdown, add +1m or +5m on the fly if needed, monitor progress in your browser tab title, and reset anytime.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Web browsers cannot wake a laptop, desktop, or smartphone that enters full OS sleep or hibernation mode; keep system power awake for critical alarms.
   - Closing the browser tab stops the active countdown immediately because timers run inside ephemeral tab memory rather than a remote server push service.
   - If a smartphone screen locks completely, mobile operating systems may suspend audio output until the screen wakes up.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Does AHADEX Online Timer stay accurate if I switch browser tabs?
     A: Yes. Rather than counting fixed 1-second ticks that browsers slow down in background tabs, the timer calculates remaining time dynamically against a target monotonic clock deadline.
   - Q: How do I make sure the alarm sound works before starting?
@@ -388,23 +543,34 @@
     A: Yes. Use the +1m and +5m quick adjustment buttons anytime during an active or paused countdown to extend your deadline without resetting.
   - Q: Does this timer require internet access once the page finishes loading?
     A: Once loaded in your tab, countdown math and Web Audio tones run locally in browser memory, though continuing after disconnecting from the internet is not guaranteed if you refresh the page without service worker caching.
+  - Q: Are my timer labels or study schedules saved on a server?
+    A: No. Custom labels such as "Pomodoro" or "Reading" remain strictly in your current browser session and are never transmitted or stored remotely.
+  - Q: What keyboard shortcuts work in AHADEX Online Timer?
+    A: Press Spacebar to start or pause the active countdown (when not typing in a text or number field) and press R to reset back to the configured duration.
+  - Q: Why did my alarm ring silently?
+    A: Check that Mute is turned off in the timer controls, increase the volume slider, confirm your computer speaker volume is active, and verify that browser tab audio is not muted.
 
 ## Free Word Counter
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/word-counter.png
 - English URL: https://ahadex.online/word-counter/
 - Bengali URL (বাংলা): https://ahadex.online/bn/word-counter/ — ওয়ার্ড কাউন্টার - শব্দ, অক্ষর, বাক্য ও পড়ার সময় গণনার ফ্রি টুল
+  - Bengali Summary: ব্রাউজারে তাৎক্ষণিকভাবে শব্দ, স্পেসসহ ও স্পেসছাড়া অক্ষর, বাক্য, অনুচ্ছেদ, পড়ার সময় এবং কিওয়ার্ড ঘনত্ব মাপুন। বাংলা, ইংরেজি ও আরবি টেক্সট সম্পূর্ণ সমর্থিত।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/word-counter/ — عداد الكلمات والأحرف مجاناً - حساب وقت القراءة وكثافة الكلمات محلياً
+  - Arabic Summary: احسب عدد الكلمات والأحرف مع وبدون مسافات والجمل والفقرات وزمن القراءة وتكرار الكلمات المفتاحية فوراً في متصفحك مع دعم كامل للعربية والإنجليزية والبنغالية.
 - Primary Topic: word counter
 - Related Capabilities: online word counter, character counter without spaces, sentence and paragraph counter, reading time calculator, keyword density checker online, free word count tool, bengali word counter, arabic character counter
 - Summary: Count words, characters with and without spaces, sentences, paragraphs, lines, reading time, and top keyword density instantly in your browser. Supports English, Bengali, Arabic, and Unicode emoji without sending text to any server.
-- Workflow:
+- Step-by-Step Workflow:
   1. Paste Text or Drop a Local .txt / .md File: Type directly into the editor, paste any draft, load the sample text, or drag a local plain-text file up to 5 MB.
   2. Inspect Live Counts & Reading Estimates: Watch words, characters, sentences, paragraphs, average word length, reading time, and top keyword percentages update on every keystroke.
   3. Tune WPM, Clean Whitespace & Export Report: Adjust reading or speaking WPM, tidy extra spaces if needed, and copy your metrics or download a clean .txt summary.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Supported file uploads are plain text (.txt) and Markdown (.md) up to 5 MB; binary .docx or .pdf files must be copied as text before pasting.
   - Sentence detection follows standard punctuation delimiters (period, exclamation mark, question mark, Bengali dari ।, and Arabic question mark ؟); stylized lists without punctuation may count together.
   - Keyword frequency relies on exact word token matching rather than morphological stemming across inflected verb forms.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Is any pasted text or uploaded file sent to a remote server?
     A: No. All character segmentation, word counting, reading time math, and keyword frequency analysis execute completely inside your browser tab.
   - Q: How does the tool handle Bengali, Arabic, and emoji characters?
@@ -415,23 +581,34 @@
     A: Reading time divides total words by your chosen Reading WPM (200 by default), and speaking time divides total words by Speaking WPM (130 by default), rounded cleanly to minutes and seconds.
   - Q: Can I upload a .txt or .md document instead of pasting text?
     A: Yes. Drop any plain .txt or .md file up to 5 MB into the file area to load its full text immediately inside the local editor.
+  - Q: What does "Exclude common stop words" change in Keyword Density?
+    A: Turning it on hides ultra-common English helper words like "the", "and", "of", and "in" so the top-10 table highlights substantive topic words instead.
+  - Q: Why does UTF-8 Bytes differ from Character count for Bengali or Arabic text?
+    A: English ASCII letters occupy 1 byte each in UTF-8, whereas Bengali and Arabic Unicode characters typically require 2 to 3 bytes each and emoji use 4+ bytes.
+  - Q: Can I save or share my text metrics without copying one number at a time?
+    A: Yes. Click Copy Summary for clipboard paste or Download Report (.txt) to export a complete formatted breakdown.
 
 ## Free Scientific Calculator
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/scientific-calculator.png
 - English URL: https://ahadex.online/scientific-calculator/
 - Bengali URL (বাংলা): https://ahadex.online/bn/scientific-calculator/ — সায়েন্টিফিক ক্যালকুলেটর - ত্রিকোণমিতি, লগ ও ফ্যাক্টোরিয়াল ক্যালকুলেটর
+  - Bengali Summary: ব্রাউজারে sin, cos, tan, log, ln, পাওয়ার, বর্গমূল, ফ্যাক্টোরিয়াল এবং DEG/RAD মোডে জটিল গণিত সমাধান করুন। হিস্টোরি, ANS ও মেমোরি সুবিধাসহ সম্পূর্ণ ফ্রি।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/scientific-calculator/ — آلة حاسبة علمية مجانية عبر الإنترنت - حساب المثلثات واللوغاريتمات
+  - Arabic Summary: احسب الدوال المثلثية sin وcos وtan واللوغاريتمات log وln والأسس والجذور والمضروب بوضعي DEG وRAD مع سجل الحسابات والذاكرة محلياً في متصفحك.
 - Primary Topic: scientific calculator
 - Related Capabilities: online scientific calculator, free scientific calculator with history, trigonometry calculator deg rad, logarithm and exponent calculator, factorial and square root calculator, engineering math calculator online, scientific calculator with memory, keyboard scientific calculator
 - Summary: Evaluate scientific, trigonometric, logarithmic, exponential, and factorial expressions directly in your browser. AHADEX Scientific Calculator supports DEG and RAD angle modes, memory storage (M+/M-/MR/MC), ANS recall, keyboard input, and a clickable calculation history tape.
-- Workflow:
+- Step-by-Step Workflow:
   1. Enter Numbers & Scientific Functions: Click keypad buttons or type formulas directly using keyboard shortcuts, including sin(), cos(), log(), ln(), sqrt(), powers (^), and constants.
   2. Select DEG or RAD Angle Mode: Verify the DEG/RAD indicator before solving trigonometry, inverse trig, or radian-based engineering equations.
   3. Solve, Store Memory & Reuse History: Press = or Enter to evaluate safely, store values via M+/M-/MR, recall ANS, or click past equations in the history tape.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Standard IEEE 754 double-precision floating-point numbers handle magnitudes up to roughly 1.79e308; factorials above 170! overflow finite IEEE doubles and return an explicit range message.
   - The calculator operates on real numbers (complex/imaginary numbers like sqrt(-1) return a domain error rather than i notation).
   - Symbolic calculus integration, graphing plots, and matrix algebra are outside the scope of this fast numeric scientific calculator.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Does AHADEX Scientific Calculator handle order of operations (PEMDAS) correctly?
     A: Yes. Parentheses evaluate first, followed by postfix factorials/percentages, right-associative exponents (^), unary signs, multiplication/division, and addition/subtraction.
   - Q: How do I switch between Degrees (DEG) and Radians (RAD)?
@@ -442,23 +619,34 @@
     A: Instead of showing an inaccurate huge float or Infinity, the calculator catches the mathematical asymptote and displays a clear domain or divide-by-zero message.
   - Q: How do ANS and the Memory buttons (MC, MR, M+, M-) work?
     A: ANS inserts your most recently solved result into the current formula. M+ adds the active result to memory, M- subtracts from memory, MR recalls the stored memory value, and MC clears memory to zero.
+  - Q: Can I reuse calculations from my history tape?
+    A: Yes. Click any entry in the History Tape panel to reload its expression or insert its answer straight back into the display.
+  - Q: What is the largest factorial (n!) the calculator can compute?
+    A: You can calculate exact IEEE double factorials for any non-negative integer from 0! up to 170!. Inputs above 170 or negative decimals trigger a clear domain notice.
+  - Q: Are my formulas or calculation history sent to an external server?
+    A: No. All math parsing runs locally inside your browser without dynamic code injection or external API requests.
 
 ## Free PDF to JPG Converter
+- Category: PDF Tools
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/pdf-to-jpg.png
 - English URL: https://ahadex.online/pdf-to-jpg/
 - Bengali URL (বাংলা): https://ahadex.online/bn/pdf-to-jpg/ — PDF থেকে JPG কনভার্টার - আপলোড ছাড়াই PDF পেজ ছবিতে রূপান্তর করুন
+  - Bengali Summary: সার্ভারে আপলোড না করে সরাসরি ব্রাউজারে PDF ফাইল থেকে উচ্চমানের JPG বা PNG ছবি তৈরি করুন। থাম্বনেইল প্রিভিউ, ৩০০ DPI, নির্দিষ্ট পেজ বাছাই ও ZIP ডাউনলোড সুবিধাসহ ফ্রি।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/pdf-to-jpg/ — محول PDF إلى JPG مجاناً - استخراج صفحات PDF كصور عالية الدقة
+  - Arabic Summary: حوّل صفحات PDF إلى صور JPG أو PNG واضحة محلياً في متصفحك دون رفع الملفات. عاين الصفحات واختر دقة حتى 300 DPI وحمّل الصور منفردة أو في ملف ZIP.
 - Primary Topic: pdf to jpg converter
 - Related Capabilities: convert pdf to jpg online, pdf to image converter free, pdf to png in browser, export pdf pages as jpg, high resolution pdf to jpg, private pdf to jpg, save pdf pages as images
 - Summary: Convert PDF pages to high-resolution JPG or PNG images directly inside your browser using local PDF.js rendering. Preview page thumbnails, choose 72 to 300 DPI, select specific pages, and download single images or a bundled ZIP archive with zero file uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Select or Drop a PDF File: Drop any PDF up to 50 MB into the converter. Page thumbnails render locally in seconds without uploading bytes.
   2. Pick Pages, Format & DPI: Select specific pages or ranges, toggle JPG or PNG output, and choose 72–300 DPI and JPEG quality.
   3. Convert & Download JPG or ZIP: Click Convert to render pages sequentially with live progress, then save individual images or a single ZIP archive.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Single PDF files are capped at 50 MB to preserve smooth browser tab stability across mobile and desktop devices.
   - Extremely large blueprint pages at 300 DPI are proportionally clamped within safe 8192 px / 24 MP canvas bounds to prevent browser memory crashes.
   - Password-locked PDFs must be unlocked before conversion; automated password cracking is not performed.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Does AHADEX upload my PDF to convert it to JPG?
     A: No. All PDF parsing, thumbnail rendering, and JPG/PNG encoding happen locally inside your browser using a self-hosted PDF.js worker.
   - Q: What DPI should I choose for crisp readable text?
@@ -469,23 +657,34 @@
     A: Yes. Use the output format selector to export lossless PNG files whenever sharp text or charts need zero JPEG compression artifacts.
   - Q: Why do converted pages get a clean white background?
     A: Many PDFs omit an opaque white page layer. Painting a solid white paper backdrop prevents transparent areas from turning black in JPG exports.
+  - Q: How do I download all converted pages at once?
+    A: After conversion completes, click Download All as ZIP to bundle every selected page image into one standard ZIP archive.
+  - Q: Can I stop a large conversion midway?
+    A: Yes. Press Cancel Conversion while pages are rendering to halt the queue cleanly without freezing your browser.
+  - Q: What happens if I upload a password-protected PDF?
+    A: The converter detects encryption immediately and shows a clear message explaining that locked PDFs cannot be decoded automatically.
 
 ## Free Online Stopwatch
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/online-stopwatch.png
 - English URL: https://ahadex.online/online-stopwatch/
 - Bengali URL (বাংলা): https://ahadex.online/bn/online-stopwatch/ — অনলাইন স্টপওয়াচ - ফ্রি ল্যাপ টাইমার ও মিলিসেকেন্ড স্প্লিট ট্র্যাকার
+  - Bengali Summary: ব্রাউজারে মিলিসেকেন্ড নির্ভুলতায় সময় মাপুন। সীমাহীন ল্যাপ রেকর্ড, দ্রুততম/ধীরতম ল্যাপ বিশ্লেষণ, কিবোর্ড শর্টকাট এবং তাৎক্ষণিক CSV বা TXT এক্সপোর্ট সুবিধাসহ সম্পূর্ণ ফ্রি।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/online-stopwatch/ — ساعة إيقاف مجانية عبر الإنترنت - حساب اللفات والفواصل الزمنية بدقة
+  - Arabic Summary: قس الوقت المنقضي بدقة أجزاء الثانية مباشرة في متصفحك مع تسجيل عدد غير محدود من اللفات وتحديد أسرع وأبطأ لفة وتصدير فوري لملفات CSV وTXT.
 - Primary Topic: online stopwatch
 - Related Capabilities: lap stopwatch online, free millisecond stopwatch, split time stopwatch, stopwatch with csv export, fullscreen online stopwatch, browser sports stopwatch, study & workout stopwatch
 - Summary: Measure elapsed time to centisecond precision directly in your browser using monotonic timestamps. AHADEX Online Stopwatch records unlimited lap splits, highlights your quickest and slowest laps, and exports clean CSV or TXT reports with zero uploads.
-- Workflow:
+- Step-by-Step Workflow:
   1. Press Start or Tap Space: Launch the stopwatch immediately from zero—elapsed centiseconds and the active split counter begin smoothly.
   2. Capture Laps Anytime: Click Lap (or press L) at each checkpoint to log split time, cumulative total, and fastest/slowest comparisons.
   3. Pause, Analyze & Export: Pause whenever finished, review average split stats, and copy or export your lap table as CSV or TXT.
-- Supported Limits & Constraints:
+- Supported Limits & Honest Constraints:
   - Display refresh updates on screen every ~33 ms (30+ FPS) while underlying math remains aligned to browser monotonic clocks.
   - Browser tab titles update roughly every second per browser throttling rules when the tab runs in the background.
   - If you reload or close the active browser tab, unsaved laps in session memory are cleared unless exported first.
-- Frequently Asked Questions:
+- Frequently Asked Questions (8):
   - Q: Does this online stopwatch stay accurate if I switch tabs?
     A: Yes. Elapsed time is computed from monotonic performance.now() timestamps and accumulated pauses rather than tick counting, so tab switching never introduces drift.
   - Q: What keyboard shortcuts work with the stopwatch?
@@ -496,3 +695,9 @@
     A: Once at least two laps are recorded, it compares each lap split duration and highlights the shortest split in green and longest split in amber.
   - Q: Can I download my recorded lap times into Excel or Google Sheets?
     A: Yes. Click Export CSV to download a UTF-8 spreadsheet file containing every lap number, split time, and cumulative total.
+  - Q: Does the stopwatch include a countdown alarm feature?
+    A: A stopwatch counts upward from zero. If you want a countdown clock with chime alerts, open our companion Online Timer tool.
+  - Q: Can I view the stopwatch across a room on a projector or monitor?
+    A: Yes. Click Fullscreen to enlarge the centisecond clock cleanly for classroom, gym, or workshop visibility.
+  - Q: Are my recorded session times uploaded anywhere?
+    A: No. All timing state, lap splits, and exports remain strictly in your device browser memory.

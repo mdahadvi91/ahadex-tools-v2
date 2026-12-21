@@ -25,7 +25,7 @@ export default function Footer() {
   return (
     <footer className="ahadex-footer-glass border-t border-white/75 text-slate-700">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-4">
           <div>
             <Link
               to={localizePath('/')}
@@ -48,13 +48,50 @@ export default function Footer() {
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-700">
               {t.footer.tagline}
             </p>
+            <div className="mt-4 space-y-1.5 text-xs font-medium text-slate-700">
+              <p>
+                <a
+                  dir="ltr"
+                  href="mailto:mdahadvi99@gmail.com"
+                  className="hover:text-brand-700 hover:underline"
+                >
+                  mdahadvi99@gmail.com
+                </a>
+              </p>
+              <p>
+                <a
+                  dir="ltr"
+                  href="https://wa.me/971507975837"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp +971507975837"
+                  className="inline-flex items-center gap-1.5 hover:text-emerald-800 hover:underline"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-3.5 w-3.5 text-emerald-700"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"
+                    />
+                  </svg>
+                  <span>+971507975837</span>
+                </a>
+              </p>
+            </div>
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <h2 className="text-xs font-semibold tracking-wide text-slate-900">
               {t.footer.toolsHeading}
             </h2>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
               {toolRoutes.map((route) => (
                 <li key={route.path}>
                   <Link

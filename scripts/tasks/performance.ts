@@ -17,6 +17,18 @@ import type { ValidationIssue, ValidationReport } from '../../src/types/tool';
 import { fileExists, resolveFromRoot } from '../utils/file-utils';
 import { assertReportPassed, createValidationReport } from '../utils/validation-utils';
 
+export const PERFORMANCE_BUDGETS = {
+  homepageInitialJsWarnBytes: 200 * 1024,
+  homepageInitialJsCritBytes: 250 * 1024,
+  lazyToolChunkWarnBytes: 180 * 1024,
+  vendorChunkWarnBytes: 350 * 1024,
+  singleChunkCritBytes: 500 * 1024,
+  aggregateBaseBytes: 250 * 1024,
+  aggregatePerToolBytes: 65 * 1024,
+  cssSingleWarnBytes: 60 * 1024,
+  rootHtmlWarnBytes: 250 * 1024,
+} as const;
+
 export const BINARY_BUDGETS = {
   onnxSingleWarnBytes: 5 * 1024 * 1024,
   onnxSingleCritBytes: 10 * 1024 * 1024,
@@ -26,6 +38,36 @@ export const BINARY_BUDGETS = {
   pdfWorkerWarnBytes: 2 * 1024 * 1024,
   pdfWorkerCritBytes: 5 * 1024 * 1024,
 } as const;
+
+function extractInitialHomepageJsAssets(rootHtml: string): string[] {
+  const assetNames = new Set<string>();
+  const scriptRegex = /<script\b[^>]*\bsrc=["']\/assets\/([^"'?#]+\.js)(?:[?#][^"']*)?["'][^>]*>/gi;
+  const preloadRegex =
+    /<link\b[^>]*\brel=["']modulepreload["'][^>]*\bhref=["']\/assets\/([^"'?#]+\.js)(?:[?#][^"']*)?["'][^>]*>/gi;
+  const preloadRevRegex =
+    /<link\b[^>]*\bhref=["']\/assets\/([^"'?#]+\.js)(?:[?#][^"']*)?["'][^>]*\brel=["']modulepreload["'][^>]*>/gi;
+
+  for (const regex of [scriptRegex, preloadRegex, preloadRevRegex]) {
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(rootHtml)) !== null) {
+      assetNames.add(match[1]);
+    }
+  }
+  return Array.from(assetNames).sort();
+}
+
+function countToolDirectories(): number {
+  const toolsDir = resolveFromRoot('src', 'tools');
+  if (!fileExists(toolsDir)) return 17;
+  try {
+    const count = fs
+      .readdirSync(toolsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory()).length;
+    return Math.max(1, count);
+  } catch {
+    return 17;
+  }
+}
 
 function auditBinaryDir(
   distDir: string,
@@ -117,6 +159,7 @@ export function inspectDistPerformanceBudgets(
 
   let totalJsGzipBytes = 0;
   let totalCssGzipBytes = 0;
+  const jsGzipByName = new Map<string, number>();
 
   for (const name of fs.readdirSync(assetsDir)) {
     const filePath = path.join(assetsDir, name);
@@ -129,47 +172,89 @@ export function inspectDistPerformanceBudgets(
 
     if (name.endsWith('.js')) {
       totalJsGzipBytes += gzBytes;
-      if (gzBytes > 350 * 1024) {
+      jsGzipByName.set(name, gzBytes);
+      const isVendorChunk = name.startsWith('vendor-');
+      if (gzBytes > PERFORMANCE_BUDGETS.singleChunkCritBytes) {
+        issues.push({
+          code: 'PERF_JS_CHUNK_OVER_CRITICAL_BUDGET',
+          severity: 'critical',
+          target: `assets/${name}`,
+          message: `JS chunk gzip size is ${Math.round(gzBytes / 1024)} KB (> ${Math.round(PERFORMANCE_BUDGETS.singleChunkCritBytes / 1024)} KB limit).`,
+        });
+      } else if (isVendorChunk && gzBytes > PERFORMANCE_BUDGETS.vendorChunkWarnBytes) {
         issues.push({
           code: 'PERF_JS_CHUNK_HEAVY',
           severity: 'warning',
           target: `assets/${name}`,
-          message: `JS chunk gzip size is ${Math.round(gzBytes / 1024)} KB (budget target <= 350 KB).`,
+          message: `Vendor JS chunk gzip size is ${Math.round(gzBytes / 1024)} KB (budget target <= ${Math.round(PERFORMANCE_BUDGETS.vendorChunkWarnBytes / 1024)} KB).`,
+        });
+      } else if (!isVendorChunk && gzBytes > PERFORMANCE_BUDGETS.lazyToolChunkWarnBytes) {
+        issues.push({
+          code: 'PERF_LAZY_TOOL_CHUNK_HEAVY',
+          severity: 'warning',
+          target: `assets/${name}`,
+          message: `Tool/route JS chunk gzip size is ${Math.round(gzBytes / 1024)} KB (budget target <= ${Math.round(PERFORMANCE_BUDGETS.lazyToolChunkWarnBytes / 1024)} KB).`,
         });
       }
     } else if (name.endsWith('.css')) {
       totalCssGzipBytes += gzBytes;
-      if (gzBytes > 60 * 1024) {
+      if (gzBytes > PERFORMANCE_BUDGETS.cssSingleWarnBytes) {
         issues.push({
           code: 'PERF_CSS_HEAVY',
           severity: 'warning',
           target: `assets/${name}`,
-          message: `CSS asset gzip size is ${Math.round(gzBytes / 1024)} KB (budget target <= 60 KB).`,
+          message: `CSS asset gzip size is ${Math.round(gzBytes / 1024)} KB (budget target <= ${Math.round(PERFORMANCE_BUDGETS.cssSingleWarnBytes / 1024)} KB).`,
         });
       }
     }
   }
 
   checkedCount++;
-  // Multi-locale ceiling across all 17 lazy-loaded tool chunks, lazy vendor-pdfjs, and shared runtime.
-  if (totalJsGzipBytes > 1150 * 1024) {
-    issues.push({
-      code: 'PERF_TOTAL_JS_OVER_BUDGET',
-      severity: 'critical',
-      target: 'dist/assets/*.js',
-      message: `Total JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> 1150 KB multi-locale ceiling).`,
-    });
-  }
-
-  checkedCount++;
   const rootHtml = fs.readFileSync(rootHtmlPath, 'utf8');
   const rootHtmlSize = Buffer.byteLength(rootHtml, 'utf8');
-  if (rootHtmlSize > 250 * 1024) {
+  if (rootHtmlSize > PERFORMANCE_BUDGETS.rootHtmlWarnBytes) {
     issues.push({
       code: 'PERF_HTML_BLOAT',
       severity: 'warning',
       target: 'dist/index.html',
-      message: `dist/index.html is ${Math.round(rootHtmlSize / 1024)} KB (> 250 KB target).`,
+      message: `dist/index.html is ${Math.round(rootHtmlSize / 1024)} KB (> ${Math.round(PERFORMANCE_BUDGETS.rootHtmlWarnBytes / 1024)} KB target).`,
+    });
+  }
+
+  // Strict initial homepage JS budget (independent of total lazy tool count so 100+ tools keep "/" fast).
+  checkedCount++;
+  const initialHomepageAssets = extractInitialHomepageJsAssets(rootHtml);
+  const homepageInitialJsGzipBytes = initialHomepageAssets.reduce(
+    (sum, assetName) => sum + (jsGzipByName.get(assetName) ?? 0),
+    0,
+  );
+  if (homepageInitialJsGzipBytes > PERFORMANCE_BUDGETS.homepageInitialJsCritBytes) {
+    issues.push({
+      code: 'PERF_HOMEPAGE_INITIAL_JS_OVER_BUDGET',
+      severity: 'critical',
+      target: 'dist/index.html',
+      message: `Initial homepage JS gzip payload is ${(homepageInitialJsGzipBytes / 1024).toFixed(1)} KB (> ${Math.round(PERFORMANCE_BUDGETS.homepageInitialJsCritBytes / 1024)} KB critical ceiling) across ${initialHomepageAssets.join(', ')}.`,
+    });
+  } else if (homepageInitialJsGzipBytes > PERFORMANCE_BUDGETS.homepageInitialJsWarnBytes) {
+    issues.push({
+      code: 'PERF_HOMEPAGE_INITIAL_JS_HEAVY',
+      severity: 'warning',
+      target: 'dist/index.html',
+      message: `Initial homepage JS gzip payload is ${(homepageInitialJsGzipBytes / 1024).toFixed(1)} KB (> ${Math.round(PERFORMANCE_BUDGETS.homepageInitialJsWarnBytes / 1024)} KB target).`,
+    });
+  }
+
+  // Scaled aggregate JS warning across all lazy-loaded tool chunks so adding 50-100 tools never falsely fails.
+  checkedCount++;
+  const toolCount = countToolDirectories();
+  const scaledAggregateWarnBytes =
+    PERFORMANCE_BUDGETS.aggregateBaseBytes + toolCount * PERFORMANCE_BUDGETS.aggregatePerToolBytes;
+  if (totalJsGzipBytes > scaledAggregateWarnBytes) {
+    issues.push({
+      code: 'PERF_TOTAL_JS_OVER_SCALED_BUDGET',
+      severity: 'warning',
+      target: 'dist/assets/*.js',
+      message: `Total lazy + shared JS gzip footprint is ${Math.round(totalJsGzipBytes / 1024)} KB (> ${Math.round(scaledAggregateWarnBytes / 1024)} KB scaled budget for ${toolCount} tools).`,
     });
   }
 
@@ -218,7 +303,7 @@ export function inspectDistPerformanceBudgets(
   checkedCount += onnxStats.count + wasmStats.count + pdfWorkerStats.count;
 
   console.log(
-    `[PERF-INFO] JS total gzip: ${(totalJsGzipBytes / 1024).toFixed(1)} KB | CSS total gzip: ${(totalCssGzipBytes / 1024).toFixed(1)} KB | dist/index.html: ${(rootHtmlSize / 1024).toFixed(1)} KB`,
+    `[PERF-INFO] Homepage initial JS gzip: ${(homepageInitialJsGzipBytes / 1024).toFixed(1)} KB (${initialHomepageAssets.length} files, limit <= 250 KB) | All-chunks JS gzip: ${(totalJsGzipBytes / 1024).toFixed(1)} KB (scaled warn <= ${Math.round(scaledAggregateWarnBytes / 1024)} KB for ${toolCount} tools) | CSS gzip: ${(totalCssGzipBytes / 1024).toFixed(1)} KB | dist/index.html: ${(rootHtmlSize / 1024).toFixed(1)} KB`,
   );
   console.log(
     `[PERF-INFO] On-demand binaries — ONNX: ${onnxStats.count} files (${(onnxStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw) | WASM: ${wasmStats.count} files (${(wasmStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw, ${(wasmStats.totalGzip / (1024 * 1024)).toFixed(2)} MB gzip) | PDF.js worker: ${pdfWorkerStats.count} files (${(pdfWorkerStats.totalRaw / (1024 * 1024)).toFixed(2)} MB raw)`,

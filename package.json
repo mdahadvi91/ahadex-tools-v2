@@ -30,6 +30,7 @@
     "validate:sitemap": "tsx scripts/sitemap/validate-sitemap.ts",
     "validate:robots": "tsx scripts/sitemap/validate-robots.ts",
     "generate:assets": "tsx scripts/images/generate-assets.ts",
+    "generate:og-real": "tsx scripts/images/render-real-og.ts",
     "validate:assets": "tsx scripts/images/validate-assets.ts",
     "sitemap:generate": "tsx scripts/tasks/sitemap.ts --generate",
     "deployment:generate": "tsx scripts/tasks/deployment.ts --generate",
@@ -39,6 +40,7 @@
     "validate:post": "tsx scripts/production/final-validation.ts",
     "validate:all": "tsx scripts/orchestrators/validate.ts --phase=all",
     "build": "tsx scripts/production/build-orchestrator.ts",
+    "verify:all": "RUN_TESTS=1 REQUIRE_E2E=1 npm run build",
     "check:seo": "tsx scripts/seo/validate-metadata.ts",
     "check:canonical": "tsx scripts/seo/validate-canonical.ts",
     "check:schema": "tsx scripts/seo/validate-schema.ts",
@@ -49,8 +51,8 @@
     "audit:accessibility": "tsx scripts/tasks/accessibility.ts",
     "audit:performance": "tsx scripts/tasks/performance.ts",
     "audit:deps": "npm audit --audit-level=high",
-    "audit:all": "npm run build",
-    "ci": "npm run build"
+    "audit:all": "npm run verify:all",
+    "ci": "npm run audit:deps && npm run verify:all"
   },
   "dependencies": {
     "onnxruntime-web": "^1.31.1",

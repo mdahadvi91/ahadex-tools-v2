@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 import { useLocale } from '../../i18n/context';
 import { HOME_TRANSLATIONS } from '../../i18n/translations/home';
 import { sortRoutesWithFavorites, useFavoriteTools } from '../../lib/favorites';
+import { detectToolCategory } from '../../lib/tool-display';
 import { toolRoutes } from '../../router/route-registry';
+import type { AppRoute } from '../../router/route-types';
 import ToolCard from '../tools/ToolCard';
 
 interface RelatedToolsProps {
@@ -10,15 +12,41 @@ interface RelatedToolsProps {
   limit?: number;
 }
 
+export function rankRelatedToolRoutes(
+  routes: readonly AppRoute[],
+  currentPath: string | undefined,
+  favorites: readonly string[],
+  limit: number,
+): AppRoute[] {
+  const candidates = routes.filter((r) => r.path !== currentPath);
+  if (!currentPath) {
+    return sortRoutesWithFavorites(candidates, favorites).slice(0, limit);
+  }
+
+  const currentRoute = routes.find((r) => r.path === currentPath);
+  if (!currentRoute) {
+    return sortRoutesWithFavorites(candidates, favorites).slice(0, limit);
+  }
+
+  const currentCategory = detectToolCategory(currentRoute);
+  const sameCategory = sortRoutesWithFavorites(
+    candidates.filter((r) => detectToolCategory(r) === currentCategory),
+    favorites,
+  );
+  const otherCategories = sortRoutesWithFavorites(
+    candidates.filter((r) => detectToolCategory(r) !== currentCategory),
+    favorites,
+  );
+
+  return [...sameCategory, ...otherCategories].slice(0, limit);
+}
+
 export default function RelatedTools({ currentPath, limit = 4 }: RelatedToolsProps) {
   const { locale, localizeHref } = useLocale();
   const t = HOME_TRANSLATIONS[locale].relatedTools;
   const { favorites, isFavorite, toggleFavorite } = useFavoriteTools();
 
-  const related = sortRoutesWithFavorites(
-    toolRoutes.filter((r) => r.path !== currentPath),
-    favorites,
-  ).slice(0, limit);
+  const related = rankRelatedToolRoutes(toolRoutes, currentPath, favorites, limit);
 
   if (related.length === 0) return null;
 

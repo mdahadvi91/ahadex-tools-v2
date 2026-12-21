@@ -10,11 +10,12 @@
  *   6. Run Vite Client Build + Vite SSR Bundle Build
  *   7. Run SSG Prerenderer (`generatePrerenderedSite`) -> emits 45 localized EN/BN/AR HTML files + 404.html + llms.txt
  *   8. Sync Cloudflare Pages `_headers` & `_redirects` into `dist/`
- *   9. Run Unit Test Suite with v8 Coverage (`npm run test:coverage`)
+ *   9. Run Unit Test Suite with v8 Coverage (`npm run test:coverage`) only when `RUN_TESTS=1`;
+ *      otherwise record honestly as `NOT_RUN` (verified in GitHub Actions CI for fast Cloudflare builds)
  *  10. Run Final Post-build Validation Gate (dist HTML, rendered content consistency,
  *      sitemap, unique assets, a11y, security, perf budgets, deployment, & 8-bot local HTTP crawl)
- *  11. Run Playwright E2E Verification against built `dist/` (`--project=e2e-prod`) when Chromium
- *      is available (or explicitly mark `NOT_RUN` on Cloudflare Pages `CF_PAGES=1` / `SKIP_E2E=1`)
+ *  11. Run Playwright E2E Verification against built `dist/` (`--project=e2e-prod`) when
+ *      `RUN_TESTS=1` or `REQUIRE_E2E=1` and Chromium is available (otherwise honestly mark `NOT_RUN`)
  *  12. Emit machine-readable JSON + Markdown audit reports in `reports/`
  */
 
@@ -110,21 +111,62 @@ function hasPlaywrightChromium(): boolean {
   return candidates.some((candidate) => fs.existsSync(candidate));
 }
 
+function runUnitTestGate(): {
+  report: ValidationReport;
+  coverageSummary: CoverageSummaryMetrics | null;
+} {
+  const isCloudflarePages = process.env.CF_PAGES === '1';
+  const runTests = process.env.RUN_TESTS === '1' && !isCloudflarePages;
+
+  if (!runTests) {
+    const reason = isCloudflarePages
+      ? 'Skipped in Cloudflare Pages build container (CF_PAGES=1); unit tests and coverage run in GitHub Actions CI.'
+      : 'Skipped during fast production build (set RUN_TESTS=1 or run `npm run verify:all` / GitHub Actions CI).';
+    console.log(`\n[NOT_RUN] build:vitest-coverage — ${reason}`);
+    return {
+      report: {
+        validator: 'build:vitest-coverage',
+        status: 'NOT_RUN',
+        timestamp: new Date().toISOString(),
+        checkedCount: 0,
+        issues: [
+          {
+            code: 'UNIT_TESTS_NOT_RUN',
+            severity: 'info',
+            message: reason,
+          },
+        ],
+      },
+      coverageSummary: null,
+    };
+  }
+
+  runStepCommand('npm run test:coverage');
+  return {
+    report: makeSubprocessGateReport('build:vitest-coverage'),
+    coverageSummary: readCoverageSummary(),
+  };
+}
+
 function runPlaywrightGate(): ValidationReport {
   const isCloudflarePages = process.env.CF_PAGES === '1';
   const isTermux = isTermuxOrAndroid();
   const skipE2E = process.env.SKIP_E2E === '1';
   const requireE2E = process.env.REQUIRE_E2E === '1';
+  const runTests = process.env.RUN_TESTS === '1';
+  const shouldRun = (runTests || requireE2E) && !skipE2E && !isCloudflarePages;
   const chromiumInstalled = !isTermux && hasPlaywrightChromium();
 
-  if (isCloudflarePages || isTermux || skipE2E || !chromiumInstalled) {
+  if (!shouldRun || isTermux || !chromiumInstalled) {
     const reason = isCloudflarePages
       ? 'Skipped in Cloudflare Pages build container (CF_PAGES=1); verified in GitHub Actions CI.'
       : isTermux
         ? 'Skipped in Termux/Android environment (Playwright Chromium requires glibc Linux; verified in GitHub Actions CI).'
         : skipE2E
           ? 'Skipped explicitly via SKIP_E2E=1.'
-          : 'Playwright Chromium binary not found locally; run `npx playwright install --with-deps chromium`.';
+          : !shouldRun
+            ? 'Skipped during fast production build (set RUN_TESTS=1 / REQUIRE_E2E=1 or run GitHub Actions CI).'
+            : 'Playwright Chromium binary not found locally; run `npx playwright install --with-deps chromium`.';
 
     if (requireE2E) {
       throw new Error(`Playwright E2E gate required (REQUIRE_E2E=1) but unavailable: ${reason}`);
@@ -200,19 +242,23 @@ export async function runProductionBuild(): Promise<void> {
   console.log('=== Step 8: Syncing Cloudflare Pages Deployment Artifacts to dist/ ===');
   await generateDeploymentArtifacts();
 
-  console.log('=== Step 9: Running Unit Test Suite with Coverage (Vitest) ===');
-  runStepCommand('npm run test:coverage');
-  const coverageSummary = readCoverageSummary();
-  const unitTestReport = makeSubprocessGateReport('build:vitest-coverage');
+  console.log('=== Step 9: Unit Test Suite with Coverage (Vitest — CI / RUN_TESTS=1 only) ===');
+  const { report: unitTestReport, coverageSummary } = runUnitTestGate();
 
   console.log('=== Step 10: Running Final Post-Build Validation & Full Crawler Simulation ===');
   const finalResult = await runFinalValidation();
 
-  console.log('=== Step 11: Running Playwright E2E Verification (dist/ preview) ===');
+  console.log(
+    '=== Step 11: Playwright E2E Verification (dist/ preview — CI / RUN_TESTS=1 only) ===',
+  );
   const e2eReport = runPlaywrightGate();
 
   const totalDurationMs = Date.now() - startedAt;
-  const overallPassed = prebuild.passed && finalResult.passed && e2eReport.status !== 'FAIL';
+  const overallPassed =
+    prebuild.passed &&
+    finalResult.passed &&
+    unitTestReport.status !== 'FAIL' &&
+    e2eReport.status !== 'FAIL';
 
   console.log('=== Step 12: Writing Audit & Post-Deploy Checklist Reports ===');
   const paths = await generateAuditReports({
@@ -230,7 +276,7 @@ export async function runProductionBuild(): Promise<void> {
   }
 
   console.log(
-    `\n[PASS] Production SSG build & quality gate succeeded in ${totalDurationMs}ms (e2e: ${e2eReport.status}).\nReports written: ${path.relative(process.cwd(), paths.auditSummaryMd)}, ${path.relative(process.cwd(), paths.buildSummary)}`,
+    `\n[PASS] Production SSG build & quality gate succeeded in ${totalDurationMs}ms (unit: ${unitTestReport.status}, e2e: ${e2eReport.status}).\nReports written: ${path.relative(process.cwd(), paths.auditSummaryMd)}, ${path.relative(process.cwd(), paths.buildSummary)}`,
   );
 }
 

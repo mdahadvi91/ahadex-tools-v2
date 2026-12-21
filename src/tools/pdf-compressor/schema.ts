@@ -26,6 +26,9 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
     name: t.schema.name,
     description: t.schema.description,
     url: pageUrl,
+    isPartOf: { '@id': `${homeUrl}#website` },
+    publisher: { '@id': `${cleanOrigin}/#organization` },
+    provider: { '@id': `${cleanOrigin}/#organization` },
     inLanguage: descriptor.htmlLang,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
@@ -36,6 +39,8 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
+    image: `${cleanOrigin}/og/pdf-compressor.png`,
+    screenshot: `${cleanOrigin}/og/pdf-compressor.png`,
     featureList: t.schema.featureList,
   };
 
