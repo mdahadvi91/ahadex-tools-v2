@@ -2,31 +2,34 @@
 
 **Fast, Privacy-First Browser Utilities — Zero Server Uploads, 100% Free Forever**
 
+[![AHADEX Tools Live Preview](public/og/default.png)](https://ahadex.online/)
+
 - **Live Website:** [https://ahadex.online/](https://ahadex.online/)
-- **Multilingual Editions:** English (`/`) · Bengali বাংলা (`/bn/`) · Arabic RTL العربية (`/ar/`)
+- **Multilingual Editions:** [English (`/`)](https://ahadex.online/) · [Bengali বাংলা (`/bn/`)](https://ahadex.online/bn/) · [Arabic RTL العربية (`/ar/`)](https://ahadex.online/ar/)
+- **AI Knowledge Index:** [`llms.txt`](https://ahadex.online/llms.txt) · [`llms-full.txt`](https://ahadex.online/llms-full.txt) · [`sitemap.xml`](https://ahadex.online/sitemap.xml)
 - **Repository:** [https://github.com/mdahadvi91/ahadex-tools-v2](https://github.com/mdahadvi91/ahadex-tools-v2)
-- **Contact Email:** `mdahadvi99@gmail.com`
-- **WhatsApp Support:** `+971507975837` ([wa.me/971507975837](https://wa.me/971507975837))
+- **Contact Email:** [`mdahadvi99@gmail.com`](mailto:mdahadvi99@gmail.com)
+- **WhatsApp Support:** [`+971507975837`](https://wa.me/971507975837)
 
 ---
 
 ## Overview
 
-**AHADEX Tools** is a static, privacy-first web utility suite built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, and **React Router**, deployed on **Cloudflare Pages**. Every image, PDF, CV, and productivity utility executes strictly inside the user's browser memory (`Canvas`, `WebCodecs`, `Web Workers`, `onnxruntime-web` WebAssembly, and `pdf-lib`)—meaning **0 bytes** of user files are uploaded to remote servers.
+**AHADEX Tools** is a static, privacy-first web utility suite built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, and **React Router**, deployed on **Cloudflare Pages**. Every image, PDF, CV, and productivity utility executes strictly inside the user's browser memory (`Canvas`, `WebCodecs`, `Web Workers`, `onnxruntime-web` WebAssembly, `PDF.js`, and `pdf-lib`)—meaning **0 bytes** of user files are uploaded to remote servers.
 
 ### Core Guarantees
 
 - **100% Client-Side Processing:** User documents and photos never leave the browser tab.
 - **Free & Open Access:** No signups, no account walls, no daily limits, and no watermarks.
-- **Multilingual Accessibility:** Full localized UI, documentation, Open Graph tags, `hreflang` alternates (`en`, `bn`, `ar`, `x-default`), and Arabic `dir="rtl"` layout support.
-- **AI & Search Discoverability:** Build-time Static Site Generation (SSG), Schema.org JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, `AboutPage`, `ContactPage`, `ItemList`), clean `robots.txt` for major search and licensed AI engines, `sitemap.xml` (72 localized URLs), `llms.txt`, and `llms-full.txt`.
-- **Consent-First Privacy:** Optional analytics (Microsoft Clarity) and advertising (Google AdSense) remain disabled by default and fail closed unless valid CMP/TFC consent is provided.
+- **Multilingual Accessibility:** Full localized UI, documentation, unique real-screenshot Open Graph cards, `hreflang` alternates (`en`, `bn`, `ar`, `x-default`), and Arabic `dir="rtl"` layout support.
+- **AI & Search Discoverability:** Build-time Static Site Generation (SSG), Schema.org JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, `AboutPage`, `ContactPage`, `ItemList`), clean `robots.txt` for major search and licensed AI engines, `sitemap.xml` (<!-- ROUTES-COUNT:START -->72<!-- ROUTES-COUNT:END --> localized URLs), `llms.txt`, and `llms-full.txt`.
+- **Consent-First Privacy:** Optional analytics (Microsoft Clarity) and advertising (Google AdSense) remain disabled by default and fail closed unless valid CMP/TCF consent is provided.
 
 ---
 
 ## Architecture & Filesystem Tool Discovery
 
-Tools are completely self-contained modules discovered directly from `src/tools/[tool-slug]/index.ts`—there is **no central `tools.ts` registry**. Adding or removing a tool directory updates routes, sitemaps, `llms.txt`, SSG HTML output, OG cards, and Cloudflare `_redirects` automatically.
+Tools are completely self-contained modules discovered directly from `src/tools/[tool-slug]/index.ts`—there is **no central `tools.ts` registry**. Adding or removing a tool directory automatically updates routes, sitemaps, `llms.txt`, SSG HTML output, OG cards, Cloudflare `_redirects`, and this README's tool count and links (<!-- TOOLS-COUNT:START -->17<!-- TOOLS-COUNT:END --> live tools).
 
 Each tool module (`src/tools/<slug>/`) encapsulates:
 
@@ -37,29 +40,34 @@ Each tool module (`src/tools/<slug>/`) encapsulates:
 
 ---
 
+<!-- TOOLS-SECTION:START -->
+
 ## All 17 Published Tools
 
-| Category            | Tool                   | Canonical Path             |
-| ------------------- | ---------------------- | -------------------------- |
-| **Image Tools**     | Image Compressor       | `/image-compressor/`       |
-| **Image Tools**     | Image Resizer          | `/image-resizer/`          |
-| **Image Tools**     | Image to PDF           | `/image-to-pdf/`           |
-| **Image Tools**     | Blur Photo             | `/blur-photo/`             |
-| **Image Tools**     | Remove Background      | `/remove-background/`      |
-| **Image Tools**     | Image Metadata Remover | `/image-metadata-remover/` |
-| **Image Tools**     | Favicon Generator      | `/favicon-generator/`      |
-| **PDF Tools**       | PDF Compressor         | `/pdf-compressor/`         |
-| **PDF Tools**       | Merge PDF              | `/merge-pdf/`              |
-| **PDF Tools**       | Split PDF              | `/split-pdf/`              |
-| **PDF Tools**       | PDF to JPG             | `/pdf-to-jpg/`             |
-| **Career Tools**    | CV Maker               | `/cv-maker/`               |
-| **Developer Tools** | JSON to CSV            | `/json-to-csv/`            |
-| **Writing Tools**   | Word Counter           | `/word-counter/`           |
-| **Productivity**    | Scientific Calculator  | `/scientific-calculator/`  |
-| **Productivity**    | Online Timer           | `/online-timer/`           |
-| **Productivity**    | Online Stopwatch       | `/online-stopwatch/`       |
+<!-- Auto-generated from src/tools/[slug]/index.ts via `npm run generate:readme`. Do not edit this table manually. -->
 
-All 17 tools and 7 static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English (`/`), Bengali (`/bn/`), and Arabic (`/ar/`), producing **72** static URLs in `sitemap.xml` plus legacy 301 redirects for `/tools/*` and `/tool/*`.
+| Category                     | Tool                                                                  | Live Links                                                                                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Image Tools**              | [Image Compressor](https://ahadex.online/image-compressor/)           | [EN](https://ahadex.online/image-compressor/) · [BN](https://ahadex.online/bn/image-compressor/) · [AR](https://ahadex.online/ar/image-compressor/)                   |
+| **Image Tools**              | [Image Resizer](https://ahadex.online/image-resizer/)                 | [EN](https://ahadex.online/image-resizer/) · [BN](https://ahadex.online/bn/image-resizer/) · [AR](https://ahadex.online/ar/image-resizer/)                            |
+| **Image Tools**              | [Remove Image Background](https://ahadex.online/remove-background/)   | [EN](https://ahadex.online/remove-background/) · [BN](https://ahadex.online/bn/remove-background/) · [AR](https://ahadex.online/ar/remove-background/)                |
+| **Image Tools**              | [EXIF Remover](https://ahadex.online/image-metadata-remover/)         | [EN](https://ahadex.online/image-metadata-remover/) · [BN](https://ahadex.online/bn/image-metadata-remover/) · [AR](https://ahadex.online/ar/image-metadata-remover/) |
+| **Image Tools**              | [Blur & Redact Photo](https://ahadex.online/blur-photo/)              | [EN](https://ahadex.online/blur-photo/) · [BN](https://ahadex.online/bn/blur-photo/) · [AR](https://ahadex.online/ar/blur-photo/)                                     |
+| **Image Tools**              | [Favicon Generator](https://ahadex.online/favicon-generator/)         | [EN](https://ahadex.online/favicon-generator/) · [BN](https://ahadex.online/bn/favicon-generator/) · [AR](https://ahadex.online/ar/favicon-generator/)                |
+| **PDF Tools**                | [PDF Compressor](https://ahadex.online/pdf-compressor/)               | [EN](https://ahadex.online/pdf-compressor/) · [BN](https://ahadex.online/bn/pdf-compressor/) · [AR](https://ahadex.online/ar/pdf-compressor/)                         |
+| **PDF Tools**                | [Merge PDF](https://ahadex.online/merge-pdf/)                         | [EN](https://ahadex.online/merge-pdf/) · [BN](https://ahadex.online/bn/merge-pdf/) · [AR](https://ahadex.online/ar/merge-pdf/)                                        |
+| **PDF Tools**                | [Split PDF](https://ahadex.online/split-pdf/)                         | [EN](https://ahadex.online/split-pdf/) · [BN](https://ahadex.online/bn/split-pdf/) · [AR](https://ahadex.online/ar/split-pdf/)                                        |
+| **PDF Tools**                | [Image to PDF Converter](https://ahadex.online/image-to-pdf/)         | [EN](https://ahadex.online/image-to-pdf/) · [BN](https://ahadex.online/bn/image-to-pdf/) · [AR](https://ahadex.online/ar/image-to-pdf/)                               |
+| **PDF Tools**                | [PDF to JPG](https://ahadex.online/pdf-to-jpg/)                       | [EN](https://ahadex.online/pdf-to-jpg/) · [BN](https://ahadex.online/bn/pdf-to-jpg/) · [AR](https://ahadex.online/ar/pdf-to-jpg/)                                     |
+| **Document & Career Tools**  | [CV Maker](https://ahadex.online/cv-maker/)                           | [EN](https://ahadex.online/cv-maker/) · [BN](https://ahadex.online/bn/cv-maker/) · [AR](https://ahadex.online/ar/cv-maker/)                                           |
+| **Productivity & Utilities** | [JSON to CSV](https://ahadex.online/json-to-csv/)                     | [EN](https://ahadex.online/json-to-csv/) · [BN](https://ahadex.online/bn/json-to-csv/) · [AR](https://ahadex.online/ar/json-to-csv/)                                  |
+| **Productivity & Utilities** | [Online Timer](https://ahadex.online/online-timer/)                   | [EN](https://ahadex.online/online-timer/) · [BN](https://ahadex.online/bn/online-timer/) · [AR](https://ahadex.online/ar/online-timer/)                               |
+| **Productivity & Utilities** | [Word Counter](https://ahadex.online/word-counter/)                   | [EN](https://ahadex.online/word-counter/) · [BN](https://ahadex.online/bn/word-counter/) · [AR](https://ahadex.online/ar/word-counter/)                               |
+| **Productivity & Utilities** | [Scientific Calculator](https://ahadex.online/scientific-calculator/) | [EN](https://ahadex.online/scientific-calculator/) · [BN](https://ahadex.online/bn/scientific-calculator/) · [AR](https://ahadex.online/ar/scientific-calculator/)    |
+| **Productivity & Utilities** | [Online Stopwatch](https://ahadex.online/online-stopwatch/)           | [EN](https://ahadex.online/online-stopwatch/) · [BN](https://ahadex.online/bn/online-stopwatch/) · [AR](https://ahadex.online/ar/online-stopwatch/)                   |
+
+All **17** tools and **7** static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English ([`/`](https://ahadex.online/)), Bengali ([`/bn/`](https://ahadex.online/bn/)), and Arabic RTL ([`/ar/`](https://ahadex.online/ar/)), producing **72** static URLs in `sitemap.xml` plus legacy `301` redirects for `/tools/*` and `/tool/*`.
+<!-- TOOLS-SECTION:END -->
 
 ---
 
@@ -74,17 +82,26 @@ npm install
 # Start local development server on port 3000
 npm run dev
 
-# Run complete production build & quality gate:
-# (OG assets -> 72-URL sitemap -> llms.txt -> _redirects -> Prettier -> TypeScript
-#  -> ESLint -> pre-build audits -> Vite Client & SSR builds -> SSG prerender
-#  -> Vitest coverage -> security/a11y/SEO audits -> 14-bot crawler sim -> Playwright E2E)
+# Auto-update README tool count, route count, and EN/BN/AR links
+npm run generate:readme
+
+# Fast Cloudflare Pages production build & static validation:
+# (OG assets -> sitemap -> llms.txt -> README sync -> _redirects -> Prettier
+#  -> TypeScript -> ESLint -> pre-build audits -> Vite Client & SSR -> SSG
+#  -> security/a11y/SEO/perf audits -> 8-bot crawler simulation)
 npm run build
 
-# Run unit & integration test suite
-npm run test
+# Full local verification including Vitest coverage & Playwright E2E/a11y
+npm run verify:all
 
-# Run Playwright end-to-end suite against built dist/
+# Run unit & integration test suite with coverage
+npm run test:coverage
+
+# Run Playwright E2E & WCAG 2.2 AA accessibility suite against built dist/
 npm run test:e2e -- --project=e2e-prod
+
+# Regenerate real-screenshot 1200x630 Open Graph preview images
+npm run generate:og-real
 ```
 
 Machine-readable audit artifacts are emitted on every production build in `reports/`:
@@ -99,7 +116,7 @@ Machine-readable audit artifacts are emitted on every production build in `repor
 
 ## Deployment (Cloudflare Pages)
 
-- **Build command:** `npm run build`
+- **Build command:** `npm run build` (skips Vitest/Playwright in `CF_PAGES=1`; full tests run in GitHub Actions CI)
 - **Build output directory:** `dist`
 - **Canonical Redirects (`public/_redirects`):** Enforces `www.ahadex.online` → `https://ahadex.online`, enforces trailing slashes across EN/BN/AR routes, redirects legacy `/tools/*` and `/tool/*` paths with HTTP `301`, and avoids soft-404 catch-alls so missing routes serve genuine `dist/404.html` (`404`).
 - **Security & Caching Headers (`public/_headers`):** Configures `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and immutable caching for fingerprinted `/assets/*`.

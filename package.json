@@ -27,6 +27,7 @@
     "validate:routes": "tsx scripts/validation/validate-routes.ts",
     "build:ssg": "npm run generate:assets && npm run generate:sitemap && npm run build:client && npm run build:ssr && npm run prerender && tsx scripts/validation/validate-routes.ts --verify-dist && tsx scripts/sitemap/validate-sitemap.ts --verify-dist && tsx scripts/images/validate-assets.ts --verify-dist",
     "generate:sitemap": "tsx scripts/sitemap/generate-sitemap.ts",
+    "generate:readme": "tsx scripts/docs/generate-readme.ts",
     "validate:sitemap": "tsx scripts/sitemap/validate-sitemap.ts",
     "validate:robots": "tsx scripts/sitemap/validate-robots.ts",
     "generate:assets": "tsx scripts/images/generate-assets.ts",

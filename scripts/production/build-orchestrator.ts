@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import type { ValidationReport } from '../../src/types/tool';
+import { syncReadmeFile } from '../docs/generate-readme';
 import { generateAndSyncAssets } from '../images/generate-assets';
 import { generatePrerenderedSite, syncPublicLlmsFiles } from '../prerender/generate-prerender';
 import {
@@ -199,9 +200,10 @@ export async function runProductionBuild(): Promise<void> {
   console.log('=== Step 1: Generating Unique OG Images & Favicon ===');
   await generateAndSyncAssets();
 
-  console.log('=== Step 2: Generating XML Sitemap & AI Knowledge Indexes (llms.txt) ===');
+  console.log('=== Step 2: Generating XML Sitemap, AI Knowledge Indexes & Dynamic README ===');
   await generateSitemapFiles();
   await syncPublicLlmsFiles();
+  await syncReadmeFile();
 
   console.log('=== Step 3: Generating Cloudflare Pages Redirects ===');
   await generateDeploymentArtifacts();
