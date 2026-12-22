@@ -56,11 +56,14 @@ describe('Developer Bug & Security Fix regressions', () => {
     expect(content).not.toMatch(/allowedHosts\s*:\s*true/);
   });
 
-  it('#2: public/_headers includes Content-Security-Policy-Report-Only', () => {
+  it('#2: public/_headers includes Content-Security-Policy-Report-Only with Fonts and Cloudflare Insights', () => {
     const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf8');
     expect(headers).toContain('Content-Security-Policy-Report-Only:');
     expect(headers).toContain("object-src 'none'");
     expect(headers).toContain("frame-ancestors 'none'");
+    expect(headers).toMatch(/style-src[^;]*https:\/\/fonts\.googleapis\.com/);
+    expect(headers).toMatch(/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+    expect(headers).toMatch(/connect-src[^;]*https:\/\/cloudflareinsights\.com/);
   });
 
   it('#3: sitemap omits <lastmod> when git history is unavailable and uses real git date when available', () => {

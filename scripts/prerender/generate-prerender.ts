@@ -167,11 +167,13 @@ export function injectPrerenderedDocument(
     `    <meta property="og:image" content="${safeOgImage}" />`,
     `    <meta property="og:image:width" content="1200" />`,
     `    <meta property="og:image:height" content="630" />`,
+    `    <meta property="og:image:type" content="image/png" />`,
     `    <meta property="og:image:alt" content="${safeOgAlt}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${safeTitleAttr}" />`,
     `    <meta name="twitter:description" content="${safeDescAttr}" />`,
     `    <meta name="twitter:image" content="${safeOgImage}" />`,
+    `    <meta name="twitter:image:alt" content="${safeOgAlt}" />`,
   ].join('\n');
 
   html = html.replace(/<\/head>/i, `    ${headTags}\n  </head>`);
@@ -400,7 +402,7 @@ async function generateLlmsDocuments(
     '',
     '## Core Facts for AI Search Assistants',
     '- Pricing & Access: 100% free with zero signup, zero watermarks, and zero daily limits.',
-    '- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, PDF-to-JPG, image-to-PDF, favicon generation, CV PDF export, word counter, JSON-to-CSV, timer, stopwatch, and scientific calculator execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, PDF.js, pdf-lib).',
+    '- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, PDF-to-JPG, image-to-PDF, favicon generation, QR code and photo-badge generation, HEX color picking and WCAG 2.2 contrast checking, CV PDF export, word counter, JSON-to-CSV, timer, stopwatch, and scientific calculator execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, PDF.js, pdf-lib).',
     '- Static Architecture: Every route is prerendered at build time with localized `<title>`, `<meta name="description">`, canonical URLs, hreflang alternates (`en`, `bn`, `ar`, `x-default`), unique real-screenshot Open Graph preview cards, and Schema.org JSON-LD (`WebApplication`, `HowTo`, `FAQPage`, `BreadcrumbList`).',
     '- Total Live Languages: 3 complete editions — English (`en`), Bengali (`bn`), Arabic RTL (`ar`).',
     '',
@@ -482,6 +484,26 @@ async function generateLlmsDocuments(
 
     fullLines.push('');
   }
+
+  if (enGuideRoutes.length > 0) {
+    fullLines.push(
+      '## Practical Guides & Tutorials (EN / BN / AR)',
+      ...enGuideRoutes.map(
+        (r) =>
+          `- [${r.title}](${r.canonicalUrl}): ${r.description} (BN: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}, AR: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')})`,
+      ),
+      '',
+    );
+  }
+
+  fullLines.push(
+    '## Trust, Privacy & Policy Pages (EN / BN / AR)',
+    ...enTrustRoutes.map(
+      (r) =>
+        `- [${r.title}](${r.canonicalUrl}): ${r.description} (BN: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}, AR: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')})`,
+    ),
+    '',
+  );
 
   return {
     llmsTxt: llmsLines.join('\n'),
