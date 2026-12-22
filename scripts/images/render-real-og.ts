@@ -11,8 +11,10 @@
  * real-screenshot cards and never overwrite them with bitmap fallbacks.
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -79,6 +81,62 @@ function injectPngTextMarker(pngBuffer: Buffer, keyword: string, text: string): 
   }
 
   throw new Error('Cannot inject tEXt marker: IEND chunk not found.');
+}
+
+/**
+ * Lossily quantizes a 1200x630 PNG to an optimal 256-color indexed palette using ffmpeg
+ * (`sierra2_4a` dithering) so WhatsApp, Telegram, and mobile crawlers reliably fetch
+ * crisp thumbnails well under 300 KB. Falls back gracefully if ffmpeg is unavailable.
+ */
+function optimizePngForSocialPreviews(pngBuffer: Buffer): Buffer {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ahadex-og-'));
+  const inputPath = path.join(tempDir, 'in.png');
+  const palettePath = path.join(tempDir, 'pal.png');
+  const outputPath = path.join(tempDir, 'out.png');
+  try {
+    fs.writeFileSync(inputPath, pngBuffer);
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-i',
+        inputPath,
+        '-vf',
+        'palettegen=max_colors=256:stats_mode=full',
+        palettePath,
+      ],
+      { stdio: 'ignore' },
+    );
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-i',
+        inputPath,
+        '-i',
+        palettePath,
+        '-lavfi',
+        'paletteuse=dither=sierra2_4a',
+        '-compression_level',
+        '9',
+        outputPath,
+      ],
+      { stdio: 'ignore' },
+    );
+    const optimized = fs.readFileSync(outputPath);
+    if (optimized.length > 0 && optimized.length < pngBuffer.length) {
+      return optimized;
+    }
+    return pngBuffer;
+  } catch {
+    return pngBuffer;
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 function resolveChromiumExecutable(): string | undefined {
@@ -205,6 +263,22 @@ const SLUG_THEMES: Record<string, CardTheme> = {
     accentBorder: '#a5b4fc',
     badge: 'DEVELOPER TOOL',
   },
+  'qr-code-generator': {
+    bgFrom: '#0f172a',
+    bgTo: '#0e7490',
+    accent: '#0891b2',
+    accentLight: '#cffafe',
+    accentBorder: '#67e8f9',
+    badge: 'QR & PHOTO BADGE MAKER',
+  },
+  'color-picker': {
+    bgFrom: '#831843',
+    bgTo: '#1d4ed8',
+    accent: '#db2777',
+    accentLight: '#fce7f3',
+    accentBorder: '#f9a8d4',
+    badge: 'COLOR & WCAG STUDIO',
+  },
   'cv-maker': {
     bgFrom: '#065f46',
     bgTo: '#b45309',
@@ -284,12 +358,14 @@ function toCleanTitle(raw: string): string {
     .trim();
 }
 
-function truncateAtWordBoundary(raw: string, maxChars = 132): string {
+function truncateAtWordBoundary(raw: string, maxChars = 175): string {
   const clean = raw.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxChars) return clean;
   const sliced = clean.slice(0, maxChars);
   const lastSpace = sliced.lastIndexOf(' ');
-  const trimmed = lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced;
+  const trimmed = (lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced)
+    .replace(/[,;:.!?\s-]+$/, '')
+    .replace(/\s+(?:and|or|to|for|with|of|in|on|by|a|an|the|&)$/i, '');
   return `${trimmed.replace(/[,;:.!?\s-]+$/, '')}.`;
 }
 
@@ -754,7 +830,8 @@ export async function renderRealOgImages(): Promise<{ rendered: number; files: s
     await page.setContent(defaultHtml, { waitUntil: 'load' });
     await page.waitForTimeout(120);
     const defaultRawPng = await page.screenshot({ type: 'png', fullPage: false });
-    const defaultTaggedPng = injectPngTextMarker(defaultRawPng, 'Software', OG_V3_MARKER);
+    const defaultOptimizedPng = optimizePngForSocialPreviews(defaultRawPng);
+    const defaultTaggedPng = injectPngTextMarker(defaultOptimizedPng, 'Software', OG_V3_MARKER);
     const defaultPublicPath = path.join(publicDir, 'og', 'default.png');
     ensureDir(path.dirname(defaultPublicPath));
     fs.writeFileSync(defaultPublicPath, defaultTaggedPng);
@@ -776,7 +853,7 @@ export async function renderRealOgImages(): Promise<{ rendered: number; files: s
         tool.locales?.en?.shortName ?? tool.metadata?.name ?? tool.title,
       );
       const subtitleRaw = tool.locales?.en?.description ?? tool.description;
-      const subtitle = truncateAtWordBoundary(subtitleRaw, 148);
+      const subtitle = truncateAtWordBoundary(subtitleRaw, 175);
 
       const html = buildOgCardHtml({
         slug: tool.slug,
@@ -791,7 +868,8 @@ export async function renderRealOgImages(): Promise<{ rendered: number; files: s
       await page.setContent(html, { waitUntil: 'load' });
       await page.waitForTimeout(80);
       const rawPng = await page.screenshot({ type: 'png', fullPage: false });
-      const taggedPng = injectPngTextMarker(rawPng, 'Software', OG_V3_MARKER);
+      const optimizedPng = optimizePngForSocialPreviews(rawPng);
+      const taggedPng = injectPngTextMarker(optimizedPng, 'Software', OG_V3_MARKER);
 
       const srcOgPath = path.join(tool.directory, 'assets', 'og-image.png');
       ensureDir(path.dirname(srcOgPath));

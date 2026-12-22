@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Merge PDF - Combine PDF Files Privately in Your Browser',
+  title: 'Merge PDF Free – Combine & Reorder PDFs (No Watermark)',
   description:
-    'Merge multiple PDF files into one clean document inside your browser. Drag and reorder files with zero uploads and no signup required.',
+    'Combine multiple PDF files into one document locally in your browser. Drag to reorder pages, merge securely with zero uploads, no signup, and no watermark.',
   path: '/merge-pdf/',
   canonicalPath: '/merge-pdf/',
   ogImage: 'https://ahadex.online/og/merge-pdf.png',

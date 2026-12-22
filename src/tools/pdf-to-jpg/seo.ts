@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'PDF to JPG Converter – Free Browser PDF to Image Tool | AHADEX',
+  title: 'PDF to JPG Converter – Extract 300 DPI Pages (No Upload)',
   description:
-    'Convert PDF files to high-resolution JPG or PNG images privately in your browser with page previews, custom page ranges, DPI scaling, and batch ZIP export.',
+    'Convert selected PDF pages to crisp JPG or PNG images up to 300 DPI inside your browser. Preview thumbnails & download ZIP locally—free, no watermark.',
   path: '/pdf-to-jpg/',
   canonicalPath: '/pdf-to-jpg/',
   ogImage: 'https://ahadex.online/og/pdf-to-jpg.png',

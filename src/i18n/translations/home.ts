@@ -1,7 +1,20 @@
 import type { AppLocale } from '../config';
 
 export type StaticRouteSlug =
-  'home' | 'about' | 'contact' | 'privacy-policy' | 'terms' | 'disclaimer' | 'cookie-policy';
+  | 'home'
+  | 'about'
+  | 'contact'
+  | 'privacy-policy'
+  | 'terms'
+  | 'disclaimer'
+  | 'cookie-policy'
+  | 'guides'
+  | 'guides/compress-image-under-100kb'
+  | 'guides/remove-gps-exif-before-sharing'
+  | 'guides/shrink-pdf-for-email'
+  | 'guides/build-ats-friendly-cv-pdf'
+  | 'guides/create-photo-badge-qr-code'
+  | 'guides/pick-hex-colors-wcag-contrast';
 
 export interface StaticPageSeoMeta {
   readonly title: string;
@@ -95,9 +108,9 @@ export const STATIC_META_TRANSLATIONS: Record<
 > = {
   en: {
     home: {
-      title: 'AHADEX Tools - Free, Privacy-First Online Image & PDF Tools',
+      title: 'AHADEX Tools – Free Image, PDF & CV Tools (No Upload)',
       description:
-        'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, no analytics unless consented.',
+        'Compress images, optimize PDFs, remove backgrounds & build CVs locally in your browser. Free, no signup, no watermarks—English, Bengali & Arabic (RTL).',
     },
     about: {
       title: 'About AHADEX Tools - Privacy-First Browser Utilities',
@@ -128,6 +141,41 @@ export const STATIC_META_TRANSLATIONS: Record<
       title: 'Cookie Policy - Consent Storage & Preferences | AHADEX Tools',
       description:
         'Details on how AHADEX Tools uses essential browser storage, consent preferences, and optional analytics cookies cleanly and transparently.',
+    },
+    guides: {
+      title: 'Practical Guides – Image, PDF & CV Tips | AHADEX Tools',
+      description:
+        'Step-by-step browser guides to compress images under 100 KB, remove GPS EXIF data, shrink PDFs for email, and build ATS-friendly CVs with zero uploads.',
+    },
+    'guides/compress-image-under-100kb': {
+      title: 'Compress an Image Under 100 KB or 200 KB Free | AHADEX',
+      description:
+        'Step-by-step guide to shrinking JPG, PNG & WebP photos under 100 KB or 200 KB for visa, passport & job portals locally with zero server uploads.',
+    },
+    'guides/remove-gps-exif-before-sharing': {
+      title: 'Remove GPS Location & EXIF Data from Photos | AHADEX',
+      description:
+        'Learn what hidden GPS, camera & timestamp tags live inside iPhone and Android photos and how to strip EXIF metadata locally before sharing online.',
+    },
+    'guides/shrink-pdf-for-email': {
+      title: 'Shrink a PDF for Email Without Blurry Text | AHADEX',
+      description:
+        'Learn when lossless PDF object-stream optimization shrinks documents instantly and how to handle bulky scanned PDFs safely inside your browser.',
+    },
+    'guides/build-ats-friendly-cv-pdf': {
+      title: 'Build an ATS-Friendly CV in EN, BN & Arabic | AHADEX',
+      description:
+        'Practical guide to choosing clean single-column CV templates, handling Bengali & Arabic RTL PDF text, and exporting job-ready resumes locally for free.',
+    },
+    'guides/create-photo-badge-qr-code': {
+      title: 'Create a Scannable QR Code on Any Photo Badge | AHADEX',
+      description:
+        'Learn how to add scannable URL, phone, WhatsApp, Wi-Fi & vCard QR badges onto posters, menus & photos without cropping or blur—100% locally in your browser.',
+    },
+    'guides/pick-hex-colors-wcag-contrast': {
+      title: 'Pick Exact HEX Colors from Photos & Pass WCAG 2.2 | AHADEX',
+      description:
+        'Use zoom and a pixel loupe to sample exact HEX, RGB & HSL codes from any photo, build balanced color palettes, and verify WCAG 2.2 AA/AAA text contrast.',
     },
     'not-found': {
       title: 'Page Not Found | AHADEX Tools',
@@ -170,6 +218,41 @@ export const STATIC_META_TRANSLATIONS: Record<
       description:
         'AHADEX Tools কীভাবে প্রয়োজনীয় ব্রাউজার localStorage, সম্মতি পছন্দ এবং ঐচ্ছিক অ্যানালিটিক্স কুকি স্বচ্ছভাবে ব্যবহার করে তার বিস্তারিত।',
     },
+    guides: {
+      title: 'ব্যবহারিক গাইড – ইমেজ, PDF ও CV টিপস | AHADEX Tools',
+      description:
+        '১০০ KB-এর নিচে ছবি কমানো, ছবি থেকে GPS EXIF মোছা, ইমেইলের জন্য PDF ছোট করা এবং ATS-ফ্রেন্ডলি CV বানানোর সহজ বাংলা গাইড—আপলোড ছাড়াই।',
+    },
+    'guides/compress-image-under-100kb': {
+      title: 'ছবি ১০০ KB বা ২০০ KB-এর নিচে কমানোর উপায় | AHADEX',
+      description:
+        'আপলোড ছাড়াই ব্রাউজারে পাসপোর্ট, ভিসা ও চাকরির ফর্মের জন্য JPG, PNG ও WebP ছবি ১০০ KB বা ২০০ KB-এর নিচে নামানোর সহজ ধাপে ধাপে গাইড।',
+    },
+    'guides/remove-gps-exif-before-sharing': {
+      title: 'ছবি থেকে GPS লোকেশন ও EXIF মেটাডেটা মুছুন | AHADEX',
+      description:
+        'iPhone ও Android ছবিতে লুকানো GPS লোকেশন, ক্যামেরা তথ্য ও সময় কীভাবে থাকে এবং আপলোড ছাড়াই ব্রাউজারে নিরাপদে মুছে ফেলার সহজ নির্দেশিকা।',
+    },
+    'guides/shrink-pdf-for-email': {
+      title: 'মান নষ্ট না করে ইমেইলের PDF ছোট করুন | AHADEX',
+      description:
+        'লেখা ঝাপসা না করে লসলেস অবজেক্ট-স্ট্রিম অপটিমাইজেশনে PDF ছোট করার নিয়ম এবং বড় স্ক্যান করা PDF সামলানোর নিরাপদ ব্রাউজার গাইড।',
+    },
+    'guides/build-ats-friendly-cv-pdf': {
+      title: 'বাংলা, ইংরেজি ও আরবিতে ATS-ফ্রেন্ডলি CV গাইড | AHADEX',
+      description:
+        'কর্পোরেট ও আন্তর্জাতিক চাকরির জন্য সঠিক সিঙ্গেল-কলাম টেমপ্লেট বাছাই, বাংলা ও আরবি RTL PDF এক্সপোর্ট এবং ফ্রি লোকাল CV তৈরির বাস্তব নির্দেশিকা।',
+    },
+    'guides/create-photo-badge-qr-code': {
+      title: 'যেকোনো ছবির ওপর স্ক্যানযোগ্য QR ব্যাজ তৈরির গাইড | AHADEX',
+      description:
+        'পোস্টার, মেনু বা ফটোতে URL, ফোন, WhatsApp, Wi-Fi ও vCard QR কোড ব্যাজ হিসেবে বসান এবং ঝাপসা না করে ডাউনলোড করুন—আপলোড ছাড়াই আপনার ব্রাউজারে।',
+    },
+    'guides/pick-hex-colors-wcag-contrast': {
+      title: 'ছবি থেকে সঠিক HEX রঙ নিন ও WCAG কনট্রাস্ট মাপুন | AHADEX',
+      description:
+        'জুম ও পিক্সেল লুপ দিয়ে ছবি থেকে হুবহু HEX, RGB ও HSL রঙ বের করুন, ৫ ধরনের কালার হারমনি তৈরি করুন এবং WCAG 2.2 AA/AAA কনট্রাস্ট পরীক্ষা করুন।',
+    },
     'not-found': {
       title: 'পেজ পাওয়া যায়নি (৪০৪) | AHADEX Tools',
       description: 'আপনি যে পেজটি খুঁজছেন তা AHADEX Tools-এ পাওয়া যায়নি।',
@@ -210,6 +293,41 @@ export const STATIC_META_TRANSLATIONS: Record<
       title: 'سياسة ملفات الارتباط والتخزين - تفضيلات الموافقة | أدوات AHADEX',
       description:
         'تفاصيل حول كيفية استخدام أدوات AHADEX لتخزين المتصفح الأساسي وتفضيلات الموافقة وملفات الارتباط الاختيارية بكل شفافية.',
+    },
+    guides: {
+      title: 'أدلة عملية – نصائح الصور وPDF والسيرة الذاتية | AHADEX',
+      description:
+        'شروحات عملية لضغط الصور لأقل من 100 كيلوبايت وإزالة GPS وEXIF وتقليص ملفات PDF للبريد وبناء سيرة ذاتية متوافقة مع ATS دون رفع الملفات.',
+    },
+    'guides/compress-image-under-100kb': {
+      title: 'ضغط الصورة لأقل من 100 أو 200 كيلوبايت مجاناً | AHADEX',
+      description:
+        'دليل عملي خطوة بخطوة لتقليل حجم صور JPG وPNG وWebP لأقل من 100 أو 200 كيلوبايت لجوازات السفر وطلبات الوظائف محلياً دون رفع الملفات.',
+    },
+    'guides/remove-gps-exif-before-sharing': {
+      title: 'إزالة موقع GPS وبيانات EXIF من الصور بأمان | AHADEX',
+      description:
+        'تعرّف على بيانات الموقع والكاميرا المخفية داخل صور iPhone وAndroid وكيفية حذف بيانات EXIF محلياً في متصفحك قبل مشاركتها عبر الإنترنت.',
+    },
+    'guides/shrink-pdf-for-email': {
+      title: 'تقليل حجم ملف PDF للبريد الإلكتروني بوضوح | AHADEX',
+      description:
+        'تعرّف على متى ينجح ضغط تدفقات كائنات PDF بدون فقدان وكيف تتعامل مع ملفات PDF الممسوحة ضوئياً كبيرة الحجم محلياً داخل متصفحك.',
+    },
+    'guides/build-ats-friendly-cv-pdf': {
+      title: 'إنشاء سيرة ذاتية متوافقة مع ATS بالعربية | AHADEX',
+      description:
+        'دليل عملي لاختيار قوالب السيرة الذاتية أحادية العمود وتصدير ملفات PDF عربية (RTL) وإنجليزية وبنغالية جاهزة للتقديم محلياً ومجاناً.',
+    },
+    'guides/create-photo-badge-qr-code': {
+      title: 'إنشاء رمز QR قابل للمسح على أي صورة كشارة | AHADEX',
+      description:
+        'تعلّم كيفية وضع رموز QR للروابط والهاتف وواتساب وWi-Fi وvCard كشارة واضحة على الملصقات والصور دون تشويش أو رفع ملفات للخادم.',
+    },
+    'guides/pick-hex-colors-wcag-contrast': {
+      title: 'التقاط ألوان HEX من الصور وفحص تباين WCAG 2.2 | AHADEX',
+      description:
+        'استخدم التكبير ومكبّر البكسل لالتقاط أكواد HEX وRGB وHSL من أي صورة، وأنشئ لوحات متناسقة وتحقق من معايير التباين AA وAAA.',
     },
     'not-found': {
       title: 'الصفحة غير موجودة (404) | أدوات AHADEX',

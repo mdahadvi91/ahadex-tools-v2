@@ -55,6 +55,33 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ahadex.online/color-picker/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/color-picker/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/color-picker/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/color-picker/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/color-picker/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/color-picker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/color-picker/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ahadex.online/cv-maker/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/cv-maker/" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/cv-maker/" />
@@ -379,6 +406,33 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ahadex.online/qr-code-generator/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/qr-code-generator/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/qr-code-generator/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/qr-code-generator/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/qr-code-generator/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/qr-code-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/qr-code-generator/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ahadex.online/remove-background/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/remove-background/" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/remove-background/" />
@@ -485,6 +539,195 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/word-counter/" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/build-ats-friendly-cv-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/build-ats-friendly-cv-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/build-ats-friendly-cv-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/build-ats-friendly-cv-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/build-ats-friendly-cv-pdf/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/compress-image-under-100kb/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/compress-image-under-100kb/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/compress-image-under-100kb/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/compress-image-under-100kb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/compress-image-under-100kb/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/create-photo-badge-qr-code/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/create-photo-badge-qr-code/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/create-photo-badge-qr-code/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/create-photo-badge-qr-code/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/create-photo-badge-qr-code/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/pick-hex-colors-wcag-contrast/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/pick-hex-colors-wcag-contrast/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/pick-hex-colors-wcag-contrast/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/pick-hex-colors-wcag-contrast/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/pick-hex-colors-wcag-contrast/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/remove-gps-exif-before-sharing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/remove-gps-exif-before-sharing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/remove-gps-exif-before-sharing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/remove-gps-exif-before-sharing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/remove-gps-exif-before-sharing/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/guides/shrink-pdf-for-email/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/bn/guides/shrink-pdf-for-email/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ahadex.online/ar/guides/shrink-pdf-for-email/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://ahadex.online/bn/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/guides/shrink-pdf-for-email/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ahadex.online/guides/shrink-pdf-for-email/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://ahadex.online/about/</loc>

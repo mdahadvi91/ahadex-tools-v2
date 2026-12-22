@@ -102,6 +102,11 @@ export function getCandidateFilesForRoute(
       terms: 'Terms.tsx',
       disclaimer: 'Disclaimer.tsx',
       'cookie-policy': 'CookiePolicy.tsx',
+      guides: 'Guides.tsx',
+      'guides/compress-image-under-100kb': 'guides/CompressImageUnder100Kb.tsx',
+      'guides/remove-gps-exif-before-sharing': 'guides/RemoveGpsExifBeforeSharing.tsx',
+      'guides/shrink-pdf-for-email': 'guides/ShrinkPdfForEmail.tsx',
+      'guides/build-ats-friendly-cv-pdf': 'guides/BuildAtsFriendlyCvPdf.tsx',
     };
     const fileName = pageMap[route.slug];
     if (fileName) {

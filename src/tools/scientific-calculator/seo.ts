@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Scientific Calculator Online – Free Math Solver | AHADEX',
+  title: 'Scientific Calculator – Free sin, cos, log & DEG/RAD',
   description:
-    'Compute trigonometry, logarithms, roots, exponents, and factorials in DEG or RAD mode using AHADEX Scientific Calculator. Zero-eval safe local math engine.',
+    'Solve trigonometry (sin, cos, tan), logs, roots, exponents & factorials in DEG or RAD mode with history tape & memory keys. Fast, private & clutter-free.',
   path: '/scientific-calculator/',
   canonicalPath: '/scientific-calculator/',
   ogImage: 'https://ahadex.online/og/scientific-calculator.png',

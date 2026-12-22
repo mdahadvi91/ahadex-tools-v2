@@ -17,9 +17,9 @@ export const STATIC_PAGE_ROUTES: readonly StaticPageRouteConfig[] = [
   {
     slug: 'home',
     path: '/',
-    title: 'AHADEX Tools - Free, Privacy-First Online Image & PDF Tools',
+    title: 'AHADEX Tools – Free Image, PDF & CV Tools (No Upload)',
     description:
-      'Compress, resize, and convert images and PDFs directly in your browser. Zero server uploads, no analytics unless consented.',
+      'Compress images, optimize PDFs, remove backgrounds & build CVs locally in your browser. Free, no signup, no watermarks—English, Bengali & Arabic (RTL).',
     indexable: true,
     sitemap: true,
     priority: '1.0',
@@ -83,5 +83,75 @@ export const STATIC_PAGE_ROUTES: readonly StaticPageRouteConfig[] = [
     indexable: true,
     sitemap: true,
     priority: '0.3',
+  },
+  {
+    slug: 'guides',
+    path: '/guides/',
+    title: 'Practical Guides – Image, PDF & CV Tips | AHADEX Tools',
+    description:
+      'Step-by-step browser guides to compress images under 100 KB, remove GPS EXIF data, shrink PDFs for email, and build ATS-friendly CVs with zero uploads.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/compress-image-under-100kb',
+    path: '/guides/compress-image-under-100kb/',
+    title: 'Compress an Image Under 100 KB or 200 KB Free | AHADEX',
+    description:
+      'Step-by-step guide to shrinking JPG, PNG & WebP photos under 100 KB or 200 KB for visa, passport & job portals locally with zero server uploads.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/remove-gps-exif-before-sharing',
+    path: '/guides/remove-gps-exif-before-sharing/',
+    title: 'Remove GPS Location & EXIF Data from Photos | AHADEX',
+    description:
+      'Learn what hidden GPS, camera & timestamp tags live inside iPhone and Android photos and how to strip EXIF metadata locally before sharing online.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/shrink-pdf-for-email',
+    path: '/guides/shrink-pdf-for-email/',
+    title: 'Shrink a PDF for Email Without Blurry Text | AHADEX',
+    description:
+      'Learn when lossless PDF object-stream optimization shrinks documents instantly and how to handle bulky scanned PDFs safely inside your browser.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/build-ats-friendly-cv-pdf',
+    path: '/guides/build-ats-friendly-cv-pdf/',
+    title: 'Build an ATS-Friendly CV in EN, BN & Arabic | AHADEX',
+    description:
+      'Practical guide to choosing clean single-column CV templates, handling Bengali & Arabic RTL PDF text, and exporting job-ready resumes locally for free.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/create-photo-badge-qr-code',
+    path: '/guides/create-photo-badge-qr-code/',
+    title: 'Create a Scannable QR Code on Any Photo Badge | AHADEX',
+    description:
+      'Learn how to add scannable URL, phone, WhatsApp, Wi-Fi & vCard QR badges onto posters, menus & photos without cropping or blur—100% locally in your browser.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
+  },
+  {
+    slug: 'guides/pick-hex-colors-wcag-contrast',
+    path: '/guides/pick-hex-colors-wcag-contrast/',
+    title: 'Pick Exact HEX Colors from Photos & Pass WCAG 2.2 | AHADEX',
+    description:
+      'Use zoom and a pixel loupe to sample exact HEX, RGB & HSL codes from any photo, build balanced color palettes, and verify WCAG 2.2 AA/AAA text contrast.',
+    indexable: true,
+    sitemap: true,
+    priority: '0.7',
   },
 ] as const;

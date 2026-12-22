@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Split PDF - Extract PDF Pages Privately in Your Browser',
+  title: 'Split PDF Free – Extract Page Ranges Locally (No Signup)',
   description:
-    'Split a PDF into individual pages or extract custom page ranges inside your browser. Fast local processing with no file uploads or fees.',
+    'Extract custom page ranges or split a PDF into individual pages right in your browser. Zero uploads, no watermarks, and instant private downloads.',
   path: '/split-pdf/',
   canonicalPath: '/split-pdf/',
   ogImage: 'https://ahadex.online/og/split-pdf.png',

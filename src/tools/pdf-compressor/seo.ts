@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'PDF Compressor - Optimize & Shrink PDFs in Your Browser',
+  title: 'Free PDF Compressor – Shrink PDF Size Privately (No Upload)',
   description:
-    'Compress and optimize PDF documents directly in your browser using object streams and metadata cleanup. Free, private, no file uploads.',
+    'Reduce PDF file size for email and portals with lossless object-stream optimization and metadata cleanup right in your browser. Batch ready, no watermark.',
   path: '/pdf-compressor/',
   canonicalPath: '/pdf-compressor/',
   ogImage: 'https://ahadex.online/og/pdf-compressor.png',

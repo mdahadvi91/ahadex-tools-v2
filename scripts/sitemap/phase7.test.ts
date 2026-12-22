@@ -42,7 +42,13 @@ describe('Phase 7 sitemap, robots, llms, and asset validators', () => {
     expect(xml).toContain('<loc>https://ahadex.online/ar/cv-maker/</loc>');
     expect(xml).toContain('<loc>https://ahadex.online/disclaimer/</loc>');
     expect(xml).toContain('<loc>https://ahadex.online/cookie-policy/</loc>');
-    expect(extractSitemapLocs(xml).length).toBe(72);
+    expect(xml).toContain('<loc>https://ahadex.online/guides/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/bn/guides/compress-image-under-100kb/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/qr-code-generator/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/color-picker/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/guides/create-photo-badge-qr-code/</loc>');
+    expect(xml).toContain('<loc>https://ahadex.online/guides/pick-hex-colors-wcag-contrast/</loc>');
+    expect(extractSitemapLocs(xml).length).toBe(99);
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="ar" href="https://ahadex.online/ar/cv-maker/" />',
     );

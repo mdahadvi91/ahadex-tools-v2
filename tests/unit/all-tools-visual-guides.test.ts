@@ -1,5 +1,5 @@
 /**
- * Unit integrity test covering visual step-by-step guides across all 16 newly-guided tools.
+ * Unit integrity test covering visual step-by-step guides across all 19 live tools.
  * Verifies asset presence, WebP header & size budget (<= 180 KB), EN/BN/AR copy parity,
  * matching callout IDs, and valid Schema.org HowTo JSON-LD generation.
  */
@@ -28,6 +28,9 @@ const GUIDED_TOOL_SLUGS = [
   'online-timer',
   'online-stopwatch',
   'scientific-calculator',
+  'qr-code-generator',
+  'color-picker',
+  'cv-maker',
 ] as const;
 
 const MAX_WEBP_BYTES = 180 * 1024;
@@ -41,7 +44,7 @@ function isValidWebp(buffer: Buffer): boolean {
   );
 }
 
-describe('All tools visual step-by-step guides (16 tools)', () => {
+describe('All tools visual step-by-step guides (19 tools)', () => {
   for (const slug of GUIDED_TOOL_SLUGS) {
     it(`${slug}: has valid WebP assets, synced callouts in EN/BN/AR, and HowTo schema`, async () => {
       const assetsMod = (await import(`../../src/tools/${slug}/data/guide-steps.ts`)) as {

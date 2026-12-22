@@ -27,6 +27,8 @@ export type ToolVisualKind =
   | 'calculator'
   | 'pdf-to-jpg'
   | 'stopwatch'
+  | 'qr-code'
+  | 'color-picker'
   | 'image'
   | 'pdf';
 
@@ -109,6 +111,16 @@ export function detectToolVisualKind(route: AppRoute): ToolVisualKind {
   }
   if (combined.includes('favicon')) {
     return 'favicon';
+  }
+  if (combined.includes('qr-code') || combined.includes('qr code')) {
+    return 'qr-code';
+  }
+  if (
+    combined.includes('color-picker') ||
+    combined.includes('color picker') ||
+    combined.includes('colour picker')
+  ) {
+    return 'color-picker';
   }
   if (combined.includes('image-to-pdf') || combined.includes('image to pdf')) {
     return 'image-to-pdf';

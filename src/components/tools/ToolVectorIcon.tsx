@@ -41,6 +41,8 @@ const TONE_CLASSES: Record<ToolVisualKind, string> = {
   calculator: 'bg-slate-700/10 text-slate-800 border-slate-300/80',
   'pdf-to-jpg': 'bg-red-600/10 text-red-600 border-red-200/80',
   stopwatch: 'bg-emerald-600/10 text-emerald-700 border-emerald-200/80',
+  'qr-code': 'bg-indigo-600/10 text-indigo-700 border-indigo-200/80',
+  'color-picker': 'bg-pink-600/10 text-pink-700 border-pink-200/80',
   image: 'bg-sky-500/10 text-sky-600 border-sky-200/80',
   pdf: 'bg-emerald-600/10 text-emerald-600 border-emerald-200/80',
 };
@@ -466,6 +468,73 @@ export default function ToolVectorIcon({ kind, size = 'md' }: ToolVectorIconProp
               strokeLinejoin="round"
               d="M9 5v4H5m14 0h-4V5M5 15h4v4m10-4h-4v4"
             />
+          </>
+        )}
+        {kind === 'qr-code' && (
+          <>
+            <rect
+              x="3"
+              y="3"
+              width="7"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+              fillOpacity="0.16"
+            />
+            <rect
+              x="14"
+              y="3"
+              width="7"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+              fillOpacity="0.16"
+            />
+            <rect
+              x="3"
+              y="14"
+              width="7"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+              fillOpacity="0.16"
+            />
+            <rect x="5.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+            <rect x="16.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+            <rect x="5.5" y="16.5" width="2" height="2" fill="currentColor" stroke="none" />
+            <path strokeLinecap="round" d="M14 14h3v3m0 4h4v-4m-4 0h4M14 20h1" />
+          </>
+        )}
+        {kind === 'color-picker' && (
+          <>
+            <rect
+              x="3.5"
+              y="4.5"
+              width="5"
+              height="15"
+              rx="2"
+              fill="currentColor"
+              fillOpacity="0.45"
+            />
+            <rect
+              x="9.5"
+              y="4.5"
+              width="5"
+              height="15"
+              rx="2"
+              fill="currentColor"
+              fillOpacity="0.22"
+            />
+            <rect
+              x="15.5"
+              y="4.5"
+              width="5"
+              height="15"
+              rx="2"
+              fill="currentColor"
+              fillOpacity="0.12"
+            />
+            <circle cx="12" cy="12" r="2.2" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
           </>
         )}
       </svg>

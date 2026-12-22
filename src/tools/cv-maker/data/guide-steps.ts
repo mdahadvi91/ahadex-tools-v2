@@ -261,3 +261,5 @@ export const CV_GUIDE_STEP_ASSETS: readonly CvGuideStepAssetSpec[] = [
     ],
   },
 ];
+
+export const GUIDE_STEP_ASSETS = CV_GUIDE_STEP_ASSETS;

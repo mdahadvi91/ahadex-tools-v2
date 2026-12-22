@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Online Timer – Free Browser Countdown & Alarm | AHADEX',
+  title: 'Online Timer – Free Countdown, Study & Alarm | AHADEX',
   description:
-    'Set custom countdowns or quick presets directly in your browser with AHADEX Online Timer. Accurate drift-free timing, chime alerts, and fullscreen focus mode.',
+    'Set drift-free countdown timers for study, cooking & workouts right in your browser. Works in background tabs with chime alerts & fullscreen focus mode.',
   path: '/online-timer/',
   canonicalPath: '/online-timer/',
   ogImage: 'https://ahadex.online/og/online-timer.png',

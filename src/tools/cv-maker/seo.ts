@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Free CV Builder & Resume Maker Online – Create CV for Free',
+  title: 'Free CV Builder & ATS Resume Maker – 20 Templates PDF',
   description:
-    'Create CV for free using our mobile-first Free CV Builder and Resume Maker. Pick 20 demo templates, swap professions, edit live, and export PDF.',
+    'Build an ATS-friendly CV or resume free with 20 templates, live preview & PDF export. Supports English, Bengali & Arabic (RTL) locally—no signup required.',
   path: '/cv-maker/',
   canonicalPath: '/cv-maker/',
   ogImage: 'https://ahadex.online/og/cv-maker.png',

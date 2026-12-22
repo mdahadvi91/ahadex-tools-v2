@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Word Counter Online – Free Words & Character Counter | AHADEX',
+  title: 'Word Counter – Words, Characters & Reading Time Free',
   description:
-    'Analyze word count, characters with or without spaces, reading speed, and keyword frequency locally in your browser with AHADEX Word Counter. Zero uploads.',
+    'Count words, characters with/without spaces, sentences, reading time & keyword density locally. Supports English, Bengali & Arabic text with zero uploads.',
   path: '/word-counter/',
   canonicalPath: '/word-counter/',
   ogImage: 'https://ahadex.online/og/word-counter.png',

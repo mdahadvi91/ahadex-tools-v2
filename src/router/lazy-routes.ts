@@ -18,6 +18,31 @@ const STATIC_LOADERS: ReadonlyArray<{
   { slug: 'terms', load: () => import('../pages/Terms') },
   { slug: 'disclaimer', load: () => import('../pages/Disclaimer') },
   { slug: 'cookie-policy', load: () => import('../pages/CookiePolicy') },
+  { slug: 'guides', load: () => import('../pages/Guides') },
+  {
+    slug: 'guides/compress-image-under-100kb',
+    load: () => import('../pages/guides/CompressImageUnder100Kb'),
+  },
+  {
+    slug: 'guides/remove-gps-exif-before-sharing',
+    load: () => import('../pages/guides/RemoveGpsExifBeforeSharing'),
+  },
+  {
+    slug: 'guides/shrink-pdf-for-email',
+    load: () => import('../pages/guides/ShrinkPdfForEmail'),
+  },
+  {
+    slug: 'guides/build-ats-friendly-cv-pdf',
+    load: () => import('../pages/guides/BuildAtsFriendlyCvPdf'),
+  },
+  {
+    slug: 'guides/create-photo-badge-qr-code',
+    load: () => import('../pages/guides/CreatePhotoBadgeQrCode'),
+  },
+  {
+    slug: 'guides/pick-hex-colors-wcag-contrast',
+    load: () => import('../pages/guides/PickHexColorsWcagContrast'),
+  },
 ];
 
 export const STATIC_LAZY_ROUTES: readonly StaticLazyEntry[] = STATIC_LOADERS.map((entry) => ({

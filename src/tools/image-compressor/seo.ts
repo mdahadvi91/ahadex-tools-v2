@@ -6,9 +6,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Image Compressor - Compress JPG, PNG, WebP in Your Browser',
+  title: 'Free Image Compressor – Reduce JPG, PNG & WebP (No Upload)',
   description:
-    'Compress images without uploading. Works on JPG, PNG, WebP, GIF and AVIF. Free, no signup, files stay local, no unconsented analytics.',
+    'Compress JPG, PNG, WebP, GIF & AVIF photos in batches right in your browser. Zero uploads, no watermark, no signup—shrink files for web, email & form limits.',
   path: '/image-compressor/',
   canonicalPath: '/image-compressor/',
   ogImage: 'https://ahadex.online/og/image-compressor.png',

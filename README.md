@@ -22,14 +22,14 @@
 - **100% Client-Side Processing:** User documents and photos never leave the browser tab.
 - **Free & Open Access:** No signups, no account walls, no daily limits, and no watermarks.
 - **Multilingual Accessibility:** Full localized UI, documentation, unique real-screenshot Open Graph cards, `hreflang` alternates (`en`, `bn`, `ar`, `x-default`), and Arabic `dir="rtl"` layout support.
-- **AI & Search Discoverability:** Build-time Static Site Generation (SSG), Schema.org JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, `AboutPage`, `ContactPage`, `ItemList`), clean `robots.txt` for major search and licensed AI engines, `sitemap.xml` (<!-- ROUTES-COUNT:START -->72<!-- ROUTES-COUNT:END --> localized URLs), `llms.txt`, and `llms-full.txt`.
+- **AI & Search Discoverability:** Build-time Static Site Generation (SSG), Schema.org JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, `AboutPage`, `ContactPage`, `ItemList`), clean `robots.txt` for major search and licensed AI engines, `sitemap.xml` (<!-- ROUTES-COUNT:START -->99<!-- ROUTES-COUNT:END --> localized URLs), `llms.txt`, and `llms-full.txt`.
 - **Consent-First Privacy:** Optional analytics (Microsoft Clarity) and advertising (Google AdSense) remain disabled by default and fail closed unless valid CMP/TCF consent is provided.
 
 ---
 
 ## Architecture & Filesystem Tool Discovery
 
-Tools are completely self-contained modules discovered directly from `src/tools/[tool-slug]/index.ts`—there is **no central `tools.ts` registry**. Adding or removing a tool directory automatically updates routes, sitemaps, `llms.txt`, SSG HTML output, OG cards, Cloudflare `_redirects`, and this README's tool count and links (<!-- TOOLS-COUNT:START -->17<!-- TOOLS-COUNT:END --> live tools).
+Tools are completely self-contained modules discovered directly from `src/tools/[tool-slug]/index.ts`—there is **no central `tools.ts` registry**. Adding or removing a tool directory automatically updates routes, sitemaps, `llms.txt`, SSG HTML output, OG cards, Cloudflare `_redirects`, and this README's tool count and links (<!-- TOOLS-COUNT:START -->19<!-- TOOLS-COUNT:END --> live tools).
 
 Each tool module (`src/tools/<slug>/`) encapsulates:
 
@@ -42,7 +42,7 @@ Each tool module (`src/tools/<slug>/`) encapsulates:
 
 <!-- TOOLS-SECTION:START -->
 
-## All 17 Published Tools
+## All 19 Published Tools
 
 <!-- Auto-generated from src/tools/[slug]/index.ts via `npm run generate:readme`. Do not edit this table manually. -->
 
@@ -65,8 +65,10 @@ Each tool module (`src/tools/<slug>/`) encapsulates:
 | **Productivity & Utilities** | [Word Counter](https://ahadex.online/word-counter/)                   | [EN](https://ahadex.online/word-counter/) · [BN](https://ahadex.online/bn/word-counter/) · [AR](https://ahadex.online/ar/word-counter/)                               |
 | **Productivity & Utilities** | [Scientific Calculator](https://ahadex.online/scientific-calculator/) | [EN](https://ahadex.online/scientific-calculator/) · [BN](https://ahadex.online/bn/scientific-calculator/) · [AR](https://ahadex.online/ar/scientific-calculator/)    |
 | **Productivity & Utilities** | [Online Stopwatch](https://ahadex.online/online-stopwatch/)           | [EN](https://ahadex.online/online-stopwatch/) · [BN](https://ahadex.online/bn/online-stopwatch/) · [AR](https://ahadex.online/ar/online-stopwatch/)                   |
+| **Productivity & Utilities** | [QR Code Generator](https://ahadex.online/qr-code-generator/)         | [EN](https://ahadex.online/qr-code-generator/) · [BN](https://ahadex.online/bn/qr-code-generator/) · [AR](https://ahadex.online/ar/qr-code-generator/)                |
+| **Productivity & Utilities** | [Color Picker](https://ahadex.online/color-picker/)                   | [EN](https://ahadex.online/color-picker/) · [BN](https://ahadex.online/bn/color-picker/) · [AR](https://ahadex.online/ar/color-picker/)                               |
 
-All **17** tools and **7** static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English ([`/`](https://ahadex.online/)), Bengali ([`/bn/`](https://ahadex.online/bn/)), and Arabic RTL ([`/ar/`](https://ahadex.online/ar/)), producing **72** static URLs in `sitemap.xml` plus legacy `301` redirects for `/tools/*` and `/tool/*`.
+All **19** tools and **14** static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English ([`/`](https://ahadex.online/)), Bengali ([`/bn/`](https://ahadex.online/bn/)), and Arabic RTL ([`/ar/`](https://ahadex.online/ar/)), producing **99** static URLs in `sitemap.xml` plus legacy `301` redirects for `/tools/*` and `/tool/*`.
 <!-- TOOLS-SECTION:END -->
 
 ---

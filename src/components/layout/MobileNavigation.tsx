@@ -110,6 +110,9 @@ export default function MobileNavigation({ open, onClose }: MobileNavigationProp
         >
           {t.header.allTools}
         </a>
+        <NavLink to={localizePath('/guides/')} className={navLinkClass} onClick={onClose}>
+          {t.header.guides}
+        </NavLink>
         <NavLink to={localizePath('/about/')} className={navLinkClass} onClick={onClose}>
           {t.header.about}
         </NavLink>

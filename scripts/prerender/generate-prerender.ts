@@ -356,15 +356,29 @@ async function generateLlmsDocuments(
     }
   }
 
-  llmsLines.push(
-    '',
-    '## Trust, Privacy & Policy Pages',
-    ...enInfoRoutes
-      .filter((r) => r.basePath !== '/')
-      .map(
+  const enGuideRoutes = enInfoRoutes.filter((r) => r.basePath.startsWith('/guides/'));
+  const enTrustRoutes = enInfoRoutes.filter(
+    (r) => r.basePath !== '/' && !r.basePath.startsWith('/guides/'),
+  );
+
+  if (enGuideRoutes.length > 0) {
+    llmsLines.push(
+      '',
+      '## Practical Guides & Tutorials (EN / BN / AR)',
+      ...enGuideRoutes.map(
         (r) =>
           `- [${r.title}](${r.canonicalUrl}): ${r.description} (BN: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}, AR: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')})`,
       ),
+    );
+  }
+
+  llmsLines.push(
+    '',
+    '## Trust, Privacy & Policy Pages',
+    ...enTrustRoutes.map(
+      (r) =>
+        `- [${r.title}](${r.canonicalUrl}): ${r.description} (BN: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'bn')}, AR: ${SITE_CONFIG.origin}${localizePath(r.basePath, 'ar')})`,
+    ),
     '',
   );
 

@@ -1,14 +1,41 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
+import { serializeJsonLd } from '../lib/json-ld';
+
+const POLICY_UPDATED_DATE = '2026-12-21';
 
 export default function Terms() {
-  const { locale, localizePath } = useLocale();
+  const { descriptor, locale, localizePath } = useLocale();
   const t = LEGAL_TRANSLATIONS[locale].terms;
+
+  const env = getEnvironment();
+  const origin =
+    env.siteUrl && env.siteUrl.startsWith('http')
+      ? env.siteUrl.replace(/\/+$/, '')
+      : 'https://ahadex.online';
+  const pageUrl = `${origin}${localizePath('/terms/')}`;
+
+  const pageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: t.h1,
+    inLanguage: descriptor.htmlLang,
+    dateModified: POLICY_UPDATED_DATE,
+    isPartOf: { '@id': `${origin}/#website` },
+    publisher: { '@id': `${origin}/#organization` },
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }}
+      />
       <Breadcrumbs />
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
         <div className="ahadex-panel-glass rounded-2xl border p-6 sm:p-8">

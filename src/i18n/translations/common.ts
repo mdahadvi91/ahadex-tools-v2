@@ -13,6 +13,7 @@ export interface CommonTranslationDictionary {
     readonly categories: string;
     readonly about: string;
     readonly contact: string;
+    readonly guides: string;
     readonly findToolLabel: string;
     readonly searchPlaceholder: string;
     readonly matchingToolsAria: string;
@@ -41,6 +42,8 @@ export interface CommonTranslationDictionary {
     readonly termsOfService: string;
     readonly disclaimer: string;
     readonly cookiePolicy: string;
+    readonly guides: string;
+    readonly openSourceGithub: string;
     readonly privacyCookieSettings: string;
     readonly copyrightSuffix: string;
     readonly processingBadge: string;
@@ -74,6 +77,13 @@ export interface CommonTranslationDictionary {
       readonly terms: string;
       readonly disclaimer: string;
       readonly 'cookie-policy': string;
+      readonly guides: string;
+      readonly 'compress-image-under-100kb': string;
+      readonly 'remove-gps-exif-before-sharing': string;
+      readonly 'shrink-pdf-for-email': string;
+      readonly 'build-ats-friendly-cv-pdf': string;
+      readonly 'create-photo-badge-qr-code': string;
+      readonly 'pick-hex-colors-wcag-contrast': string;
     };
   };
   readonly consent: {
@@ -169,6 +179,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categories: 'Categories',
       about: 'About',
       contact: 'Contact',
+      guides: 'Guides',
       findToolLabel: 'Find a tool',
       searchPlaceholder: 'Search tools...',
       matchingToolsAria: 'Matching tools',
@@ -198,6 +209,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       termsOfService: 'Terms of Service',
       disclaimer: 'Disclaimer',
       cookiePolicy: 'Cookie Policy',
+      guides: 'Guides',
+      openSourceGithub: 'Open Source on GitHub',
       privacyCookieSettings: 'Privacy & Cookie Settings',
       copyrightSuffix: 'AHADEX Tools. All rights reserved.',
       processingBadge: 'Client-side processing · Zero server file storage',
@@ -232,6 +245,13 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
         terms: 'Terms of Service',
         disclaimer: 'Disclaimer',
         'cookie-policy': 'Cookie Policy',
+        guides: 'Guides',
+        'compress-image-under-100kb': 'Compress Image Under 100 KB',
+        'remove-gps-exif-before-sharing': 'Remove GPS & EXIF Metadata',
+        'shrink-pdf-for-email': 'Shrink PDF for Email',
+        'build-ats-friendly-cv-pdf': 'Build ATS-Friendly CV',
+        'create-photo-badge-qr-code': 'Photo Badge QR Guide',
+        'pick-hex-colors-wcag-contrast': 'HEX Colors & WCAG Guide',
       },
     },
     consent: {
@@ -331,6 +351,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categories: 'ক্যাটাগরি',
       about: 'আমাদের সম্পর্কে',
       contact: 'যোগাযোগ',
+      guides: 'গাইড',
       findToolLabel: 'টুল খুঁজুন',
       searchPlaceholder: 'টুল খুঁজুন...',
       matchingToolsAria: 'মিলে যাওয়া টুলস',
@@ -360,6 +381,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       termsOfService: 'ব্যবহারের শর্তাবলি',
       disclaimer: 'দায়মুক্তি (ডিসক্লেইমার)',
       cookiePolicy: 'কুকি নীতিমালা',
+      guides: 'ব্যবহারিক গাইড',
+      openSourceGithub: 'GitHub সোর্স কোড',
       privacyCookieSettings: 'প্রাইভেসি ও কুকি সেটিংস',
       copyrightSuffix: 'AHADEX Tools। সর্বস্বত্ব সংরক্ষিত।',
       processingBadge: 'ক্লায়েন্ট-সাইড প্রসেসিং · সার্ভারে কোনো ফাইল সংরক্ষণ নেই',
@@ -394,6 +417,13 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
         terms: 'ব্যবহারের শর্তাবলি',
         disclaimer: 'দায়মুক্তি',
         'cookie-policy': 'কুকি নীতিমালা',
+        guides: 'ব্যবহারিক গাইড',
+        'compress-image-under-100kb': 'ছবি ১০০ KB-এর নিচে কমান',
+        'remove-gps-exif-before-sharing': 'ছবি থেকে GPS ও EXIF মুছুন',
+        'shrink-pdf-for-email': 'ইমেইলের জন্য PDF ছোট করুন',
+        'build-ats-friendly-cv-pdf': 'ATS-ফ্রেন্ডলি CV গাইড',
+        'create-photo-badge-qr-code': 'ফটো-ব্যাজ QR গাইড',
+        'pick-hex-colors-wcag-contrast': 'HEX রঙ ও WCAG গাইড',
       },
     },
     consent: {
@@ -493,6 +523,7 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       categories: 'التصنيفات',
       about: 'من نحن',
       contact: 'اتصل بنا',
+      guides: 'الأدلة',
       findToolLabel: 'ابحث عن أداة',
       searchPlaceholder: 'ابحث عن أداة...',
       matchingToolsAria: 'الأدوات المطابقة',
@@ -522,6 +553,8 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
       termsOfService: 'شروط الخدمة',
       disclaimer: 'إخلاء المسؤولية',
       cookiePolicy: 'سياسة ملفات الارتباط',
+      guides: 'الأدلة العملية',
+      openSourceGithub: 'المصدر على GitHub',
       privacyCookieSettings: 'إعدادات الخصوصية وملفات الارتباط',
       copyrightSuffix: 'أدوات AHADEX. جميع الحقوق محفوظة.',
       processingBadge: 'معالجة محلية في المتصفح · دون تخزين على الخوادم',
@@ -555,6 +588,13 @@ export const COMMON_TRANSLATIONS: Record<AppLocale, CommonTranslationDictionary>
         terms: 'شروط الخدمة',
         disclaimer: 'إخلاء المسؤولية',
         'cookie-policy': 'سياسة ملفات الارتباط',
+        guides: 'الأدلة العملية',
+        'compress-image-under-100kb': 'ضغط الصورة لأقل من 100 KB',
+        'remove-gps-exif-before-sharing': 'إزالة GPS وEXIF من الصور',
+        'shrink-pdf-for-email': 'تقليل حجم PDF للبريد',
+        'build-ats-friendly-cv-pdf': 'إنشاء سيرة ذاتية متوافقة مع ATS',
+        'create-photo-badge-qr-code': 'دليل شارة QR على الصور',
+        'pick-hex-colors-wcag-contrast': 'دليل ألوان HEX وWCAG',
       },
     },
     consent: {

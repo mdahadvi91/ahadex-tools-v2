@@ -9,10 +9,16 @@ const CORE_ROUTES = [
   '/terms/',
   '/disclaimer/',
   '/cookie-policy/',
+  '/guides/',
+  '/guides/compress-image-under-100kb/',
+  '/guides/remove-gps-exif-before-sharing/',
+  '/guides/shrink-pdf-for-email/',
+  '/guides/build-ats-friendly-cv-pdf/',
 ] as const;
 
 const TOOL_SLUGS = [
   'blur-photo',
+  'color-picker',
   'cv-maker',
   'favicon-generator',
   'image-compressor',
@@ -25,6 +31,7 @@ const TOOL_SLUGS = [
   'online-timer',
   'pdf-compressor',
   'pdf-to-jpg',
+  'qr-code-generator',
   'remove-background',
   'scientific-calculator',
   'split-pdf',
@@ -88,7 +95,7 @@ async function auditRouteGroup(page: Page, routes: readonly string[]): Promise<v
   ).toEqual([]);
 }
 
-test.describe('WCAG 2.2 A/AA accessibility (EN, BN, AR across all 17 tools)', () => {
+test.describe('WCAG 2.2 A/AA accessibility (EN, BN, AR across all 19 tools)', () => {
   test.describe.configure({ mode: 'parallel' });
   test.setTimeout(120_000);
 
@@ -96,18 +103,32 @@ test.describe('WCAG 2.2 A/AA accessibility (EN, BN, AR across all 17 tools)', ()
     await auditRouteGroup(page, CORE_ROUTES);
   });
 
-  test('EN all 17 tools have no detectable accessibility violations', async ({ page }) => {
+  test('EN all 19 tools have no detectable accessibility violations', async ({ page }) => {
     await auditRouteGroup(
       page,
       TOOL_SLUGS.map((slug) => `/${slug}/`),
     );
   });
 
-  test('BN home and all 17 tools have no detectable accessibility violations', async ({ page }) => {
-    await auditRouteGroup(page, ['/bn/', ...TOOL_SLUGS.map((slug) => `/bn/${slug}/`)]);
+  test('BN home, guides, and all 19 tools have no detectable accessibility violations', async ({
+    page,
+  }) => {
+    await auditRouteGroup(page, [
+      '/bn/',
+      '/bn/guides/',
+      '/bn/guides/compress-image-under-100kb/',
+      ...TOOL_SLUGS.map((slug) => `/bn/${slug}/`),
+    ]);
   });
 
-  test('AR home and all 17 tools have no detectable accessibility violations', async ({ page }) => {
-    await auditRouteGroup(page, ['/ar/', ...TOOL_SLUGS.map((slug) => `/ar/${slug}/`)]);
+  test('AR home, guides, and all 19 tools have no detectable accessibility violations', async ({
+    page,
+  }) => {
+    await auditRouteGroup(page, [
+      '/ar/',
+      '/ar/guides/',
+      '/ar/guides/compress-image-under-100kb/',
+      ...TOOL_SLUGS.map((slug) => `/ar/${slug}/`),
+    ]);
   });
 });

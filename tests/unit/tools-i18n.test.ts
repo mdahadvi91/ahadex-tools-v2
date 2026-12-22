@@ -303,19 +303,23 @@ test('all 17 tool dictionaries maintain full structural parity, placeholder alig
   }
 });
 
-test('all 17 tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
+test('all tool schema builders emit localized canonical URLs, inLanguage, and breadcrumbs with 1-arg EN default', () => {
   const origin = 'https://ahadex.online';
+
+  const findNode = (graph: ReadonlyArray<unknown>, type: string) =>
+    graph.find((n) => (n as Record<string, unknown>)['@type'] === type) as
+      Record<string, unknown> | undefined;
 
   for (const tool of TOOLS_UNDER_TEST) {
     const defaultSchema = tool.buildSchema(origin);
-    const defaultWebApp = defaultSchema['@graph'][0] as Record<string, unknown>;
+    const defaultWebApp = findNode(defaultSchema['@graph'], 'WebApplication')!;
     assert.equal(defaultWebApp.url, `${origin}${tool.manifest.path}`);
     assert.equal(defaultWebApp.inLanguage, 'en');
 
     const bnSchema = tool.buildSchema(origin, 'bn');
-    const bnWebApp = bnSchema['@graph'][0] as Record<string, unknown>;
-    const bnFaq = bnSchema['@graph'][1] as Record<string, unknown>;
-    const bnBreadcrumbs = bnSchema['@graph'][2] as {
+    const bnWebApp = findNode(bnSchema['@graph'], 'WebApplication')!;
+    const bnFaq = findNode(bnSchema['@graph'], 'FAQPage')!;
+    const bnBreadcrumbs = findNode(bnSchema['@graph'], 'BreadcrumbList') as {
       itemListElement: Array<{ name: string; item: string }>;
     };
     assert.equal(bnWebApp.url, `${origin}/bn${tool.manifest.path}`);
@@ -326,9 +330,9 @@ test('all 17 tool schema builders emit localized canonical URLs, inLanguage, and
     assert.match(bnBreadcrumbs.itemListElement[1].name, /[\u0980-\u09FF]/);
 
     const arSchema = tool.buildSchema(origin, 'ar');
-    const arWebApp = arSchema['@graph'][0] as Record<string, unknown>;
-    const arFaq = arSchema['@graph'][1] as Record<string, unknown>;
-    const arBreadcrumbs = arSchema['@graph'][2] as {
+    const arWebApp = findNode(arSchema['@graph'], 'WebApplication')!;
+    const arFaq = findNode(arSchema['@graph'], 'FAQPage')!;
+    const arBreadcrumbs = findNode(arSchema['@graph'], 'BreadcrumbList') as {
       itemListElement: Array<{ name: string; item: string }>;
     };
     assert.equal(arWebApp.url, `${origin}/ar${tool.manifest.path}`);

@@ -4,10 +4,10 @@ import { injectPrerenderedDocument } from './generate-prerender';
 import { routeToDistHtmlPath, runRouteValidation } from '../validation/validate-routes';
 
 describe('Phase 6 discovery and route validation', () => {
-  it('discovers all 17 live tools and 7 static pages across EN, BN, and AR (72 routes total)', async () => {
+  it('discovers all 19 live tools and 14 static pages across EN, BN, and AR (99 routes total)', async () => {
     const snapshot = await collectDiscoverySnapshot();
-    expect(snapshot.liveToolsCount).toBe(17);
-    expect(snapshot.routesCount).toBe(72);
+    expect(snapshot.liveToolsCount).toBe(19);
+    expect(snapshot.routesCount).toBe(99);
     expect(snapshot.routes.map((r) => r.path)).toEqual(
       expect.arrayContaining([
         '/',
@@ -17,6 +17,12 @@ describe('Phase 6 discovery and route validation', () => {
         '/bn/about/',
         '/ar/about/',
         '/privacy-policy/',
+        '/guides/',
+        '/bn/guides/',
+        '/ar/guides/',
+        '/guides/compress-image-under-100kb/',
+        '/guides/create-photo-badge-qr-code/',
+        '/guides/pick-hex-colors-wcag-contrast/',
         '/image-compressor/',
         '/image-resizer/',
         '/pdf-compressor/',
@@ -54,6 +60,12 @@ describe('Phase 6 discovery and route validation', () => {
         '/online-stopwatch/',
         '/bn/online-stopwatch/',
         '/ar/online-stopwatch/',
+        '/qr-code-generator/',
+        '/bn/qr-code-generator/',
+        '/ar/qr-code-generator/',
+        '/color-picker/',
+        '/bn/color-picker/',
+        '/ar/color-picker/',
       ]),
     );
   });

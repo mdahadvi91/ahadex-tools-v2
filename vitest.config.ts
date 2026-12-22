@@ -23,6 +23,7 @@ export default defineConfig({
       'src/**/__tests__/**/*.test.ts',
       'src/**/__tests__/**/*.test.tsx',
       'scripts/**/*.test.ts',
+      'tests/unit/all-tools-visual-guides.test.ts',
       'tests/security/**/*.test.ts',
     ],
     exclude: ['node_modules', '.build', 'dist', 'tests/e2e/**'],

@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Image Resizer - Resize JPG, PNG, WebP in Your Browser',
+  title: 'Free Image Resizer – Exact Pixels & Ratio (No Upload)',
   description:
-    'Resize images to exact pixel dimensions without uploading. Works on JPG, PNG, WebP, GIF and AVIF. Free, no signup. Files stay on your device.',
+    'Resize JPG, PNG, WebP, GIF & AVIF images to exact pixel dimensions, percentages, or locked aspect ratio locally. Batch ready, zero uploads, no watermark.',
   path: '/image-resizer/',
   canonicalPath: '/image-resizer/',
   ogImage: 'https://ahadex.online/og/image-resizer.png',

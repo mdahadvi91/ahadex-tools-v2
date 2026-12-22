@@ -31,6 +31,10 @@ export const keywords: KeywordMap = {
     'shrink jpeg file size online',
     'bulk image compressor no signup',
     'reduce image file size for website',
+    'compress image under 100kb online',
+    'compress image under 200kb for form',
+    'compress passport photo without uploading',
+    'free image compressor no watermark',
   ],
   intents: ['transactional', 'informational'],
 };

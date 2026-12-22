@@ -10,6 +10,30 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GMAIL_ADDRESS = 'mdahadvi99@gmail.com';
 const WHATSAPP_DISPLAY = '+971507975837';
 const WHATSAPP_URL = 'https://wa.me/971507975837';
+const GITHUB_ISSUES_URL = 'https://github.com/mdahadvi91/ahadex-tools-v2/issues';
+const CONTACT_UPDATED_DATE = '2026-12-21';
+
+const CONTACT_META_COPY = {
+  en: {
+    lastUpdated: `Last updated: ${CONTACT_UPDATED_DATE}`,
+    githubIssuesLabel: 'Public bug & feature tracker:',
+    githubIssuesLinkText: 'Open an issue on GitHub',
+    githubIssuesNote: 'for reproducible bugs, browser compatibility notes, or new tool requests.',
+  },
+  bn: {
+    lastUpdated: `সর্বশেষ হালনাগাদ: ${CONTACT_UPDATED_DATE}`,
+    githubIssuesLabel: 'পাবলিক বাগ ও ফিচার ট্র্যাকার:',
+    githubIssuesLinkText: 'GitHub-এ একটি ইস্যু খুলুন',
+    githubIssuesNote: 'পুনরুৎপাদনযোগ্য বাগ, ব্রাউজার সমস্যা বা নতুন টুলের অনুরোধের জন্য।',
+  },
+  ar: {
+    lastUpdated: `آخر تحديث: ${CONTACT_UPDATED_DATE}`,
+    githubIssuesLabel: 'متتبع الأخطاء والمزايا العام:',
+    githubIssuesLinkText: 'افتح بلاغًا على GitHub',
+    githubIssuesNote:
+      'للأخطاء القابلة لإعادة الإنتاج أو ملاحظات توافق المتصفحات أو طلبات الأدوات الجديدة.',
+  },
+} as const;
 
 interface ContactErrors {
   name?: string;
@@ -28,6 +52,7 @@ type TopicKey = 'bug' | 'feature' | 'privacy' | 'business';
 export default function Contact() {
   const { descriptor, locale, localizePath } = useLocale();
   const t = LEGAL_TRANSLATIONS[locale].contact;
+  const metaCopy = CONTACT_META_COPY[locale];
 
   const env = getEnvironment();
   const origin =
@@ -44,6 +69,9 @@ export default function Contact() {
     name: t.h1,
     description: t.intro,
     inLanguage: descriptor.htmlLang,
+    dateModified: CONTACT_UPDATED_DATE,
+    isPartOf: { '@id': `${origin}/#website` },
+    publisher: { '@id': `${origin}/#organization` },
     mainEntity: {
       '@type': 'Organization',
       '@id': `${origin}/#organization`,
@@ -128,6 +156,7 @@ export default function Contact() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             {t.h1}
           </h1>
+          <p className="mt-2 text-xs text-slate-600">{metaCopy.lastUpdated}</p>
 
           <p className="mt-4 text-sm leading-relaxed text-slate-700">{t.intro}</p>
 
@@ -408,6 +437,18 @@ export default function Contact() {
               >
                 {GMAIL_ADDRESS}
               </a>
+            </p>
+            <p>
+              {metaCopy.githubIssuesLabel}{' '}
+              <a
+                href={GITHUB_ISSUES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                {metaCopy.githubIssuesLinkText}
+              </a>{' '}
+              {metaCopy.githubIssuesNote}
             </p>
 
             <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">

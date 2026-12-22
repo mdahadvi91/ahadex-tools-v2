@@ -796,13 +796,19 @@ test.describe('Multilingual SEO, sitemaps, LLMs, AdSense & Trust Pages', () => {
     expect(sitemapText).toContain('https://ahadex.online/ar/cv-maker/');
     expect(sitemapText).toContain('https://ahadex.online/disclaimer/');
     expect(sitemapText).toContain('https://ahadex.online/cookie-policy/');
+    expect(sitemapText).toContain('https://ahadex.online/guides/');
+    expect(sitemapText).toContain('https://ahadex.online/qr-code-generator/');
+    expect(sitemapText).toContain('https://ahadex.online/color-picker/');
+    expect(sitemapText).toContain('https://ahadex.online/guides/create-photo-badge-qr-code/');
+    expect(sitemapText).toContain('https://ahadex.online/guides/pick-hex-colors-wcag-contrast/');
     expect(sitemapText).toContain('hreflang="x-default"');
-    expect(sitemapText.match(/<loc>/g)?.length).toBe(72);
+    expect(sitemapText.match(/<loc>/g)?.length).toBe(99);
 
     const llmsRes = await request.get('/llms.txt');
     expect(llmsRes.status()).toBe(200);
     const llmsText = await llmsRes.text();
     expect(llmsText).toContain('AHADEX Tools');
+    expect(llmsText).toContain('https://ahadex.online/guides/');
     expect(llmsText).toContain('https://ahadex.online/bn/merge-pdf/');
     expect(llmsText).toContain('https://ahadex.online/ar/cv-maker/');
 

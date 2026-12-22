@@ -7,7 +7,7 @@ import type { PageMetadata } from '../../platform/seo/metadata';
 export const metadata: PageMetadata = {
   title: 'Blur Photo Online – Face Blur & Photo Redact | AHADEX',
   description:
-    'Blur faces, pixelate license plates, and redact private details on JPG, PNG, and WebP photos locally in your browser without server uploads.',
+    'Blur faces, pixelate license plates, and redact ID cards or screenshots on JPG, PNG & WebP photos locally in your browser. No uploads, no watermark, free.',
   path: '/blur-photo/',
   canonicalPath: '/blur-photo/',
   ogImage: 'https://ahadex.online/og/blur-photo.png',

@@ -221,6 +221,11 @@ export const FAQ: readonly FAQItem[] = [
     answer:
       'Because this site does not currently register a service worker, initial page loading requires an internet connection. Once loaded in your tab, local PDF optimization itself does not require network access, though offline reloads are not guaranteed.',
   },
+  {
+    question: 'How do I shrink a PDF for email attachments without losing text clarity?',
+    answer:
+      'Drop your PDF into the queue, leave object-stream compression and metadata cleanup enabled, and download the optimized copy. Text, fonts, and vector lines remain completely sharp; if large scanned photos still keep the file over your email limit, compress the source images first with Image Compressor or split unneeded pages with Split PDF.',
+  },
 ];
 
 export const REFERENCES: readonly Reference[] = [

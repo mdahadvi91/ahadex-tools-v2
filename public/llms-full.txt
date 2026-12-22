@@ -1,6 +1,6 @@
 # AHADEX Tools — Complete Multilingual AI Knowledge Reference
 
-> Fast, Privacy-First Browser Utilities. All 17 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
+> Fast, Privacy-First Browser Utilities. All 19 utilities run strictly on-device in browser memory with 0 bytes of user files uploaded to external servers. Published with static SSR/SSG HTML across English, Bengali, and Arabic RTL editions.
 
 - Canonical Origin: https://ahadex.online/
 - Bengali Edition (বাংলা): https://ahadex.online/bn/
@@ -24,10 +24,10 @@
 - Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
 - Preview Image (OG 1200x630): https://ahadex.online/og/image-compressor.png
 - English URL: https://ahadex.online/image-compressor/
-- Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর - আপলোড ছাড়াই JPG, PNG, WebP ছোট করুন
-  - Bengali Summary: সরাসরি ব্রাউজারে আপলোড ছাড়াই JPG, PNG, WebP, GIF ও AVIF ছবির সাইজ কমান। চাকরির ফর্ম, ওয়েবসাইট ও ইমেইলের জন্য ফ্রি, দ্রুত ও ওয়াটারমার্ক-মুক্ত।
-- Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً - ضغط JPG وPNG وWebP بالمتصفح دون رفع
-  - Arabic Summary: اضغط صور JPG وPNG وWebP وGIF وAVIF داخل متصفحك مجاناً دون رفعها لأي خادم. قلّل حجم الصور للمواقع والبريد ونماذج التقديم دون علامة مائية.
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর - JPG, PNG ও WebP সাইজ কমান (আপলোড ছাড়া)
+  - Bengali Summary: সরাসরি ব্রাউজারে আপলোড ছাড়াই JPG, PNG, WebP, GIF ও AVIF ছবি একসাথে ছোট করুন। চাকরির ফর্ম, পাসপোর্ট সাইজ, ওয়েবসাইট ও ইমেইলের জন্য ফ্রি ও ওয়াটারমার্ক-মুক্ত।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً - تقليل حجم JPG وPNG وWebP بدون رفع
+  - Arabic Summary: اضغط صور JPG وPNG وWebP وGIF وAVIF دفعة واحدة داخل متصفحك دون رفعها لأي خادم. قلّل حجم الصور للبريد ونماذج التقديم والمواقع مجاناً وبدون علامة مائية.
 - Primary Topic: image compressor
 - Related Capabilities: compress image online, compress jpg, compress png, compress webp, reduce image size, photo compressor, image compression tool
 - Summary: Image Compressor is a free browser-based tool that reduces the file size of JPG, PNG, WebP, GIF and AVIF images by re-encoding them locally using the browser Canvas API. Files are not transmitted to a server during processing, and no account is required.
@@ -42,7 +42,7 @@
   - AVIF output is not supported yet; use WebP or JPEG.
   - JPEG and WebP compression are lossy. Visual quality decreases at lower quality settings.
   - PNG output is lossless and may not reduce file size for already-optimized PNGs.
-- Frequently Asked Questions (10):
+- Frequently Asked Questions (12):
   - Q: Is my image sent to a server?
     A: No. The file is read into browser memory and compressed by code running locally in your browser. The file is not transmitted to a server for processing.
   - Q: What file size can I compress?
@@ -63,6 +63,10 @@
     A: WebP typically produces smaller files at similar visual quality and supports transparency. JPEG is more widely supported by older software and does not support transparency.
   - Q: Does compressing the same image twice reduce quality?
     A: Yes, for lossy formats. Each re-encode of a JPEG or WebP image loses some quality. Start from the original file whenever possible.
+  - Q: How do I compress an image under 100 KB or 200 KB for an online form?
+    A: Choose JPEG or WebP output, set a maximum width or height (for example 1280 px or 800 px), and lower the quality slider step by step until the preview readout meets your portal limit. Everything runs locally without uploading your photo.
+  - Q: Is it safe to compress passport photos or ID images here?
+    A: Yes. Because compression happens strictly inside your browser tab via the Canvas API and a Web Worker, passport photos, visa scans, and job application images are never transmitted to or stored on an external server.
 
 ## Image Resizer
 - Category: Image Tools
@@ -131,7 +135,7 @@
   - Encrypted or password-protected PDFs are rejected rather than modified improperly.
   - Performs lossless structural and object-stream optimization; does not downscale embedded raster photographs.
   - Already-optimized single-revision PDFs may show minimal reduction.
-- Frequently Asked Questions (8):
+- Frequently Asked Questions (9):
   - Q: Are my PDF files uploaded to a server?
     A: No. Your PDF files are read into local browser memory and optimized on your device. No document contents or file names are transmitted to any server.
   - Q: Does PDF Compressor reduce text or image quality?
@@ -148,6 +152,8 @@
     A: For tiny or already tightly packed single-page PDFs, re-writing object stream headers can occasionally add a few hundred bytes. You can compare the exact input and output sizes in the result card before downloading.
   - Q: Does this tool work offline?
     A: Because this site does not currently register a service worker, initial page loading requires an internet connection. Once loaded in your tab, local PDF optimization itself does not require network access, though offline reloads are not guaranteed.
+  - Q: How do I shrink a PDF for email attachments without losing text clarity?
+    A: Drop your PDF into the queue, leave object-stream compression and metadata cleanup enabled, and download the optimized copy. Text, fonts, and vector lines remain completely sharp; if large scanned photos still keep the file over your email limit, compress the source images first with Image Compressor or split unneeded pages with Split PDF.
 
 ## Merge PDF
 - Category: PDF Tools
@@ -670,7 +676,7 @@
 - Preview Image (OG 1200x630): https://ahadex.online/og/online-stopwatch.png
 - English URL: https://ahadex.online/online-stopwatch/
 - Bengali URL (বাংলা): https://ahadex.online/bn/online-stopwatch/ — অনলাইন স্টপওয়াচ - ফ্রি ল্যাপ টাইমার ও মিলিসেকেন্ড স্প্লিট ট্র্যাকার
-  - Bengali Summary: ব্রাউজারে মিলিসেকেন্ড নির্ভুলতায় সময় মাপুন। সীমাহীন ল্যাপ রেকর্ড, দ্রুততম/ধীরতম ল্যাপ বিশ্লেষণ, কিবোর্ড শর্টকাট এবং তাৎক্ষণিক CSV বা TXT এক্সপোর্ট সুবিধাসহ সম্পূর্ণ ফ্রি।
+  - Bengali Summary: ব্রাউজারে মিলিসেকেন্ড নির্ভুলতায় সময় ও ল্যাপ মাপুন। দ্রুততম/ধীরতম স্প্লিট বিশ্লেষণ, কিবোর্ড শর্টকাট এবং CSV/TXT এক্সপোর্ট সুবিধাসহ সম্পূর্ণ ফ্রি।
 - Arabic RTL URL (العربية): https://ahadex.online/ar/online-stopwatch/ — ساعة إيقاف مجانية عبر الإنترنت - حساب اللفات والفواصل الزمنية بدقة
   - Arabic Summary: قس الوقت المنقضي بدقة أجزاء الثانية مباشرة في متصفحك مع تسجيل عدد غير محدود من اللفات وتحديد أسرع وأبطأ لفة وتصدير فوري لملفات CSV وTXT.
 - Primary Topic: online stopwatch
@@ -701,3 +707,81 @@
     A: Yes. Click Fullscreen to enlarge the centisecond clock cleanly for classroom, gym, or workshop visibility.
   - Q: Are my recorded session times uploaded anywhere?
     A: No. All timing state, lap splits, and exports remain strictly in your device browser memory.
+
+## QR Code Generator
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/qr-code-generator.png
+- English URL: https://ahadex.online/qr-code-generator/
+- Bengali URL (বাংলা): https://ahadex.online/bn/qr-code-generator/ — QR কোড জেনারেটর – ফটো ব্যাজ ও ফ্রি QR মেকার | AHADEX
+  - Bengali Summary: লিংক, ফোন নম্বর, WhatsApp, Wi-Fi, vCard, SMS, ইমেইল, লোকেশন, ইভেন্ট ও UPI-এর আসল QR কোড বানান—আলাদাভাবে অথবা যেকোনো ছবির ওপর ব্যাজ হিসেবে।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/qr-code-generator/ — مولد رمز QR مجاناً – إنشاء QR مستقل أو شارة على الصورة
+  - Arabic Summary: أنشئ رموز QR حقيقية للروابط والهاتف وواتساب وWi-Fi وبطاقة vCard والرسائل والبريد والموقع والفعاليات والدفع—بشكل مستقل أو كشارة فوق أي صورة.
+- Primary Topic: qr code generator
+- Related Capabilities: qr photo, add qr code to photo, photo qr code badge maker, whatsapp qr code generator, wifi qr code generator, phone number qr code maker, vcard qr code generator, upi qr code generator, svg qr code generator free, no upload qr code maker
+- Summary: AHADEX QR Code Generator creates real, scannable QR codes directly in your browser for 12 common payloads—website links, phone numbers, WhatsApp chats, plain text, email, SMS, Wi-Fi networks, vCard contacts, GPS map locations, calendar events, social profiles, and UPI payments—either standalone or placed as a movable badge over any photo with zero server uploads.
+- Step-by-Step Workflow:
+  1. Optionally Select a Photo: Upload a PNG, JPG, or WebP image to turn your QR code into a movable badge overlay. Leave this empty if you only want a standalone QR code.
+  2. Choose a Payload & Fill Details: Pick one of the 12 payload types—such as Phone Number, WhatsApp, Link, Wi-Fi, vCard, or UPI—and type your details into the focused form below.
+  3. Position, Style & Download: Drag the badge to any side of your photo or click a 9-point preset, adjust size and contrast-safe colors, then download crisp PNG, JPG, WebP, or SVG.
+- Supported Limits & Honest Constraints:
+  - Static QR codes cannot be edited after printing; if a URL or phone number changes later, generate a fresh QR code.
+  - Very long payloads (above ~2,200 bytes) create overly dense grids that are hard for older cameras to focus on; keep URLs and messages concise.
+  - SVG exports embedding a raster photo keep the photo bitmap inside the SVG wrapper; for pure vector print graphics, export standalone QR codes as SVG.
+  - Local photo badge rendering scales very large source photos to a maximum of 2,400 px on the longest side to keep mobile browser memory safe.
+- Frequently Asked Questions (8):
+  - Q: Do my photos or QR details get uploaded to any server?
+    A: No. Both QR matrix generation and photo badge compositing run 100% locally in your browser using client-side JavaScript and Canvas. Your photos, Wi-Fi passwords, phone numbers, and vCard details never leave your device.
+  - Q: How do I place a QR code badge on top of a photo?
+    A: Select any PNG, JPG, or WebP photo in the first step. Your live QR code immediately appears as a scannable badge over the image. Drag the badge directly on the preview or click any of the 9 position buttons (top, middle, or bottom across left, center, or right) and adjust the size slider.
+  - Q: What happens if I do not select a photo?
+    A: If you leave the photo selector empty, the generator creates a clean standalone QR code only—ready to download in PNG, JPG, WebP, or crisp vector SVG.
+  - Q: Which QR code payloads are supported?
+    A: All 12 widely used formats are supported: Website Link (URL), Phone Number (tel:), WhatsApp chat, Plain Text, Email (mailto:), SMS, Wi-Fi network login, Contact vCard 3.0, GPS Map Location, Calendar Event (VEVENT), Social Profile links, and UPI Payment codes.
+  - Q: Do these QR codes expire or show ads when scanned?
+    A: Never. Every QR code encodes your exact payload directly with no redirect proxy, no scan limits, no watermarks, and no subscription required.
+  - Q: Why should I test-scan colored or photo-badge QR codes before printing?
+    A: Low contrast between foreground dots and the background card—or placing a badge too small on a busy photo—can slow camera detection. Keep the solid white badge card enabled, aim for a contrast ratio above 4:1, and test-scan on both Android and iPhone cameras before printing.
+  - Q: Can I create a Wi-Fi QR code with special characters in the password?
+    A: Yes. The encoder automatically escapes semicolons, commas, colons, quotes, and backslashes according to the standard WIFI: QR payload format so modern iPhone and Android cameras join the network accurately.
+  - Q: Which export format is best for printing versus social media?
+    A: Choose SVG for large-scale vector printing of standalone QR codes, PNG (1024 px or 2048 px) for crisp photo-badge posters and menus, JPG for compact printing workflows, and WebP for fast website embeds.
+
+## Hex Color Picker & Contrast Checker
+- Category: Online Utilities
+- Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
+- Preview Image (OG 1200x630): https://ahadex.online/og/color-picker.png
+- English URL: https://ahadex.online/color-picker/
+- Bengali URL (বাংলা): https://ahadex.online/bn/color-picker/ — হেক্স কালার পিকার – RGB, HSL, প্যালেট ও WCAG | AHADEX
+  - Bengali Summary: ফ্রি হেক্স কালার পিকার ও কালার সিলেক্টর। HEX, RGB, HSL, HSV ও CMYK কনভার্ট করুন, ছবি থেকে রঙ নিন, WCAG কনট্রাস্ট চেক করে CSS, JSON বা PNG ডাউনলোড করুন।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/color-picker/ — منتقي ألوان HEX – محوّل RGB وHSL وفحص WCAG | AHADEX
+  - Arabic Summary: منتقي ألوان HEX مجاني لتحويل HEX وRGB وHSL وHSV وCMYK واستخراج الألوان من الصور وفحص تباين WCAG 2.2 وتصدير CSS أو Tailwind أو JSON أو SVG أو PNG.
+- Primary Topic: hex color picker
+- Related Capabilities: hex colour picker, hexadecimal color selector, color selector hex, color picker from image, wcag contrast checker, rgb to hex converter, hsl color picker, cmyk color converter, color palette generator, eyedropper color tool
+- Summary: AHADEX Color Picker is a free browser-based hex color picker and hexadecimal color selector that converts instantly between HEX, RGB, HSL, HSV, and CMYK, extracts dominant colors from any uploaded photo locally, builds five color-theory harmonies plus a 9-step tint-to-shade scale, checks WCAG 2.2 AA and AAA contrast ratios, and exports CSS variables, Tailwind v4 @theme tokens, JSON, SVG, and PNG swatch cards on the final step.
+- Step-by-Step Workflow:
+  1. Pick or Sample a Color: Choose a color using the color picker, type a HEX/RGB/HSL value, use the Screen Eyedropper, or upload a photo to click any pixel and view its 6 dominant colors.
+  2. Explore Harmonies & Check Contrast: Inspect five color harmonies, a 9-step tint-to-shade scale, and live W3C WCAG 2.2 AA/AAA contrast ratings against white, dark slate, or any custom pairing.
+  3. Export Code & Download Swatch Card: Copy CSS variables, Tailwind v4 @theme tokens, or JSON—and download your finished palette card in vector SVG or PNG on the final step.
+- Supported Limits & Honest Constraints:
+  - CMYK values shown are mathematical sRGB-to-CMYK estimates. Always soft-proof with your commercial printer’s ICC color profile for offset or packaging print runs.
+  - The native Screen EyeDropper button depends on browser support (available in Chromium-based desktop browsers); on other browsers, upload a photo to sample pixels directly on the canvas.
+  - Very large photos are scaled down internally when extracting dominant color buckets so mobile browsers stay responsive.
+  - WCAG 2.2 contrast formulas evaluate solid sRGB opaque colors; translucent overlays or gradients should be tested using their effective blended colors.
+- Frequently Asked Questions (8):
+  - Q: What is the difference between a hex colour picker and a hexadecimal color selector?
+    A: They refer to the exact same tool: a visual selector that outputs a six-character hexadecimal code (#RRGGBB) representing red, green, and blue intensity for web design, CSS, and graphics.
+  - Q: Are photos I upload to extract colors sent to any server?
+    A: No. Uploaded images are decoded locally inside your browser using FileReader and HTML5 Canvas. Pixel sampling and dominant palette extraction run strictly in memory on your device.
+  - Q: Can I enter 3-digit shorthand hex codes like #f60 or #0af?
+    A: Yes. Entering either 3-digit shorthand (#F60) or full 6-digit hex codes (#FF6600)—with or without the leading # symbol—automatically normalizes and updates RGB, HSL, HSV, and CMYK values.
+  - Q: What contrast ratio do I need to pass WCAG 2.2 AA and AAA?
+    A: WCAG 2.2 requires at least 4.5:1 for AA normal body text, 3:1 for AA large text (18pt+ or 14pt bold), 7:1 for AAA normal text, and 4.5:1 for AAA large text.
+  - Q: Why does the Screen Eyedropper button not appear in every browser?
+    A: The native EyeDropper API is currently supported in Chromium-based desktop browsers such as Chrome and Edge. On mobile browsers or Safari/Firefox, upload any photo in Step 1 and click directly on the canvas to sample pixels.
+  - Q: Are the CMYK values exact enough for professional offset printing?
+    A: The displayed CMYK percentages are fast mathematical conversions from sRGB. Because real paper stocks and inks vary, always confirm critical brand colors with your print shop using an ICC profile or physical swatch book.
+  - Q: Which export formats are included on the final step?
+    A: Step 3 provides one-click copy and download for CSS custom properties (:root), Tailwind v4 @theme blocks, structured JSON, vector SVG swatch cards, and high-resolution PNG palette cards.
+  - Q: Do I have to create an account or pay to export palettes?
+    A: Never. AHADEX Color Picker is completely free with zero sign-ups, zero watermarks, and unlimited palette exports.

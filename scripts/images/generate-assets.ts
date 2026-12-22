@@ -457,6 +457,22 @@ function getSlugPalette(slug: string, category?: string): OgPalette {
       emblemBg: [238, 242, 255],
       categoryLabel: 'WEB DEVELOPER TOOL',
     },
+    'qr-code-generator': {
+      bgStart: [15, 23, 42],
+      bgEnd: [14, 116, 144],
+      accent: [8, 145, 178],
+      accentSoft: [207, 250, 254],
+      emblemBg: [236, 254, 255],
+      categoryLabel: 'QR & PHOTO BADGE MAKER',
+    },
+    'color-picker': {
+      bgStart: [131, 24, 67],
+      bgEnd: [29, 78, 216],
+      accent: [219, 39, 119],
+      accentSoft: [252, 231, 243],
+      emblemBg: [253, 242, 248],
+      categoryLabel: 'COLOR & WCAG STUDIO',
+    },
     'cv-maker': {
       bgStart: [6, 95, 70],
       bgEnd: [217, 119, 6],
@@ -832,6 +848,31 @@ function drawToolEmblem(
     canvas.fillRoundedRect(cx - 62, cy - 48, 68, 68, 12, accent);
     canvas.fillRoundedRect(cx + 16, cy - 48, 44, 44, 8, dark);
     canvas.fillRoundedRect(cx + 16, cy + 12, 30, 30, 6, accent, 0.55);
+    return;
+  }
+
+  if (slug === 'qr-code-generator') {
+    canvas.fillRoundedRect(cx - 82, cy - 82, 164, 164, 18, white);
+    canvas.strokeRoundedRect(cx - 82, cy - 82, 164, 164, 18, 4, accent);
+    canvas.strokeRoundedRect(cx - 62, cy - 62, 52, 52, 8, 8, dark);
+    canvas.fillRect(cx - 46, cy - 46, 20, 20, accent);
+    canvas.strokeRoundedRect(cx + 10, cy - 62, 52, 52, 8, 8, dark);
+    canvas.fillRect(cx + 26, cy - 46, 20, 20, accent);
+    canvas.strokeRoundedRect(cx - 62, cy + 10, 52, 52, 8, 8, dark);
+    canvas.fillRect(cx - 46, cy + 26, 20, 20, accent);
+    canvas.fillRect(cx + 12, cy + 12, 18, 18, dark);
+    canvas.fillRect(cx + 38, cy + 12, 22, 18, accent);
+    canvas.fillRect(cx + 12, cy + 38, 22, 22, accent);
+    canvas.fillRect(cx + 42, cy + 42, 18, 18, dark);
+    return;
+  }
+
+  if (slug === 'color-picker') {
+    canvas.fillRoundedRect(cx - 82, cy - 72, 48, 144, 14, [236, 72, 153]);
+    canvas.fillRoundedRect(cx - 24, cy - 72, 48, 144, 14, [59, 130, 246]);
+    canvas.fillRoundedRect(cx + 34, cy - 72, 48, 144, 14, [16, 185, 129]);
+    canvas.fillCircle(cx, cy, 26, white);
+    canvas.fillCircle(cx, cy, 14, dark);
     return;
   }
 

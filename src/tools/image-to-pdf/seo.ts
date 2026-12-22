@@ -5,9 +5,9 @@
 import type { PageMetadata } from '../../platform/seo/metadata';
 
 export const metadata: PageMetadata = {
-  title: 'Image to PDF Converter – Convert Multiple Images | AHADEX',
+  title: 'Free Image to PDF Converter – JPG & PNG to A4 (No Upload)',
   description:
-    'Convert JPG, PNG, and WebP images into a PDF file for free. Arrange page order, set A4 or Letter size and orientation, and download locally.',
+    'Convert multiple JPG, PNG & WebP photos into a single A4 or Letter PDF right in your browser. Reorder pages, pick orientation—zero uploads, no watermark.',
   path: '/image-to-pdf/',
   canonicalPath: '/image-to-pdf/',
   ogImage: 'https://ahadex.online/og/image-to-pdf.png',

@@ -7,7 +7,7 @@ import type { PageMetadata } from '../../platform/seo/metadata';
 export const metadata: PageMetadata = {
   title: 'Image Metadata Remover – Strip EXIF & GPS Free | AHADEX',
   description:
-    'Inspect and strip EXIF camera info, GPS coordinates, XMP, and text chunks from JPG, PNG, and WebP photos locally in your browser without uploads.',
+    'Strip EXIF camera data, GPS location, XMP & text chunks from iPhone, Android & DSLR JPG, PNG or WebP photos before sharing—100% local, zero server uploads.',
   path: '/image-metadata-remover/',
   canonicalPath: '/image-metadata-remover/',
   ogImage: 'https://ahadex.online/og/image-metadata-remover.png',

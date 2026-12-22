@@ -269,6 +269,16 @@ export const FAQ: readonly FAQItem[] = [
     answer:
       'Yes, for lossy formats. Each re-encode of a JPEG or WebP image loses some quality. Start from the original file whenever possible.',
   },
+  {
+    question: 'How do I compress an image under 100 KB or 200 KB for an online form?',
+    answer:
+      'Choose JPEG or WebP output, set a maximum width or height (for example 1280 px or 800 px), and lower the quality slider step by step until the preview readout meets your portal limit. Everything runs locally without uploading your photo.',
+  },
+  {
+    question: 'Is it safe to compress passport photos or ID images here?',
+    answer:
+      'Yes. Because compression happens strictly inside your browser tab via the Canvas API and a Web Worker, passport photos, visa scans, and job application images are never transmitted to or stored on an external server.',
+  },
 ];
 
 export const REFERENCES: readonly Reference[] = [
