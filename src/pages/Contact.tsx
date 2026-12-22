@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import TrustCrossLinks from '../components/layout/TrustCrossLinks';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { interpolateTemplate } from '../i18n/translations/common';
@@ -35,6 +36,72 @@ const CONTACT_META_COPY = {
   },
 } as const;
 
+const CONTACT_FAQ_COPY = {
+  en: {
+    heading: 'Support & Privacy Questions',
+    items: [
+      {
+        q: 'Do you ever receive the files I process in AHADEX tools?',
+        a: 'No. Every PDF, image, QR code, color picker, and CV workflow runs locally inside your own browser memory. Please never email confidential passwords or identity documents when reporting a bug—describe the file format, approximate size, and browser version instead.',
+      },
+      {
+        q: 'What details help fix a bug or browser issue fastest?',
+        a: 'Share the tool name, your device and browser (for example Chrome on Android or Safari on macOS), the input file type and size, and what happened on screen. Reproducible details allow us to diagnose and ship fixes quickly.',
+      },
+      {
+        q: 'Can I request a new free browser utility or translation improvement?',
+        a: 'Yes. Send your suggestion via WhatsApp, email, or GitHub Issues. We prioritize practical, privacy-first tools that work cleanly on both mobile and desktop in English, Bengali, and Arabic.',
+      },
+      {
+        q: 'How are email addresses and WhatsApp messages used?',
+        a: 'Messages you send are used solely to reply to your inquiry, troubleshoot issues, or coordinate partnerships. We do not sell, rent, or subscribe senders to automated marketing lists.',
+      },
+    ],
+  },
+  bn: {
+    heading: 'সাপোর্ট ও গোপনীয়তা সম্পর্কিত সাধারণ প্রশ্ন',
+    items: [
+      {
+        q: 'আমি AHADEX টুলে যেসব ফাইল প্রসেস করি সেগুলো কি আপনারা পান?',
+        a: 'না। প্রতিটি PDF, ছবি, QR কোড, কালার পিকার ও CV তৈরির কাজ সম্পূর্ণ আপনার ব্রাউজারের লোকাল মেমোরিতে হয়। কোনো বাগ রিপোর্ট করার সময় ব্যক্তিগত পাসওয়ার্ড বা গোপন পরিচয়পত্র পাঠাবেন না—শুধু ফাইলের ধরন, আনুমানিক সাইজ ও ব্রাউজারের নাম লিখলেই যথেষ্ট।',
+      },
+      {
+        q: 'কোন তথ্যগুলো দিলে বাগ দ্রুত সমাধান করা সম্ভব হয়?',
+        a: 'টুলের নাম, আপনার ডিভাইস ও ব্রাউজার (যেমন Android-এ Chrome বা macOS-এ Safari), ফাইলের ফরম্যাট ও সাইজ এবং স্ক্রিনে কী সমস্যা দেখা গেছে তা উল্লেখ করুন। এতে দ্রুত সমস্যার কারণ খুঁজে সমাধান আপডেট করা যায়।',
+      },
+      {
+        q: 'আমি কি নতুন কোনো ফ্রি টুল বা অনুবাদ উন্নতির অনুরোধ করতে পারি?',
+        a: 'হ্যাঁ। WhatsApp, ইমেইল অথবা GitHub Issues-এ আপনার প্রস্তাব পাঠান। ইংরেজি, বাংলা ও আরবি—তিন ভাষাতেই মোবাইল ও ডেস্কটপে ভালোভাবে চলে এমন বাস্তবমুখী টুলগুলোকে আমরা অগ্রাধিকার দিই।',
+      },
+      {
+        q: 'ইমেইল ঠিকানা বা WhatsApp বার্তা কীভাবে ব্যবহার করা হয়?',
+        a: 'আপনার পাঠানো বার্তা শুধুমাত্র আপনার প্রশ্নের উত্তর দেওয়া, সমস্যা সমাধান বা সহযোগিতার যোগাযোগের জন্য ব্যবহার করা হয়। কোনো ইমেইল বিক্রি, ভাড়া বা মার্কেটিং লিস্টে যুক্ত করা হয় না।',
+      },
+    ],
+  },
+  ar: {
+    heading: 'أسئلة شائعة حول الدعم والخصوصية',
+    items: [
+      {
+        q: 'هل تتلقون الملفات التي أعالجها داخل أدوات AHADEX؟',
+        a: 'لا. تعمل كل أدوات PDF والصور ورموز QR ومنتقي الألوان والسيرة الذاتية محليًا بالكامل داخل ذاكرة متصفحك. يُرجى عدم إرسال كلمات مرور أو مستندات هوية سرية عند الإبلاغ عن خلل؛ يكفي ذكر نوع الملف وحجمه التقريبي وإصدار المتصفح.',
+      },
+      {
+        q: 'ما التفاصيل التي تساعد في إصلاح أي مشكلة بأسرع وقت؟',
+        a: 'اذكر اسم الأداة ونوع الجهاز والمتصفح (مثل Chrome على Android أو Safari على macOS) وصيغة الملف وحجمه ووصف ما ظهر على الشاشة، فذلك يسرّع إعادة الإنتاج وإصدار الإصلاح.',
+      },
+      {
+        q: 'هل يمكنني اقتراح أداة مجانية جديدة أو تحسين ترجمة؟',
+        a: 'نعم. أرسل اقتراحك عبر WhatsApp أو البريد الإلكتروني أو GitHub Issues. نعطي الأولوية للأدوات العملية التي تحترم الخصوصية وتعمل بسلاسة على الجوال والحاسوب بالعربية والإنجليزية والبنغالية.',
+      },
+      {
+        q: 'كيف تُستخدم عناوين البريد الإلكتروني ورسائل WhatsApp؟',
+        a: 'تُستخدم رسائلك للرد على استفسارك أو حل المشكلات أو التنسيق حول الشراكات فقط، ولا نبيع بيانات التواصل أو نضيفها إلى قوائم تسويق تلقائية.',
+      },
+    ],
+  },
+} as const;
+
 interface ContactErrors {
   name?: string;
   email?: string;
@@ -53,6 +120,7 @@ export default function Contact() {
   const { descriptor, locale, localizePath } = useLocale();
   const t = LEGAL_TRANSLATIONS[locale].contact;
   const metaCopy = CONTACT_META_COPY[locale];
+  const faqCopy = CONTACT_FAQ_COPY[locale];
 
   const env = getEnvironment();
   const origin =
@@ -515,6 +583,28 @@ export default function Contact() {
             </h2>
             <p>{t.responseBody}</p>
           </div>
+
+          <section
+            aria-labelledby="contact-faq-heading"
+            className="mt-10 space-y-4 border-t border-slate-200/80 pt-8"
+          >
+            <h2
+              id="contact-faq-heading"
+              className="font-display text-xl font-semibold text-slate-900"
+            >
+              {faqCopy.heading}
+            </h2>
+            <dl className="space-y-4">
+              {faqCopy.items.map((item) => (
+                <div key={item.q} className="rounded-xl border border-slate-200/80 bg-white/60 p-4">
+                  <dt className="text-sm font-semibold text-slate-900">{item.q}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-slate-700">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <TrustCrossLinks currentPath="/contact/" />
         </div>
       </div>
     </>

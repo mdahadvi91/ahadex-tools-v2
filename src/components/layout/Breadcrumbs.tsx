@@ -47,6 +47,9 @@ export default function Breadcrumbs() {
         ? window.location.origin
         : 'https://ahadex.online';
 
+  // Tool routes already emit a canonical BreadcrumbList node inside their schema.ts @graph.
+  const isToolRoute = toolRoutes.some((r) => r.path === basePath);
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -60,10 +63,12 @@ export default function Breadcrumbs() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
-      />
+      {!isToolRoute && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+        />
+      )}
       <nav aria-label={t.ariaLabel} className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
           {crumbs.map((crumb, index) => (

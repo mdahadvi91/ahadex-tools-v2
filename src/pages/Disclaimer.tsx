@@ -1,11 +1,27 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import TrustCrossLinks from '../components/layout/TrustCrossLinks';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 import { serializeJsonLd } from '../lib/json-ld';
 
 const POLICY_UPDATED_DATE = '2026-12-21';
+
+const DISCLAIMER_NOTE_COPY = {
+  en: {
+    heading: 'Practical Verification Checklist',
+    body: 'Before submitting any generated or compressed file to an employer, university, government portal, or print shop, open the downloaded file locally to verify page layout, text legibility, image sharpness, QR scannability, or color accuracy. AHADEX Tools never retains copies of processed files, so keeping an untouched original backup on your own device is always recommended.',
+  },
+  bn: {
+    heading: 'ব্যবহারিক যাচাইকরণ নির্দেশনা',
+    body: 'কোনো চাকরি, বিশ্ববিদ্যালয়, সরকারি পোর্টাল বা প্রিন্ট শপে তৈরি বা কম্প্রেস করা ফাইল জমা দেওয়ার আগে ডাউনলোড করা ফাইলটি নিজে খুলে লেআউট, লেখার স্পষ্টতা, ছবির মান, QR কোড স্ক্যান বা রঙের সঠিকতা যাচাই করে নিন। AHADEX Tools কোনো প্রসেস করা ফাইলের কপি সংরক্ষণ করে না, তাই নিজের ডিভাইসে মূল ফাইলের ব্যাকআপ রাখা সবসময়ই উত্তম।',
+  },
+  ar: {
+    heading: 'تذكير عملي للتحقق قبل الاستخدام',
+    body: 'قبل إرسال أي ملف مُنشأ أو مضغوط إلى جهة عمل أو جامعة أو بوابة رسمية أو مطبعة، افتح الملف المحمّل محليًا للتحقق من تنسيق الصفحات ووضوح النص وجودة الصورة وإمكانية مسح رمز QR أو دقة الألوان. لا تحتفظ AHADEX Tools بأي نسخ من ملفاتك، لذا يُنصح دائمًا بالاحتفاظ بنسخة أصلية احتياطية على جهازك.',
+  },
+} as const;
 
 export default function Disclaimer() {
   const { descriptor, locale, localizePath } = useLocale();
@@ -120,7 +136,14 @@ export default function Disclaimer() {
               </Link>
               {t.s7End}
             </p>
+
+            <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">
+              {DISCLAIMER_NOTE_COPY[locale].heading}
+            </h2>
+            <p>{DISCLAIMER_NOTE_COPY[locale].body}</p>
           </div>
+
+          <TrustCrossLinks currentPath="/disclaimer/" />
         </div>
       </div>
     </>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import TrustCrossLinks from '../components/layout/TrustCrossLinks';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
@@ -255,6 +256,8 @@ export default function CookiePolicy() {
               {t.contactEnd}
             </p>
           </div>
+
+          <TrustCrossLinks currentPath="/cookie-policy/" />
         </div>
       </div>
     </>
