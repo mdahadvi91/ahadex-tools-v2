@@ -122,7 +122,7 @@ function DemoPortrait({
       {!imgFailed ? (
         <img
           src={src}
-          alt=""
+          alt={`${template.name} sample portrait`}
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setImgFailed(true)}

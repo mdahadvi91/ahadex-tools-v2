@@ -1,39 +1,48 @@
 User-agent: *
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 # Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Googlebot-Image
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Google-InspectionTool
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Yandex
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: DuckDuckBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Slurp
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Applebot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 # Google AdSense & Ads Verification Crawlers
 User-agent: Mediapartners-Google
@@ -46,65 +55,81 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: GoogleOther
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Anthropic-ai
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: Meta-ExternalFetcher
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /404.html
+Disallow: /cdn-cgi/
 
 Sitemap: https://ahadex.online/sitemap.xml
