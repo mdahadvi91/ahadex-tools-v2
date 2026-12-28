@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
 import TrustCrossLinks from '../components/layout/TrustCrossLinks';
+import { FOUNDER_PROFILE, buildFounderPersonJsonLd } from '../config/author';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { interpolateTemplate } from '../i18n/translations/common';
@@ -20,12 +21,16 @@ const CONTACT_META_COPY = {
     githubIssuesLabel: 'Public bug & feature tracker:',
     githubIssuesLinkText: 'Open an issue on GitHub',
     githubIssuesNote: 'for reproducible bugs, browser compatibility notes, or new tool requests.',
+    founderLabel: 'Founder & operator:',
+    founderProfileLink: 'View founder profile',
   },
   bn: {
     lastUpdated: `সর্বশেষ হালনাগাদ: ${CONTACT_UPDATED_DATE}`,
     githubIssuesLabel: 'পাবলিক বাগ ও ফিচার ট্র্যাকার:',
     githubIssuesLinkText: 'GitHub-এ একটি ইস্যু খুলুন',
     githubIssuesNote: 'পুনরুৎপাদনযোগ্য বাগ, ব্রাউজার সমস্যা বা নতুন টুলের অনুরোধের জন্য।',
+    founderLabel: 'প্রতিষ্ঠাতা ও পরিচালনাকারী:',
+    founderProfileLink: 'প্রতিষ্ঠাতার পরিচিতি দেখুন',
   },
   ar: {
     lastUpdated: `آخر تحديث: ${CONTACT_UPDATED_DATE}`,
@@ -33,6 +38,8 @@ const CONTACT_META_COPY = {
     githubIssuesLinkText: 'افتح بلاغًا على GitHub',
     githubIssuesNote:
       'للأخطاء القابلة لإعادة الإنتاج أو ملاحظات توافق المتصفحات أو طلبات الأدوات الجديدة.',
+    founderLabel: 'المؤسس والمشغّل:',
+    founderProfileLink: 'عرض ملف المؤسس',
   },
 } as const;
 
@@ -117,7 +124,7 @@ interface PreparedDrafts {
 type TopicKey = 'bug' | 'feature' | 'privacy' | 'business';
 
 export default function Contact() {
-  const { descriptor, locale, localizePath } = useLocale();
+  const { descriptor, locale, localizeHref, localizePath } = useLocale();
   const t = LEGAL_TRANSLATIONS[locale].contact;
   const metaCopy = CONTACT_META_COPY[locale];
   const faqCopy = CONTACT_FAQ_COPY[locale];
@@ -145,6 +152,12 @@ export default function Contact() {
       '@id': `${origin}/#organization`,
       name: 'AHADEX Tools',
       url: `${origin}/`,
+      sameAs: [
+        'https://github.com/mdahadvi91/ahadex-tools-v2',
+        FOUNDER_PROFILE.socialLinks.linkedin,
+        FOUNDER_PROFILE.socialLinks.facebook,
+      ],
+      founder: buildFounderPersonJsonLd(origin, locale),
       contactPoint: [
         {
           '@type': 'ContactPoint',
@@ -517,6 +530,34 @@ export default function Contact() {
                 {metaCopy.githubIssuesLinkText}
               </a>{' '}
               {metaCopy.githubIssuesNote}
+            </p>
+            <p>
+              {metaCopy.founderLabel}{' '}
+              <span className="font-medium text-slate-900">{FOUNDER_PROFILE.name}</span> ·{' '}
+              <a
+                href={localizeHref('/about/#founder')}
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                {metaCopy.founderProfileLink}
+              </a>{' '}
+              ·{' '}
+              <a
+                href={FOUNDER_PROFILE.socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                LinkedIn
+              </a>{' '}
+              ·{' '}
+              <a
+                href={FOUNDER_PROFILE.socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-700 underline hover:text-brand-800"
+              >
+                Facebook
+              </a>
             </p>
 
             <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">

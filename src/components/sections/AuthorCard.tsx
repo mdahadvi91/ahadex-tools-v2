@@ -13,7 +13,7 @@ export interface AuthorCardProps {
 }
 
 export default function AuthorCard({ variant = 'compact', id }: AuthorCardProps) {
-  const { locale, localizePath } = useLocale();
+  const { locale, localizeHref } = useLocale();
   const copy = FOUNDER_PROFILE.locales[locale];
   const isFull = variant === 'full';
   const headingId = id ? `${id}-heading` : isFull ? 'founder-profile-heading' : undefined;
@@ -103,7 +103,7 @@ export default function AuthorCard({ variant = 'compact', id }: AuthorCardProps)
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {!isFull && (
               <Link
-                to={localizePath('/about/#founder')}
+                to={localizeHref('/about/#founder')}
                 className="inline-flex min-h-8 items-center rounded-lg border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-50"
               >
                 {copy.viewProfileLabel}

@@ -123,12 +123,12 @@ export async function runRobotsAndLlmsValidation(
         message: 'llms.txt must reference AHADEX Tools and https://ahadex.online/.',
       });
     }
-    if (llms.includes('/tools/') || llms.includes('www.')) {
+    if (llms.includes('/tools/') || llms.includes('www.ahadex.online')) {
       issues.push({
         code: 'LLMS_STALE_PATHS',
         severity: 'critical',
         target: llmsPath,
-        message: 'llms.txt contains deprecated /tools/ or www. URLs.',
+        message: 'llms.txt contains deprecated /tools/ or www.ahadex.online URLs.',
       });
     }
 
@@ -157,12 +157,12 @@ export async function runRobotsAndLlmsValidation(
       });
     } else {
       const llmsFull = readTextFile(llmsFullPath);
-      if (llmsFull.includes('/tools/') || llmsFull.includes('www.')) {
+      if (llmsFull.includes('/tools/') || llmsFull.includes('www.ahadex.online')) {
         issues.push({
           code: 'LLMS_FULL_STALE_PATHS',
           severity: 'critical',
           target: llmsFullPath,
-          message: 'llms-full.txt contains deprecated /tools/ or www. URLs.',
+          message: 'llms-full.txt contains deprecated /tools/ or www.ahadex.online URLs.',
         });
       }
       const enLiveTools = liveTools.filter((t) => t.locale === 'en');

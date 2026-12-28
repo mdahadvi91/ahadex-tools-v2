@@ -68,7 +68,7 @@ Each tool module (`src/tools/<slug>/`) encapsulates:
 | **Productivity & Utilities** | [QR Code Generator](https://ahadex.online/qr-code-generator/)         | [EN](https://ahadex.online/qr-code-generator/) · [BN](https://ahadex.online/bn/qr-code-generator/) · [AR](https://ahadex.online/ar/qr-code-generator/)                |
 | **Productivity & Utilities** | [Color Picker](https://ahadex.online/color-picker/)                   | [EN](https://ahadex.online/color-picker/) · [BN](https://ahadex.online/bn/color-picker/) · [AR](https://ahadex.online/ar/color-picker/)                               |
 
-All **19** tools and **14** static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English ([`/`](https://ahadex.online/)), Bengali ([`/bn/`](https://ahadex.online/bn/)), and Arabic RTL ([`/ar/`](https://ahadex.online/ar/)), producing **99** static URLs in `sitemap.xml` plus legacy `301` redirects for `/tools/*` and `/tool/*`.
+All **19** tools and **14** informational pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy, Guides hub, and practical guide articles) are published across English ([`/`](https://ahadex.online/)), Bengali ([`/bn/`](https://ahadex.online/bn/)), and Arabic RTL ([`/ar/`](https://ahadex.online/ar/)), producing **99** static URLs in `sitemap.xml` plus legacy `301` redirects for `/tools/*` and `/tool/*`.
 <!-- TOOLS-SECTION:END -->
 
 ---

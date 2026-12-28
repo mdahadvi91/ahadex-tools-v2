@@ -10,6 +10,7 @@ import RelatedTools from '../components/sections/RelatedTools';
 import SEOArticle from '../components/sections/SEOArticle';
 import ToolCategories from '../components/sections/ToolCategories';
 import ShareToolCard from '../components/tools/ShareToolCard';
+import { FOUNDER_PROFILE, buildFounderPersonJsonLd } from '../config/author';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { HOME_TRANSLATIONS } from '../i18n/translations/home';
@@ -53,7 +54,12 @@ export default function Home() {
           width: 512,
           height: 512,
         },
-        sameAs: ['https://github.com/mdahadvi91/ahadex-tools-v2'],
+        sameAs: [
+          'https://github.com/mdahadvi91/ahadex-tools-v2',
+          FOUNDER_PROFILE.socialLinks.linkedin,
+          FOUNDER_PROFILE.socialLinks.facebook,
+        ],
+        founder: buildFounderPersonJsonLd(origin, locale),
         knowsAbout: [
           'Client-side PDF compression, merging, splitting, and PDF-to-JPG conversion',
           'Browser-based image compression, resizing, EXIF metadata removal, and background removal',

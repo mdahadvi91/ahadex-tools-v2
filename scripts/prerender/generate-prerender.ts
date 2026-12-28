@@ -7,9 +7,12 @@
  * plus a static 404.html fallback and updated llms.txt.
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_CONFIG } from '../../config/site.config';
+import { FOUNDER_PROFILE } from '../../src/config/author';
+import { GUIDE_ENTRIES } from '../../src/content/guides';
 import {
   LOCALE_DESCRIPTORS,
   SUPPORTED_LOCALES,
@@ -95,13 +98,15 @@ export function injectPrerenderedDocument(
     .replace(/<meta\s+name="description"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="robots"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="google-adsense-account"[\s\S]*?\/>\s*/gi, '')
+    .replace(/<meta\s+name="msvalidate\.01"[\s\S]*?\/>\s*/gi, '')
     .replace(/<script[^>]*data-ahadex-cmp[^>]*><\/script>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>\s*/gi, '')
     .replace(/<link\s+rel="alternate"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[\s\S]*?\/>\s*/gi, '')
     .replace(/<meta\s+name="twitter:[^"]*"[\s\S]*?\/>\s*/gi, '');
 
-  const bingToken = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim();
+  const bingToken =
+    (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim() || 'C8F7BC1E3964CB84D3AC469DF0BD2EA3';
   const yandexToken = (process.env.VITE_YANDEX_SITE_VERIFICATION ?? '').trim();
   const adsensePublisherId = (process.env.VITE_ADSENSE_PUBLISHER_ID ?? '').trim();
   const cmpProvider = (process.env.VITE_CMP_PROVIDER ?? '').trim().toLowerCase();
@@ -232,6 +237,25 @@ async function resolveRouteHeadMetadata(
     }
   }
 
+  const matchedGuide = GUIDE_ENTRIES.find((entry) => entry.path === route.basePath);
+  if (matchedGuide) {
+    return {
+      title: route.title,
+      description: route.description,
+      canonicalUrl: route.canonicalUrl,
+      robotsContent,
+      ogType: 'article',
+      ogImage: matchedGuide.ogImage,
+      ogImageAlt: `${route.title} — ${SITE_CONFIG.name}`,
+      htmlLang: descriptor.htmlLang,
+      dir: descriptor.dir,
+      ogLocale: descriptor.ogLocale,
+      ogLocaleAlternates,
+      alternates,
+      fontStylesheetHref: descriptor.fontStylesheetHref,
+    };
+  }
+
   return {
     title: route.title,
     description: route.description,
@@ -320,9 +344,12 @@ async function generateLlmsDocuments(
     `- Full Reference for AI Assistants: ${SITE_CONFIG.origin}/llms-full.txt`,
     `- XML Sitemap (Multilingual EN/BN/AR): ${SITE_CONFIG.origin}/sitemap.xml`,
     `- Default Preview Image: ${SITE_CONFIG.origin}/og/default.png`,
+    `- Founder & CEO: ${FOUNDER_PROFILE.name} (Based in Dubai, United Arab Emirates) — ${SITE_CONFIG.origin}/about/#founder`,
     `- Contact (Email): ${SITE_CONFIG.contactEmail}`,
     `- Contact (WhatsApp): ${SITE_CONFIG.contactWhatsApp} (${SITE_CONFIG.contactWhatsAppUrl})`,
     `- Source Repository: ${SITE_CONFIG.repository}`,
+    `- LinkedIn: ${FOUNDER_PROFILE.socialLinks.linkedin}`,
+    `- Facebook: ${FOUNDER_PROFILE.socialLinks.facebook}`,
     '',
     '## Key Privacy, Speed & Pricing Facts',
     '- Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.',
@@ -395,9 +422,12 @@ async function generateLlmsDocuments(
     `- Concise Index: ${SITE_CONFIG.origin}/llms.txt`,
     `- Multilingual XML Sitemap: ${SITE_CONFIG.origin}/sitemap.xml`,
     `- Default Preview Image: ${SITE_CONFIG.origin}/og/default.png`,
+    `- Founder & CEO: ${FOUNDER_PROFILE.name} (Based in Dubai, United Arab Emirates) — ${SITE_CONFIG.origin}/about/#founder`,
     `- Contact Email: ${SITE_CONFIG.contactEmail}`,
     `- Contact WhatsApp: ${SITE_CONFIG.contactWhatsApp} (${SITE_CONFIG.contactWhatsAppUrl})`,
     `- Open Source Repository: ${SITE_CONFIG.repository}`,
+    `- LinkedIn: ${FOUNDER_PROFILE.socialLinks.linkedin}`,
+    `- Facebook: ${FOUNDER_PROFILE.socialLinks.facebook}`,
     `- Privacy, Cookie, Terms & Disclaimer Policies: ${SITE_CONFIG.origin}/privacy-policy/ | ${SITE_CONFIG.origin}/cookie-policy/ | ${SITE_CONFIG.origin}/terms/ | ${SITE_CONFIG.origin}/disclaimer/`,
     '',
     '## Core Facts for AI Search Assistants',
@@ -584,6 +614,9 @@ export async function generatePrerenderedSite(
   });
   writeTextFile(path.join(distDir, '404.html'), notFoundHtml);
   outputFiles.push('404.html');
+
+  // Never publish temporary chat screenshot attachments from public/assets/aistudio into dist/.
+  fs.rmSync(path.join(distDir, 'assets', 'aistudio'), { recursive: true, force: true });
 
   // Keep llms.txt and llms-full.txt cleanly updated during prerendering for AI answer engines.
   const { llmsTxt, llmsFullTxt } = await generateLlmsDocuments(routes, toolDirectories);

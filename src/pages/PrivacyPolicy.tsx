@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import TrustCrossLinks from '../components/layout/TrustCrossLinks';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
@@ -323,6 +324,8 @@ export default function PrivacyPolicy() {
               {t.s8End}
             </p>
           </div>
+
+          <TrustCrossLinks currentPath="/privacy-policy/" />
         </div>
       </div>
     </>

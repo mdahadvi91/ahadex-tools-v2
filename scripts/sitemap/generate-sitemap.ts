@@ -91,6 +91,8 @@ export function getCandidateFilesForRoute(
       path.join(toolDir, 'translations.ts'),
       path.join(toolDir, 'visual-guide.ts'),
       path.join(toolDir, 'Tool.tsx'),
+      path.join(rootDir, 'src', 'config', 'author.ts'),
+      path.join(rootDir, 'src', 'components', 'sections', 'AuthorCard.tsx'),
     );
   } else if (route.basePath === '/') {
     candidateFiles.push(path.join(rootDir, 'src', 'pages', 'Home.tsx'));
@@ -107,10 +109,25 @@ export function getCandidateFilesForRoute(
       'guides/remove-gps-exif-before-sharing': 'guides/RemoveGpsExifBeforeSharing.tsx',
       'guides/shrink-pdf-for-email': 'guides/ShrinkPdfForEmail.tsx',
       'guides/build-ats-friendly-cv-pdf': 'guides/BuildAtsFriendlyCvPdf.tsx',
+      'guides/create-photo-badge-qr-code': 'guides/CreatePhotoBadgeQrCode.tsx',
+      'guides/pick-hex-colors-wcag-contrast': 'guides/PickHexColorsWcagContrast.tsx',
     };
     const fileName = pageMap[route.slug];
     if (fileName) {
       candidateFiles.push(path.join(rootDir, 'src', 'pages', fileName));
+    }
+    if (route.slug === 'guides' || route.slug.startsWith('guides/')) {
+      candidateFiles.push(
+        path.join(rootDir, 'src', 'content', 'guides.ts'),
+        path.join(rootDir, 'src', 'pages', 'GuideDetail.tsx'),
+        path.join(rootDir, 'src', 'config', 'author.ts'),
+      );
+    }
+    if (route.slug === 'about' || route.slug === 'contact') {
+      candidateFiles.push(
+        path.join(rootDir, 'src', 'config', 'author.ts'),
+        path.join(rootDir, 'src', 'components', 'sections', 'AuthorCard.tsx'),
+      );
     }
   }
   return candidateFiles.filter((filePath) => fs.existsSync(filePath));

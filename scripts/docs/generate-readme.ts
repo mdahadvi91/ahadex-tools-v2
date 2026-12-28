@@ -144,7 +144,7 @@ export function buildToolsSectionMarkdown(options: BuildToolsSectionOptions): st
     '',
     table,
     '',
-    `All **${liveTools.length}** tools and **${staticPageCount}** static pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy) are published across English ([\`/\`](${origin}/)), Bengali ([\`/bn/\`](${origin}/bn/)), and Arabic RTL ([\`/ar/\`](${origin}/ar/)), producing **${options.routeCount}** static URLs in \`sitemap.xml\` plus legacy \`301\` redirects for \`/tools/*\` and \`/tool/*\`.`,
+    `All **${liveTools.length}** tools and **${staticPageCount}** informational pages (Home, About, Contact, Privacy Policy, Terms, Disclaimer, Cookie Policy, Guides hub, and practical guide articles) are published across English ([\`/\`](${origin}/)), Bengali ([\`/bn/\`](${origin}/bn/)), and Arabic RTL ([\`/ar/\`](${origin}/ar/)), producing **${options.routeCount}** static URLs in \`sitemap.xml\` plus legacy \`301\` redirects for \`/tools/*\` and \`/tool/*\`.`,
     '<!-- TOOLS-SECTION:END -->',
   ].join('\n');
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FOUNDER_PROFILE } from '../../config/author';
 import { useLocale } from '../../i18n/context';
 import { COMMON_TRANSLATIONS } from '../../i18n/translations/common';
 import { getLocalizedRouteMeta } from '../../lib/tool-display';
@@ -97,6 +98,29 @@ export default function Footer() {
                 </svg>
                 <span>{t.footer.openSourceGithub}</span>
               </a>
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                <a
+                  href={FOUNDER_PROFILE.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${FOUNDER_PROFILE.name} on LinkedIn`}
+                  className="inline-flex min-h-7 items-center py-0.5 hover:text-brand-700 hover:underline"
+                >
+                  LinkedIn
+                </a>
+                <span aria-hidden="true" className="text-slate-400">
+                  ·
+                </span>
+                <a
+                  href={FOUNDER_PROFILE.socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${FOUNDER_PROFILE.name} on Facebook`}
+                  className="inline-flex min-h-7 items-center py-0.5 hover:text-brand-700 hover:underline"
+                >
+                  Facebook
+                </a>
+              </div>
             </div>
           </div>
 
