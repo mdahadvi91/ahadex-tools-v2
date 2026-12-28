@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Split a PDF',
     intro:
-      'Follow these three annotated screenshots from the live Split PDF workspace to upload a document, extract exact page ranges or single pages, and save your split files privately in your browser.',
+      'Follow these three annotated screenshots from the live Split PDF workspace to load a document from your phone or laptop, extract exact page ranges or single pages, and save your split files privately in your browser.',
     steps: [
       {
         stepNumber: 1,
@@ -21,13 +21,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Open the Split PDF workspace and drag a PDF file directly onto the upload panel, or click to pick one from your computer or phone. Because parsing happens locally with pdf-lib, no bytes are sent to any server.',
         proTipLabel: 'Pro tip',
         proTip:
-          'You can split large multi-page reports quickly, and unlock password-protected files beforehand if they prevent reading.',
+          'Password-protected PDFs should be unlocked first so every page can be parsed and extracted cleanly.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'Select or Drop PDF',
             explanation:
-              'Click inside the dashed frame or drop a PDF here to read its total page count instantly.',
+              'On a laptop or desktop, drag your PDF from File Explorer or Finder right into this dashed frame, or click once to browse your folders. On Android or iPhone, tap here and choose the PDF from your Files app or Downloads list. Total page count appears right away inside your browser—nothing is ever uploaded.',
           },
         ],
       },
@@ -37,28 +37,28 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 2 — Switch between custom range extraction and splitting every page.',
         alt: 'Split PDF configuration panel highlighting mode toggle, page range input, and extract button.',
         summary:
-          'After your file loads, decide whether you want to extract selected pages into a new PDF or split every page into separate single-page files. Enter comma-separated numbers or hyphen ranges such as 1-3, 5.',
+          'After your file loads, decide whether you want selected pages inside one new PDF or separate single-page files. Enter comma-separated numbers or hyphen ranges such as 1-3, 5.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Use ranges like 1-2, 4 to combine non-adjacent pages into one clean handout while leaving the rest out.',
+          'Use ranges like 1-2, 4 to extract non-adjacent pages into one tidy handout while dropping everything else.',
         callouts: [
           {
             id: 'split-mode',
             pointerLabel: 'Split Mode Option',
             explanation:
-              'Toggle to split every page individually when you need one PDF file per page.',
+              'Use this toggle to choose between extracting specific ranges into one PDF or bursting the whole document into individual single-page PDFs (ideal when separating monthly payslips, individual certificates, or scanned chapters to email separately).',
           },
           {
             id: 'page-range-input',
             pointerLabel: 'Page Range Input',
             explanation:
-              'Type exact page numbers or ranges separated by commas to pick only the pages you need.',
+              'Enter exact page numbers separated by commas and hyphens—for example, 1-3, 7 keeps pages 1, 2, 3, and 7 while leaving out pages 4–6. Double-check the total page count shown above so you do not accidentally type a page number that exceeds the document length.',
           },
           {
             id: 'extract-button',
             pointerLabel: 'Extract Pages',
             explanation:
-              'Click this action button to rebuild the selected pages losslessly inside your browser.',
+              'Click or tap this button once your mode and page selection look right. The browser copies the chosen pages losslessly (keeping original text, links, and print quality crisp) while leaving your original source PDF completely unchanged.',
           },
         ],
       },
@@ -69,22 +69,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 3 — Generated PDF output appears with its size and direct download button.',
         alt: 'Split PDF results screen pointing to the extracted file summary and Download button.',
         summary:
-          'Once extraction finishes, check the generated filename and file count shown in the summary line. Click Download to save your new PDF straight to your device.',
+          'Once extraction finishes, check the generated filename and file count shown in the summary line, then save your new PDF directly to your device.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Need to keep working? Use our Merge PDF or PDF Compressor tools right after splitting to package or shrink the output.',
+          'Need to keep working? Use Merge PDF or PDF Compressor right after splitting to reorganize or shrink the extracted document.',
         callouts: [
           {
             id: 'result-summary',
             pointerLabel: 'Output Summary',
             explanation:
-              'Confirm the generated PDF filename and total extracted pages before saving.',
+              'Check this line to confirm the extracted filename, total page count, and file size before you close the tab. This helps you catch typos like typing 1-2 instead of 1-12 before emailing an important document.',
           },
           {
             id: 'download-pdf-btn',
             pointerLabel: 'Download File',
             explanation:
-              'Saves the freshly split PDF locally with no watermark and full vector sharpness.',
+              'Tap or click Download to save your freshly split PDF (or ZIP bundle when splitting every page) with zero watermarks. On Windows or Mac, open your Downloads folder; on Android or iPhone, grab it from the Files app or browser Downloads menu.',
           },
         ],
       },
@@ -93,7 +93,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে PDF ভাগ করবেন',
     intro:
-      'আসল Split PDF ইন্টারফেসের নিচের তিনটি মার্ক করা স্ক্রিনশট দেখে সহজেই ফাইল আপলোড করুন, নির্দিষ্ট পেজ রেঞ্জ আলাদা করুন এবং ব্রাউজারেই নিরাপদে ডাউনলোড করুন।',
+      'আসল Split PDF ইন্টারফেসের নিচের তিনটি মার্ক করা স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে সহজেই ফাইল আপলোড করুন, নির্দিষ্ট পেজ রেঞ্জ আলাদা করুন এবং ব্রাউজারেই নিরাপদে ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -108,7 +108,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'PDF আপলোড বক্স',
-            explanation: 'ফাইল বেছে নিতে বা ড্র্যাগ-অ্যান্ড-ড্রপ করতে এই ড্যাশড বক্সে ক্লিক করুন।',
+            explanation:
+              'ল্যাপটপ বা ডেস্কটপে File Explorer বা Finder থেকে PDF টেনে এনে এই ড্যাশড বক্সে ছাড়ুন বা ক্লিক করে ফাইল বেছে নিন। মোবাইল (Android/iPhone) হলে এখানে ট্যাপ করে Files অ্যাপ বা Downloads ফোল্ডার থেকে PDF নিন। সাথে সাথেই মোট পেজ সংখ্যা দেখা যাবে।',
           },
         ],
       },
@@ -125,17 +126,20 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'split-mode',
             pointerLabel: 'স্প্লিট মোড অপশন',
-            explanation: 'প্রতিটি পেজকে আলাদা আলাদা PDF ফাইল করতে চাইলে এই মোড নির্বাচন করুন।',
+            explanation:
+              'একটি নির্দিষ্ট পেজ রেঞ্জ বের করতে নাকি প্রতিটি পৃষ্ঠাকে আলাদা আলাদা PDF বানাতে চান তা এখান থেকে ঠিক করুন। আলাদা আলাদা সার্টিফিকেট, বেতন রসিদ বা অধ্যায় ভাগ করতে “প্রতিটি পেজ আলাদা” মোডটি দারুণ কাজের।',
           },
           {
             id: 'page-range-input',
             pointerLabel: 'পেজ রেঞ্জ বক্স',
-            explanation: 'যেসব পেজ দরকার সেগুলোর নম্বর বা রেঞ্জ কমা দিয়ে এখানে লিখুন।',
+            explanation:
+              'যেসব পেজ নিতে চান তার নম্বর কমা ও হাইফেন দিয়ে লিখুন—যেমন 1-3, 7 লিখলে ১, ২, ৩ ও ৭ নম্বর পেজ থাকবে এবং ৪–৬ বাদ যাবে। মোট পেজ সংখ্যার চেয়ে বড় সংখ্যা যেন না পড়ে সেদিকে খেয়াল রাখুন।',
           },
           {
             id: 'extract-button',
             pointerLabel: 'Extract বাটন',
-            explanation: 'নির্বাচিত পেজগুলো দিয়ে নতুন লসলেস PDF তৈরি করতে এখানে ক্লিক করুন।',
+            explanation:
+              'মোড ও পেজ নম্বর ঠিক থাকলে এই বাটনে ক্লিক বা ট্যাপ করুন। মূল লেখা, লিংক ও প্রিন্ট কোয়ালিটি নষ্ট না করেই ব্রাউজারে নতুন PDF তৈরি হবে, আর আপনার মূল ফাইলটি আগের মতোই অক্ষত থাকবে।',
           },
         ],
       },
@@ -152,12 +156,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'result-summary',
             pointerLabel: 'ফলাফলের সারাংশ',
-            explanation: 'ডাউনলোডের আগে ফাইলের নাম ও আলাদা করা পেজ সংখ্যা নিশ্চিত করুন।',
+            explanation:
+              'ট্যাব বন্ধ করার আগে এখানে ফাইলের নাম, মোট বের হওয়া পেজ সংখ্যা ও সাইজ মিলিয়ে নিন—যাতে ভুল রেঞ্জ (যেমন 1-12 এর বদলে 1-2) ডাউনলোড হওয়ার আগেই ধরা পড়ে।',
           },
           {
             id: 'download-pdf-btn',
             pointerLabel: 'ডাউনলোড বাটন',
-            explanation: 'নতুন তৈরি PDF ফাইলটি মূল কোয়ালিটি ঠিক রেখে ডিভাইসে সেভ করে।',
+            explanation:
+              'বাটনে ট্যাপ বা ক্লিক করলেই নতুন ভাগ করা PDF ফাইলটি (অথবা সব পেজ আলাদা করলে ZIP) ডিভাইসে সেভ হবে। কম্পিউটারে Downloads ফোল্ডারে ও মোবাইলে Files অ্যাপে ফাইলটি পেয়ে যাবেন।',
           },
         ],
       },
@@ -166,7 +172,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: كيفية تقسيم ملف PDF',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة من واجهة تقسيم PDF الفعلية لرفع مستندك واستخراج صفحات محددة وحفظ الملفات بأمان داخل متصفحك.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لرفع مستندك من الهاتف أو الكمبيوتر واستخراج صفحات محددة وحفظ الملفات بأمان داخل متصفحك.',
     steps: [
       {
         stepNumber: 1,
@@ -181,7 +187,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'اختيار ملف PDF',
-            explanation: 'انقر داخل الإطار أو أسقط ملف PDF هنا لقراءة عدد صفحاته فورًا.',
+            explanation:
+              'على الكمبيوتر اسحب ملف PDF مباشرة إلى هنا أو انقر لاختياره. وعلى الهاتف (Android أو iPhone)، اضغط على المربع واختر الملف من تطبيق الملفات أو التنزيلات ليظهر عدد الصفحات فورًا داخل متصفحك.',
           },
         ],
       },
@@ -198,17 +205,20 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'split-mode',
             pointerLabel: 'وضع التقسيم',
-            explanation: 'بدّل إلى هذا الخيار لفصل كل صفحة في ملف PDF منفرد.',
+            explanation:
+              'استخدم هذا الخيار للتبديل بين استخراج نطاق صفحات محدد في ملف واحد أو فصل المستند بالكامل إلى ملفات PDF منفردة (مثالي للشهادات وكشوف الرواتب).',
           },
           {
             id: 'page-range-input',
             pointerLabel: 'نطاق الصفحات',
-            explanation: 'أدخل أرقام الصفحات أو النطاقات المفصولة بفواصل لتحديد الصفحات المطلوبة.',
+            explanation:
+              'اكتب أرقام الصفحات أو النطاقات مفصولة بفواصل مثل 1-3, 7 لاستخراج تلك الصفحات فقط وحذف البقية. تأكد أن الأرقام لا تتجاوز عدد صفحات الملف.',
           },
           {
             id: 'extract-button',
             pointerLabel: 'استخراج الصفحات',
-            explanation: 'انقر لإنشاء ملف PDF الجديد محليًا داخل متصفحك فورًا.',
+            explanation:
+              'انقر على هذا الزر لإنشاء ملف PDF الجديد محليًا داخل متصفحك دون فقدان جودة النصوص أو الروابط، مع بقاء ملفك الأصلي كما هو.',
           },
         ],
       },
@@ -226,12 +236,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'result-summary',
             pointerLabel: 'ملخص المخرجات',
-            explanation: 'تأكد من اسم الملف وعدد الصفحات المستخرجة قبل الحفظ.',
+            explanation:
+              'تأكد هنا من اسم الملف وعدد الصفحات المستخرجة وحجمه قبل إغلاق الصفحة لتجنب أي خطأ في النطاق.',
           },
           {
             id: 'download-pdf-btn',
             pointerLabel: 'تحميل الملف',
-            explanation: 'يحفظ ملف PDF المقسم مباشرة بجودته الأصلية الكاملة.',
+            explanation:
+              'يحفظ ملف PDF المقسّم (أو ملف ZIP عند فصل جميع الصفحات) دون علامة مائية في التنزيلات على الكمبيوتر أو تطبيق الملفات على الهاتف.',
           },
         ],
       },

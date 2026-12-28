@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Count Words & Reading Time',
     intro:
-      'Follow these three annotated screenshots from the real Word Counter tool to type or paste text, track live word and character totals, and tune reading and speaking speed estimates.',
+      'Follow these three annotated screenshots from the real Word Counter tool to type or paste text from your phone or laptop, track live word and character totals, and tune reading and speaking speed estimates.',
     steps: [
       {
         stepNumber: 1,
@@ -18,16 +18,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 1 — Clean local writing box supporting English, Bengali, Arabic, and Unicode.',
         alt: 'Word Counter input screen highlighting the main text editor box.',
         summary:
-          'Start typing directly inside the editor or paste an essay, blog post, email, or social caption. Counting happens immediately in your browser so drafts stay completely private.',
+          'Start typing directly inside the editor or paste an essay, blog post, email, or social caption. Counting runs immediately inside your browser tab so confidential drafts stay completely private.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Your draft handles multilingual scripts cleanly without sending keystrokes to any server.',
+          'Multilingual drafts in English, Bengali, and Arabic are counted cleanly right on your device without sending keystrokes to any server.',
         callouts: [
           {
             id: 'text-editor',
             pointerLabel: 'Paste or Type Text',
             explanation:
-              'Enter or paste any article, assignment, or script here for instant metrics.',
+              'On a laptop or desktop, click inside the box and paste text copied from Word, Google Docs, or Notepad using Ctrl+V (Windows) or Cmd+V (Mac). On Android or iPhone, tap inside once and choose Paste from the pop-up menu—or type directly with your phone keyboard. Formatting clutter is ignored so you get accurate counts instantly.',
           },
         ],
       },
@@ -37,20 +37,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 2 — Real-time metric cards update on every keystroke above the editor.',
         alt: 'Word Counter metrics screen highlighting the live Words card and synced editor.',
         summary:
-          'As you edit below, watch the top stat cards update instantaneously for words, characters, sentences, paragraphs, and estimated reading duration.',
+          'As you edit below, watch the top stat cards refresh immediately for words, characters, sentences, paragraphs, and estimated reading duration.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Keep an eye on character limits while trimming SEO meta descriptions, tweets, or ad copy.',
+          'Watch the character counter when trimming SEO meta descriptions (150–160 characters), YouTube titles, or X/Twitter posts.',
         callouts: [
           {
             id: 'words-metric',
             pointerLabel: 'Live Word Count',
-            explanation: 'Displays the exact total word count updated immediately as you type.',
+            explanation:
+              'Check this bold metric whenever you are aiming for an exact assignment target (for example, a 500-word scholarship essay or a 1,000-word blog article). Because it updates on every keystroke, you immediately see whether to expand a section or tighten wordy sentences without hitting a separate Count button.',
           },
           {
             id: 'editor-live-sync',
             pointerLabel: 'Live Editor Area',
-            explanation: 'Edit sentences here and watch every count above refresh automatically.',
+            explanation:
+              'Trim filler words, split long paragraphs, or fix spacing right inside this area and watch every stat card above recalculate instantaneously. On mobile, scroll slightly down to edit comfortably and glance back up to confirm you fit inside the required limit before copying your final text back out.',
           },
         ],
       },
@@ -60,20 +62,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — Customize words-per-minute (WPM) targets for articles or speeches.',
         alt: 'Word Counter pacing panel highlighting Reading WPM and Speaking WPM inputs.',
         summary:
-          'Fine-tune the Reading WPM and Speaking WPM values to match your audience—whether you are estimating blog read time or rehearsing a timed presentation.',
+          'Fine-tune the Reading WPM and Speaking WPM values to match your audience—whether you are estimating blog read time or rehearsing a timed speech.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Most adults read around 200–250 WPM silently and speak comfortably at 120–150 WPM aloud.',
+          'Most adults read silently at 200–250 WPM and speak clearly aloud at 120–150 WPM during presentations or videos.',
         callouts: [
           {
             id: 'reading-wpm',
             pointerLabel: 'Reading Speed (WPM)',
-            explanation: 'Set silent reading pace to calculate accurate blog or essay read times.',
+            explanation:
+              'Change this number if your readers skim technical guides faster (250–300 WPM) or read complex academic material more slowly (150–180 WPM). The estimated read time refreshes right away so you can label blog posts, newsletters, or study handouts accurately.',
           },
           {
             id: 'speaking-wpm',
             pointerLabel: 'Speaking Speed (WPM)',
-            explanation: 'Tune aloud pace for presentations, podcasts, or YouTube scripts.',
+            explanation:
+              'Enter your real rehearsed pace when preparing a YouTube script, podcast intro, wedding speech, or 5-minute interview pitch. For example, a calm 130 WPM pace helps ensure you leave breathing room for pauses and slides without running over your allotted time.',
           },
         ],
       },
@@ -82,7 +86,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে শব্দ ও পড়ার সময় গণনা করবেন',
     intro:
-      'আসল Word Counter টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে লেখা পেস্ট করুন, লাইভ শব্দ সংখ্যা দেখুন এবং পড়ার ও বলার গতি অনুযায়ী সময় হিসাব করুন।',
+      'আসল Word Counter টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে লেখা পেস্ট করুন, লাইভ শব্দ সংখ্যা দেখুন এবং পড়ার ও বলার গতি অনুযায়ী সময় হিসাব করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -97,7 +101,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'text-editor',
             pointerLabel: 'লেখা পেস্ট করুন',
-            explanation: 'তাৎক্ষণিক গণনার জন্য আপনার লেখা এখানে টাইপ বা পেস্ট করুন।',
+            explanation:
+              'কম্পিউটারে Word, Google Docs বা নোটপ্যাড থেকে লেখা কপি করে Ctrl+V (Windows) বা Cmd+V (Mac) দিয়ে এখানে পেস্ট করুন। মোবাইলে বক্সের ভেতরে ট্যাপ করে Paste চাপুন অথবা সরাসরি বাংলা বা ইংরেজিতে লিখুন—অতিরিক্ত কোনো বাটন চাপতে হবে না।',
           },
         ],
       },
@@ -109,17 +114,20 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'নিচের বক্সে লেখা সম্পাদনা করার সাথে সাথেই ওপরে মোট শব্দ, অক্ষর, বাক্য ও অনুচ্ছেদের সংখ্যা স্বয়ংক্রিয়ভাবে আপডেট হয়।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'SEO মেটা ডেস্ক্রিপশন বা সোশ্যাল পোস্ট লেখার সময় অক্ষর সীমা সহজেই মাপতে পারবেন।',
+        proTip:
+          'SEO মেটা ডেস্ক্রিপশন (১৫০–১৬০ অক্ষর) বা সোশ্যাল পোস্ট লেখার সময় অক্ষর সীমা সহজেই মাপতে পারবেন।',
         callouts: [
           {
             id: 'words-metric',
             pointerLabel: 'মোট শব্দ সংখ্যা',
-            explanation: 'আপনার লেখায় ঠিক কতটি শব্দ আছে তা লাইভ দেখায়।',
+            explanation:
+              'অ্যাসাইনমেন্ট, চাকরির আবেদন বা ব্লগ পোস্টে নির্দিষ্ট শব্দসীমা (যেমন ৫০০ বা ১,০০০ শব্দ) পূরণ করতে এই লাইভ কাউন্টারটি দেখুন। প্রতিবার লেখা যোগ বা বাদ দেওয়ার সাথে সাথেই সংখ্যাটি আপডেট হয়।',
           },
           {
             id: 'editor-live-sync',
             pointerLabel: 'লাইভ এডিটর',
-            explanation: 'এখানে লেখা পরিবর্তন করলেই ওপরের সব হিসাব সাথে সাথে আপডেট হয়।',
+            explanation:
+              'অপ্রয়োজনীয় শব্দ কাটছাঁট বা প্যারাগ্রাফ সাজানোর কাজ সরাসরি এই বক্সেই করুন—ওপরের সব হিসাব মুহূর্তেই বদলে যাবে। কাজ শেষে ফাইনাল লেখা কপি করে নিয়ে যান।',
           },
         ],
       },
@@ -131,17 +139,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'আপনার পাঠক বা দর্শকের ধরন অনুযায়ী Reading WPM এবং Speaking WPM পরিবর্তন করে নিখুঁত সময় বের করুন।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'সাধারণত মানুষ প্রতি মিনিটে ২০০–২৫০ শব্দ পড়ে এবং ১২–১৫০ শব্দ স্পষ্টভাবে বলে।',
+        proTip: 'সাধারণত মানুষ প্রতি মিনিটে ২০০–২৫০ শব্দ পড়ে এবং ১২০–১৫০ শব্দ স্পষ্টভাবে বলে।',
         callouts: [
           {
             id: 'reading-wpm',
             pointerLabel: 'পড়ার গতি (WPM)',
-            explanation: 'ব্লগ বা আর্টিকেল পড়ার সঠিক সময় জানতে এটি পরিবর্তন করুন।',
+            explanation:
+              'সাধারণ ব্লগ পাঠকের জন্য ২০০–২৫০ WPM ঠিক থাকে, আর কঠিন অ্যাকাডেমিক লেখার জন্য ১৫০–১৮০ WPM দিয়ে আসল পড়ার সময় হিসাব করতে পারবেন।',
           },
           {
             id: 'speaking-wpm',
             pointerLabel: 'বলার গতি (WPM)',
-            explanation: 'ভিডিও স্ক্রিপ্ট বা প্রেজেন্টেশনের সময় হিসাব করতে এটি ব্যবহার করুন।',
+            explanation:
+              'ইউটিউব ভিডিও স্ক্রিপ্ট, পডকাস্ট বা ক্লাস প্রেজেন্টেশনের সময় আগে থেকেই মাপতে ১৩০–১৫০ WPM বসিয়ে নিন—তাহলে নির্ধারিত সময়ের মধ্যে বক্তব্য শেষ করতে পারবেন।',
           },
         ],
       },
@@ -150,7 +160,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: عدّ الكلمات وحساب وقت القراءة',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لكتابة النص أو لصقه ومتابعة عداد الكلمات المباشر وضبط سرعة القراءة والتحدث.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لكتابة النص أو لصقه من الهاتف أو الكمبيوتر ومتابعة عداد الكلمات المباشر وضبط سرعة القراءة والتحدث.',
     steps: [
       {
         stepNumber: 1,
@@ -165,7 +175,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'text-editor',
             pointerLabel: 'أدخل النص هنا',
-            explanation: 'اكتب أو الصق أي مقال أو نص للحصول على الإحصائيات فورًا.',
+            explanation:
+              'على الكمبيوتر الصق النص المنسوخ من Word أو Google Docs عبر Ctrl+V أو Cmd+V. وعلى الهاتف اضغط داخل المربع واختر لصق أو اكتب مباشرة؛ تظهر الأرقام فورًا دون إرسال مسودتك لأي خادم.',
           },
         ],
       },
@@ -177,17 +188,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'عند التعديل في المربع السفلي، تتحدث البطاقات العلوية فورًا لتعرض عدد الكلمات والحروف والجمل والفقرات.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'مفيد جدًا لضبط أطوال أوصاف SEO أو منشورات الشبكات الاجتماعية.',
+        proTip: 'مفيد جدًا لضبط أطوال أوصاف SEO (150–160 حرفًا) أو منشورات الشبكات الاجتماعية.',
         callouts: [
           {
             id: 'words-metric',
             pointerLabel: 'عدد الكلمات',
-            explanation: 'يعرض العدد الإجمالي الدقيق للكلمات مباشرة.',
+            explanation:
+              'تابع هذا الرقم عند كتابة مقال أو واجب دراسي له حد معين من الكلمات، إذ يتحدث تلقائيًا مع كل تعديل دون الحاجة لضغط أي زر.',
           },
           {
             id: 'editor-live-sync',
             pointerLabel: 'المحرر المباشر',
-            explanation: 'عدّل النص هنا لتتحدث كل الأرقام بالأعلى تلقائيًا.',
+            explanation:
+              'حرّر الفقرات أو اختصر الجمل الطويلة هنا لتشاهد كل الإحصاءات بالأعلى تتغير لحظيًا قبل نسخ النص النهائي.',
           },
         ],
       },
@@ -204,12 +217,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'reading-wpm',
             pointerLabel: 'سرعة القراءة',
-            explanation: 'اضبطها لحساب مدة قراءة المقالات والمدونات بدقة.',
+            explanation:
+              'غيّر الرقم ليعكس سرعة جمهورك (أبطأ للنصوص العلمية وأسرع للمقالات الخفيفة) لمعرفة وقت القراءة الفعلي.',
           },
           {
             id: 'speaking-wpm',
             pointerLabel: 'سرعة التحدث',
-            explanation: 'استخدمها لتقدير مدة الخطابات ومقاطع الفيديو.',
+            explanation:
+              'مناسبة لحساب مدة نصوص الفيديو والبودكاست والعروض التقديمية بدقة قبل التسجيل أو الإلقاء.',
           },
         ],
       },

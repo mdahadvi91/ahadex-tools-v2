@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import AuthorCard from '../components/sections/AuthorCard';
+import { buildFounderPersonJsonLd } from '../config/author';
 import { getEnvironment } from '../config/environment';
 import { GUIDE_ENTRIES, getGuideBySlug, type GuideSlug } from '../content/guides';
 import { useLocale } from '../i18n/context';
@@ -72,11 +74,7 @@ export default function GuideDetail({ slug }: GuideDetailProps) {
         dateModified: guide.dateModified,
         inLanguage: descriptor.htmlLang,
         mainEntityOfPage: pageUrl,
-        author: {
-          '@type': 'Organization',
-          '@id': `${origin}/#organization`,
-          name: 'AHADEX Tools',
-        },
+        author: buildFounderPersonJsonLd(origin, locale),
         publisher: {
           '@type': 'Organization',
           '@id': `${origin}/#organization`,
@@ -206,6 +204,8 @@ export default function GuideDetail({ slug }: GuideDetailProps) {
                 ))}
               </div>
             </section>
+
+            <AuthorCard variant="compact" />
 
             <section className="border-t border-slate-200/80 pt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Remove Image Backgrounds',
     intro:
-      'Follow these three annotated screenshots from the live AI Background Remover to select a photo, run automatic edge-aware cutout segmentation locally in your browser, and download a crisp transparent PNG.',
+      'Follow these three annotated screenshots from the live AI Background Remover to select a photo from your phone or laptop, run automatic edge-aware cutout segmentation locally in your browser, and download a crisp transparent PNG.',
     steps: [
       {
         stepNumber: 1,
@@ -20,13 +20,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Drag a portrait, product photo, or graphic onto the upload box or click to browse your device. The segmentation model runs locally in WebAssembly so your photos stay private.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Clear contrast between the subject and background gives the cleanest cutout edges automatically.',
+          'Photos with clear lighting and good contrast between the subject and background produce the cleanest edges automatically.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'Upload Photo',
             explanation:
-              'Click here or drop an image to start automatic on-device background removal.',
+              'On a laptop or desktop, drag a portrait, product shot, or logo file from your folder into this dashed frame, or click to browse your computer. On Android or iPhone, tap the box to pick a picture from Photos, Gallery, or Files. The first time you run the tool, the compact AI model downloads into your browser cache once so every photo afterward stays fast and completely private on your device.',
           },
         ],
       },
@@ -36,15 +36,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 2 — Live cutout result previewed cleanly before download.',
         alt: 'Remove Background preview area showing the processed subject cutout.',
         summary:
-          'After local AI inference completes, inspect the cutout carefully in the preview frame. You can check edges around hair, clothing, or product contours before saving.',
+          'After local AI inference finishes, review the cutout carefully in the preview frame. You can inspect edges around hair, shoulders, glass, or product contours before saving.',
         proTipLabel: 'Pro tip',
         proTip:
-          'The first run downloads the compact on-device model once and caches it for instant repeat cutouts.',
+          'Once cached by your browser, repeat cutouts run noticeably faster on the same device without re-downloading the model.',
         callouts: [
           {
             id: 'cutout-preview',
             pointerLabel: 'Cutout Preview',
-            explanation: 'Check how cleanly the subject is separated from its original backdrop.',
+            explanation:
+              'Look closely at the subject edges—especially hair strands, collars, and small gaps around product handles—against the preview background. On a phone, feel free to pinch-zoom the result before saving. If a cluttered backdrop left faint shadows behind, try a slightly brighter photo taken against a plain wall or daylight window for a sharper automatic cutout.',
           },
         ],
       },
@@ -54,16 +55,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — One-click export for your clean transparent PNG cutout.',
         alt: 'Remove Background result screen highlighting the Download PNG button.',
         summary:
-          'Happy with the cutout? Click the Download button to save a high-resolution transparent PNG ready for thumbnails, stores, or presentations.',
+          'Happy with the cutout? Click Download to save a transparent PNG ready for online stores, thumbnails, presentations, or passport-style headshots.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Place the downloaded PNG straight onto slides, e-commerce listings, or your CV portrait.',
+          'Keep PNG format when placing cutouts over colored slides or store banners; converting to JPG turns the transparent area solid white or black.',
         callouts: [
           {
             id: 'download-png-btn',
             pointerLabel: 'Download PNG',
             explanation:
-              'Saves the transparent background cutout directly to your device with no watermark.',
+              'Tap or click this button to save the watermark-free transparent PNG straight to your device. On Windows or Mac, look in your Downloads folder and drag it directly into Canva, PowerPoint, Photoshop, or your CV builder. On Android and iPhone, check the Files app or browser Downloads list—do not send it through apps that flatten PNG transparency if you plan to reuse it as a sticker or overlay.',
           },
         ],
       },
@@ -72,7 +73,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে ছবির ব্যাকগ্রাউন্ড সরাবেন',
     intro:
-      'আসল AI Background Remover-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে ছবি আপলোড করুন, প্রিভিউ যাচাই করুন এবং ট্রান্সপারেন্ট PNG ডাউনলোড করুন।',
+      'আসল AI Background Remover-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে ছবি আপলোড করুন, প্রিভিউ যাচাই করুন এবং ট্রান্সপারেন্ট PNG ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -82,12 +83,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'পোর্ট্রেট বা প্রোডাক্ট ছবিটি ড্রপজোনে ছাড়ুন অথবা ক্লিক করে সিলেক্ট করুন। ONNX মডেল আপনার ডিভাইসেই রান হয় বলে কোনো ছবি সার্ভারে যায় না।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'মূল বিষয়বস্তু ও ব্যাকগ্রাউন্ডের মধ্যে ভালো কনট্রাস্ট থাকলে কাটআউট আরও নিখুঁত হয়।',
+        proTip: 'মূল বিষয়বস্তু ও ব্যাকগ্রাউন্ডের মধ্যে ভালো আলো ও কনট্রাস্ট থাকলে কাটআউট আরও নিখুঁত হয়।',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'ছবি আপলোড করুন',
-            explanation: 'অটোমেটিক ব্যাকগ্রাউন্ড রিমুভ শুরু করতে এখানে ক্লিক করুন বা ছবি ড্রপ করুন।',
+            explanation:
+              'ল্যাপটপ বা ডেস্কটপে যেকোনো ফোল্ডার থেকে ছবি টেনে এনে এই বক্সে ছাড়ুন অথবা ক্লিক করে সিলেক্ট করুন। Android বা iPhone-এ বক্সটিতে ট্যাপ করে গ্যালারি, Photos বা Files অ্যাপ থেকে ছবি বেছে নিন। প্রথমবার ব্যবহারের সময় ছোট AI মডেলটি ব্রাউজারে একবার ক্যাশ হয়ে যায়, এরপর প্রতিটি ছবি সম্পূর্ণ ব্যক্তিগতভাবে আপনার ডিভাইসেই দ্রুত প্রসেস হয়।',
           },
         ],
       },
@@ -104,7 +106,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'cutout-preview',
             pointerLabel: 'কাটআউট প্রিভিউ',
-            explanation: 'মূল ব্যাকগ্রাউন্ড কত সুন্দরভাবে সরেছে তা এখানে দেখে নিন।',
+            explanation:
+              'সেভ করার আগে চুলের ধার, কাঁধের বর্ডার এবং প্রোডাক্টের চারপাশ ভালো করে দেখে নিন। মোবাইলে প্রয়োজনে স্ক্রিন জুম করে ধারগুলো পরীক্ষা করুন। খুব জটিল ব্যাকগ্রাউন্ডে যদি সামান্য ছায়া থেকে যায়, তবে একরঙা দেয়াল বা ভালো আলোতে তোলা ছবি ব্যবহার করলে আরও পরিষ্কার ফলাফল পাওয়া যায়।',
           },
         ],
       },
@@ -115,12 +118,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         alt: 'Remove Background রেজাল্ট স্ক্রিনে ডাউনলোড বাটন দেখানো হয়েছে।',
         summary: 'ফলাফল পছন্দ হলে Download বাটনে ক্লিক করে হাই-রেজোলিউশন ট্রান্সপারেন্ট PNG সেভ করুন।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'ডাউনলোড করা PNG সরাসরি থাম্বনেইল, প্রোডাক্ট লিস্টিং বা CV-তে ব্যবহার করতে পারবেন।',
+        proTip:
+          'ট্রান্সপারেন্ট ব্যাকগ্রাউন্ড ধরে রাখতে ছবিটি PNG হিসেবেই ব্যবহার করুন; JPG করলে সাদা ব্যাকগ্রাউন্ড চলে আসবে।',
         callouts: [
           {
             id: 'download-png-btn',
             pointerLabel: 'PNG ডাউনলোড',
-            explanation: 'ট্রান্সপারেন্ট ব্যাকগ্রাউন্ডসহ ছবিটি সরাসরি ডিভাইসে সেভ করে।',
+            explanation:
+              'ডাউনলোড বাটনে ট্যাপ বা ক্লিক করলেই ওয়াটারমার্কবিহীন PNG ফাইলটি সরাসরি ডিভাইসে সেভ হবে। কম্পিউটারে Downloads ফোল্ডার থেকে এটি সরাসরি Canva, PowerPoint, ই-কমার্স স্টোর বা CV-তে বসাতে পারবেন। মোবাইলে Files অ্যাপ বা Downloads তালিকা থেকে ফাইলটি নিন—WhatsApp-এর সাধারণ ছবি হিসেবে পাঠালে অনেক সময় স্বচ্ছতা নষ্ট হয়ে যায়, তাই ডকুমেন্ট হিসেবে পাঠান।',
           },
         ],
       },
@@ -129,7 +134,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: إزالة خلفية الصور',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار صورتك وتشغيل القص التلقائي محليًا في المتصفح وتحميل صورة PNG شفافة.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار صورتك من الهاتف أو الكمبيوتر وتشغيل القص التلقائي محليًا في المتصفح وتحميل صورة PNG شفافة.',
     steps: [
       {
         stepNumber: 1,
@@ -139,12 +144,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'اسحب صورة شخصية أو منتجًا إلى الإطار أو انقر لاختيارها من جهازك. يعمل النموذج محليًا بالكامل للحفاظ على خصوصيتك.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'التباين الواضح بين العنصر والخلفية يمنحك حواف قص أكثر دقة.',
+        proTip: 'الإضاءة الجيدة والتباين الواضح بين العنصر والخلفية يمنحانك حواف قص أكثر دقة.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'رفع الصورة',
-            explanation: 'انقر أو أسقط صورة هنا لبدء إزالة الخلفية تلقائيًا.',
+            explanation:
+              'على الكمبيوتر اسحب الصورة الشخصية أو صورة المنتج مباشرة من مجلداتك إلى الإطار أو انقر للاختيار. وعلى الهاتف (Android أو iPhone)، اضغط على المربع لاختيار صورة من المعرض أو تطبيق الملفات. في المرة الأولى يُحفظ نموذج الذكاء الاصطناعي مؤقتًا داخل متصفحك لتصبح العمليات التالية سريعة وخاصة تمامًا.',
           },
         ],
       },
@@ -156,12 +162,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'بعد اكتمال المعالجة، راجع حواف القص حول الشعر والملابس أو المنتج داخل إطار المعاينة.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'يُحفظ النموذج مؤقتًا بعد المرة الأولى لتصبح العمليات التالية أسرع.',
+        proTip: 'يُحفظ النموذج مؤقتًا بعد المرة الأولى لتصبح العمليات التالية أسرع بكثير.',
         callouts: [
           {
             id: 'cutout-preview',
             pointerLabel: 'معاينة القص',
-            explanation: 'تحقق من نظافة عزل العنصر عن خلفيته الأصلية.',
+            explanation:
+              'افحص تفاصيل الحواف جيدًا حول الشعر والملابس والزوايا الصغيرة قبل التحميل. وعلى الهاتف يمكنك تكبير المعاينة للتأكد من نظافة العزل. إذا بقيت ظلال خفيفة بسبب خلفية مزدحمة، جرّب صورة ملتقطة بإضاءة أوضح أمام جدار هادئ للحصول على قص أنظف.',
           },
         ],
       },
@@ -172,12 +179,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         alt: 'شاشة نتائج إزالة الخلفية تشير إلى زر التحميل.',
         summary: 'انقر على زر التحميل لحفظ صورتك بدقة عالية وخلفية شفافة دون علامة مائية.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'الصورة جاهزة للاستخدام المباشر في التصميمات والعروض والمتاجر الإلكترونية.',
+        proTip:
+          'احتفظ بصيغة PNG للحفاظ على الشفافية؛ لأن تحويلها إلى JPG يحوّل الخلفية إلى لون مصمت.',
         callouts: [
           {
             id: 'download-png-btn',
             pointerLabel: 'تحميل PNG',
-            explanation: 'يحفظ الصورة الشفافة مباشرة على جهازك.',
+            explanation:
+              'اضغط لحفظ صورة PNG الشفافة الخالية من العلامة المائية مباشرة على جهازك. على الكمبيوتر تجدها في مجلد التنزيلات ويمكنك إضافتها فورًا إلى العروض التقديمية أو المتاجر الإلكترونية أو السيرة الذاتية. وعلى الهاتف استخدم تطبيق الملفات وشاركها كمستند إذا أردت الحفاظ على الشفافية.',
           },
         ],
       },

@@ -5,6 +5,7 @@
  * plus rich explanatory guidance and schema-synced HowTo anchors.
  */
 
+import AuthorCard from '../../../components/sections/AuthorCard';
 import { useLocale } from '../../../i18n/context';
 import { CV_GUIDE_STEP_ASSETS } from '../data/guide-steps';
 import { CV_MAKER_TRANSLATIONS } from '../translations';
@@ -227,6 +228,7 @@ export default function CvStepGuide() {
           );
         })}
       </ol>
+      <AuthorCard variant="compact" />
     </section>
   );
 }

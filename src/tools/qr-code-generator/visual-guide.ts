@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Create a QR Code or Photo Badge',
     intro:
-      'Follow these four real screenshots from the step-by-step QR Code Generator wizard to optionally add a photo, choose one of 12 payloads, customize position and colors, and download on the final step.',
+      'Follow these four real screenshots from the step-by-step QR Code Generator wizard to optionally add a photo from your phone or laptop, pick one of 12 payloads, customize position and colors, and download cleanly on the final step.',
     steps: [
       {
         stepNumber: 1,
@@ -17,20 +17,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 1 — Clean first screen with optional photo upload and Next button.',
         alt: 'QR Code Generator Step 1 showing the optional photo dropzone and Next button.',
         summary:
-          'Upload a PNG, JPG, or WebP photo if you want your QR code overlaid as a movable badge. Click Skip Photo & Continue if you only want a standalone QR code.',
+          'Upload a PNG, JPG, or WebP photo if you want your QR code overlaid as a movable badge on a flyer, product card, or business poster. Click Skip Photo & Continue for a standalone QR code.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Pick a poster or product image with a calm corner so the white QR badge stands out.',
+          'Pick a poster or product image with a calm, uncluttered corner so the white QR badge stands out clearly to phone cameras.',
         callouts: [
           {
             id: 'photo-dropzone',
             pointerLabel: 'Photo Dropzone',
-            explanation: 'Drop a photo here for Photo Badge Mode, or leave empty for QR-only mode.',
+            explanation:
+              'On a laptop, drag a flyer or product photo directly from your folder into this box (or click to browse). On Android or iPhone, tap here to choose a photo from Gallery, Photos, or Files. Leave this empty if you only need a standard black-and-white or colored QR code.',
           },
           {
             id: 'step1-next',
             pointerLabel: 'Next / Skip Button',
-            explanation: 'Advance to Step 2 to choose your QR payload and enter details.',
+            explanation:
+              'Tap or click this button once you are ready to move to Step 2. Whether you uploaded a background image or skipped straight past it, your session stays 100% private inside your browser tab.',
           },
         ],
       },
@@ -41,20 +43,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 2 — 12 QR payload types with focused input fields and instant live preview.',
         alt: 'QR Code Generator Step 2 showing payload buttons and real-time QR preview.',
         summary:
-          'Select what your QR code does—Link, Phone, WhatsApp, Wi-Fi, vCard, UPI, and more. Only the fields for that type appear, and typing updates the real QR preview immediately.',
+          'Select exactly what your QR code should open—Website Link, Phone, WhatsApp, Wi-Fi, vCard, Email, SMS, UPI, and more. Only the matching fields display below.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Open the encoded payload preview below the QR image to double-check phone numbers or URLs.',
+          'Always check the encoded payload text underneath the QR preview and test-scan with your phone camera before printing flyers.',
         callouts: [
           {
             id: 'payload-grid',
             pointerLabel: '12 Payload Options',
-            explanation: 'Pick the exact QR purpose; only matching input fields display below.',
+            explanation:
+              'Tap the exact action you want scanners to trigger—for instance, WhatsApp opens a pre-filled chat, Wi-Fi joins guests automatically without typing passwords, and vCard saves your contact details straight to a phone address book. Switching modes swaps only the relevant fields underneath.',
           },
           {
             id: 'live-preview',
             pointerLabel: 'Live QR Preview',
-            explanation: 'Updates instantly with a real scannable QR code as you type.',
+            explanation:
+              'As you type a URL, phone number, or Wi-Fi password, this scannable QR updates instantly on screen. Point a second phone camera right at your laptop monitor to verify that it opens the exact link or message you intended.',
           },
         ],
       },
@@ -64,15 +68,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — Badge position presets, drag placement, colors, and error correction.',
         alt: 'QR Code Generator Step 3 showing badge positioning and color style controls.',
         summary:
-          'When a photo is loaded, drag the badge to any side or click a 9-point preset. Fine-tune dot color, background, quiet zone, and error correction with live contrast checking.',
+          'When using a photo, drag the QR badge to any corner or tap a 9-point placement preset. Adjust dot color, background, quiet zone padding, and error correction with live contrast feedback.',
         proTipLabel: 'Pro tip',
-        proTip: 'Keep contrast above 4:1 and use error correction Q or H for outdoor stickers.',
+        proTip:
+          'Keep foreground/background contrast above 4:1 (dark dots on a light background always scan fastest) and pick error correction Q or H for outdoor stickers.',
         callouts: [
           {
             id: 'style-controls',
             pointerLabel: 'Position & Style',
             explanation:
-              'Adjust badge corner/size (when using a photo), colors, quiet zone, and resolution.',
+              'Use these controls to resize the badge, pick a corner preset (or drag with your mouse/finger on the photo preview), customize brand colors, and increase the white quiet zone margin around the dots. Never use light dots on a light background—scanners will fail in dim light.',
           },
         ],
       },
@@ -82,15 +87,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 4 — Final preview screen with PNG, JPG, WebP, SVG, and Copy Image.',
         alt: 'QR Code Generator Step 4 final download screen with export format buttons.',
         summary:
-          'Once your QR code or photo badge looks right, export in PNG, JPG, WebP, or vector SVG—or copy the image straight to your clipboard. Use Back to tweak anything anytime.',
+          'Once your QR code or photo badge passes your test scan, export it in PNG, JPG, WebP, or crisp vector SVG—or copy it directly to your clipboard.',
         proTipLabel: 'Pro tip',
-        proTip: 'Use SVG for crisp standalone print banners and 1024–2048 px PNG for photo badges.',
+        proTip:
+          'Choose SVG for large-format print banners and menus (scales infinitely with zero blur) and 1024–2048 px PNG for photo badges and digital posts.',
         callouts: [
           {
             id: 'download-buttons',
             pointerLabel: 'Download Options',
             explanation:
-              'All downloads live cleanly on Step 4 after you finish configuring your QR.',
+              'All export buttons live neatly on this final step so nothing clutters earlier screens. On a laptop, saved files land in Downloads; on Android or iPhone, grab them from the Files app or use Copy Image to paste right into WhatsApp, Canva, or documents.',
           },
         ],
       },
@@ -99,7 +105,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে QR কোড বা ফটো ব্যাজ বানাবেন',
     intro:
-      'আসল ৪-ধাপের QR Code Generator উইজার্ডের এই চারটি স্ক্রিনশট দেখে সহজে ছবি সিলেক্ট, ১২টি পেলোড থেকে নির্বাচন, পজিশন/রঙ সাজানো এবং শেষ ধাপে ডাউনলোড করুন।',
+      'আসল ৪-ধাপের QR Code Generator উইজার্ডের এই চারটি স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে ছবি সিলেক্ট, ১২টি পেলোড থেকে নির্বাচন, পজিশন/রঙ সাজানো এবং শেষ ধাপে ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -107,19 +113,21 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'চিত্র ১ — প্রথম পেজে শুধু ছবি সিলেক্ট ও Next বাটন।',
         alt: 'QR কোড জেনারেটর ধাপ ১ স্ক্রিনে ছবি ড্রপজোন ও Next বাটন।',
         summary:
-          'ছবির ওপর QR ব্যাজ বসাতে PNG, JPG বা WebP ছবি সিলেক্ট করুন। শুধু QR চাইলে Skip Photo & Continue বাটনে ক্লিক করুন।',
+          'পোস্টার, ভিজিটিং কার্ড বা প্রোডাক্ট ছবির ওপর QR ব্যাজ বসাতে PNG, JPG বা WebP ছবি সিলেক্ট করুন। শুধু QR চাইলে Skip Photo & Continue বাটনে ক্লিক করুন।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'পোস্টারের যেকোনো ফাঁকা কোণায় সাদা QR ব্যাজ সবচেয়ে ভালো স্ক্যান হয়।',
+        proTip: 'পোস্টারের ফাঁকা ও একরঙা কোণায় সাদা QR ব্যাজ বসালে ফোনের ক্যামেরায় খুব দ্রুত স্ক্যান হয়।',
         callouts: [
           {
             id: 'photo-dropzone',
             pointerLabel: 'ছবি আপলোড ঘর',
-            explanation: 'ফটো ব্যাজের জন্য ছবি দিন অথবা খালি রেখে শুধু QR বানান।',
+            explanation:
+              'ল্যাপটপে ফোল্ডার থেকে ছবি টেনে এখানে ছাড়ুন বা ক্লিক করে সিলেক্ট করুন। মোবাইলে (Android/iPhone) ট্যাপ করে গ্যালারি বা Files অ্যাপ থেকে ছবি বেছে নিন। শুধু সাধারণ QR কোড বানাতে চাইলে ঘরটি খালি রেখে দিন।',
           },
           {
             id: 'step1-next',
             pointerLabel: 'Next / Skip বাটন',
-            explanation: 'পেলোড বাছাই ও তথ্য লেখার জন্য পরের ধাপে যান।',
+            explanation:
+              'ছবি বেছে নেওয়া হলে বা স্কিপ করতে চাইলে এই বাটনে ক্লিক করে ২য় ধাপে যান। সব তথ্য সম্পূর্ণ আপনার ব্রাউজারেই নিরাপদ থাকে।',
           },
         ],
       },
@@ -131,17 +139,20 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'Link, Phone, WhatsApp, Wi-Fi, vCard, UPI ইত্যাদি বেছে নিন। নিচে শুধু ওই পেলোডের ঘর আসবে আর লিখলেই সাথে সাথে আসল QR আপডেট হবে।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'ডাউনলোডের আগে QR-এর নিচে থাকা এনকোডেড ডেটা দেখে নম্বর/লিংক মিলিয়ে নিন।',
+        proTip:
+          'প্রিন্ট করার আগে নিজের ফোনের ক্যামেরা দিয়ে একবার স্ক্যান করে নম্বর বা লিংক ঠিক আছে কিনা পরীক্ষা করুন।',
         callouts: [
           {
             id: 'payload-grid',
             pointerLabel: '১২টি পেলোড অপশন',
-            explanation: 'যেকোনো কাজ সিলেক্ট করলে শুধু তার ইনপুট ঘর দেখাবে।',
+            explanation:
+              'QR স্ক্যান করলে কী খুলবে তা এখান থেকে বেছে নিন—যেমন WhatsApp দিলে সরাসরি চ্যাট খুলে যাবে, Wi-Fi দিলে পাসওয়ার্ড না লিখেই কানেক্ট হবে, আর vCard দিলে কন্টাক্ট নম্বর সেভ হবে।',
           },
           {
             id: 'live-preview',
             pointerLabel: 'লাইভ QR প্রিভিউ',
-            explanation: 'টাইপ করার সাথে সাথেই আসল স্ক্যানযোগ্য QR দেখায়।',
+            explanation:
+              'তথ্য লেখার সাথে সাথেই আসল স্ক্যানযোগ্য QR এখানে আপডেট হয়। অন্য একটি ফোনের ক্যামেরা ধরে সহজেই পরীক্ষা করে দেখতে পারেন যে সঠিক লিংক বা মেসেজ আসছে কিনা।',
           },
         ],
       },
@@ -153,12 +164,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'ছবি থাকলে ব্যাজ ড্র্যাগ করে অথবা ৯টি পজিশন বাটনে যেকোনো পাশে নিন। রঙ, কুয়েট জোন ও এরর কারেকশন ঠিক করুন।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'বাইরে প্রিন্ট করার জন্য কনট্রাস্ট ৪:১-এর বেশি ও এরর কারেকশন Q/H রাখুন।',
+        proTip:
+          'হালকা ব্যাকগ্রাউন্ডে গাঢ় রঙের ডট রাখুন (কনট্রাস্ট ৪:১-এর বেশি) এবং বাইরের স্টিকারের জন্য Q বা H এরর কারেকশন বেছে নিন।',
         callouts: [
           {
             id: 'style-controls',
             pointerLabel: 'পজিশন ও স্টাইল',
-            explanation: 'ব্যাজের কোণা, সাইজ, রঙ ও ডাউনলোড রেজোলিউশন ঠিক করুন।',
+            explanation:
+              'এখান থেকে ব্যাজের সাইজ, কোণা (ছবির ওপর মাউস বা আঙুল দিয়ে ড্র্যাগ করেও সরানো যায়), ব্র্যান্ডের রঙ ও চারপাশের সাদা মার্জিন ঠিক করুন—যাতে কম আলোতেও সহজে স্ক্যান হয়।',
           },
         ],
       },
@@ -170,12 +183,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'ফাইনাল প্রিভিউ দেখে PNG, JPG, WebP বা SVG ফরম্যাটে ডাউনলোড করুন অথবা Copy Image দিয়ে কপি করুন।',
         proTipLabel: 'প্রো টিপ',
-        proTip: 'শুধু QR প্রিন্টে SVG এবং ছবিসহ ব্যাজে PNG (1024/2048 px) ব্যবহার করুন।',
+        proTip:
+          'বড় ব্যানার বা মেনু প্রিন্ট করতে SVG এবং ফটো ব্যাজ বা সোশ্যাল পোস্টের জন্য 1024–2048 px PNG বেছে নিন।',
         callouts: [
           {
             id: 'download-buttons',
             pointerLabel: 'ডাউনলোড বাটনসমূহ',
-            explanation: 'সব ডাউনলোড অপশন শুধুমাত্র এই ৪র্থ শেষ ধাপেই পাওয়া যাবে।',
+            explanation:
+              'সব ডাউনলোড অপশন এই শেষ ধাপে গুছিয়ে রাখা হয়েছে। ল্যাপটপে ফাইল Downloads ফোল্ডারে জমা হয়; মোবাইলে Files অ্যাপ থেকে নিতে বা Copy Image দিয়ে সরাসরি WhatsApp/Canva-তে পেস্ট করতে পারবেন।',
           },
         ],
       },
@@ -184,7 +199,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: إنشاء رمز QR أو شارة فوق الصورة',
     intro:
-      'اتبع لقطات الشاشة الأربع الحقيقية من معالج مولد رمز QR لاختيار صورة اختيارية ثم تحديد المحتوى وتخصيص الموضع والألوان والتحميل في الخطوة الأخيرة فقط.',
+      'اتبع لقطات الشاشة الأربع الحقيقية من معالج مولد رمز QR لاختيار صورة اختيارية من الهاتف أو الكمبيوتر ثم تحديد المحتوى وتخصيص الموضع والألوان والتحميل في الخطوة الأخيرة فقط.',
     steps: [
       {
         stepNumber: 1,
@@ -199,12 +214,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'photo-dropzone',
             pointerLabel: 'منطقة الصورة',
-            explanation: 'أضف صورة لوضع الشارة أو اتركها فارغة لإنشاء QR فقط.',
+            explanation:
+              'على الكمبيوتر اسحب الصورة إلى هنا أو انقر للاختيار، وعلى الهاتف اخترها من المعرض أو الملفات؛ اتركها فارغة إذا أردت رمز QR مستقلًا فقط.',
           },
           {
             id: 'step1-next',
             pointerLabel: 'زر التالي / تخطي',
-            explanation: 'انتقل إلى الخطوة 2 لاختيار نوع المحتوى وإدخال البيانات.',
+            explanation:
+              'اضغط هنا للانتقال إلى الخطوة 2 لاختيار نوع المحتوى وإدخال البيانات؛ تبقى كل البيانات محليًا داخل متصفحك.',
           },
         ],
       },
@@ -216,17 +233,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'اختر رابطًا أو رقم هاتف أو واتساب أو Wi-Fi أو vCard أو UPI، وتظهر فقط حقول هذا النوع مع تحديث فوري للرمز.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'تحقق من البيانات المرمّزة أسفل المعاينة للتأكد من صحة الرقم أو الرابط.',
+        proTip: 'جرّب مسح الرمز بكاميرا هاتفك قبل طباعة المنشورات أو البطاقات.',
         callouts: [
           {
             id: 'payload-grid',
             pointerLabel: '12 نوع محتوى',
-            explanation: 'اختر الاستخدام المطلوب لتظهر فقط حقوله المناسبة.',
+            explanation:
+              'حدّد الوظيفة المطلوبة مثل فتح محادثة واتساب أو الاتصال بشبكة Wi-Fi تلقائيًا أو حفظ بطاقة اتصال vCard.',
           },
           {
             id: 'live-preview',
             pointerLabel: 'معاينة QR المباشرة',
-            explanation: 'تتحدث فورًا برمز حقيقي قابل للمسح أثناء الكتابة.',
+            explanation:
+              'يتحدث الرمز القابل للمسح فورًا أثناء الكتابة، ويمكنك توجيه كاميرا هاتفك نحوه للتحقق من النتيجة مباشرة.',
           },
         ],
       },
@@ -243,7 +262,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'style-controls',
             pointerLabel: 'الموضع والتصميم',
-            explanation: 'تحكم في زاوية وحجم الشارة والألوان ودقة التصدير.',
+            explanation:
+              'اضبط حجم ومكان الشارة والألوان والهامش الأبيض حول النقاط لضمان مسح سريع حتى في الإضاءة الخافتة.',
           },
         ],
       },
@@ -255,12 +275,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'حمّل النتيجة النهائية بصيغة PNG أو JPG أو WebP أو SVG أو انسخها مباشرة إلى الحافظة.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'استخدم SVG لطباعة رمز QR مستقل وPNG بدقة 1024–2048 لشارة الصورة.',
+        proTip: 'استخدم SVG للطباعة الكبيرة وPNG بدقة 1024–2048 لشارة الصورة.',
         callouts: [
           {
             id: 'download-buttons',
             pointerLabel: 'خيارات التحميل',
-            explanation: 'جميع أزرار التحميل مجمّعة في الخطوة الرابعة والأخيرة.',
+            explanation:
+              'جميع أزرار التصدير مجمّعة في الخطوة الرابعة؛ تجد الملفات في التنزيلات على الكمبيوتر أو تطبيق الملفات على الهاتف، ويمكنك استخدام النسخ المباشر للصق في واتساب أو Canva.',
           },
         ],
       },

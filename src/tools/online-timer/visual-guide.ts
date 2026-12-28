@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Use the Online Timer',
     intro:
-      'Follow these three annotated screenshots from the live Online Timer to view the drift-free countdown display, enter custom durations, and pick an alert chime and volume level.',
+      'Follow these three annotated screenshots from the live Online Timer to view the drift-free countdown display on a phone or laptop, enter custom durations, and pick an alert chime and volume level.',
     steps: [
       {
         stepNumber: 1,
@@ -17,16 +17,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 1 — Large tabular countdown readout visible from across the room.',
         alt: 'Online Timer screen highlighting the main countdown clock display.',
         summary:
-          'The bold tabular clock stays easy to read during study sessions, workouts, cooking, or meetings—even when you switch to fullscreen or keep it open in a side tab.',
+          'The bold tabular clock stays crisp and easy to read during study sessions, workouts, cooking, or meetings—even when you switch to fullscreen or keep it open in a background tab.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Because timing uses absolute timestamps instead of naive intervals, the countdown stays accurate even in background browser tabs.',
+          'Because timing relies on absolute timestamps instead of naive ticks, the countdown stays accurate even when your laptop tab is unfocused.',
         callouts: [
           {
             id: 'countdown-display',
             pointerLabel: 'Countdown Clock',
             explanation:
-              'Displays remaining hours, minutes, and seconds with crisp tabular alignment.',
+              'Prop your laptop up on a desk or open this page on your phone screen during exams, workouts, or kitchen prep. Fixed-width tabular digits prevent the clock from jumping sideways every second, making remaining hours, minutes, and seconds effortless to glance at from several feet away.',
           },
         ],
       },
@@ -39,17 +39,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Type any custom duration directly into the Minutes and Seconds inputs (or click a quick preset) before starting your session.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Try 25 minutes for focused Pomodoro sprints or 5 minutes for quick stretch breaks.',
+          'Try 25 minutes for focused Pomodoro sprints followed by a 5-minute stretch break to prevent fatigue.',
         callouts: [
           {
             id: 'minutes-input',
             pointerLabel: 'Minutes',
-            explanation: 'Enter the number of minutes for your focus block or task.',
+            explanation:
+              'Click or tap this field to type your focus or cooking duration—such as 10 for boiling eggs, 25 for a study block, or 45 for a class activity. On a phone, the numeric keypad pops up automatically so entering a time takes only a second.',
           },
           {
             id: 'seconds-input',
             pointerLabel: 'Seconds',
-            explanation: 'Fine-tune exact seconds for workouts, cooking, or timed quizzes.',
+            explanation:
+              'Use this field when exact seconds matter, such as 30-second plank holds, 90-second presentation Q&A limits, or 45-second interval training sets. You can pair it with Minutes (for example, 1 minute 30 seconds) or enter seconds alone with Minutes set to 0.',
           },
         ],
       },
@@ -59,20 +61,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — Built-in Web Audio chime selector and smooth volume slider.',
         alt: 'Online Timer sound settings pointing to the alert tone dropdown and volume slider.',
         summary:
-          'Choose a gentle bell or crisp digital chime and slide volume to the level that works best for your room or headphones—all synthesized locally with Web Audio.',
+          'Choose a gentle bell or crisp digital chime and slide volume to suit your room or headphones—all synthesized locally with Web Audio.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Test your chime before a long focus session to make sure your system audio is not muted.',
+          'Keep your browser tab unmuted and double-check your phone silent switch before starting an important exam or cooking timer.',
         callouts: [
           {
             id: 'alert-tone',
             pointerLabel: 'Alarm Tone',
-            explanation: 'Select which synthesized sound plays when the countdown reaches zero.',
+            explanation:
+              'Open this selector to pick a sound that fits your setting—a soft chime works nicely for quiet libraries or offices, while a brighter tone cuts through kitchen or gym background noise. Every tone is generated locally inside the browser with no external MP3 download required.',
           },
           {
             id: 'volume-slider',
             pointerLabel: 'Alert Volume',
-            explanation: 'Adjust alarm loudness cleanly without leaving the timer screen.',
+            explanation:
+              'Drag left for a gentle cue when wearing earbuds and right when you need to hear the alarm from across the room. Remember that overall loudness still respects your laptop or phone hardware volume buttons.',
           },
         ],
       },
@@ -81,7 +85,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে অনলাইন টাইমার ব্যবহার করবেন',
     intro:
-      'আসল Online Timer-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে কাউন্টডাউন ডিসপ্লে, কাস্টম সময় সেটিং এবং অ্যালার্ম সাউন্ড কন্ট্রোল সহজেই শিখে নিন।',
+      'আসল Online Timer-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপে কাউন্টডাউন ডিসপ্লে, কাস্টম সময় সেটিং এবং অ্যালার্ম সাউন্ড কন্ট্রোল সহজেই শিখে নিন।',
     steps: [
       {
         stepNumber: 1,
@@ -96,7 +100,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'countdown-display',
             pointerLabel: 'কাউন্টডাউন ঘড়ি',
-            explanation: 'অবশিষ্ট ঘণ্টা, মিনিট ও সেকেন্ড স্পষ্টভাবে দেখায়।',
+            explanation:
+              'পড়াশোনার টেবিলে ল্যাপটপ বা রান্নাঘরে ফোন সামনে রাখলেও বড় সংখ্যাগুলোর কারণে দূর থেকেই সহজে সময় দেখা যায়। প্রতি সেকেন্ডে অক্ষর কাঁপে না এবং অন্য ট্যাবে কাজ করলেও সময় কখনো পিছিয়ে পড়ে না।',
           },
         ],
       },
@@ -113,12 +118,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'minutes-input',
             pointerLabel: 'মিনিট',
-            explanation: 'আপনার কাজ বা পড়ার জন্য কত মিনিট চান তা লিখুন।',
+            explanation:
+              'এখানে ক্লিক বা ট্যাপ করে প্রয়োজনীয় মিনিট লিখুন—যেমন রান্নার জন্য ১০, পড়ার জন্য ২৫ বা পরীক্ষার জন্য ৪৫ মিনিট। মোবাইলে সরাসরি নম্বর কিপ্যাড খুলে যায় বলে খুব দ্রুত সময় সেট করা যায়।',
           },
           {
             id: 'seconds-input',
             pointerLabel: 'সেকেন্ড',
-            explanation: 'ব্যায়াম বা কুইজের জন্য নিখুঁত সেকেন্ড নির্ধারণ করুন।',
+            explanation:
+              'ব্যায়াম (যেমন ৩০ সেকেন্ড প্ল্যাংক) বা কুইজের জন্য নিখুঁত সেকেন্ড বসাতে এই বক্স ব্যবহার করুন। মিনিট ০ রেখে শুধু সেকেন্ড দিতে পারেন অথবা ১ মিনিট ৩০ সেকেন্ড এভাবে দুটো মিলিয়েও সেট করা যায়।',
           },
         ],
       },
@@ -135,12 +142,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'alert-tone',
             pointerLabel: 'অ্যালার্ম টোন',
-            explanation: 'সময় শেষ হলে কোন শব্দ বাজবে তা এখান থেকে বেছে নিন।',
+            explanation:
+              'অফিস বা লাইব্রেরির জন্য হালকা চিম আর রান্নাঘর বা জিমের জন্য স্পষ্ট ও জোরালো টোন এখান থেকে বেছে নিন। সব শব্দই ব্রাউজারে সরাসরি তৈরি হয়—আলাদা MP3 লাগে না।',
           },
           {
             id: 'volume-slider',
             pointerLabel: 'ভলিউম স্লাইডার',
-            explanation: 'সহজেই অ্যালার্মের আওয়াজ কম বা বেশি করুন।',
+            explanation:
+              'হেডফোন পরা থাকলে ভলিউম কম রাখুন, আর রুমের দূর থেকে শোনার জন্য ডানে বাড়িয়ে দিন। পাশাপাশি ফোন বা ল্যাপটপের নিজস্ব ভলিউম অন আছে কিনা খেয়াল রাখুন।',
           },
         ],
       },
@@ -149,7 +158,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: استخدام المؤقت أونلاين',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لمتابعة شاشة العد التنازلي وضبط المدة المخصصة واختيار نغمة التنبيه ومستوى الصوت.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لمتابعة شاشة العد التنازلي على الهاتف أو الكمبيوتر وضبط المدة المخصصة واختيار نغمة التنبيه ومستوى الصوت.',
     steps: [
       {
         stepNumber: 1,
@@ -164,7 +173,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'countdown-display',
             pointerLabel: 'ساعة العد التنازلي',
-            explanation: 'تعرض الساعات والدقائق والثواني المتبقية بدقة عالية.',
+            explanation:
+              'تظهر الأرقام الثابتة بوضوح سواء كنت تضع الكمبيوتر على المكتب أو الهاتف في المطبخ، دون اهتزاز ومع بقاء التوقيت دقيقًا حتى في التبويبات الخلفية.',
           },
         ],
       },
@@ -181,12 +191,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'minutes-input',
             pointerLabel: 'الدقائق',
-            explanation: 'أدخل عدد الدقائق المطلوبة لمهمتك.',
+            explanation:
+              'أدخل مدة جلستك مثل 10 للطهي أو 25 للدراسة أو 45 للمحاضرات؛ على الهاتف تظهر لوحة الأرقام مباشرة لتسهيل الإدخال.',
           },
           {
             id: 'seconds-input',
             pointerLabel: 'الثواني',
-            explanation: 'اضبط الثواني بدقة للتمارين أو الاختبارات.',
+            explanation:
+              'مفيد للتمارين أو الاختبارات القصيرة التي تحتاج لدقة بالثواني، ويمكن دمجه مع الدقائق أو استخدامه بمفرده.',
           },
         ],
       },
@@ -202,12 +214,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'alert-tone',
             pointerLabel: 'نغمة التنبيه',
-            explanation: 'اختر الصوت الذي يعمل عند انتهاء العد التنازلي.',
+            explanation:
+              'اختر نغمة هادئة للمكتب أو الدراسة أو نغمة واضحة للأماكن المزدحمة؛ تُولَّد جميع النغمات محليًا داخل المتصفح.',
           },
           {
             id: 'volume-slider',
             pointerLabel: 'مستوى الصوت',
-            explanation: 'اضبط ارتفاع صوت التنبيه بسهولة.',
+            explanation:
+              'اضبط مستوى التنبيه ليناسب السماعات أو الغرفة، وتأكد أيضًا من رفع صوت الهاتف أو الكمبيوتر نفسه.',
           },
         ],
       },

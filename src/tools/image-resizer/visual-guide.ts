@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Resize an Image',
     intro:
-      'Follow these three annotated screenshots from the real Image Resizer interface to load images, set exact pixel dimensions and output format, and save crisp resized copies locally.',
+      'Follow these three annotated screenshots from the real Image Resizer interface to load images from a phone or laptop, enter exact pixel dimensions and format, and save crisp resized copies locally.',
     steps: [
       {
         stepNumber: 1,
@@ -17,16 +17,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 1 — Drag photos or graphics into the local browser dropzone.',
         alt: 'Image Resizer upload screen highlighting the dashed file dropzone.',
         summary:
-          'Drag your JPG, PNG, WebP, or AVIF images into the upload panel or click to select from your device. Original pixel dimensions are read instantly in browser memory.',
+          'Load your JPG, PNG, WebP, GIF, or AVIF images straight into browser memory. Current pixel width and height are detected immediately without uploading anything to a server.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Resize photos in batches when preparing product galleries or blog thumbnails with matching widths.',
+          'Resize multiple photos in one batch when preparing product galleries, course slides, or blog thumbnails with matching widths.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'Choose Images',
             explanation:
-              'Click inside the frame or drop files here to add them to the resize queue.',
+              'On Windows or Mac, drag photos straight from your desktop or folder into this dashed frame, or click once to open the system file picker. On Android or iPhone, tap the box and select pictures from Photos, Gallery, or Files. Note that large photos from phone cameras (such as 4000×3000 px) work best when resized down rather than stretched upward.',
           },
         ],
       },
@@ -36,25 +36,28 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 2 — Set exact target width, output format, and run the resize.',
         alt: 'Image Resizer controls highlighting width input, format selector, and Resize button.',
         summary:
-          'Type your target pixel width (height adjusts automatically when aspect lock is on), choose an output format such as WebP, JPG, or PNG, and click Resize.',
+          'Choose the exact width required by your website, form, or social network, pick an export format, and click Resize to resample the image cleanly inside your browser.',
         proTipLabel: 'Pro tip',
-        proTip: 'Keep aspect ratio locked to avoid stretching portraits, logos, or product shots.',
+        proTip:
+          'Keep aspect ratio locked to avoid stretching faces, round logos, or square product photos.',
         callouts: [
           {
             id: 'width-input',
             pointerLabel: 'Target Width',
             explanation:
-              'Enter the exact width in pixels required for your website, social post, or form.',
+              'Type the exact pixel width you need—for example, 1080 for Instagram posts, 1280 for YouTube thumbnails, or 800 for lightweight email attachments. When aspect-ratio lock stays enabled, the matching height is calculated automatically so your subject never looks squished or stretched. Avoid entering a width larger than the original if you want sharp output.',
           },
           {
             id: 'format-select',
             pointerLabel: 'Output Format',
-            explanation: 'Export as JPG, PNG, WebP, or preserve the original file format.',
+            explanation:
+              'Pick whether to keep the original format or convert while resizing. Choose JPG for photographs and strict application portals, WebP for faster websites and blogs, and PNG for logos or icons that must keep transparent backgrounds. Animated GIFs export as a single resized frame.',
           },
           {
             id: 'resize-btn',
             pointerLabel: 'Resize Action',
-            explanation: 'Generates crisp resized images locally inside your browser.',
+            explanation:
+              'Click or tap this button to resample every queued file using browser Canvas rendering. Processing takes only a moment locally, and your original photos remain untouched on your phone or computer so you can safely test another dimension if needed.',
           },
         ],
       },
@@ -64,15 +67,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — One-click download for each resized image result.',
         alt: 'Image Resizer results screen pointing to the Download button.',
         summary:
-          'Check the new dimensions displayed beside each file and click Download to save your resized image directly with no watermark.',
+          'Check the updated pixel dimensions beside each row and save the finished copy directly with no watermark.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Follow up with Image Compressor if you also need to squeeze file size under a strict KB limit.',
+          'Follow up with Image Compressor if you also need to squeeze file size under a strict KB limit after resizing.',
         callouts: [
           {
             id: 'download-btn',
             pointerLabel: 'Download File',
-            explanation: 'Saves the resized image directly to your computer or phone.',
+            explanation:
+              'Tap or click Download to save the newly resized copy. On a laptop, check your Downloads folder or browser download tray to locate the file quickly. On mobile, open your Files app or browser Downloads section, confirm the new pixel dimensions in the preview details, and upload it straight to your site, social app, or form.',
           },
         ],
       },
@@ -81,7 +85,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে ছবির সাইজ (Resize) করবেন',
     intro:
-      'আসল Image Resizer টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে ছবি আপলোড করুন, নির্দিষ্ট পিক্সেল মাপ ও ফরম্যাট দিন এবং ব্রাউজার থেকেই ডাউনলোড করুন।',
+      'আসল Image Resizer টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে ছবি আপলোড করুন, নির্দিষ্ট পিক্সেল মাপ ও ফরম্যাট দিন এবং ব্রাউজার থেকেই ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -89,14 +93,15 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'চিত্র ১ — ব্রাউজারেই ছবি লোড করার নিরাপদ ড্রপজোন।',
         alt: 'Image Resizer আপলোড স্ক্রিনে তীর দিয়ে দেখানো ইমেজ ড্রপজোন।',
         summary:
-          'ড্র্যাগ করে ছবি ছাড়ুন অথবা ক্লিক করে ডিভাইস থেকে সিলেক্ট করুন। ছবির বর্তমান পিক্সেল মাপ সাথে সাথেই ব্রাউজারে দেখা যাবে।',
+          'ড্র্যাগ করে ছবি ছাড়ুন অথবা ক্লিক করে ডিভাইস থেকে সিলেক্ট করুন। ছবির বর্তমান পিক্সেল মাপ সাথে সাথেই ব্রাউজারে দেখা যাবে এবং কোনো ছবি সার্ভারে যাবে না।',
         proTipLabel: 'প্রো টিপ',
         proTip: 'ব্লগ বা ই-কমার্সের সব ছবির প্রস্থ একরকম রাখতে একসাথে ব্যাচ রিসাইজ করুন।',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'ছবি নির্বাচন করুন',
-            explanation: 'রিসাইজ কিউতে ছবি যোগ করতে এখানে ক্লিক করুন বা ফাইল ড্রপ করুন।',
+            explanation:
+              'Windows বা Mac ল্যাপটপে যেকোনো ফোল্ডার থেকে ছবি টেনে এনে এই ড্যাশড বক্সে ছাড়ুন অথবা ক্লিক করে সিলেক্ট করুন। Android বা iPhone-এ বক্সটিতে ট্যাপ করে গ্যালারি, Photos বা Files অ্যাপ থেকে ছবি বেছে নিন। ফোনের ক্যামেরায় তোলা বড় ছবি (যেমন 4000×3000 px) ছোট করলে মান খুব সুন্দর থাকে, কিন্তু ছোট ছবি জোর করে বড় করলে ঝাপসা হতে পারে।',
           },
         ],
       },
@@ -106,24 +111,27 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'চিত্র ২ — নতুন Width, ফরম্যাট সিলেক্টর ও Resize বাটন।',
         alt: 'Image Resizer সেটিংসে Width বক্স, ফরম্যাট সিলেক্টর ও Resize বাটন চিহ্নিত।',
         summary:
-          'কাঙ্ক্ষিত প্রস্থ (Width) পিক্সেলে লিখুন, আউটপুট ফরম্যাট বেছে নিন এবং Resize বাটনে ক্লিক করুন।',
+          'কাঙ্ক্ষিত প্রস্থ (Width) পিক্সেলে লিখুন, আউটপুট ফরম্যাট বেছে নিন এবং Resize বাটনে ক্লিক করে ব্রাউজারের ভেতরেই নতুন মাপ তৈরি করুন।',
         proTipLabel: 'প্রো টিপ',
         proTip: 'ছবি যাতে চ্যাপ্টা বা লম্বা না হয়ে যায় সেজন্য অ্যাসপেক্ট রেশিও লক অন রাখুন।',
         callouts: [
           {
             id: 'width-input',
             pointerLabel: 'টার্গেট প্রস্থ (px)',
-            explanation: 'ওয়েবসাইট বা ফর্মের জন্য প্রয়োজনীয় সঠিক পিক্সেল প্রস্থ এখানে লিখুন।',
+            explanation:
+              'এখানে প্রয়োজনীয় পিক্সেল প্রস্থ লিখুন—যেমন ইনস্টাগ্রামের জন্য 1080, ইউটিউব থাম্বনেইলের জন্য 1280 অথবা ইমেইলে পাঠানোর জন্য 800। অ্যাসপেক্ট রেশিও লক চালু থাকলে উচ্চতা নিজে থেকেই ঠিক হয়ে যায়, তাই মুখ বা লোগো বিকৃত হয় না। ছবি পরিষ্কার রাখতে আসল মাপের চেয়ে বড় সংখ্যা না দেওয়াই ভালো।',
           },
           {
             id: 'format-select',
             pointerLabel: 'আউটপুট ফরম্যাট',
-            explanation: 'JPG, PNG, WebP অথবা আসল ফরম্যাটে এক্সপোর্ট করুন।',
+            explanation:
+              'রিসাইজের সাথে সাথে ফরম্যাটও বদলাতে পারবেন। সাধারণ ছবি বা সরকারি পোর্টালের জন্য JPG, ওয়েবসাইটে দ্রুত লোড করার জন্য WebP এবং স্বচ্ছ ব্যাকগ্রাউন্ডযুক্ত লোগো বা আইকনের জন্য PNG বেছে নিন। অ্যানিমেটেড GIF রিসাইজ করলে প্রথম ফ্রেমটি এক্সপোর্ট হয়।',
           },
           {
             id: 'resize-btn',
             pointerLabel: 'Resize বাটন',
-            explanation: 'ব্রাউজারের ভেতরেই নতুন মাপের ছবি তৈরি করতে এখানে ক্লিক করুন।',
+            explanation:
+              'মাপ ও ফরম্যাট ঠিক হলে এই বাটনে ক্লিক বা ট্যাপ করুন। ব্রাউজারের Canvas ইঞ্জিন দিয়ে মুহূর্তেই নতুন মাপের ছবি তৈরি হবে। আপনার মূল ফাইলটি আগের মতোই অক্ষত থাকবে, তাই চাইলে আলাদা মাপ দিয়েও আবার চেষ্টা করতে পারবেন।',
           },
         ],
       },
@@ -139,7 +147,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'download-btn',
             pointerLabel: 'ডাউনলোড বাটন',
-            explanation: 'রিসাইজ করা ছবিটি সরাসরি ডিভাইসে সংরক্ষণ করে।',
+            explanation:
+              'নতুন পিক্সেল মাপ ঠিক আছে কিনা দেখে Download বাটনে ট্যাপ বা ক্লিক করুন। ল্যাপটপে ফাইলটি Downloads ফোল্ডারে সেভ হবে। মোবাইলে Files অ্যাপ বা ব্রাউজারের Downloads তালিকা খুলে ছবিটি খুঁজে পাবেন এবং সেখান থেকেই সরাসরি ওয়েবসাইট, সোশ্যাল মিডিয়া বা অনলাইন ফর্মে আপলোড করতে পারবেন।',
           },
         ],
       },
@@ -148,7 +157,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: تغيير حجم الصور بالبكسل',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لرفع الصور وتحديد الأبعاد الدقيقة وصيغة الإخراج وحفظ النسخ المعدّلة محليًا.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لرفع الصور من الهاتف أو الكمبيوتر وتحديد الأبعاد الدقيقة وصيغة الإخراج وحفظ النسخ المعدّلة محليًا.',
     steps: [
       {
         stepNumber: 1,
@@ -163,7 +172,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'اختر الصور',
-            explanation: 'انقر أو أسقط الصور هنا لإضافتها إلى قائمة تغيير الحجم.',
+            explanation:
+              'على الكمبيوتر (Windows أو Mac)، اسحب الصور مباشرة من مجلداتك إلى الإطار المتقطع أو انقر لفتح نافذة الاختيار. وعلى الهاتف (Android أو iPhone)، اضغط على المربع واختر الصور من المعرض أو تطبيق الملفات. تعطي الصور الكبيرة الملتقطة بالهاتف نتائج أفضل عند تصغيرها بدلًا من تكبير الصور الصغيرة.',
           },
         ],
       },
@@ -173,24 +183,27 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'الشكل ٢ — حقل العرض وقائمة الصيغة وزر تغيير الحجم.',
         alt: 'إعدادات تغيير حجم الصور مع تحديد العرض والصيغة وزر Resize.',
         summary:
-          'أدخل العرض المطلوب بالبكسل واختر صيغة الإخراج المناسبة، ثم انقر على زر Resize لإنشاء الصورة الجديدة.',
+          'أدخل العرض المطلوب بالبكسل واختر صيغة الإخراج المناسبة، ثم انقر على زر Resize لإنشاء الصورة الجديدة داخل المتصفح.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'حافظ على قفل نسبة العرض إلى الارتفاع لمنع تشوّه الصور.',
+        proTip: 'حافظ على قفل نسبة العرض إلى الارتفاع لمنع تشوّه الوجوه أو الشعارات.',
         callouts: [
           {
             id: 'width-input',
             pointerLabel: 'العرض المطلوب',
-            explanation: 'اكتب العرض الدقيق بالبكسل لموقعك أو منصات التواصل.',
+            explanation:
+              'اكتب العرض الدقيق بالبكسل مثل 1080 لمنشورات إنستغرام أو 1280 لمصغّرات يوتيوب أو 800 لمرفقات البريد الإلكتروني. عند إبقاء قفل النسبة مفعّلًا يُحسب الارتفاع تلقائيًا حتى لا تتمدد الصورة. تجنب إدخال عرض أكبر من الأصل للحصول على أفضل حدة.',
           },
           {
             id: 'format-select',
             pointerLabel: 'صيغة الإخراج',
-            explanation: 'اختر JPG أو PNG أو WebP أو الاحتفاظ بالصيغة الأصلية.',
+            explanation:
+              'اختر الاحتفاظ بالصيغة الأصلية أو التحويل أثناء تغيير المقاس. استخدم JPG للصور والنماذج الرسمية، وWebP لتسريع صفحات الويب، وPNG للشعارات والأيقونات ذات الخلفية الشفافة. تُصدَّر صور GIF المتحركة كإطار واحد.',
           },
           {
             id: 'resize-btn',
             pointerLabel: 'تغيير الحجم',
-            explanation: 'يولّد النسخ المعدّلة فورًا داخل متصفحك.',
+            explanation:
+              'انقر على هذا الزر لإعادة تحجيم جميع الصور محليًا عبر Canvas داخل المتصفح. تبقى ملفاتك الأصلية محفوظة دون تعديل على جهازك، ويمكنك تجربة أبعاد مختلفة في أي وقت.',
           },
         ],
       },
@@ -207,7 +220,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'download-btn',
             pointerLabel: 'تحميل الملف',
-            explanation: 'يحفظ الصورة ذات الأبعاد الجديدة مباشرة على جهازك.',
+            explanation:
+              'اضغط على زر التحميل لحفظ النسخة المعدّلة فورًا. على الكمبيوتر تجدها في مجلد التنزيلات (Downloads)، وعلى الهاتف افتح تطبيق الملفات أو تنزيلات المتصفح للوصول إليها ورفعها مباشرة في موقعك أو التطبيق المطلوب.',
           },
         ],
       },

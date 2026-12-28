@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Use the Scientific Calculator',
     intro:
-      'Follow these three annotated screenshots from the real Scientific Calculator to enter expressions with keyboard or buttons, copy evaluated results, and reuse formulas from Calculation History.',
+      'Follow these three annotated screenshots from the real Scientific Calculator to enter expressions with your keyboard or mobile touch keypad, copy evaluated results, and reuse formulas from Calculation History.',
     steps: [
       {
         stepNumber: 1,
@@ -18,21 +18,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 1 — Type full expressions like sin(30) + sqrt(144) and see instant output.',
         alt: 'Scientific Calculator screen pointing to the expression input and result line.',
         summary:
-          'Type equations directly from your keyboard—or build them using the scientific keypad below. The live evaluator computes answers cleanly using a safe recursive-descent parser.',
+          'Type full multi-step equations directly from your keyboard—or build them using the scientific keypad below. The live evaluator computes answers cleanly inside your browser.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Switch between DEG and RAD mode above the input whenever working with trigonometric functions.',
+          'Always double-check DEG versus RAD mode above the input whenever computing trigonometric functions like sin, cos, or tan.',
         callouts: [
           {
             id: 'expression-input',
             pointerLabel: 'Expression Input',
             explanation:
-              'Type parentheses, trig, roots, logs, powers, and constants directly here.',
+              'On a laptop or desktop, click inside this bar and type full expressions directly—such as (12 + 8) * 3^2, sin(30), log(100), or sqrt(144). On a phone, tap the keypad buttons below (or type via your keyboard) to avoid syntax typos with matching parentheses.',
           },
           {
             id: 'live-result',
             pointerLabel: 'Live Result',
-            explanation: 'Shows the exact computed answer right underneath your expression.',
+            explanation:
+              'Watch the evaluated answer update right underneath your equation as you type. Because it refreshes live, you can spot missing brackets or unit mistakes immediately instead of waiting until you press Enter.',
           },
         ],
       },
@@ -45,17 +46,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Once your calculation finishes, click Copy Result to place the exact numeric answer on your clipboard ready for homework, spreadsheets, or code.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Use the ANS button on the keypad to feed your last computed result directly into the next equation.',
+          'Tap the ANS key on the keypad to pull your previous evaluated value straight into the next formula without retyping decimals.',
         callouts: [
           {
             id: 'copy-result-btn',
             pointerLabel: 'Copy Result',
-            explanation: 'Copies the current numeric output cleanly to your clipboard.',
+            explanation:
+              'Click or tap here to copy the full unrounded numeric answer to your clipboard. Paste it directly into Excel, Google Sheets, an engineering report, or a Word assignment so you never mistype long decimal digits.',
           },
           {
             id: 'evaluated-output',
             pointerLabel: 'Computed Answer',
-            explanation: 'Displays the full precision answer for the active DEG/RAD mode.',
+            explanation:
+              'Verify your high-precision output here alongside the active angle mode (DEG for degrees like 30°/45°/90°, or RAD for calculus and physics radians). Switching DEG/RAD recalculates trigonometric expressions instantly.',
           },
         ],
       },
@@ -65,22 +68,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — Full scientific function keys plus interactive Calculation History.',
         alt: 'Scientific Calculator screen highlighting the scientific keypad and Calculation History panel.',
         summary:
-          'Tap memory keys (MC, MR, M+, M−), logarithms, roots, factorials, and trig buttons on the keypad. Every solved equation is saved inside the Calculation History tape so you can re-insert past formulas or results anytime.',
+          'Use memory buttons (MC, MR, M+, M−), logarithms, roots, factorials, and trig keys on the keypad. Every solved equation is saved locally inside Calculation History.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Click Clear History whenever you want to start a fresh homework or budgeting session.',
+          'Press Clear History anytime you want a fresh workspace before starting a new exam review or budget calculation.',
         callouts: [
           {
             id: 'scientific-keypad',
             pointerLabel: 'Scientific Keypad',
             explanation:
-              'Provides trig, inverse trig, logs, roots, powers, constants, and memory keys.',
+              'Tap these dedicated buttons for trig, inverse trig, natural and base-10 logs, powers, factorials, π, e, and memory storage (M+, M−, MR, MC). Ideal on mobile screens and tablets where typing symbols on a standard phone keyboard feels slow.',
           },
           {
             id: 'calculation-history',
             pointerLabel: 'Calculation History',
             explanation:
-              'Lists solved equations so you can reuse any Expression or + Result with one click.',
+              'Every equation you evaluate appears in this scrollable tape inside your browser. Click any saved expression to re-edit it or tap its result to drop it straight into your next calculation—great for checking multi-step homework or comparing two financial estimates.',
           },
         ],
       },
@@ -89,7 +92,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে সায়েন্টিফিক ক্যালকুলেটর ব্যবহার করবেন',
     intro:
-      'আসল Scientific Calculator-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে এক্সপ্রেশন লিখুন, এক ক্লিকে ফলাফল কপি করুন এবং Calculation History থেকে পুরোনো হিসাব আবার ব্যবহার করুন।',
+      'আসল Scientific Calculator-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে ল্যাপটপ বা মোবাইলে এক্সপ্রেশন লিখুন, এক ক্লিকে ফলাফল কপি করুন এবং Calculation History থেকে পুরোনো হিসাব আবার ব্যবহার করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -104,12 +107,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'expression-input',
             pointerLabel: 'এক্সপ্রেশন বক্স',
-            explanation: 'বন্ধনী, sin/cos, বর্গমূল, লগ ও ঘাতসহ সম্পূর্ণ সমীকরণ এখানে লিখুন।',
+            explanation:
+              'কম্পিউটারে সরাসরি কীবোর্ডে (12 + 8) * 3^2, sin(30) বা sqrt(144) টাইপ করুন। মোবাইলে নিচের সায়েন্টিফিক কিপ্যাড বাটনগুলোতে ট্যাপ করে বন্ধনী ও চিহ্ন বসালে ভুল হওয়ার ঝুঁকি কমে।',
           },
           {
             id: 'live-result',
             pointerLabel: 'লাইভ ফলাফল',
-            explanation: 'সমীকরণের নিচেই সাথে সাথে নির্ভুল উত্তর প্রদর্শিত হয়।',
+            explanation:
+              'সমীকরণ টাইপ করার সাথে সাথেই নিচে উত্তর আপডেট হয়—ফলে কোথাও বন্ধনী বাদ পড়লে বা ভুল চিহ্ন পড়লে সাথে সাথেই বোঝা যায়।',
           },
         ],
       },
@@ -126,12 +131,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'copy-result-btn',
             pointerLabel: 'Copy Result বাটন',
-            explanation: 'বর্তমান উত্তরটি এক ক্লিকে ক্লিপবোর্ডে কপি করে।',
+            explanation:
+              'দশমিকের পরের বড় সংখ্যা হাতে টাইপ করার ঝামেলা এড়াতে এখানে ক্লিক বা ট্যাপ করে সরাসরি Excel, Google Sheets বা অ্যাসাইনমেন্টে পেস্ট করুন।',
           },
           {
             id: 'evaluated-output',
             pointerLabel: 'নির্ণীত উত্তর',
-            explanation: 'সক্রিয় DEG/RAD মোড অনুযায়ী পূর্ণ মানের উত্তর দেখায়।',
+            explanation:
+              'সক্রিয় DEG (ডিগ্রি) অথবা RAD (রেডিয়ান) মোড অনুযায়ী পূর্ণ নির্ভুল উত্তর এখানে দেখায়। মোড বদলালেই উত্তর স্বয়ংক্রিয়ভাবে নতুন করে হিসাব হয়।',
           },
         ],
       },
@@ -148,12 +155,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'scientific-keypad',
             pointerLabel: 'সায়েন্টিফিক কিপ্যাড',
-            explanation: 'ত্রিকোণমিতি, লগ, রুট, পাওয়ার ও মেমোরি ফাংশনগুলোর পূর্ণ কিপ্যাড।',
+            explanation:
+              'ত্রিকোণমিতি, লগ, রুট, পাওয়ার, π, e এবং মেমোরি বাটনগুলো (M+, M−, MR, MC) এখানে সাজানো আছে—মোবাইল ও ট্যাবলেটে ব্যবহার করা খুবই সহজ।',
           },
           {
             id: 'calculation-history',
             pointerLabel: 'হিসাবের ইতিহাস',
-            explanation: 'পূর্ববর্তী সমীকরণ ও উত্তর এক ক্লিকে আবার ব্যবহার করার তালিকা।',
+            explanation:
+              'আগের সব সমীকরণ ব্রাউজারেই তালিকা আকারে জমা থাকে। যেকোনো পুরোনো সমীকরণ বা উত্তরে ক্লিক করে আবার নতুন হিসাবে বসাতে পারবেন।',
           },
         ],
       },
@@ -162,7 +171,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: استخدام الآلة الحاسبة العلمية',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لإدخال المعادلات ونسخ النتائج بنقرة واحدة وإعادة استخدام الحسابات من السجل.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لإدخال المعادلات من الكمبيوتر أو الهاتف ونسخ النتائج بنقرة واحدة وإعادة استخدام الحسابات من السجل.',
     steps: [
       {
         stepNumber: 1,
@@ -177,12 +186,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'expression-input',
             pointerLabel: 'حقل التعبير',
-            explanation: 'أدخل الأقواس والجذور واللوغاريتمات والدوال المثلثية هنا.',
+            explanation:
+              'على الكمبيوتر اكتب المعادلات كاملة مباشرة، وعلى الهاتف استخدم الأزرار العلمية بالأسفل لتجنب أخطاء الأقواس والرموز.',
           },
           {
             id: 'live-result',
             pointerLabel: 'النتيجة الفورية',
-            explanation: 'تعرض الإجابة الدقيقة مباشرة أسفل المعادلة.',
+            explanation:
+              'تتحدث الإجابة لحظيًا أسفل المعادلة أثناء الكتابة لاكتشاف أي خطأ رياضي فورًا.',
           },
         ],
       },
@@ -199,12 +210,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'copy-result-btn',
             pointerLabel: 'نسخ النتيجة',
-            explanation: 'ينسخ الناتج الحالي مباشرة إلى الحافظة.',
+            explanation:
+              'ينسخ الإجابة الرقمية الكاملة إلى الحافظة للصقها مباشرة في Excel أو واجباتك دون أخطاء كتابية.',
           },
           {
             id: 'evaluated-output',
             pointerLabel: 'الإجابة المحسوبة',
-            explanation: 'تعرض القيمة الدقيقة وفق وضع DEG/RAD النشط.',
+            explanation: 'يعرض الناتج الدقيق وفق وضع الزوايا النشط (DEG للدرجات أو RAD للراديان).',
           },
         ],
       },
@@ -221,12 +233,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'scientific-keypad',
             pointerLabel: 'لوحة الأزرار العلمية',
-            explanation: 'تضم الدوال المثلثية واللوغاريتمات والجذور والأسس وأزرار الذاكرة.',
+            explanation:
+              'توفر الدوال المثلثية واللوغاريتمات والجذور والثوابت وأزرار الذاكرة بسهولة على الكمبيوتر والهاتف.',
           },
           {
             id: 'calculation-history',
             pointerLabel: 'سجل الحسابات',
-            explanation: 'يحفظ المعادلات المحلولة لإعادة استخدام أي تعبير أو نتيجة بنقرة واحدة.',
+            explanation:
+              'يحفظ جميع معادلاتك السابقة محليًا لإعادة استخدام أي تعبير أو نتيجة بنقرة واحدة.',
           },
         ],
       },

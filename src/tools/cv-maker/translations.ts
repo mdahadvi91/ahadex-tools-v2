@@ -877,7 +877,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
               id: 'select-photo',
               pointerLabel: 'Select or Change Photo',
               explanation:
-                'Choose a clear headshot from your phone or computer; image processing runs 100% locally in memory.',
+                'On a laptop or desktop, click here to browse your Pictures or Downloads folder for a clear front-facing headshot (JPG, PNG, or WebP up to 10 MB). On Android or iPhone, tap to pick a photo from your Gallery, Photo Library, or Files app. Cropping and resizing run 100% locally in browser memory—your portrait is never uploaded to any server.',
             },
             {
               id: 'move-anywhere',
@@ -999,7 +999,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
               id: 'download-or-print',
               pointerLabel: 'Download & Print Options',
               explanation:
-                'Generate your watermark-free PDF locally in milliseconds with zero network uploads.',
+                'Click Download to save your watermark-free PDF straight to your Downloads folder on Windows/Mac or your Files app on Android/iPhone. On English CVs, 1-click Download exports a selectable ATS-friendly vector PDF; for Bengali or Arabic CVs, use Print / Save Searchable PDF whenever a portal needs selectable Unicode text.',
             },
           ],
         },
@@ -1598,7 +1598,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
               id: 'select-photo',
               pointerLabel: 'ছবি বেছে নিন / বদলান',
               explanation:
-                'ফোন বা কম্পিউটার থেকে স্পষ্ট পাসপোর্ট বা প্রোফাইল ছবি সিলেক্ট করুন; প্রসেসিং ১০০% অফলাইন-সদৃশ লোকাল মেমোরিতে হয়।',
+                'ল্যাপটপ বা ডেস্কটপে এখানে ক্লিক করে Pictures বা Downloads ফোল্ডার থেকে স্পষ্ট পাসপোর্ট বা প্রোফাইল ছবি (JPG, PNG বা WebP, সর্বোচ্চ ১০ MB) বেছে নিন। মোবাইল (Android/iPhone) হলে ট্যাপ করে গ্যালারি, Photo Library বা Files অ্যাপ থেকে ছবি আনুন। পুরো প্রসেসিং আপনার ব্রাউজারেই হয়—ছবি কখনো কোনো সার্ভারে যায় না।',
             },
             {
               id: 'move-anywhere',
@@ -1719,7 +1719,8 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
             {
               id: 'download-or-print',
               pointerLabel: 'ডাউনলোড ও প্রিন্ট বিকল্প',
-              explanation: 'সার্ভার ছাড়াই সম্পূর্ণ ওয়াটারমার্ক-মুক্ত PDF মুহূর্তেই আপনার ডিভাইসে সংরক্ষণ করুন।',
+              explanation:
+                'Download বাটনে ক্লিক করলেই ওয়াটারমার্ক-মুক্ত PDF সরাসরি কম্পিউটারের Downloads ফোল্ডারে বা মোবাইলের Files অ্যাপে সেভ হবে। ইংরেজি CV সরাসরি ATS-উপযোগী টেক্সট PDF দেয়; বাংলা বা আরবিতে কপিযোগ্য টেক্সট PDF চাইলে Print / Save Searchable PDF ব্যবহার করুন।',
             },
           ],
         },
@@ -2317,7 +2318,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
               id: 'select-photo',
               pointerLabel: 'اختر أو غيّر الصورة',
               explanation:
-                'اختر صورة واضحة من جهازك؛ يتم تصغيرها ومعالجتها محلياً داخل الذاكرة بأمان.',
+                'على الكمبيوتر انقر لاختيار صورة شخصية واضحة (JPG أو PNG أو WebP حتى ١٠ ميجابايت)، وعلى الهاتف اضغط لاختيارها من المعرض أو تطبيق الملفات؛ تتم المعالجة محليًا بالكامل دون رفع صورتك لأي خادم.',
             },
             {
               id: 'move-anywhere',
@@ -2437,7 +2438,7 @@ export const CV_MAKER_TRANSLATIONS: Record<AppLocale, CvMakerTranslations> = {
               id: 'download-or-print',
               pointerLabel: 'التنزيل والطباعة المحلية',
               explanation:
-                'احصل على ملف PDF خالٍ تماماً من العلامات المائية خلال لحظات ودون أي رفع للخوادم.',
+                'يحفظ ملف PDF الخالي من العلامة المائية في مجلد التنزيلات على الكمبيوتر أو تطبيق الملفات على الهاتف. للتقديم العربي أو البنغالي القابل للنسخ والبحث، استخدم زر الطباعة والحفظ كـ PDF نصي.',
             },
           ],
         },

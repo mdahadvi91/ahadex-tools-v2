@@ -3,6 +3,7 @@
  * Keeps structured data synchronized with each tool's local guide assets and copy.
  */
 
+import { FOUNDER_PROFILE } from '../../config/author';
 import type { GuideStepAssetSpec, VisualGuideCopy } from '../../components/tools/ToolStepGuide';
 
 export interface HowToSchemaOptions {
@@ -45,6 +46,12 @@ export function buildHowToSchemaNode(options: HowToSchemaOptions): Record<string
     description: guide.intro,
     inLanguage,
     totalTime,
+    author: {
+      '@type': 'Person',
+      '@id': `${cleanOrigin}/${FOUNDER_PROFILE.idFragment}`,
+      name: FOUNDER_PROFILE.name,
+      url: `${cleanOrigin}/about/${FOUNDER_PROFILE.idFragment}`,
+    },
     tool: [
       {
         '@type': 'HowToTool',

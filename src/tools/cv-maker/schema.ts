@@ -2,6 +2,7 @@
  * JSON-LD structured data for the Free CV Builder & CV Maker Online page.
  */
 
+import { FOUNDER_PROFILE } from '../../config/author';
 import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
 import { CV_GUIDE_STEP_ASSETS } from './data/guide-steps';
 import { CV_MAKER_TRANSLATIONS } from './translations';
@@ -68,6 +69,12 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
     description: t.visualGuide.intro,
     inLanguage: descriptor.htmlLang,
     totalTime: 'PT3M',
+    author: {
+      '@type': 'Person',
+      '@id': `${cleanOrigin}/${FOUNDER_PROFILE.idFragment}`,
+      name: FOUNDER_PROFILE.name,
+      url: `${cleanOrigin}/about/${FOUNDER_PROFILE.idFragment}`,
+    },
     tool: [
       {
         '@type': 'HowToTool',

@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Remove EXIF & GPS Metadata',
     intro:
-      'Follow these three annotated screenshots from the real Image Metadata Remover to scan hidden tags, configure safe color and orientation options, and download verified clean copies.',
+      'Follow these three annotated screenshots from the real Image Metadata Remover to load photos from your phone or laptop, inspect hidden tags, keep natural colors and upright orientation, and download verified clean copies.',
     steps: [
       {
         stepNumber: 1,
@@ -17,16 +17,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 1 — Drag photos to inspect EXIF, GPS, XMP, and camera headers locally.',
         alt: 'Image Metadata Remover upload screen highlighting the dashed dropzone.',
         summary:
-          'Drop one or more photos onto the upload box or click to choose files. Hidden EXIF, GPS coordinates, lens serials, and editing software tags are inspected strictly inside your browser.',
+          'Drop one or more photos onto the upload box or click to browse your device. Hidden EXIF, GPS coordinates, lens serial numbers, capture timestamps, and editing software tags are scanned strictly inside your browser tab.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Always strip GPS tags from home photos, marketplace listings, and screenshots before posting publicly.',
+          'Always strip GPS tags from photos taken at home, marketplace item listings, and school or family snapshots before posting publicly online.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'Scan Images',
             explanation:
-              'Click or drop images here to read every embedded metadata header locally.',
+              'On Windows or Mac, drag original JPG, PNG, or WebP files from your folder directly into this dashed box, or click once to open the file picker. On Android or iPhone, tap the box and choose the original photo from Photos, Gallery, or Files (avoid selecting already-forwarded chat copies if you want to inspect real camera GPS tags). Every embedded header is read locally in seconds without sending your image anywhere.',
           },
         ],
       },
@@ -36,22 +36,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 2 — Preserve monitor color calibration and fix rotated phone photos.',
         alt: 'Image Metadata Remover cleaning options highlighting ICC profile and orientation checkboxes.',
         summary:
-          'Before stripping tags, choose whether to keep Display P3/sRGB color profiles intact and whether to bake EXIF rotation directly into upright pixels so photos never appear sideways.',
+          'Before stripping hidden metadata, decide whether to keep Display P3/sRGB color profiles intact and whether to rotate portrait photos permanently upright so they never flip sideways in other apps.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Keeping "Auto-fix rotated orientation" checked prevents portrait smartphone photos from flipping sideways after EXIF is deleted.',
+          'Keeping "Fix Rotation" enabled stops vertical phone shots from turning sideways after their EXIF Orientation tag is deleted.',
         callouts: [
           {
             id: 'preserve-icc',
             pointerLabel: 'Preserve ICC Profile',
             explanation:
-              'Maintains accurate monitor colors while removing all private EXIF and GPS tags.',
+              'Leave this option checked if your photo was shot on a modern phone or edited in Lightroom/Photoshop using Display P3 or Adobe RGB colors. Keeping the ICC profile prevents colors from looking washed out or dull while still removing every private GPS coordinate, camera serial number, timestamp, and author tag.',
           },
           {
             id: 'bake-orientation',
             pointerLabel: 'Fix Rotation',
             explanation:
-              'Rotates pixels upright permanently before removing the EXIF orientation tag.',
+              'Smartphones often store portrait photos sideways and rely on a tiny EXIF Orientation flag to tell viewers to rotate them. Checking this option physically rotates the image pixels upright before stripping metadata, ensuring your photo opens right-side up in Windows viewers, web portals, email clients, and older devices.',
           },
         ],
       },
@@ -62,21 +62,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 3 — Verified cleaned files appear with individual and batch download buttons.',
         alt: 'Image Metadata Remover results screen highlighting Download All and Download Clean buttons.',
         summary:
-          'Once stripping completes, check the verification note confirming zero sensitive tags remain. Save each image individually with Download Clean or export the whole batch using Download All.',
+          'Once stripping finishes, review the verification notice confirming zero sensitive metadata tags remain. Save a single image or grab the entire cleaned batch immediately.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Re-uploading the cleaned file lets you double-check in the live inspector that all private headers are gone.',
+          'Drop a freshly downloaded copy right back into Step 1 anytime you want independent confirmation that every GPS and EXIF header is gone.',
         callouts: [
           {
             id: 'download-all-btn',
             pointerLabel: 'Download All',
-            explanation: 'Downloads every verified clean image in one convenient action.',
+            explanation:
+              'Use this shortcut when you cleaned multiple photos at once—such as a batch of product pictures or travel shots. It downloads every verified metadata-free image together so you do not have to click each row one by one. On mobile phones, confirm you allow multiple downloads if the browser asks.',
           },
           {
             id: 'download-clean-btn',
             pointerLabel: 'Download Clean',
             explanation:
-              'Saves the metadata-free copy of this specific file directly to your device.',
+              'Click or tap here beside an individual file to save only that cleaned copy without replacing your original archive. On a laptop it saves to your Downloads folder; on Android or iPhone open the Files app or browser Downloads list to share it straight to listings, forums, or social apps.',
           },
         ],
       },
@@ -85,7 +86,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে ছবির EXIF ও GPS মেটাডেটা মুছবেন',
     intro:
-      'আসল Image Metadata Remover-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে গোপন ট্যাগ স্ক্যান করুন, কালার ও রোটেশন অপশন ঠিক করুন এবং পরিষ্কার কপি ডাউনলোড করুন।',
+      'আসল Image Metadata Remover-এর নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে ছবি এনে গোপন ট্যাগ স্ক্যান করুন, কালার ও রোটেশন ঠিক করুন এবং পরিষ্কার কপি ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -93,15 +94,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'চিত্র ১ — ব্রাউজারেই EXIF, GPS ও ক্যামেরা তথ্য দেখার নিরাপদ ড্রপজোন।',
         alt: 'Image Metadata Remover আপলোড স্ক্রিনে তীর দিয়ে দেখানো ড্রপজোন।',
         summary:
-          'এক বা একাধিক ছবি ড্র্যাগ করে ছাড়ুন বা ক্লিক করে সিলেক্ট করুন। ছবির ভেতরে লুকানো GPS লোকেশন, ক্যামেরার মডেল ও সফটওয়্যার ট্যাগ সরাসরি ব্রাউজারেই স্ক্যান হয়।',
+          'এক বা একাধিক ছবি ড্র্যাগ করে ছাড়ুন বা ক্লিক করে সিলেক্ট করুন। ছবির ভেতরে লুকানো GPS লোকেশন, ক্যামেরার মডেল, তোলার সময় ও সফটওয়্যার ট্যাগ সরাসরি ব্রাউজারেই স্ক্যান হয়।',
         proTipLabel: 'প্রো টিপ',
         proTip:
-          'সোশ্যাল মিডিয়া বা মার্কেটপ্লেসে পোস্ট করার আগে বাসা বা ব্যক্তিগত ছবির GPS ট্যাগ অবশ্যই মুছে নিন।',
+          'সোশ্যাল মিডিয়া বা অনলাইন মার্কেটপ্লেসে পোস্ট করার আগে বাসা বা ব্যক্তিগত ছবির GPS ট্যাগ অবশ্যই মুছে নিন।',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'ছবি স্ক্যান করুন',
-            explanation: 'ভেতরের সব মেটাডেটা দেখতে এখানে ক্লিক করুন বা ছবি ড্রপ করুন।',
+            explanation:
+              'Windows বা Mac ল্যাপটপে ফোল্ডার থেকে মূল JPG, PNG বা WebP ছবি টেনে এনে এই ড্যাশড বক্সে ছাড়ুন অথবা ক্লিক করে বেছে নিন। Android বা iPhone-এ এখানে ট্যাপ করে Photos, গ্যালারি বা Files অ্যাপ থেকে মূল ছবিটি সিলেক্ট করুন। ছবিটি কোনো সার্ভারে পাঠানো হয় না—ব্রাউজারেই ভেতরের সব লুকানো ট্যাগ সাথে সাথে দেখাবে।',
           },
         ],
       },
@@ -118,12 +120,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'preserve-icc',
             pointerLabel: 'ICC কালার রাখুন',
-            explanation: 'গোপন EXIF ও GPS মুছে ফেলেও ছবির আসল রঙ অক্ষুণ্ণ রাখে।',
+            explanation:
+              'নতুন ফোন বা ক্যামেরায় তোলা কিংবা Photoshop/Lightroom-এ এডিট করা ছবির আসল রঙ ঠিক রাখতে এই অপশনটি চালু রাখুন। এটি চালু থাকলেও গোপন GPS লোকেশন, ক্যামেরা সিরিয়াল নম্বর, সময় ও লেখকের নামসহ সব ব্যক্তিগত ট্যাগ সম্পূর্ণ মুছে যাবে।',
           },
           {
             id: 'bake-orientation',
             pointerLabel: 'রোটেশন ফিক্স',
-            explanation: 'ওরিয়েন্টেশন ট্যাগ মোছার আগেই ছবিকে স্থায়ীভাবে সোজা করে নেয়।',
+            explanation:
+              'অনেক স্মার্টফোন লম্বা ছবিকে ভেতরে কাত করে সেভ করে এবং EXIF Orientation ট্যাগের মাধ্যমে সোজা করে দেখায়। এই অপশন চালু রাখলে ট্যাগ মোছার আগেই ছবির পিক্সেল স্থায়ীভাবে সোজা হয়ে যাবে—ফলে কম্পিউটার, ওয়েবসাইট বা ইমেইল কোথাও ছবি উল্টো দেখাবে না।',
           },
         ],
       },
@@ -136,17 +140,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'প্রসেস শেষ হলে শূন্য সেন্সিটিভ ট্যাগ নিশ্চিত করে Download Clean বা Download All বাটনে ক্লিক করে ফাইল সেভ করুন।',
         proTipLabel: 'প্রো টিপ',
         proTip:
-          'ইচ্ছে করলে ক্লিন করা ফাইলটি আবার ইনস্পেক্টরে ফেলে নিশ্চিত হতে পারেন যে কোনো গোপন তথ্য নেই।',
+          'ইচ্ছে করলে ক্লিন করা ফাইলটি আবার ইনস্পেক্টরে ফেলে নিশ্চিত হতে পারেন যে কোনো গোপন তথ্য বাকি নেই।',
         callouts: [
           {
             id: 'download-all-btn',
             pointerLabel: 'Download All',
-            explanation: 'সবগুলো পরিষ্কার করা ছবি একসাথে ডাউনলোড করে।',
+            explanation:
+              'একসাথে একাধিক ছবি পরিষ্কার করলে (যেমন অনলাইন শপের প্রোডাক্ট ছবি বা ভ্রমণের ছবি) এই বাটন দিয়ে সবকটি মেটাডেটামুক্ত ছবি একসাথে ডাউনলোড করতে পারবেন। মোবাইলে একাধিক ডাউনলোডের অনুমতি চাইলে Allow চাপুন।',
           },
           {
             id: 'download-clean-btn',
             pointerLabel: 'Download Clean',
-            explanation: 'নির্দিষ্ট এই মেটাডেটামুক্ত ছবিটি ডিভাইসে সেভ করে।',
+            explanation:
+              'নির্দিষ্ট যেকোনো একটি ছবির পরিষ্কার কপি সেভ করতে এর পাশের Download Clean বাটনে ট্যাপ বা ক্লিক করুন। মূল ছবিটি নিরাপদ থাকবে এবং নতুন ফাইলটি ল্যাপটপের Downloads ফোল্ডারে বা মোবাইলের Files অ্যাপে জমা হবে।',
           },
         ],
       },
@@ -155,7 +161,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: إزالة بيانات EXIF وGPS من الصور',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لفحص البيانات المخفية وضبط خيارات الألوان والاتجاه وتحميل نسخ نظيفة ومُتحقق منها.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لفحص البيانات المخفية من الهاتف أو الكمبيوتر وضبط خيارات الألوان والاتجاه وتحميل نسخ نظيفة ومُتحقق منها.',
     steps: [
       {
         stepNumber: 1,
@@ -170,7 +176,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'فحص الصور',
-            explanation: 'انقر أو أسقط الصور هنا لفحص جميع الترويسات المضمّنة محليًا.',
+            explanation:
+              'على الكمبيوتر اسحب صور JPG أو PNG أو WebP الأصلية مباشرة إلى المربع أو انقر للاختيار. وعلى الهاتف (Android أو iPhone)، اضغط هنا واختر الصورة الأصلية من المعرض أو تطبيق الملفات لقراءة كل البيانات المخفية محليًا دون إرسال أي بيانات إلى الخادم.',
           },
         ],
       },
@@ -187,12 +194,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'preserve-icc',
             pointerLabel: 'حفظ ملف ICC',
-            explanation: 'يحافظ على دقة الألوان أثناء إزالة كل البيانات الشخصية.',
+            explanation:
+              'أبقِ هذا الخيار مفعّلًا للحفاظ على دقة ألوان الصور الحديثة أو المعدّلة في برامج التصميم، بينما تُزال جميع إحداثيات GPS وأرقام الكاميرا والتواريخ الخاصة تمامًا.',
           },
           {
             id: 'bake-orientation',
             pointerLabel: 'تصحيح التدوير',
-            explanation: 'يثبّت الصورة في الوضع الصحيح قبل حذف وسم الاتجاه.',
+            explanation:
+              'تعتمد الهواتف غالبًا على وسم EXIF لتدوير الصور العمودية. يثبّت هذا الخيار الصورة في وضعها الصحيح داخل البكسلات قبل حذف الوسوم حتى لا تظهر مقلوبة في البرامج الأخرى.',
           },
         ],
       },
@@ -209,12 +218,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'download-all-btn',
             pointerLabel: 'تحميل الكل',
-            explanation: 'ينزّل جميع الصور النظيفة المُتحقق منها دفعة واحدة.',
+            explanation:
+              'خيار مثالي عندما تنظّف عدة صور دفعة واحدة لتحميل جميع النسخ الخالية من البيانات الوصفية معًا بضغطة واحدة.',
           },
           {
             id: 'download-clean-btn',
             pointerLabel: 'تحميل النظيفة',
-            explanation: 'يحفظ النسخة الخالية من البيانات الوصفية مباشرة على جهازك.',
+            explanation:
+              'يحفظ النسخة النظيفة من هذه الصورة وحدها دون استبدال ملفك الأصلي؛ تجدها في التنزيلات على الكمبيوتر أو تطبيق الملفات على الهاتف.',
           },
         ],
       },

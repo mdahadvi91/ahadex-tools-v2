@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/layout/Breadcrumbs';
+import AuthorCard from '../components/sections/AuthorCard';
+import { FOUNDER_PROFILE, buildFounderPersonJsonLd } from '../config/author';
 import { getEnvironment } from '../config/environment';
 import { useLocale } from '../i18n/context';
 import { LEGAL_TRANSLATIONS } from '../i18n/translations/legal';
 import { serializeJsonLd } from '../lib/json-ld';
 
-const ABOUT_UPDATED_DATE = '2026-12-21';
+const ABOUT_UPDATED_DATE = '2026-12-28';
 
 const ABOUT_TRUST_COPY = {
   en: {
@@ -82,7 +84,12 @@ export default function About() {
       url: `${origin}/`,
       email: 'mdahadvi99@gmail.com',
       telephone: '+971507975837',
-      sameAs: ['https://github.com/mdahadvi91/ahadex-tools-v2'],
+      sameAs: [
+        'https://github.com/mdahadvi91/ahadex-tools-v2',
+        FOUNDER_PROFILE.socialLinks.linkedin,
+        FOUNDER_PROFILE.socialLinks.facebook,
+      ],
+      founder: buildFounderPersonJsonLd(origin, locale),
     },
   };
 
@@ -111,6 +118,10 @@ export default function About() {
             </p>
 
             <p>{t.introPart2}</p>
+
+            <div className="pt-2">
+              <AuthorCard variant="full" id="founder" />
+            </div>
 
             <h2 className="pt-4 font-display text-xl font-semibold text-slate-900">
               {t.whyBuiltHeading}

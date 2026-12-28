@@ -6,6 +6,7 @@
  */
 
 import { useLocale } from '../../i18n/context';
+import AuthorCard from '../sections/AuthorCard';
 
 export interface GuideBox {
   readonly x: number;
@@ -258,6 +259,7 @@ export default function ToolStepGuide({ slug, assets, guide }: ToolStepGuideProp
           );
         })}
       </ol>
+      <AuthorCard variant="compact" />
     </section>
   );
 }

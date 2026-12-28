@@ -228,7 +228,7 @@ export const LIMITATIONS = {
 
 export const FAQ: readonly FAQItem[] = [
   {
-    question: 'Is my image sent to a server?',
+    question: 'Does resizing upload my photos to a remote server?',
     answer:
       'No. The file is read into browser memory and resized by code running locally in your browser. The file is not transmitted to a server for processing.',
   },
@@ -238,7 +238,7 @@ export const FAQ: readonly FAQItem[] = [
       'Each input image may be up to 25 MB (and up to 25 megapixels decoded), preventing browser memory exhaustion during canvas resampling.',
   },
   {
-    question: 'Which image formats are supported?',
+    question: 'Which file formats can I resize and export?',
     answer:
       'The resizer reads JPG, JPEG, PNG, WebP, GIF, and AVIF files and exports resized images as JPEG, WebP, or PNG (GIF exports use the first frame).',
   },
@@ -258,7 +258,7 @@ export const FAQ: readonly FAQItem[] = [
       'Yes. Add multiple files; each is resized independently and can be downloaded individually or together.',
   },
   {
-    question: 'Is there a watermark or signup?',
+    question: 'Do resized downloads include a watermark or login step?',
     answer:
       'Every resized download is completely watermark-free and requires no account or registration.',
   },
@@ -268,7 +268,7 @@ export const FAQ: readonly FAQItem[] = [
       'Instagram square: 1080x1080. Instagram portrait: 1080x1350. Instagram story: 1080x1920. Twitter post: 1200x675. YouTube thumbnail: 1280x720. Facebook cover: 820x312.',
   },
   {
-    question: 'Does this tool work without internet?',
+    question: 'Can I keep resizing if my connection drops?',
     answer:
       'Once loaded, resizing runs locally in your browser without server round-trips, though offline execution is not guaranteed because no service worker is registered.',
   },

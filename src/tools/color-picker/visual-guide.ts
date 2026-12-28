@@ -9,7 +9,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Pick Colors & Check WCAG Contrast',
     intro:
-      'Follow these three real screenshots from the Color Picker wizard to pick or sample a hex color, inspect color harmonies and WCAG 2.2 contrast ratios, and export clean code or swatch cards on the final step.',
+      'Follow these three real screenshots from the Color Picker wizard to pick or sample a hex color from a phone or laptop, inspect color harmonies and WCAG 2.2 contrast ratios, and export clean code or swatch cards on the final step.',
     steps: [
       {
         stepNumber: 1,
@@ -18,22 +18,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 1 — Synchronized HEX, RGB, HSL, HSV, CMYK controls and optional photo eyedropper.',
         alt: 'Color Picker Step 1 showing the hex color selector, sliders, and photo eyedropper panel.',
         summary:
-          'Choose a hue with the native color input, type any 3- or 6-digit hex code, fine-tune RGB/HSL sliders, or upload a photo locally to click pixels and view 6 dominant colors.',
+          'Choose a hue with the native color input, type any 3- or 6-digit hex code, adjust RGB/HSL sliders, or upload a photo locally to sample exact pixels and extract 6 dominant colors.',
         proTipLabel: 'Pro tip',
         proTip:
-          'On desktop Chrome or Edge, click Screen Eyedropper to pick any pixel outside your browser tab.',
+          'On desktop Chrome or Edge, use Screen Eyedropper to grab any exact pixel color from outside your browser tab.',
         callouts: [
           {
             id: 'hex-input-panel',
             pointerLabel: 'HEX / RGB / HSL Sync',
             explanation:
-              'Edit any color field and watch every other format update instantaneously.',
+              'Type a CSS hex code (such as #0284c7), paste values from Figma, or nudge the RGB/HSL/CMYK sliders. Every other color format updates live—so you never need to convert between web hex, print CMYK, and CSS HSL by hand.',
           },
           {
             id: 'photo-sampler',
             pointerLabel: 'Photo Eyedropper',
             explanation:
-              'Optionally drop a photo to click exact pixels and extract 6 dominant swatches.',
+              'On a laptop, drag a brand logo, screenshot, or product photo into this panel; on Android or iPhone, tap to pick an image from your Gallery or Files app. Tap or click any pixel to lock its exact color, or pick straight from the 6 automatically extracted dominant swatches.',
           },
         ],
       },
@@ -44,21 +44,22 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Figure 2 — Five color-theory harmonies, 9-step scale, and live AA/AAA contrast ratings.',
         alt: 'Color Picker Step 2 showing color harmonies, tint-to-shade scale, and WCAG contrast checker.',
         summary:
-          'Review complementary, analogous, triadic, split-complementary, and tetradic schemes plus a 9-step scale, and test foreground/background text legibility against W3C WCAG 2.2 thresholds.',
+          'Review complementary, analogous, triadic, split-complementary, and tetradic schemes plus a 50–900 scale, and test foreground/background text legibility against W3C WCAG 2.2 accessibility thresholds.',
         proTipLabel: 'Pro tip',
-        proTip: 'Click any harmony swatch to make it your new active brand color immediately.',
+        proTip:
+          'Click any harmony swatch to make it your new active brand color and immediately check its accessibility ratios.',
         callouts: [
           {
             id: 'harmonies-grid',
             pointerLabel: 'Harmonies & 50–900 Scale',
             explanation:
-              'Five balanced schemes and a full tint-to-shade ramp generated from your hue.',
+              'Browse five balanced color-theory pairings for buttons, accents, and backgrounds alongside a ready-made 50–900 tint-to-shade ramp—ideal for hover states, borders, cards, and dark-mode surfaces without guessing shade hex codes.',
           },
           {
             id: 'wcag-checker',
             pointerLabel: 'WCAG 2.2 Contrast',
             explanation:
-              'Checks AA Normal (4.5:1), AA Large (3:1), AAA Normal (7:1), and AAA Large (4.5:1).',
+              'Verify your button or body text stays readable for every visitor. Pass AA Normal (4.5:1) for standard body copy, AA Large (3:1) for bold headings, and AAA (7:1) for maximum legibility. Adjust lightness up or down until every required badge turns green.',
           },
         ],
       },
@@ -68,16 +69,16 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         caption: 'Figure 3 — All copy and download options live cleanly on the final step.',
         alt: 'Color Picker Step 3 export screen with CSS, Tailwind v4, JSON, SVG, and PNG swatch downloads.',
         summary:
-          'Once your palette and contrast pass review, copy CSS variables, Tailwind v4 @theme tokens, or JSON—or download crisp SVG and PNG swatch cards.',
+          'Once your palette and contrast ratios pass review, copy ready-to-use CSS variables, Tailwind v4 @theme tokens, or JSON—or download crisp SVG and PNG swatch cards.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Use Tailwind v4 @theme for modern stylesheets or PNG swatch cards for client brand decks.',
+          'Use Tailwind v4 @theme directly inside your stylesheet, or attach the PNG swatch card when sharing color palettes with clients over WhatsApp or email.',
         callouts: [
           {
             id: 'export-downloads',
             pointerLabel: 'Final Exports & Downloads',
             explanation:
-              'Copy CSS/Tailwind/JSON or download SVG/PNG swatch cards strictly on Step 3.',
+              'Click Copy beside CSS, Tailwind, or JSON to paste directly into your editor on desktop, or download the PNG/SVG brand swatch card straight to Downloads (laptop) or Files (mobile) for design handoff and presentations.',
           },
         ],
       },
@@ -86,7 +87,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে রঙ বাছাই ও WCAG কনট্রাস্ট চেক করবেন',
     intro:
-      'আসল ৩-ধাপের Color Picker উইজার্ডের এই স্ক্রিনশটগুলো দেখে হেক্স রঙ বাছাই, ছবি থেকে রঙ নেওয়া, কালার হারমনি ও WCAG কনট্রাস্ট পরীক্ষা এবং শেষ ধাপে ফাইল ডাউনলোড করুন।',
+      'আসল ৩-ধাপের Color Picker উইজার্ডের এই স্ক্রিনশটগুলো দেখে ল্যাপটপ বা মোবাইল থেকে হেক্স রঙ বাছাই, ছবি থেকে রঙ নেওয়া, কালার হারমনি ও WCAG কনট্রাস্ট পরীক্ষা এবং শেষ ধাপে ফাইল ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -102,12 +103,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'hex-input-panel',
             pointerLabel: 'HEX / RGB / HSL সিঙ্ক',
-            explanation: 'যেকোনো একটি মান বদলালেই বাকি সব ফরম্যাট সাথে সাথে আপডেট হয়।',
+            explanation:
+              'এখানে যেকোনো HEX কোড (যেমন #0284c7) লিখুন অথবা RGB/HSL/CMYK স্লাইডার নাড়ান—বাকি সব ফরম্যাট সাথে সাথেই নিজে থেকে আপডেট হয়ে যাবে, তাই আলাদা হিসাব করতে হবে না।',
           },
           {
             id: 'photo-sampler',
             pointerLabel: 'ফটো আইড্রপার',
-            explanation: 'অপশনাল ছবি দিয়ে ক্লিক করে রঙ নিন ও ৬টি প্রধান রঙের প্যালেট পান।',
+            explanation:
+              'কম্পিউটারে লোগো বা প্রোডাক্ট ছবি ড্র্যাগ করুন, আর মোবাইলে (Android/iPhone) ট্যাপ করে গ্যালারি বা Files অ্যাপ থেকে ছবি বেছে নিন। ছবির যেকোনো জায়গায় ক্লিক/ট্যাপ করলে সেই পিক্সেলের রঙ পাবেন এবং ৬টি প্রধান রঙের প্যালেটও তৈরি হবে।',
           },
         ],
       },
@@ -124,12 +127,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'harmonies-grid',
             pointerLabel: 'হারমনি ও 50–900 স্কেল',
-            explanation: 'একই রঙ থেকে ৫টি স্কিম ও হালকা-গাঢ় ৯টি শেড তৈরি হয়।',
+            explanation:
+              'বাটন, বর্ডার ও ব্যাকগ্রাউন্ডের জন্য ৫টি ব্যালান্সড কালার স্কিম এবং হালকা থেকে গাঢ় ৯টি শেড (50–900) তৈরি হয়—যাতে ওয়েবসাইটের ডিজাইন সবসময় সামঞ্জস্যপূর্ণ থাকে।',
           },
           {
             id: 'wcag-checker',
             pointerLabel: 'WCAG 2.2 কনট্রাস্ট',
-            explanation: 'AA Normal (4.5:1), AA Large (3:1), AAA Normal (7:1) পাস/ফেল দেখায়।',
+            explanation:
+              'ব্যাকগ্রাউন্ডের ওপর লেখা সবার জন্য স্পষ্ট পড়া যাবে কিনা তা এখানে দেখুন: সাধারণ লেখার জন্য AA Normal (4.5:1), বড় শিরোনামের জন্য AA Large (3:1) এবং সর্বোচ্চ স্পষ্টতার জন্য AAA (7:1) পাস হওয়া ভালো।',
           },
         ],
       },
@@ -142,12 +147,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'সব ঠিক থাকলে শেষ ধাপ থেকে CSS ভেরিয়েবল, Tailwind v4 @theme, JSON কপি করুন অথবা SVG ও PNG সোয়াচ কার্ড ডাউনলোড করুন।',
         proTipLabel: 'প্রো টিপ',
         proTip:
-          'প্রজেক্টে ব্যবহারের জন্য Tailwind v4 কোড এবং ক্লায়েন্ট প্রেজেন্টেশনের জন্য PNG কার্ড বেছে নিন।',
+          'প্রজেক্টে ব্যবহারের জন্য Tailwind v4 কোড এবং ক্লায়েন্টকে WhatsApp বা ইমেইলে দেখানোর জন্য PNG কার্ড বেছে নিন।',
         callouts: [
           {
             id: 'export-downloads',
             pointerLabel: 'ডাউনলোড ও এক্সপোর্ট',
-            explanation: 'সব ডাউনলোড ও কপি অপশন পরিষ্কারভাবে এই ৩য় শেষ ধাপেই রাখা হয়েছে।',
+            explanation:
+              'CSS, Tailwind বা JSON সরাসরি কপি করে কোড এডিটরে পেস্ট করুন অথবা PNG/SVG সোয়াচ কার্ড কম্পিউটারের Downloads বা মোবাইলের Files অ্যাপে সেভ করুন।',
           },
         ],
       },
@@ -156,7 +162,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: اختيار الألوان وفحص تباين WCAG',
     intro:
-      'اتبع هذه اللقطات الثلاث الحقيقية من معالج منتقي الألوان لاختيار لون HEX أو استخراجه من صورة، واستكشاف التناغمات اللونية وتباين WCAG 2.2، والتصدير في الخطوة الأخيرة فقط.',
+      'اتبع هذه اللقطات الثلاث الحقيقية لاختيار لون HEX من الهاتف أو الكمبيوتر أو استخراجه من صورة، واستكشاف التناغمات اللونية وتباين WCAG 2.2، والتصدير في الخطوة الأخيرة فقط.',
     steps: [
       {
         stepNumber: 1,
@@ -171,12 +177,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'hex-input-panel',
             pointerLabel: 'مزامنة الصيغ',
-            explanation: 'تحديث تلقائي وفوري لجميع القيم عند تعديل أي صيغة لونية.',
+            explanation:
+              'أدخل كود HEX مثل #0284c7 أو حرّك أشرطة RGB/HSL/CMYK لتتحدث جميع الصيغ الأخرى فورًا دون تحويل يدوي.',
           },
           {
             id: 'photo-sampler',
             pointerLabel: 'قطارة الصور',
-            explanation: 'أضف صورة اختياريًا لالتقاط الألوان واستخراج 6 درجات رئيسية.',
+            explanation:
+              'اسحب صورة على الكمبيوتر أو اخترها من المعرض على الهاتف ثم انقر على أي نقطة لالتقاط لونها واستخراج 6 درجات رئيسية.',
           },
         ],
       },
@@ -193,12 +201,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'harmonies-grid',
             pointerLabel: 'التناغمات والتدرجات',
-            explanation: 'خمس مخططات متوازنة وتدرج كامل من الفاتح إلى الداكن.',
+            explanation:
+              'خمس مخططات متوازنة وتدرج كامل 50–900 مثالي لتصميم الأزرار والخلفيات وحالات التمرير.',
           },
           {
             id: 'wcag-checker',
             pointerLabel: 'فحص تباين WCAG 2.2',
-            explanation: 'يقيس نسب AA وAAA للنص العادي والكبير بدقة.',
+            explanation:
+              'يتحقق من وضوح النصوص وفق معايير AA (4.5:1) للنص العادي وAA (3:1) للعناوين وAAA (7:1) لأعلى وضوح.',
           },
         ],
       },
@@ -210,12 +220,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
         summary:
           'انسخ متغيرات CSS أو Tailwind v4 @theme أو JSON أو حمّل بطاقة الألوان بصيغة SVG أو PNG في الخطوة الأخيرة.',
         proTipLabel: 'نصيحة احترافية',
-        proTip: 'استخدم Tailwind v4 لمشاريع الويب وبطاقة PNG للعروض التقديمية.',
+        proTip: 'استخدم Tailwind v4 لمشاريع الويب وبطاقة PNG لمشاركة الألوان مع العملاء.',
         callouts: [
           {
             id: 'export-downloads',
             pointerLabel: 'خيارات التصدير والتحميل',
-            explanation: 'تظهر جميع أزرار التحميل في الخطوة الثالثة والأخيرة فقط.',
+            explanation:
+              'انسخ الكود مباشرة إلى محرر النصوص أو حمّل بطاقة SVG/PNG في التنزيلات على الكمبيوتر أو تطبيق الملفات على الهاتف.',
           },
         ],
       },

@@ -1,6 +1,6 @@
 /**
  * Localized EN, BN, and AR editorial copy for the PDF to JPG visual step guide.
- * Strictly documents only supported output formats: JPG and PNG (Finding #12).
+ * Strictly documents only supported output formats: JPG and PNG.
  */
 
 import type { VisualGuideCopy } from '../../components/tools/ToolStepGuide';
@@ -10,7 +10,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   en: {
     heading: 'Visual Step-by-Step Guide: How to Convert PDF to JPG',
     intro:
-      'Follow these three annotated screenshots from the real PDF to JPG converter to choose your PDF, set output image format (JPG or PNG) and DPI resolution, and export individual pages or a ZIP bundle.',
+      'Follow these three annotated screenshots from the real PDF to JPG converter to choose your PDF from a phone or laptop, set output image format (JPG or PNG) and DPI resolution, and export individual pages or a ZIP bundle.',
     steps: [
       {
         stepNumber: 1,
@@ -22,12 +22,13 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Drag and drop a PDF into the upload box or click to browse your device. Pages are rendered directly in browser memory via PDF.js so private documents never touch a remote server.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Wait a moment after selecting a multi-page file while the workspace counts pages and prepares the thumbnail selector.',
+          'Give large multi-page PDFs a second or two after selecting so the browser finishes counting pages and preparing previews.',
         callouts: [
           {
             id: 'upload-dropzone',
             pointerLabel: 'Choose PDF File',
-            explanation: 'Click inside this zone or drag a PDF here to load all its pages locally.',
+            explanation:
+              'On a laptop or desktop, drag your PDF straight from File Explorer or Finder into this dashed dropzone, or click to select a file from your Documents or Downloads folder. On Android or iPhone, tap here to pick a PDF from your Files app or Downloads list—no account or server upload is needed.',
           },
         ],
       },
@@ -40,17 +41,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Choose your preferred image format (JPG for photos and smaller sizes, or PNG for crisp text diagrams) and pick the DPI resolution that matches how you will share or print the images.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Use 150 DPI for slides and emails, or 300 DPI for sharp printing and detailed charts.',
+          'Use 150 DPI for slides, WhatsApp, and emails, or 300 DPI for sharp printing and dense charts.',
         callouts: [
           {
             id: 'format-select',
             pointerLabel: 'Image Format',
-            explanation: 'Switch between JPG and PNG before clicking convert below the options.',
+            explanation:
+              'Switch between JPG and PNG before running the conversion. Choose JPG when you want smaller, faster-loading images for slides, messaging apps, or social posts; choose PNG for text-heavy pages, certificates, and crisp diagrams where sharp letter edges matter most.',
           },
           {
             id: 'dpi-select',
             pointerLabel: 'DPI Resolution',
-            explanation: 'Controls rendered pixel sharpness for every converted page.',
+            explanation:
+              'DPI controls how sharp each converted page will be. Lower DPI (72–100) keeps thumbnails tiny and fast for web previews; 150 DPI balances clarity and file size for everyday reading; 300 DPI produces high-resolution images suited for printing or zooming into fine text on mobile screens.',
           },
         ],
       },
@@ -63,18 +66,19 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           'Once conversion completes, every rendered page appears in the gallery below. Download individual page images directly or grab all converted images in one tidy ZIP archive.',
         proTipLabel: 'Pro tip',
         proTip:
-          'Need even smaller web assets? Run the downloaded images through our Image Compressor tool next.',
+          'Need even smaller web assets? Run the downloaded images through Image Compressor right afterward.',
         callouts: [
           {
             id: 'download-zip-btn',
             pointerLabel: 'Download ZIP',
             explanation:
-              'Bundles every converted page image into a single ZIP file for instant saving.',
+              'Tap or click this button when you want every converted page saved together in one neat archive. On Windows or Mac, right-click the ZIP and choose Extract All (or double-click on Mac). On Android or iPhone, open the Files app and tap the ZIP once to unzip all page images automatically.',
           },
           {
             id: 'rendered-results',
             pointerLabel: 'Page Gallery',
-            explanation: 'Inspect each rendered image preview and save single pages as needed.',
+            explanation:
+              'Scroll through each converted page preview to verify text readability and orientation before leaving the tab. If you only need a single page—such as page 1 as a cover thumbnail—download that individual card instead of saving the entire ZIP.',
           },
         ],
       },
@@ -83,7 +87,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   bn: {
     heading: 'ছবিসহ ধাপে ধাপে গাইড: যেভাবে PDF থেকে JPG তৈরি করবেন',
     intro:
-      'আসল PDF to JPG টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে PDF আপলোড করুন, JPG বা PNG ফরম্যাট ও DPI ঠিক করুন এবং এক ক্লিকে সব ছবি ডাউনলোড করুন।',
+      'আসল PDF to JPG টুলের নিচের তিনটি চিহ্নিত স্ক্রিনশট দেখে মোবাইল বা ল্যাপটপ থেকে PDF আপলোড করুন, JPG বা PNG ফরম্যাট ও DPI ঠিক করুন এবং এক ক্লিকে সব ছবি ডাউনলোড করুন।',
     steps: [
       {
         stepNumber: 1,
@@ -98,7 +102,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'PDF বেছে নিন',
-            explanation: 'সব পেজ ব্রাউজারে লোড করতে এখানে ক্লিক করুন বা ফাইল ছাড়ুন।',
+            explanation:
+              'ল্যাপটপ বা ডেস্কটপে ফোল্ডার থেকে PDF টেনে এনে এই ড্যাশড বক্সে ছাড়ুন অথবা ক্লিক করে সিলেক্ট করুন। মোবাইল (Android/iPhone) হলে এখানে ট্যাপ করে Files অ্যাপ বা Downloads ফোল্ডার থেকে ফাইলটি বেছে নিন—কোনো সার্ভারে ফাইল আপলোড হয় না।',
           },
         ],
       },
@@ -115,12 +120,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'format-select',
             pointerLabel: 'ইমেজ ফরম্যাট',
-            explanation: 'আউটপুট ছবির ধরন (JPG অথবা PNG) এখান থেকে পরিবর্তন করুন।',
+            explanation:
+              'কনভার্ট করার আগেই JPG বা PNG বেছে নিন। ছোট ফাইল সাইজ ও দ্রুত শেয়ারিংয়ের জন্য JPG সেরা; আর লেখা, সার্টিফিকেট বা চার্টের প্রতিটি অক্ষর একদম ধারালো রাখতে চাইলে PNG বেছে নিন।',
           },
           {
             id: 'dpi-select',
             pointerLabel: 'DPI রেজোলিউশন',
-            explanation: 'প্রতিটি রূপান্তরিত পেজের পিক্সেল ও শার্পনেস নিয়ন্ত্রণ করে।',
+            explanation:
+              'DPI যত বেশি হবে ছবি তত বেশি শার্প হবে (এবং ফাইল সাইজও কিছুটা বাড়বে)। দ্রুত ওয়েব প্রিভিউর জন্য 72–100 DPI, সাধারণ পড়াশোনা ও WhatsApp-এর জন্য 150 DPI এবং প্রিন্ট বা ছোট লেখা জুম করে দেখার জন্য 300 DPI নির্বাচন করুন।',
           },
         ],
       },
@@ -137,12 +144,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'download-zip-btn',
             pointerLabel: 'ZIP ডাউনলোড',
-            explanation: 'সবগুলো পেজ ইমেজ একসাথে একটি ZIP ফাইলে সেভ করে।',
+            explanation:
+              'সবগুলো পেজের ছবি একসাথে সেভ করতে এখানে ট্যাপ বা ক্লিক করুন। কম্পিউটারে ZIP ফাইলে রাইট-ক্লিক করে Extract All দিন; মোবাইলে Files অ্যাপে গিয়ে ZIP ফাইলটিতে একবার ট্যাপ করলেই সব ছবি আলাদা হয়ে ফোল্ডারে চলে আসবে।',
           },
           {
             id: 'rendered-results',
             pointerLabel: 'রেজাল্ট গ্যালারি',
-            explanation: 'প্রতিটি পেজের প্রিভিউ দেখে আলাদাভাবেও সেভ করতে পারবেন।',
+            explanation:
+              'প্রতিটি পেজের ছবি এখানে দেখে নিশ্চিত হোন যে লেখা পরিষ্কার আছে। পুরো ZIP না লাগলে (যেমন শুধু ১ নম্বর পেজ দরকার) সরাসরি সেই ছবির নিচের ডাউনলোড বাটন থেকেই আলাদাভাবে সেভ করতে পারবেন।',
           },
         ],
       },
@@ -151,7 +160,7 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
   ar: {
     heading: 'دليل مصوّر خطوة بخطوة: تحويل PDF إلى JPG',
     intro:
-      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار ملف PDF وضبط صيغة JPG أو PNG ودقة DPI وتحميل الصفحات منفردة أو داخل ملف ZIP.',
+      'اتبع لقطات الشاشة الثلاث الموضحة لاختيار ملف PDF من الهاتف أو الكمبيوتر وضبط صيغة JPG أو PNG ودقة DPI وتحميل الصفحات منفردة أو داخل ملف ZIP.',
     steps: [
       {
         stepNumber: 1,
@@ -166,7 +175,8 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'upload-dropzone',
             pointerLabel: 'اختر ملف PDF',
-            explanation: 'انقر أو أسقط المستند هنا لتحميل صفحاته محليًا.',
+            explanation:
+              'على الكمبيوتر اسحب ملف PDF إلى هنا أو انقر لاختياره من مجلداتك. وعلى الهاتف (Android أو iPhone)، اضغط على المربع واختر الملف من تطبيق الملفات أو التنزيلات دون أي رفع إلى خوادم خارجية.',
           },
         ],
       },
@@ -183,12 +193,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'format-select',
             pointerLabel: 'صيغة الصورة',
-            explanation: 'بدّل بين JPG وPNG قبل تشغيل التحويل.',
+            explanation:
+              'اختر JPG لملفات أصغر ومناسبة للمشاركة السريعة، أو PNG للصفحات التي تحتوي على نصوص دقيقة أو شهادات أو رسوم بيانية تحتاج لحواف حادة.',
           },
           {
             id: 'dpi-select',
             pointerLabel: 'دقة DPI',
-            explanation: 'تتحكم في وضوح وحدّة كل صفحة بعد تحويلها إلى صورة.',
+            explanation:
+              'كلما زادت قيمة DPI أصبحت الصورة أوضح (مع حجم أكبر قليلًا). اختر 72–100 للمعاينات السريعة، و150 للمشاركة اليومية، و300 للطباعة أو تكبير النصوص الصغيرة.',
           },
         ],
       },
@@ -205,12 +217,14 @@ export const VISUAL_GUIDE_TRANSLATIONS: Record<AppLocale, VisualGuideCopy> = {
           {
             id: 'download-zip-btn',
             pointerLabel: 'تحميل ZIP',
-            explanation: 'يجمع كل الصور المحولة في ملف مضغوط واحد للتنزيل الفوري.',
+            explanation:
+              'يجمع كل الصفحات المحولة في ملف مضغوط واحد. على الكمبيوتر فك الضغط لاستخراج الصور، وعلى الهاتف اضغط على الملف داخل تطبيق الملفات لفكه تلقائيًا.',
           },
           {
             id: 'rendered-results',
             pointerLabel: 'معرض الصفحات',
-            explanation: 'عاين كل صفحة وتصفّح الصور أو احفظ ما تحتاجه منفردًا.',
+            explanation:
+              'تصفّح كل صفحة محولة للتأكد من وضوح النصوص، ويمكنك حفظ صفحة واحدة فقط مباشرة دون تنزيل الأرشيف الكامل.',
           },
         ],
       },
