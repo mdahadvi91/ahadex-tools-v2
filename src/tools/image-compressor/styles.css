@@ -1,44 +1,193 @@
 /**
- * Scoped styles for the Image Compressor tool.
- * Only used where Tailwind classes are insufficient.
- * All selectors are prefixed with .image-compressor- to avoid leaks.
+ * Scoped Pro Studio stylesheet for Batch Image Compressor.
+ * Matches AHADEX Dark Obsidian & Light Paper studio language with semantic
+ * CSS variables, zero global side effects, and crisp tabular metrics.
  */
 
-.image-compressor-preview {
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
+.ic-studio-shell {
+  --studio-bg: #0b0f19;
+  --studio-bar: #111827;
+  --studio-panel: #111827;
+  --studio-card: #172033;
+  --studio-card-hover: #1e293b;
+  --studio-canvas-base: #070b14;
+  --studio-canvas-check: #131b2c;
+  --studio-border: rgba(148, 163, 184, 0.18);
+  --studio-border-strong: rgba(56, 189, 248, 0.45);
+  --studio-text: #f8fafc;
+  --studio-text-muted: #cbd5e1;
+  --studio-text-subtle: #94a3b8;
+  --studio-accent: #2563eb;
+  --studio-accent-soft: rgba(37, 99, 235, 0.18);
+  --studio-accent-ink: #93c5fd;
+  --studio-danger: #fb7185;
+  --studio-success: #34d399;
+
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+  border-color: var(--studio-border);
+  box-shadow: 0 24px 60px -28px rgba(2, 6, 23, 0.55);
 }
 
-.image-compressor-dropzone-active {
-  border-color: #3b82f6;
-  background-color: #eff6ff;
+.ic-studio-shell[data-studio-theme='light'] {
+  --studio-bg: #f1f5f9;
+  --studio-bar: #ffffff;
+  --studio-panel: #ffffff;
+  --studio-card: #f8fafc;
+  --studio-card-hover: #eff6ff;
+  --studio-canvas-base: #e2e8f0;
+  --studio-canvas-check: #eef2f6;
+  --studio-border: #e2e8f0;
+  --studio-border-strong: #60a5fa;
+  --studio-text: #0f172a;
+  --studio-text-muted: #334155;
+  --studio-text-subtle: #64748b;
+  --studio-accent: #1d4ed8;
+  --studio-accent-soft: #eff6ff;
+  --studio-accent-ink: #1d4ed8;
+  --studio-danger: #be123c;
+  --studio-success: #047857;
+
+  box-shadow: 0 20px 48px -28px rgba(15, 23, 42, 0.2);
 }
 
-.image-compressor-quality-slider {
+.ic-studio-page-backdrop {
+  background:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(37, 99, 235, 0.1), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 88% 12%, rgba(16, 185, 129, 0.08), transparent 60%), #f6f8fb;
+}
+
+.ic-studio-shell .studio-bar {
+  background-color: var(--studio-bar);
+  border-color: var(--studio-border);
+}
+
+.ic-studio-shell .studio-card {
+  background-color: var(--studio-card);
+  border-color: var(--studio-border);
+}
+
+.ic-studio-shell .studio-card:hover {
+  background-color: var(--studio-card-hover);
+}
+
+.ic-studio-shell .studio-text-muted {
+  color: var(--studio-text-muted);
+}
+
+.ic-studio-shell .studio-text-subtle {
+  color: var(--studio-text-subtle);
+}
+
+.ic-studio-shell .studio-primary-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 8px 20px -8px rgba(37, 99, 235, 0.65);
+}
+
+.ic-studio-shell .studio-primary-btn:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 1px rgba(125, 211, 252, 0.45),
+    0 10px 26px -8px rgba(14, 165, 233, 0.55);
+}
+
+.ic-studio-shell .studio-active-tab {
+  background-color: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  border-color: var(--studio-border-strong);
+}
+
+.ic-studio-dropzone {
+  background:
+    radial-gradient(circle at 50% 0%, var(--studio-accent-soft), transparent 68%),
+    var(--studio-card);
+  border-color: var(--studio-border);
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ic-studio-dropzone[data-dragging='true'],
+.ic-studio-dropzone:hover {
+  border-color: var(--studio-border-strong);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+}
+
+.ic-canvas-stage {
+  background-color: var(--studio-canvas-base);
+  background-image:
+    linear-gradient(45deg, var(--studio-canvas-check) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--studio-canvas-check) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--studio-canvas-check) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--studio-canvas-check) 75%);
+  background-size: 18px 18px;
+  background-position:
+    0 0,
+    0 9px,
+    9px -9px,
+    -9px 0;
+}
+
+.ic-studio-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100vw;
+  border-radius: 0;
+  border: 0;
+}
+
+.ic-studio-float-badge {
+  background-color: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  backdrop-filter: blur(10px);
+}
+
+.ic-studio-shell[data-studio-theme='light'] .ic-studio-float-badge {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #0f172a;
+}
+
+.ic-studio-float-panel {
+  background-color: rgba(17, 24, 39, 0.95);
+  border-color: var(--studio-border);
+  backdrop-filter: blur(14px);
+}
+
+.ic-studio-shell[data-studio-theme='light'] .ic-studio-float-panel {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: var(--studio-border);
+}
+
+.ic-studio-range {
   accent-color: #2563eb;
 }
 
-.image-compressor-metric {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-  background: #f3f4f6;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #374151;
+.ic-studio-pop {
+  animation: icStudioPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.image-compressor-result-savings {
-  color: #16a34a;
-  font-weight: 600;
+@keyframes icStudioPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-.image-compressor-result-growth {
-  color: #dc2626;
-  font-weight: 600;
+.ic-no-scrollbar {
+  scrollbar-width: none;
+}
+.ic-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

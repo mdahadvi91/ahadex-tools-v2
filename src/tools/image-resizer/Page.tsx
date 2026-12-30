@@ -1,6 +1,5 @@
 /**
- * Image Resizer page. Composes breadcrumbs, hero, interactive wizard,
- * detailed informational content, related tools, and JSON-LD structured data.
+ * Image Resizer page composition.
  */
 
 import Breadcrumbs from '../../components/layout/Breadcrumbs';
@@ -17,6 +16,7 @@ import { manifest } from './manifest';
 import { buildSchema } from './schema';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
 import Wizard from './Wizard';
+import './styles.css';
 
 export default function Page() {
   const { locale } = useLocale();
@@ -31,7 +31,7 @@ export default function Page() {
   const jsonLd = buildSchema(origin, locale);
 
   return (
-    <div className="bg-transparent">
+    <div className="ir-studio-page-backdrop">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

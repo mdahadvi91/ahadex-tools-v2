@@ -31,7 +31,14 @@ export function strengthToMosaicBlockSize(strength: number, minDim: number): num
 
 export function strengthToBlurRadius(strength: number): number {
   const clamped = Math.max(1, Math.min(100, strength));
-  return Math.max(2, Math.round(2 + (clamped / 100) * 28));
+  // Photoshop-style natural curve: 15%->4px, 25%->6px, 45%->10px, 75%->15px, 100%->20px
+  return Math.max(1, Math.round(1 + (clamped / 100) * 19));
+}
+
+function smoothStep01(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  return t * t * (3 - 2 * t);
 }
 
 export function applySolidRedactToPixels(
@@ -197,11 +204,6 @@ function boxBlurHorizontal(
   radius: number,
 ): void {
   const rowBytes = patchW * 4;
-  const fullWindow = radius * 2 + 1;
-  const invFull = 1 / fullWindow;
-  const steadyEndX = patchW - radius - 1;
-  const radiusBytes = radius * 4;
-
   for (let y = 0; y < patchH; y++) {
     const rowOffset = y * rowBytes;
     let accR = 0;
@@ -210,8 +212,9 @@ function boxBlurHorizontal(
     let accA = 0;
     let winCount = 0;
 
-    const initEnd = Math.min(patchW - 1, radius);
-    for (let ix = 0; ix <= initEnd; ix++) {
+    // Preload [0 .. radius - 1] so the loop for x adds (x + radius) and removes (x - radius - 1) identically.
+    const preloadEnd = Math.min(patchW, radius);
+    for (let ix = 0; ix < preloadEnd; ix++) {
       const idx = rowOffset + ix * 4;
       accR += src[idx];
       accG += src[idx + 1];
@@ -220,94 +223,32 @@ function boxBlurHorizontal(
       winCount++;
     }
 
-    if (patchW > fullWindow + 1) {
-      for (let x = 0; x <= radius; x++) {
-        const dstIdx = rowOffset + x * 4;
-        const inv = 1 / winCount;
-        dst[dstIdx] = (accR * inv + 0.5) | 0;
-        dst[dstIdx + 1] = (accG * inv + 0.5) | 0;
-        dst[dstIdx + 2] = (accB * inv + 0.5) | 0;
-        dst[dstIdx + 3] = (accA * inv + 0.5) | 0;
-
-        const addIdx = rowOffset + (x + radius + 1) * 4;
-        accR += src[addIdx];
-        accG += src[addIdx + 1];
-        accB += src[addIdx + 2];
-        accA += src[addIdx + 3];
+    for (let x = 0; x < patchW; x++) {
+      const addX = x + radius;
+      if (addX < patchW) {
+        const idx = rowOffset + addX * 4;
+        accR += src[idx];
+        accG += src[idx + 1];
+        accB += src[idx + 2];
+        accA += src[idx + 3];
         winCount++;
       }
-
-      let dstIdx = rowOffset + (radius + 1) * 4;
-      let addIdx = dstIdx + radiusBytes + 4;
-      let remIdx = rowOffset;
-      const steadyEndByte = rowOffset + steadyEndX * 4;
-      for (; dstIdx < steadyEndByte; dstIdx += 4, addIdx += 4, remIdx += 4) {
-        dst[dstIdx] = (accR * invFull + 0.5) | 0;
-        dst[dstIdx + 1] = (accG * invFull + 0.5) | 0;
-        dst[dstIdx + 2] = (accB * invFull + 0.5) | 0;
-        dst[dstIdx + 3] = (accA * invFull + 0.5) | 0;
-
-        accR += src[addIdx] - src[remIdx];
-        accG += src[addIdx + 1] - src[remIdx + 1];
-        accB += src[addIdx + 2] - src[remIdx + 2];
-        accA += src[addIdx + 3] - src[remIdx + 3];
+      const remX = x - radius - 1;
+      if (remX >= 0) {
+        const idx = rowOffset + remX * 4;
+        accR -= src[idx];
+        accG -= src[idx + 1];
+        accB -= src[idx + 2];
+        accA -= src[idx + 3];
+        winCount--;
       }
 
-      for (let x = steadyEndX; x < patchW; x++) {
-        const curDst = rowOffset + x * 4;
-        const inv = 1 / winCount;
-        dst[curDst] = (accR * inv + 0.5) | 0;
-        dst[curDst + 1] = (accG * inv + 0.5) | 0;
-        dst[curDst + 2] = (accB * inv + 0.5) | 0;
-        dst[curDst + 3] = (accA * inv + 0.5) | 0;
-
-        const addX = x + radius + 1;
-        if (addX < patchW) {
-          const idx = rowOffset + addX * 4;
-          accR += src[idx];
-          accG += src[idx + 1];
-          accB += src[idx + 2];
-          accA += src[idx + 3];
-          winCount++;
-        }
-        const remX = x - radius;
-        if (remX >= 0) {
-          const idx = rowOffset + remX * 4;
-          accR -= src[idx];
-          accG -= src[idx + 1];
-          accB -= src[idx + 2];
-          accA -= src[idx + 3];
-          winCount--;
-        }
-      }
-    } else {
-      for (let x = 0; x < patchW; x++) {
-        const dstIdx = rowOffset + x * 4;
-        const inv = 1 / winCount;
-        dst[dstIdx] = (accR * inv + 0.5) | 0;
-        dst[dstIdx + 1] = (accG * inv + 0.5) | 0;
-        dst[dstIdx + 2] = (accB * inv + 0.5) | 0;
-        dst[dstIdx + 3] = (accA * inv + 0.5) | 0;
-
-        const addX = x + radius + 1;
-        if (addX < patchW) {
-          const idx = rowOffset + addX * 4;
-          accR += src[idx];
-          accG += src[idx + 1];
-          accB += src[idx + 2];
-          accA += src[idx + 3];
-          winCount++;
-        }
-        const remX = x - radius;
-        if (remX >= 0) {
-          const idx = rowOffset + remX * 4;
-          accR -= src[idx];
-          accG -= src[idx + 1];
-          accB -= src[idx + 2];
-          accA -= src[idx + 3];
-          winCount--;
-        }
-      }
+      const dstIdx = rowOffset + x * 4;
+      const inv = 1 / winCount;
+      dst[dstIdx] = Math.min(255, Math.max(0, (accR * inv + 0.5) | 0));
+      dst[dstIdx + 1] = Math.min(255, Math.max(0, (accG * inv + 0.5) | 0));
+      dst[dstIdx + 2] = Math.min(255, Math.max(0, (accB * inv + 0.5) | 0));
+      dst[dstIdx + 3] = Math.min(255, Math.max(0, (accA * inv + 0.5) | 0));
     }
   }
 }
@@ -322,9 +263,11 @@ function boxBlurVertical(
 ): void {
   const rowBytes = patchW * 4;
   colAcc.fill(0);
-  const initEndY = Math.min(patchH - 1, radius);
-  let colWinCount = initEndY + 1;
-  for (let iy = 0; iy <= initEndY; iy++) {
+  let colWinCount = 0;
+
+  // Preload rows [0 .. radius - 1] so each row y adds (y + radius) and removes (y - radius - 1) identically.
+  const preloadEndY = Math.min(patchH, radius);
+  for (let iy = 0; iy < preloadEndY; iy++) {
     const rowBase = iy * rowBytes;
     for (let p = 0; p < rowBytes; p += 4) {
       colAcc[p] += src[rowBase + p];
@@ -332,72 +275,40 @@ function boxBlurVertical(
       colAcc[p + 2] += src[rowBase + p + 2];
       colAcc[p + 3] += src[rowBase + p + 3];
     }
+    colWinCount++;
   }
 
   for (let y = 0; y < patchH; y++) {
-    const dstBase = y * rowBytes;
-    const inv = 1 / colWinCount;
-    const addY = y + radius + 1;
-    const remY = y - radius;
-
-    if (addY < patchH && remY >= 0) {
-      const addBase = addY * rowBytes;
-      const remBase = remY * rowBytes;
-      for (let p = 0; p < rowBytes; p += 4) {
-        const a0 = colAcc[p];
-        const a1 = colAcc[p + 1];
-        const a2 = colAcc[p + 2];
-        const a3 = colAcc[p + 3];
-        dst[dstBase + p] = (a0 * inv + 0.5) | 0;
-        dst[dstBase + p + 1] = (a1 * inv + 0.5) | 0;
-        dst[dstBase + p + 2] = (a2 * inv + 0.5) | 0;
-        dst[dstBase + p + 3] = (a3 * inv + 0.5) | 0;
-        colAcc[p] = a0 + src[addBase + p] - src[remBase + p];
-        colAcc[p + 1] = a1 + src[addBase + p + 1] - src[remBase + p + 1];
-        colAcc[p + 2] = a2 + src[addBase + p + 2] - src[remBase + p + 2];
-        colAcc[p + 3] = a3 + src[addBase + p + 3] - src[remBase + p + 3];
-      }
-    } else if (addY < patchH) {
+    const addY = y + radius;
+    if (addY < patchH) {
       const addBase = addY * rowBytes;
       for (let p = 0; p < rowBytes; p += 4) {
-        const a0 = colAcc[p];
-        const a1 = colAcc[p + 1];
-        const a2 = colAcc[p + 2];
-        const a3 = colAcc[p + 3];
-        dst[dstBase + p] = (a0 * inv + 0.5) | 0;
-        dst[dstBase + p + 1] = (a1 * inv + 0.5) | 0;
-        dst[dstBase + p + 2] = (a2 * inv + 0.5) | 0;
-        dst[dstBase + p + 3] = (a3 * inv + 0.5) | 0;
-        colAcc[p] = a0 + src[addBase + p];
-        colAcc[p + 1] = a1 + src[addBase + p + 1];
-        colAcc[p + 2] = a2 + src[addBase + p + 2];
-        colAcc[p + 3] = a3 + src[addBase + p + 3];
+        colAcc[p] += src[addBase + p];
+        colAcc[p + 1] += src[addBase + p + 1];
+        colAcc[p + 2] += src[addBase + p + 2];
+        colAcc[p + 3] += src[addBase + p + 3];
       }
       colWinCount++;
-    } else if (remY >= 0) {
+    }
+    const remY = y - radius - 1;
+    if (remY >= 0) {
       const remBase = remY * rowBytes;
       for (let p = 0; p < rowBytes; p += 4) {
-        const a0 = colAcc[p];
-        const a1 = colAcc[p + 1];
-        const a2 = colAcc[p + 2];
-        const a3 = colAcc[p + 3];
-        dst[dstBase + p] = (a0 * inv + 0.5) | 0;
-        dst[dstBase + p + 1] = (a1 * inv + 0.5) | 0;
-        dst[dstBase + p + 2] = (a2 * inv + 0.5) | 0;
-        dst[dstBase + p + 3] = (a3 * inv + 0.5) | 0;
-        colAcc[p] = a0 - src[remBase + p];
-        colAcc[p + 1] = a1 - src[remBase + p + 1];
-        colAcc[p + 2] = a2 - src[remBase + p + 2];
-        colAcc[p + 3] = a3 - src[remBase + p + 3];
+        colAcc[p] -= src[remBase + p];
+        colAcc[p + 1] -= src[remBase + p + 1];
+        colAcc[p + 2] -= src[remBase + p + 2];
+        colAcc[p + 3] -= src[remBase + p + 3];
       }
       colWinCount--;
-    } else {
-      for (let p = 0; p < rowBytes; p += 4) {
-        dst[dstBase + p] = (colAcc[p] * inv + 0.5) | 0;
-        dst[dstBase + p + 1] = (colAcc[p + 1] * inv + 0.5) | 0;
-        dst[dstBase + p + 2] = (colAcc[p + 2] * inv + 0.5) | 0;
-        dst[dstBase + p + 3] = (colAcc[p + 3] * inv + 0.5) | 0;
-      }
+    }
+
+    const dstBase = y * rowBytes;
+    const inv = 1 / colWinCount;
+    for (let p = 0; p < rowBytes; p += 4) {
+      dst[dstBase + p] = Math.min(255, Math.max(0, (colAcc[p] * inv + 0.5) | 0));
+      dst[dstBase + p + 1] = Math.min(255, Math.max(0, (colAcc[p + 1] * inv + 0.5) | 0));
+      dst[dstBase + p + 2] = Math.min(255, Math.max(0, (colAcc[p + 2] * inv + 0.5) | 0));
+      dst[dstBase + p + 3] = Math.min(255, Math.max(0, (colAcc[p + 3] * inv + 0.5) | 0));
     }
   }
 }
@@ -433,7 +344,9 @@ export function applyBlurToPixels(
   const tmp = new Uint8Array(src.length);
   const colAcc = new Int32Array(patchRowBytes);
 
-  for (let pass = 0; pass < 3; pass++) {
+  // Use 2 passes at lighter strength so letter silhouettes stay naturally frosted instead of washing out solid white.
+  const passes = region.strength <= 40 ? 2 : 3;
+  for (let pass = 0; pass < passes; pass++) {
     boxBlurHorizontal(src, tmp, patchW, patchH, radius);
     boxBlurVertical(tmp, src, colAcc, patchW, patchH, radius);
   }
@@ -446,12 +359,31 @@ export function applyBlurToPixels(
     const x1 = Math.min(maxX, Math.ceil(region.x + region.width));
     const y0 = Math.max(bounds.y, Math.ceil(region.y));
     const y1 = Math.min(maxY, Math.ceil(region.y + region.height));
-    const copyBytes = (x1 - x0) * 4;
-    if (copyBytes > 0) {
-      for (let y = y0; y < y1; y++) {
-        const srcStart = ((y - padY0) * patchW + (x0 - padX0)) * 4;
-        const dstStart = (y * imgWidth + x0) * 4;
-        pixels.set(src.subarray(srcStart, srcStart + copyBytes), dstStart);
+    const feather = Math.max(
+      2,
+      Math.min(radius * 1.4, Math.min(region.width, region.height) * 0.22),
+    );
+    for (let y = y0; y < y1; y++) {
+      const distY = Math.min(y - y0 + 0.5, y1 - y - 0.5);
+      const ay = smoothStep01(distY / feather);
+      for (let x = x0; x < x1; x++) {
+        const distX = Math.min(x - x0 + 0.5, x1 - x - 0.5);
+        const alpha = ay * smoothStep01(distX / feather);
+        if (alpha <= 0) continue;
+        const srcIdx = ((y - padY0) * patchW + (x - padX0)) * 4;
+        const dstIdx = (y * imgWidth + x) * 4;
+        if (alpha >= 0.99) {
+          pixels[dstIdx] = src[srcIdx];
+          pixels[dstIdx + 1] = src[srcIdx + 1];
+          pixels[dstIdx + 2] = src[srcIdx + 2];
+          pixels[dstIdx + 3] = src[srcIdx + 3];
+        } else {
+          const inv = 1 - alpha;
+          pixels[dstIdx] = (pixels[dstIdx] * inv + src[srcIdx] * alpha + 0.5) | 0;
+          pixels[dstIdx + 1] = (pixels[dstIdx + 1] * inv + src[srcIdx + 1] * alpha + 0.5) | 0;
+          pixels[dstIdx + 2] = (pixels[dstIdx + 2] * inv + src[srcIdx + 2] * alpha + 0.5) | 0;
+          pixels[dstIdx + 3] = (pixels[dstIdx + 3] * inv + src[srcIdx + 3] * alpha + 0.5) | 0;
+        }
       }
     }
     return;
@@ -463,28 +395,34 @@ export function applyBlurToPixels(
     if (rx <= 0 || ry <= 0) return;
     const cx = region.x + rx;
     const cy = region.y + ry;
+    const featherNorm = Math.max(
+      0.08,
+      Math.min(0.32, (radius * 1.4) / Math.max(8, Math.min(rx, ry))),
+    );
     for (let y = bounds.y; y < maxY; y++) {
       const ny = (y - cy) / ry;
-      const rem = 1 - ny * ny;
-      if (rem < 0) continue;
-      const halfSpan = Math.sqrt(rem) * rx;
-      let x0 = Math.max(bounds.x, Math.ceil(cx - halfSpan));
-      let x1 = Math.min(maxX, Math.floor(cx + halfSpan) + 1);
-      while (x0 < x1) {
-        const nx = (x0 - cx) / rx;
-        if (nx * nx + ny * ny <= 1) break;
-        x0++;
-      }
-      while (x1 > x0) {
-        const nx = (x1 - 1 - cx) / rx;
-        if (nx * nx + ny * ny <= 1) break;
-        x1--;
-      }
-      if (x1 > x0) {
-        const copyBytes = (x1 - x0) * 4;
-        const srcStart = ((y - padY0) * patchW + (x0 - padX0)) * 4;
-        const dstStart = (y * imgWidth + x0) * 4;
-        pixels.set(src.subarray(srcStart, srcStart + copyBytes), dstStart);
+      const nySq = ny * ny;
+      if (nySq > 1) continue;
+      for (let x = bounds.x; x < maxX; x++) {
+        const nx = (x - cx) / rx;
+        const normDist = Math.sqrt(nx * nx + nySq);
+        if (normDist > 1) continue;
+        const alpha = smoothStep01((1 - normDist) / featherNorm);
+        if (alpha <= 0) continue;
+        const srcIdx = ((y - padY0) * patchW + (x - padX0)) * 4;
+        const dstIdx = (y * imgWidth + x) * 4;
+        if (alpha >= 0.99) {
+          pixels[dstIdx] = src[srcIdx];
+          pixels[dstIdx + 1] = src[srcIdx + 1];
+          pixels[dstIdx + 2] = src[srcIdx + 2];
+          pixels[dstIdx + 3] = src[srcIdx + 3];
+        } else {
+          const inv = 1 - alpha;
+          pixels[dstIdx] = (pixels[dstIdx] * inv + src[srcIdx] * alpha + 0.5) | 0;
+          pixels[dstIdx + 1] = (pixels[dstIdx + 1] * inv + src[srcIdx + 1] * alpha + 0.5) | 0;
+          pixels[dstIdx + 2] = (pixels[dstIdx + 2] * inv + src[srcIdx + 2] * alpha + 0.5) | 0;
+          pixels[dstIdx + 3] = (pixels[dstIdx + 3] * inv + src[srcIdx + 3] * alpha + 0.5) | 0;
+        }
       }
     }
     return;

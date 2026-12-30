@@ -209,19 +209,28 @@ export function getRegionMaskAlpha(px: number, py: number, region: RedactionRegi
   if (!pts || pts.length === 0) return 0;
   const radius = Math.max(4, region.brushRadius ?? 22);
   const rSq = radius * radius;
+  let minDistSq = rSq + 1;
   if (pts.length === 1) {
     const dx = px - pts[0].x;
     const dy = py - pts[0].y;
-    return dx * dx + dy * dy <= rSq ? 1 : 0;
-  }
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    if (distToSegmentSquared(px, py, a.x, a.y, b.x, b.y) <= rSq) {
-      return 1;
+    minDistSq = dx * dx + dy * dy;
+  } else {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1];
+      const b = pts[i];
+      const dSq = distToSegmentSquared(px, py, a.x, a.y, b.x, b.y);
+      if (dSq < minDistSq) {
+        minDistSq = dSq;
+        if (minDistSq <= radius * radius * 0.36) return 1;
+      }
     }
   }
-  return 0;
+  if (minDistSq > rSq) return 0;
+  const distNorm = Math.sqrt(minDistSq) / radius;
+  // Full strength core (0..0.60), velvety cubic feather ring (0.60..1.0)
+  if (distNorm <= 0.6) return 1;
+  const t = (1 - distNorm) / 0.4;
+  return t * t * (3 - 2 * t);
 }
 
 export function isPointInsideRegion(px: number, py: number, region: RedactionRegion): boolean {

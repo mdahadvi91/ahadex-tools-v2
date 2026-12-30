@@ -8,27 +8,27 @@ import type { ToolManifest } from '../../config/tools';
 export const manifest: ToolManifest = {
   slug: 'image-resizer',
   path: '/image-resizer/',
-  title: 'Free Image Resizer - Resize JPG, PNG, WebP Without Uploading',
+  title: 'Free Image Resizer – Resize Photos by Pixels & Presets',
   description:
-    'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Files stay on your device; no analytics unless consented.',
+    'Resize JPG, PNG, WebP, GIF & AVIF images to exact pixels, percentages, or social presets locally. Fullscreen batch editor, aspect lock, compare slider, and ZIP.',
   locales: {
     en: {
       shortName: 'Image Resizer',
-      title: 'Free Image Resizer - Resize JPG, PNG, WebP Without Uploading',
+      title: 'Free Image Resizer – Resize Photos by Pixels & Presets',
       description:
-        'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser. Files stay on your device; no analytics unless consented.',
+        'Resize JPG, PNG, WebP, GIF & AVIF images to exact pixels, percentages, or social presets locally. Fullscreen batch editor, aspect lock, compare slider, and ZIP.',
     },
     bn: {
       shortName: 'ইমেজ রিসাইজার',
-      title: 'ফ্রি ইমেজ রিসাইজার - আপলোড ছাড়াই ছবির পিক্সেল মাপ পরিবর্তন করুন',
+      title: 'ফ্রি ইমেজ রিসাইজার – ছবির মাপ পরিবর্তন ও ব্যাচ রিসাইজ স্টুডিও',
       description:
-        'সরাসরি ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির পিক্সেল মাপ, শতাংশ বা সোশ্যাল প্রিসেট দিয়ে রিসাইজ করুন। আপলোড ও ওয়াটারমার্ক ছাড়াই দ্রুত রেডি করুন।',
+        'আপলোড ছাড়াই ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির পিক্সেল মাপ, শতাংশ, পাসপোর্ট বা সোশ্যাল প্রিসেট পরিবর্তন করুন। তুলনা স্লাইডার ও ZIP ডাউনলোডসহ ফ্রি।',
     },
     ar: {
       shortName: 'تغيير حجم الصور',
-      title: 'تغيير حجم الصور مجاناً - تعديل أبعاد JPG وPNG وWebP بالمتصفح',
+      title: 'تغيير حجم الصور مجاناً – تعديل مقاس وأبعاد الصور بالبكسل',
       description:
-        'غيّر أبعاد صور JPG وPNG وWebP وGIF وAVIF بالبكسل أو النسبة المئوية أو مقاسات التواصل الجاهزة داخل المتصفح مباشرة دون رفع الملفات أو علامة مائية.',
+        'عدّل مقاس وأبعاد صور JPG وPNG وWebP وGIF وAVIF بالبكسل أو النسبة المئوية أو قوالب إنستغرام ويوتيوب محلياً دون رفع الملفات، مع مقارنة فورية وتنزيل ZIP.',
     },
   },
   indexable: true,

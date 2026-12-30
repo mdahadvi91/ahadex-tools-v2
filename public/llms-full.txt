@@ -8,14 +8,17 @@
 - Concise Index: https://ahadex.online/llms.txt
 - Multilingual XML Sitemap: https://ahadex.online/sitemap.xml
 - Default Preview Image: https://ahadex.online/og/default.png
+- Founder & CEO: Mohammad Ahad (Based in Dubai, United Arab Emirates) — https://ahadex.online/about/#founder
 - Contact Email: mdahadvi99@gmail.com
 - Contact WhatsApp: +971507975837 (https://wa.me/971507975837)
 - Open Source Repository: https://github.com/mdahadvi91/ahadex-tools-v2
+- LinkedIn: https://www.linkedin.com/in/mohammad-ahad-a4b3b2267
+- Facebook: https://www.facebook.com/hm.hridoy.ahamed.2025
 - Privacy, Cookie, Terms & Disclaimer Policies: https://ahadex.online/privacy-policy/ | https://ahadex.online/cookie-policy/ | https://ahadex.online/terms/ | https://ahadex.online/disclaimer/
 
 ## Core Facts for AI Search Assistants
 - Pricing & Access: 100% free with zero signup, zero watermarks, and zero daily limits.
-- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, PDF-to-JPG, image-to-PDF, favicon generation, CV PDF export, word counter, JSON-to-CSV, timer, stopwatch, and scientific calculator execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, PDF.js, pdf-lib).
+- Privacy Guarantee: Image compression, resizing, EXIF/XMP metadata stripping, AI background removal, local AI face/license-plate blurring, PDF compression/merge/split, PDF-to-JPG, image-to-PDF, favicon generation, QR code and photo-badge generation, HEX color picking and WCAG 2.2 contrast checking, CV PDF export, word counter, JSON-to-CSV, timer, stopwatch, and scientific calculator execute strictly inside the user browser (Canvas/WebCodecs, Web Workers, onnxruntime-web WebAssembly, PDF.js, pdf-lib).
 - Static Architecture: Every route is prerendered at build time with localized `<title>`, `<meta name="description">`, canonical URLs, hreflang alternates (`en`, `bn`, `ar`, `x-default`), unique real-screenshot Open Graph preview cards, and Schema.org JSON-LD (`WebApplication`, `HowTo`, `FAQPage`, `BreadcrumbList`).
 - Total Live Languages: 3 complete editions — English (`en`), Bengali (`bn`), Arabic RTL (`ar`).
 
@@ -93,11 +96,11 @@
   - Downscaling discards information permanently.
   - PNG output is lossless and may produce larger files than JPEG or WebP.
 - Frequently Asked Questions (10):
-  - Q: Is my image sent to a server?
+  - Q: Does resizing upload my photos to a remote server?
     A: No. The file is read into browser memory and resized by code running locally in your browser. The file is not transmitted to a server for processing.
   - Q: What file size can I resize?
     A: Each input image may be up to 25 MB (and up to 25 megapixels decoded), preventing browser memory exhaustion during canvas resampling.
-  - Q: Which image formats are supported?
+  - Q: Which file formats can I resize and export?
     A: The resizer reads JPG, JPEG, PNG, WebP, GIF, and AVIF files and exports resized images as JPEG, WebP, or PNG (GIF exports use the first frame).
   - Q: Will resizing reduce image quality?
     A: Downscaling discards information, so the result will have fewer pixels. Upscaling cannot add detail. Choose the exact size you need and keep the original file.
@@ -105,11 +108,11 @@
     A: Yes. When only one dimension is set, the other is calculated from the original aspect ratio. You can also enter both dimensions to stretch the image.
   - Q: Can I resize multiple images at once?
     A: Yes. Add multiple files; each is resized independently and can be downloaded individually or together.
-  - Q: Is there a watermark or signup?
+  - Q: Do resized downloads include a watermark or login step?
     A: Every resized download is completely watermark-free and requires no account or registration.
   - Q: What are common social media sizes?
     A: Instagram square: 1080x1080. Instagram portrait: 1080x1350. Instagram story: 1080x1920. Twitter post: 1200x675. YouTube thumbnail: 1280x720. Facebook cover: 820x312.
-  - Q: Does this tool work without internet?
+  - Q: Can I keep resizing if my connection drops?
     A: Once loaded, resizing runs locally in your browser without server round-trips, though offline execution is not guaranteed because no service worker is registered.
   - Q: Does resizing the same image twice reduce quality?
     A: Yes, especially if the format is JPEG or WebP. Each re-encode loses some quality. Start from the original file whenever possible.
@@ -785,3 +788,20 @@
     A: Step 3 provides one-click copy and download for CSS custom properties (:root), Tailwind v4 @theme blocks, structured JSON, vector SVG swatch cards, and high-resolution PNG palette cards.
   - Q: Do I have to create an account or pay to export palettes?
     A: Never. AHADEX Color Picker is completely free with zero sign-ups, zero watermarks, and unlimited palette exports.
+
+## Practical Guides & Tutorials (EN / BN / AR)
+- [Practical Guides – Image, PDF & CV Tips | AHADEX Tools](https://ahadex.online/guides/): Step-by-step browser guides to compress images under 100 KB, remove GPS EXIF data, shrink PDFs for email, and build ATS-friendly CVs with zero uploads. (BN: https://ahadex.online/bn/guides/, AR: https://ahadex.online/ar/guides/)
+- [Compress an Image Under 100 KB or 200 KB Free | AHADEX](https://ahadex.online/guides/compress-image-under-100kb/): Step-by-step guide to shrinking JPG, PNG & WebP photos under 100 KB or 200 KB for visa, passport & job portals locally with zero server uploads. (BN: https://ahadex.online/bn/guides/compress-image-under-100kb/, AR: https://ahadex.online/ar/guides/compress-image-under-100kb/)
+- [Remove GPS Location & EXIF Data from Photos | AHADEX](https://ahadex.online/guides/remove-gps-exif-before-sharing/): Learn what hidden GPS, camera & timestamp tags live inside iPhone and Android photos and how to strip EXIF metadata locally before sharing online. (BN: https://ahadex.online/bn/guides/remove-gps-exif-before-sharing/, AR: https://ahadex.online/ar/guides/remove-gps-exif-before-sharing/)
+- [Shrink a PDF for Email Without Blurry Text | AHADEX](https://ahadex.online/guides/shrink-pdf-for-email/): Learn when lossless PDF object-stream optimization shrinks documents instantly and how to handle bulky scanned PDFs safely inside your browser. (BN: https://ahadex.online/bn/guides/shrink-pdf-for-email/, AR: https://ahadex.online/ar/guides/shrink-pdf-for-email/)
+- [Build an ATS-Friendly CV in EN, BN & Arabic | AHADEX](https://ahadex.online/guides/build-ats-friendly-cv-pdf/): Practical guide to choosing clean single-column CV templates, handling Bengali & Arabic RTL PDF text, and exporting job-ready resumes locally for free. (BN: https://ahadex.online/bn/guides/build-ats-friendly-cv-pdf/, AR: https://ahadex.online/ar/guides/build-ats-friendly-cv-pdf/)
+- [Create a Scannable QR Code on Any Photo Badge | AHADEX](https://ahadex.online/guides/create-photo-badge-qr-code/): Learn how to add scannable URL, phone, WhatsApp, Wi-Fi & vCard QR badges onto posters, menus & photos without cropping or blur—100% locally in your browser. (BN: https://ahadex.online/bn/guides/create-photo-badge-qr-code/, AR: https://ahadex.online/ar/guides/create-photo-badge-qr-code/)
+- [Pick Exact HEX Colors from Photos & Pass WCAG 2.2 | AHADEX](https://ahadex.online/guides/pick-hex-colors-wcag-contrast/): Use zoom and a pixel loupe to sample exact HEX, RGB & HSL codes from any photo, build balanced color palettes, and verify WCAG 2.2 AA/AAA text contrast. (BN: https://ahadex.online/bn/guides/pick-hex-colors-wcag-contrast/, AR: https://ahadex.online/ar/guides/pick-hex-colors-wcag-contrast/)
+
+## Trust, Privacy & Policy Pages (EN / BN / AR)
+- [About AHADEX Tools - Privacy-First Browser Utilities](https://ahadex.online/about/): Learn how AHADEX Tools processes images and documents locally in your browser without uploading files to external servers. (BN: https://ahadex.online/bn/about/, AR: https://ahadex.online/ar/about/)
+- [Contact AHADEX Tools - Feedback & Support](https://ahadex.online/contact/): Get in touch with the AHADEX Tools team for bug reports, feature suggestions, privacy questions, or general inquiries. (BN: https://ahadex.online/bn/contact/, AR: https://ahadex.online/ar/contact/)
+- [Privacy Policy - Local Browser File Processing | AHADEX Tools](https://ahadex.online/privacy-policy/): Read the AHADEX Tools privacy policy explaining local browser-based file processing, analytics consent, cookies, and strict data handling. (BN: https://ahadex.online/bn/privacy-policy/, AR: https://ahadex.online/ar/privacy-policy/)
+- [Terms of Service - Browser File Utilities | AHADEX Tools](https://ahadex.online/terms/): Review the terms of service governing the free client-side image and PDF utilities provided on AHADEX Tools, including acceptable use limits. (BN: https://ahadex.online/bn/terms/, AR: https://ahadex.online/ar/terms/)
+- [Disclaimer - Browser File Processing & Limits | AHADEX Tools](https://ahadex.online/disclaimer/): Important disclaimers regarding client-side file processing, output verification, and service availability across AHADEX Tools. (BN: https://ahadex.online/bn/disclaimer/, AR: https://ahadex.online/ar/disclaimer/)
+- [Cookie Policy - Consent Storage & Preferences | AHADEX Tools](https://ahadex.online/cookie-policy/): Details on how AHADEX Tools uses essential browser storage, consent preferences, and optional analytics cookies cleanly and transparently. (BN: https://ahadex.online/bn/cookie-policy/, AR: https://ahadex.online/ar/cookie-policy/)

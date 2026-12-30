@@ -96,7 +96,23 @@
   }
 }
 
+@keyframes ahadexWorkspacePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.34);
+  }
+  45% {
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
 @layer components {
+  .ahadex-workspace-pulse {
+    animation: ahadexWorkspacePulse 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   .ahadex-enter {
     animation: ahadexRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -152,6 +168,17 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.82),
       0 10px 28px -18px rgba(15, 23, 42, 0.14);
+  }
+
+  /* Higher-opacity crisp editorial glass for long-form tool guides & prose */
+  article.ahadex-panel-glass {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(248, 251, 255, 0.86));
+    backdrop-filter: blur(12px) saturate(112%);
+    -webkit-backdrop-filter: blur(12px) saturate(112%);
+    border-color: rgba(255, 255, 255, 0.92);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 14px 36px -22px rgba(15, 23, 42, 0.18);
   }
 
   .ahadex-footer-glass {

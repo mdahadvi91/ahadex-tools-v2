@@ -59,6 +59,7 @@ export function drawRedactedImageToCanvas(
   drawSelectionGuides: boolean,
   detectedTargets: readonly DetectedTarget[] = [],
   faceTagLabel = 'Face',
+  seamlessMode = false,
 ): void {
   const width =
     sourceImage instanceof HTMLImageElement ? sourceImage.naturalWidth : sourceImage.width;
@@ -137,9 +138,35 @@ export function drawRedactedImageToCanvas(
   for (let i = 0; i < regions.length; i++) {
     const region = regions[i];
     const isSelected = region.id === selectedRegionId;
+    if (seamlessMode && !isSelected) continue;
+    if (seamlessMode && region.shape !== 'rect' && region.shape !== 'ellipse') continue;
     const bounds = computeRegionBounds(region, width, height);
 
     ctx.save();
+    if (seamlessMode) {
+      // Hairline Photoshop selection guide (corner resize handles rendered cleanly as crisp DOM overlay)
+      ctx.lineWidth = Math.max(1.5, 1.5 * strokeScale);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.92)';
+      ctx.setLineDash([5 * strokeScale, 4 * strokeScale]);
+      if (region.shape === 'ellipse') {
+        ctx.beginPath();
+        ctx.ellipse(
+          region.x + region.width / 2,
+          region.y + region.height / 2,
+          region.width / 2,
+          region.height / 2,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      }
+      ctx.restore();
+      continue;
+    }
+
     ctx.lineWidth = (isSelected ? 3 : 2) * strokeScale;
     ctx.strokeStyle = isSelected ? '#d97706' : 'rgba(255, 255, 255, 0.92)';
     if (!isSelected) {

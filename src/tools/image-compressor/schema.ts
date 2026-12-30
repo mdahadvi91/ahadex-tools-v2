@@ -7,6 +7,7 @@
 import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
 import { buildHowToSchemaNode } from '../../platform/seo/howto-schema';
 import { GUIDE_STEP_ASSETS } from './data/guide-steps';
+import { keywords } from './keywords';
 import { IMAGE_COMPRESSOR_TRANSLATIONS } from './translations';
 import { VISUAL_GUIDE_TRANSLATIONS } from './visual-guide';
 
@@ -21,6 +22,7 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
   const pageUrl = `${cleanOrigin}${localizePath('/image-compressor/', locale)}`;
   const descriptor = getLocaleDescriptor(locale);
   const t = IMAGE_COMPRESSOR_TRANSLATIONS[locale];
+  const kw = keywords.localized[locale];
 
   const webApp = {
     '@type': 'WebApplication',
@@ -35,6 +37,7 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
     browserRequirements: t.schema.browserRequirements,
+    keywords: [kw.primary, ...kw.secondary, ...kw.guide].join(', '),
     offers: {
       '@type': 'Offer',
       price: '0',

@@ -16,6 +16,7 @@ import { manifest } from './manifest';
 import { buildSchema } from './schema';
 import { BLUR_PHOTO_TRANSLATIONS } from './translations';
 import Wizard from './Wizard';
+import './styles.css';
 
 export default function Page() {
   const { locale } = useLocale();
@@ -30,7 +31,7 @@ export default function Page() {
   const jsonLd = buildSchema(origin, locale);
 
   return (
-    <div className="bg-transparent">
+    <div className="blur-studio-page-backdrop">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

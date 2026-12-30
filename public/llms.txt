@@ -8,9 +8,12 @@
 - Full Reference for AI Assistants: https://ahadex.online/llms-full.txt
 - XML Sitemap (Multilingual EN/BN/AR): https://ahadex.online/sitemap.xml
 - Default Preview Image: https://ahadex.online/og/default.png
+- Founder & CEO: Mohammad Ahad (Based in Dubai, United Arab Emirates) — https://ahadex.online/about/#founder
 - Contact (Email): mdahadvi99@gmail.com
 - Contact (WhatsApp): +971507975837 (https://wa.me/971507975837)
 - Source Repository: https://github.com/mdahadvi91/ahadex-tools-v2
+- LinkedIn: https://www.linkedin.com/in/mohammad-ahad-a4b3b2267
+- Facebook: https://www.facebook.com/hm.hridoy.ahamed.2025
 
 ## Key Privacy, Speed & Pricing Facts
 - Cost: 100% free with no signup, no account wall, no daily usage caps, and no watermarks.

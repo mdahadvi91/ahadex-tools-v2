@@ -15,8 +15,18 @@
  * step even with JavaScript disabled.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../i18n/context';
+import {
+  countGuideWords,
+  estimateGuideReadingMinutes,
+  formatGuideReadMeta,
+  formatStepIndex,
+  GUIDE_RETURN_EVENT,
+  jumpToGuideAnchor,
+  readGuideReturnAnchor,
+  type GuideReturnAnchor,
+} from '../../lib/tool-guide';
 import type { GuideStepAssetSpec, VisualGuideCopy } from './ToolStepGuide';
 
 export interface QuickVisualGuideDrawerProps {
@@ -28,25 +38,37 @@ export interface QuickVisualGuideDrawerProps {
 
 const DRAWER_COPY = {
   en: {
-    barLabel: (count: number) => `Visual Guide: How to use (${count} steps)`,
-    showGuide: 'Show Guide',
+    barLabel: (count: number) => `Visual Guide (${count} steps)`,
+    liveTool: 'Live Tool',
+    showGuide: 'Quick Guide',
     hideGuide: 'Hide Guide',
+    fullGuide: 'Full Guide',
+    returnToStep: (n: string) => `Back to Step ${n}`,
+    returnToGuide: 'Back to Guide',
     showMore: (remaining: number) => `Show More (${remaining} more steps)`,
     showLess: 'Show Less',
     regionAria: 'Quick annotated visual guide',
   },
   bn: {
-    barLabel: (count: number) => `ছবিসহ গাইড: যেভাবে ব্যবহার করবেন (${count}টি ধাপ)`,
-    showGuide: 'গাইড দেখুন',
+    barLabel: (count: number) => `ছবিসহ গাইড (${count}টি ধাপ)`,
+    liveTool: 'লাইভ টুল',
+    showGuide: 'দ্রুত গাইড',
     hideGuide: 'বন্ধ করুন',
+    fullGuide: 'সম্পূর্ণ গাইড',
+    returnToStep: (n: string) => `ধাপ ${n}-এ ফিরুন`,
+    returnToGuide: 'গাইডে ফিরুন',
     showMore: (remaining: number) => `আরও দেখুন (বাকি ${remaining}টি ধাপ)`,
     showLess: 'কম দেখুন',
     regionAria: 'ছবিসহ দ্রুত ব্যবহার নির্দেশিকা',
   },
   ar: {
-    barLabel: (count: number) => `دليل مصوّر: طريقة الاستخدام (${count} خطوات)`,
-    showGuide: 'عرض الدليل',
+    barLabel: (count: number) => `دليل مصوّر (${count} خطوات)`,
+    liveTool: 'الأداة المباشرة',
+    showGuide: 'دليل سريع',
     hideGuide: 'إخفاء الدليل',
+    fullGuide: 'الدليل الكامل',
+    returnToStep: (n: string) => `العودة للخطوة ${n}`,
+    returnToGuide: 'العودة للدليل',
     showMore: (remaining: number) => `عرض المزيد (${remaining} خطوات أخرى)`,
     showLess: 'عرض أقل',
     regionAria: 'دليل مصوّر سريع للاستخدام',
@@ -62,13 +84,33 @@ export default function QuickVisualGuideDrawer({
   const { locale, dir } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [returnAnchor, setReturnAnchor] = useState<GuideReturnAnchor | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = (event?: Event) => {
+      if (event) {
+        const detail = (event as CustomEvent<{ slug?: string }>).detail;
+        if (detail?.slug && detail.slug !== slug) return;
+      }
+      setReturnAnchor(readGuideReturnAnchor(slug));
+    };
+    const rafId = window.requestAnimationFrame(() => sync());
+    window.addEventListener(GUIDE_RETURN_EVENT, sync);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener(GUIDE_RETURN_EVENT, sync);
+    };
+  }, [slug]);
 
   const labels = DRAWER_COPY[locale];
   const totalSteps = assets.length;
   const remainingSteps = Math.max(0, totalSteps - 1);
   const visibleAssets = showAll ? assets : assets.slice(0, 1);
   const panelId = `quick-guide-panel-${slug}`;
+
+  const readMinutes = estimateGuideReadingMinutes(countGuideWords(guide));
+  const { readLabel, stepsLabel } = formatGuideReadMeta(locale, readMinutes, totalSteps);
 
   const handleToggleOpen = () => {
     setIsOpen((prev) => {
@@ -82,6 +124,11 @@ export default function QuickVisualGuideDrawer({
     barRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
+  const handleReturnToGuide = () => {
+    if (!returnAnchor) return;
+    jumpToGuideAnchor(returnAnchor.anchorId, slug);
+  };
+
   if (totalSteps === 0) return null;
 
   return (
@@ -92,54 +139,113 @@ export default function QuickVisualGuideDrawer({
       className={`mx-auto ${maxWidthClass} px-4 pt-6 sm:px-6`}
     >
       <div className="ahadex-panel-glass overflow-hidden rounded-2xl border transition-colors">
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          data-testid="quick-guide-toggle"
-          onClick={handleToggleOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-white/60 sm:px-5"
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-600/12 text-brand-700"
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-5 sm:py-3">
+          {/* Interactive Workspace <-> Guide Switcher */}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-slate-900/6 p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isOpen) handleToggleOpen();
+                }}
+                aria-pressed={!isOpen}
+                className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  !isOpen
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {labels.liveTool}
+              </button>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                data-testid="quick-guide-toggle"
+                onClick={handleToggleOpen}
+                className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  isOpen
+                    ? 'bg-white text-brand-700 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900'
+                }`}
+              >
+                <span>{isOpen ? labels.hideGuide : labels.showGuide}</span>
+                <svg
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <p className="hidden truncate text-xs font-medium text-slate-600 md:block">
+              <span className="tabular-nums">{stepsLabel}</span>
+              <span aria-hidden="true" className="mx-1.5">
+                ·
+              </span>
+              <span className="tabular-nums">{readLabel}</span>
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {returnAnchor && (
+              <button
+                type="button"
+                data-testid="return-to-guide-step-btn"
+                onClick={handleReturnToGuide}
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 whitespace-nowrap transition-colors hover:border-brand-400 hover:bg-brand-100"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+                <span>
+                  {returnAnchor.stepNumber !== undefined
+                    ? labels.returnToStep(formatStepIndex(returnAnchor.stepNumber))
+                    : labels.returnToGuide}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-testid="jump-full-guide-btn"
+              onClick={() => jumpToGuideAnchor('how-to-use-visual-guide')}
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-slate-200/90 bg-white/85 px-3 py-1 text-xs font-semibold text-slate-700 whitespace-nowrap transition-colors hover:border-brand-300 hover:text-brand-700"
             >
+              <span>{labels.fullGuide}</span>
               <svg
-                className="h-4 w-4"
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="8.5" cy="9.5" r="1.5" />
-                <path d="M21 15l-5-5L5 20" />
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
               </svg>
-            </span>
-            <span className="truncate text-xs font-semibold text-slate-900 sm:text-sm">
-              {labels.barLabel(totalSteps)}
-            </span>
-          </span>
-
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-200/80 bg-white/80 px-3 py-1.5 text-xs font-semibold text-brand-700 shadow-xs">
-            <span>{isOpen ? labels.hideGuide : labels.showGuide}</span>
-            <svg
-              aria-hidden="true"
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </span>
-        </button>
+            </button>
+          </div>
+        </div>
 
         {isOpen && (
           <div

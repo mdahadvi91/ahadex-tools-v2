@@ -40,30 +40,31 @@ export interface InternalLink {
 
 export const HERO = {
   h1: 'Image Resizer',
-  tagline: 'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions in your browser.',
+  tagline:
+    'Resize JPG, PNG, WebP, GIF and AVIF images to exact pixel dimensions, percentages, or presets in a fullscreen batch studio.',
   subtitle:
     'No account required. Files are processed in browser memory and never transmitted to a server.',
-  trustSignals: ['Runs in your browser', 'No account required', 'No file upload'],
+  trustSignals: ['Runs in your browser', 'Batch ZIP ready', 'No file upload'],
 } as const;
 
 export const DIRECT_ANSWER =
-  'Image Resizer is a free browser-based tool that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images. Resizing happens locally in the browser using the Canvas API. Files are not transmitted to a server during processing, and no account is required.';
+  'Image Resizer is a free browser-based batch studio that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images with aspect-ratio lock, social media presets, live before-and-after compare, per-photo overrides, and ZIP export. Files stay in local browser memory with no account or upload required.';
 
 export const SECTIONS: readonly ContentSection[] = [
   {
     heading: 'What this tool does',
     paragraphs: [
-      'This tool changes the width and height of an image in pixels. You can set exact dimensions, scale by a percentage, or pick from common presets like 1080x1080 for Instagram. Processing happens inside your browser using the Canvas API and a Web Worker.',
-      'You can choose the output format (JPEG, WebP or PNG) and adjust the compression quality. If only one dimension is provided and "maintain aspect ratio" is on, the other dimension is calculated automatically.',
+      'This fullscreen batch image resizer changes the width and height of one or multiple photos in pixels, by percentage, or using curated social media and ID presets like 1080×1080 for Instagram, 1280×720 for YouTube thumbnails, or 300×300 for passport avatars. Every resize runs inside your browser using the Canvas API and a Web Worker.',
+      'Use the Aspect Ratio Lock to resize mixed portrait, square, and landscape photos without stretching faces or logos. You can switch between All Photos and This Photo to assign custom dimensions to a single image, inspect results with the live Original vs Resized split slider, and download every resized file together as one ZIP archive.',
     ],
     list: [
-      'Input formats: JPG, PNG, WebP, GIF, AVIF',
-      'Output formats: JPEG, WebP, PNG',
-      'Exact pixel dimensions',
-      'Percentage scaling',
-      'Preset social media sizes',
-      'Aspect ratio lock',
-      'No watermark, no account required',
+      'Input formats: JPG, PNG, WebP, GIF, AVIF (up to 25 MB each)',
+      'Output formats: JPEG, WebP, PNG with live quality control',
+      'Fullscreen batch studio with filmstrip and minimizable Queue panel',
+      'Exact pixel dimensions, percentage scaling, and social media presets',
+      'Aspect ratio lock plus Keep Ratio / Exact Box preset modes',
+      'Per-photo custom overrides (All Photos vs This Photo)',
+      'Live split Compare slider, pinch-to-zoom, and instant ZIP download',
     ],
   },
   {
@@ -255,7 +256,7 @@ export const FAQ: readonly FAQItem[] = [
   {
     question: 'Can I resize multiple images at once?',
     answer:
-      'Yes. Add multiple files; each is resized independently and can be downloaded individually or together.',
+      'Yes. Add multiple files into the fullscreen batch studio; resize every photo together with shared dimensions or give any single photo custom settings under This Photo, then download individually or all together in one ZIP archive.',
   },
   {
     question: 'Do resized downloads include a watermark or login step?',

@@ -1,25 +1,17 @@
 /**
- * Interactive workspace wrapper for Image Resizer with collapsible quick visual guide.
+ * Interactive workspace wrapper for the Fullscreen Image Resizer Pro Studio.
  */
 
-import QuickVisualGuideDrawer from '../../components/tools/QuickVisualGuideDrawer';
 import { useLocale } from '../../i18n/context';
-import { GUIDE_STEP_ASSETS } from './data/guide-steps';
 import Tool from './Tool';
 import { IMAGE_RESIZER_TRANSLATIONS } from './translations';
-import { VISUAL_GUIDE_TRANSLATIONS } from './visual-guide';
 
 export default function Wizard() {
   const { locale } = useLocale();
   const w = IMAGE_RESIZER_TRANSLATIONS[locale].wizard;
 
   return (
-    <section aria-label={w.workspaceAria} className="bg-white/35 backdrop-blur-[2px]">
-      <QuickVisualGuideDrawer
-        slug="image-resizer"
-        assets={GUIDE_STEP_ASSETS}
-        guide={VISUAL_GUIDE_TRANSLATIONS[locale]}
-      />
+    <section aria-label={w.workspaceAria} className="relative">
       <Tool />
     </section>
   );
