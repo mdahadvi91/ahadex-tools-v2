@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, expect, it } from 'vitest';
 import {
   buildEngineOptionsForItem,
   buildOutputFileName,
@@ -18,29 +17,29 @@ import {
 
 describe('image-resizer studio batch helpers', () => {
   it('clamps studio zoom between 0.8 and 4', () => {
-    assert.equal(clampStudioZoom(0.2), 0.8);
-    assert.equal(clampStudioZoom(9), 4);
-    assert.equal(clampStudioZoom(1.756), 1.76);
-    assert.equal(clampStudioZoom(Number.NaN), 1);
+    expect(clampStudioZoom(0.2)).toBe(0.8);
+    expect(clampStudioZoom(9)).toBe(4);
+    expect(clampStudioZoom(1.756)).toBe(1.76);
+    expect(clampStudioZoom(Number.NaN)).toBe(1);
   });
 
   it('clamps pixel dimensions and percentages safely', () => {
-    assert.equal(clampDimension(0), 1);
-    assert.equal(clampDimension(12000), 8000);
-    assert.equal(clampPercent(1), 5);
-    assert.equal(clampPercent(400), 200);
+    expect(clampDimension(0)).toBe(1);
+    expect(clampDimension(12000)).toBe(8000);
+    expect(clampPercent(1)).toBe(5);
+    expect(clampPercent(400)).toBe(200);
   });
 
   it('fits mixed aspect ratios proportionally inside presets without distorting', () => {
-    assert.deepEqual(fitInsideBox({ width: 1600, height: 900 }, 1080, 1080), {
+    expect(fitInsideBox({ width: 1600, height: 900 }, 1080, 1080)).toEqual({
       width: 1080,
       height: 608,
     });
-    assert.deepEqual(fitInsideBox({ width: 900, height: 1350 }, 1080, 1080), {
+    expect(fitInsideBox({ width: 900, height: 1350 }, 1080, 1080)).toEqual({
       width: 720,
       height: 1080,
     });
-    assert.deepEqual(fitInsideBox({ width: 1200, height: 1200 }, 1080, 1080), {
+    expect(fitInsideBox({ width: 1200, height: 1200 }, 1080, 1080)).toEqual({
       width: 1080,
       height: 1080,
     });
@@ -57,9 +56,9 @@ describe('image-resizer studio batch helpers', () => {
         anchorAxis: 'width',
       },
     );
-    assert.equal(lockedW.width, 800);
-    assert.equal(lockedW.height, null);
-    assert.equal(lockedW.maintainAspectRatio, true);
+    expect(lockedW.width).toBe(800);
+    expect(lockedW.height).toBeNull();
+    expect(lockedW.maintainAspectRatio).toBe(true);
 
     const lockedH = buildEngineOptionsForItem(
       { width: 1600, height: 900 },
@@ -71,27 +70,27 @@ describe('image-resizer studio batch helpers', () => {
         anchorAxis: 'height',
       },
     );
-    assert.equal(lockedH.width, null);
-    assert.equal(lockedH.height, 450);
+    expect(lockedH.width).toBeNull();
+    expect(lockedH.height).toBe(450);
 
     const pct = buildEngineOptionsForItem(
       { width: 1600, height: 900 },
       { ...DEFAULT_RESIZE_SETTINGS, mode: 'percent', percent: 50 },
     );
-    assert.equal(pct.width, 800);
-    assert.equal(pct.height, 450);
+    expect(pct.width).toBe(800);
+    expect(pct.height).toBe(450);
 
     const exactPreset = buildEngineOptionsForItem(
       { width: 1600, height: 900 },
       { ...DEFAULT_RESIZE_SETTINGS, mode: 'presets', presetId: 'ig-square', presetFit: 'exact' },
     );
-    assert.equal(exactPreset.width, 1080);
-    assert.equal(exactPreset.height, 1080);
-    assert.equal(exactPreset.maintainAspectRatio, false);
+    expect(exactPreset.width).toBe(1080);
+    expect(exactPreset.height).toBe(1080);
+    expect(exactPreset.maintainAspectRatio).toBe(false);
   });
 
   it('predicts output dimensions and formats filenames + ZIP deduplication', () => {
-    assert.deepEqual(
+    expect(
       predictOutputDimensions(
         { width: 1600, height: 900 },
         {
@@ -102,19 +101,17 @@ describe('image-resizer studio batch helpers', () => {
           anchorAxis: 'width',
         },
       ),
-      { width: 1080, height: 608 },
-    );
-    assert.equal(
-      buildOutputFileName('photo.png', 'jpeg', { width: 1080, height: 608 }),
+    ).toEqual({ width: 1080, height: 608 });
+    expect(buildOutputFileName('photo.png', 'jpeg', { width: 1080, height: 608 })).toBe(
       'photo-1080x608.jpg',
     );
-    assert.deepEqual(uniqueZipFileNames(['a.webp', 'A.webp', 'a.webp']), [
+    expect(uniqueZipFileNames(['a.webp', 'A.webp', 'a.webp'])).toEqual([
       'a.webp',
       'A-2.webp',
       'a-3.webp',
     ]);
-    assert.equal(formatAspectRatioLabel({ width: 1600, height: 900 }), '16:9');
-    assert.equal(formatAspectRatioLabel({ width: 900, height: 1350 }), '2:3');
+    expect(formatAspectRatioLabel({ width: 1600, height: 900 })).toBe('16:9');
+    expect(formatAspectRatioLabel({ width: 900, height: 1350 })).toBe('2:3');
   });
 
   it('computes aggregate batch stats including stale & custom counts', () => {
@@ -170,11 +167,11 @@ describe('image-resizer studio batch helpers', () => {
       },
     ];
     const stats = computeResizeBatchStats(items, DEFAULT_RESIZE_SETTINGS);
-    assert.equal(stats.totalCount, 2);
-    assert.equal(stats.doneCount, 2);
-    assert.equal(stats.customCount, 1);
-    assert.equal(stats.staleCount, 1);
-    assert.equal(stats.originalTotalBytes, 3000);
-    assert.equal(stats.outputTotalBytes, 1000);
+    expect(stats.totalCount).toBe(2);
+    expect(stats.doneCount).toBe(2);
+    expect(stats.customCount).toBe(1);
+    expect(stats.staleCount).toBe(1);
+    expect(stats.originalTotalBytes).toBe(3000);
+    expect(stats.outputTotalBytes).toBe(1000);
   });
 });

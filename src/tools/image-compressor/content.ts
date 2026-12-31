@@ -72,7 +72,7 @@ export const SECTIONS: readonly ContentSection[] = [
     paragraphs: [
       'When you add a file, your browser reads it into memory as a Blob and passes it to a Web Worker. The worker decodes the image into pixels, draws it onto an offscreen canvas at the requested output size, and re-encodes it at the chosen quality. The result is passed back to the page as a downloadable Blob.',
       'Speed depends on your device and the image size. A typical 3 MB photo compresses in under a second on a modern laptop. Files over 10 MB may take a few seconds on mobile devices.',
-      'The quality slider controls how aggressively pixels are sampled. Lower values produce smaller files but visible artifacts, while higher values preserve finer detail. Changes apply to All Photos by default—or switch the scope toggle to This Photo to customize one image independently before packaging the batch as a single ZIP.',
+      'The quality slider controls the lossy encoding quality passed to the browser image encoder (for JPEG and WebP). Lower values compress more aggressively for smaller files with visible artifacts, while higher values preserve finer detail. Changes apply to All Photos by default—or switch the scope toggle to This Photo to customize one image independently before packaging the batch as a single ZIP.',
     ],
   },
   {

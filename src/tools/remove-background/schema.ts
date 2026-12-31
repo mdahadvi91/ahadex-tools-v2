@@ -1,11 +1,13 @@
 /**
  * JSON-LD structured data for AI Image Background Remover.
- * Includes WebApplication, FAQPage, and BreadcrumbList schemas grounded in verified code capabilities.
+ * Includes WebApplication (with localized EN/BN/AR keywords), HowTo,
+ * FAQPage, and BreadcrumbList schemas grounded in verified capabilities.
  */
 
 import { getLocaleDescriptor, localizePath, type AppLocale } from '../../i18n/config';
 import { buildHowToSchemaNode } from '../../platform/seo/howto-schema';
 import { GUIDE_STEP_ASSETS } from './data/guide-steps';
+import { keywords } from './keywords';
 import { REMOVE_BACKGROUND_TRANSLATIONS } from './translations';
 import { VISUAL_GUIDE_TRANSLATIONS } from './visual-guide';
 
@@ -20,6 +22,7 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
   const pageUrl = `${cleanOrigin}${localizePath('/remove-background/', locale)}`;
   const descriptor = getLocaleDescriptor(locale);
   const t = REMOVE_BACKGROUND_TRANSLATIONS[locale];
+  const kw = keywords.localized[locale];
 
   const webApp = {
     '@type': 'WebApplication',
@@ -34,6 +37,7 @@ export function buildSchema(siteUrl: string, locale: AppLocale = 'en'): JsonLdGr
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Any',
     browserRequirements: t.schema.browserRequirements,
+    keywords: [kw.primary, ...kw.secondary, ...kw.guide].join(', '),
     offers: {
       '@type': 'Offer',
       price: '0',

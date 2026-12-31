@@ -11,7 +11,12 @@ export const metadata: ToolMetadata = {
   name: 'Remove Image Background',
   title: manifest.title,
   description: manifest.description,
-  keywords: [keywords.primary, ...keywords.secondary, ...keywords.longTail],
+  keywords: [
+    keywords.primary,
+    ...keywords.secondary,
+    ...keywords.longTail,
+    ...keywords.guideKeywords,
+  ],
   category: 'image',
   canonical: `https://ahadex.online${manifest.path}`,
   status: manifest.status,

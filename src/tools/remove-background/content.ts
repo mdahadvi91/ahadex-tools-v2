@@ -56,10 +56,10 @@ export const SECTIONS = [
     ],
   },
   {
-    heading: 'Genuine transparent PNG output vs. preview backdrops',
+    heading: 'Genuine transparent PNG output vs. optional backdrop export',
     paragraphs: [
-      'A common frustration with web tools is downloading a file that looks transparent in a preview widget only to discover a baked-in white box or checkerboard pattern when opened in Photoshop, Figma, Canva, or a document editor. This tool combines your original image directly with the computed alpha channel on an HTML5 Canvas/OffscreenCanvas surface and encodes a genuine RGBA PNG.',
-      'Inside the workspace, you can toggle the preview backdrop between a classic checkerboard, pure white, pure black, or any custom hex color to inspect fine edges and check for leftover halos. Switching preview colors only changes the stage behind your cutout—the downloaded PNG always remains fully transparent.',
+      'A common frustration with web tools is downloading a file that looks transparent in a preview widget only to discover a baked-in white box or checkerboard pattern when opened in Photoshop, Figma, Canva, or a document editor. This tool combines your original image directly with the computed alpha channel on an HTML5 Canvas/OffscreenCanvas surface and encodes a genuine 32-bit RGBA PNG.',
+      'Inside the fullscreen Cutout Studio, you can switch the preview backdrop between a classic checkerboard, pure white, obsidian black, passport blue, red, emerald, amber, or any custom hex color to inspect fine edges for halos. By default, switching backdrop colors only changes the stage behind your cutout so your downloaded PNG always remains fully transparent. If you need a solid white ecommerce photo or blue passport background, open the Backdrop tab in the History panel and enable Include selected backdrop color to export a composited PNG or JPG.',
     ],
   },
   {
@@ -76,10 +76,10 @@ export const SECTIONS = [
     ],
   },
   {
-    heading: 'Practical tips for cleaner AI cutouts',
+    heading: 'Practical tips for cleaner cutouts with Erase & Restore brushes',
     paragraphs: [
-      'Salient object segmentation performs best when there is clear visual contrast in brightness, focus, or color between the main subject and the backdrop. Product photographs shot on clean tabletops, studio headshots, pets against grass or walls, and clearly framed objects yield crisp results.',
-      'If edges look slightly blocky or show a thin fringe from a bright background, use the Edge Feathering slider right below the preview. Adjusting feathering re-composites the cached AI mask against your original pixels instantly without waiting to run the neural network a second time.',
+      'Salient object segmentation performs best when there is clear visual contrast in brightness, focus, or color between the main subject and the backdrop. Product photographs shot on clean tabletops, studio headshots, pets against grass or walls, and clearly framed objects yield crisp results automatically.',
+      'When a complex scene leaves a small patch of background or trims a strap, hair curl, or handle, switch directly to the Erase or Restore brush inside the fullscreen studio dock. Pick a soft or hard brush tip, adjust the brush size from 8 to 120 px, pinch-zoom with two fingers to inspect details, and use Undo/Redo or the minimizable History panel to roll back any stroke effortlessly. You can also soften transitions anytime with the Edge Feathering slider.',
     ],
   },
   {
@@ -94,8 +94,8 @@ export const SECTIONS = [
 export const HOW_IT_WORKS = [
   {
     step: 1,
-    title: 'Choose or drop an image',
-    body: 'Select a JPG, JPEG, PNG, or WebP file up to 25 MB. File signatures and dimensions are checked locally in your browser.',
+    title: 'Choose a photo or try the sample',
+    body: 'Select a JPG, JPEG, PNG, or WebP file up to 25 MB, or click Try Sample Photo to launch the fullscreen Cutout Studio immediately.',
   },
   {
     step: 2,
@@ -104,13 +104,13 @@ export const HOW_IT_WORKS = [
   },
   {
     step: 3,
-    title: 'Inspect edges & preview backdrops',
-    body: 'Drag the before/after slider, zoom in on details, test white/black/custom backdrops, and fine-tune edge feathering.',
+    title: 'Refine with Erase, Restore & Backdrop tools',
+    body: 'Touch up edges using soft or hard brushes, undo/redo edits via the History panel, compare before/after splits, and preview white, blue, black, or custom backdrops.',
   },
   {
     step: 4,
-    title: 'Download transparent PNG',
-    body: 'Export a genuine 32-bit RGBA PNG with true alpha transparency ready for ecommerce listings, thumbnails, CVs, or design software.',
+    title: 'Download transparent PNG or backdrop file',
+    body: 'Export a genuine 32-bit RGBA PNG with true alpha transparency—or enable Include selected backdrop color to save a ready-to-use PNG/JPG.',
   },
 ] as const;
 
@@ -171,7 +171,7 @@ export const FAQ = [
     question:
       'If I select a White, Black, or Custom preview background, will it change my download?',
     answer:
-      'No. The background swatches only change the preview stage behind your cutout so you can inspect edges for halos. Your downloaded PNG always preserves a true transparent background.',
+      'No—by default, backdrop swatches only change the preview stage behind your cutout so you can inspect edges for halos, and your downloaded PNG remains transparent. If you want that color baked in (for example, a pure white product shot or blue passport background), open the Backdrop tab inside the History panel and enable Include selected backdrop color.',
   },
   {
     question: 'Why does the first run take a few extra seconds to start?',

@@ -1,7 +1,8 @@
 /**
- * Strict SVG security validator and sanitizer for AHADEX Favicon Generator.
- * Ensures uploaded SVGs never carry scripts, inline event handlers, foreignObject,
- * external resource fetches, or XML entity bombs before rendering via isolated Blob URLs.
+ * Strict DOM-based allowlist SVG validator and sanitizer for AHADEX Favicon Generator.
+ * Parses uploaded SVGs via DOMParser, enforces element/attribute allowlists, blocks
+ * scripts, event handlers, foreignObject, external/relative URLs, unsafe CSS url()
+ * references, and XML entity bombs, then re-serializes clean markup via XMLSerializer.
  */
 
 import { FaviconEngineError, MAX_SVG_FILE_BYTES } from '../types';
@@ -12,52 +13,257 @@ export interface SanitizedSvgResult {
   readonly height: number;
 }
 
-const FORBIDDEN_SVG_PATTERNS: ReadonlyArray<{ readonly pattern: RegExp; readonly reason: string }> =
-  [
-    {
-      pattern: /<!(?:DOCTYPE|ENTITY)\b/i,
-      reason: 'DOCTYPE and XML ENTITY declarations are forbidden.',
-    },
-    {
-      pattern: /<script\b|<\/script>/i,
-      reason: 'Embedded <script> elements are forbidden in SVG files.',
-    },
-    {
-      pattern: /<foreignObject\b/i,
-      reason: '<foreignObject> HTML embeds are forbidden in SVG files.',
-    },
-    {
-      pattern: /<(?:iframe|object|embed|applet|meta|base|link)\b/i,
-      reason: 'Embedded active HTML elements are forbidden in SVG files.',
-    },
-    {
-      pattern: /\bon[a-z]+\s*=/i,
-      reason: 'Inline event handler attributes (e.g. onload, onclick) are forbidden in SVG files.',
-    },
-    {
-      pattern: /(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i,
-      reason: 'Executable script URIs are forbidden in SVG files.',
-    },
-    {
-      pattern: /\b(?:xlink:)?href\s*=\s*["']\s*(?:https?:|\/\/)/i,
-      reason: 'External network href references are forbidden in SVG files.',
-    },
-    {
-      pattern: /\bsrc\s*=\s*["']\s*(?:https?:|\/\/)/i,
-      reason: 'External network src attributes are forbidden in SVG files.',
-    },
-    {
-      pattern: /@import\b|\burl\s*\(\s*["']?\s*(?:https?:|\/\/)/i,
-      reason: 'External CSS imports or network url() references are forbidden in SVG files.',
-    },
-  ];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const XLINK_NS = 'http://www.w3.org/1999/xlink';
+const MAX_SVG_ELEMENTS = 10_000;
 
-function parsePositiveLength(attrValue: string | undefined): number | null {
+const FRAGMENT_ID_REF = /^#[A-Za-z_][A-Za-z0-9_.:-]*$/;
+const SAFE_LOCAL_URL_FN = /^url\(\s*#[A-Za-z_][A-Za-z0-9_.:-]*\s*\)$/i;
+
+const ALLOWED_ELEMENTS = new Set([
+  'svg',
+  'g',
+  'defs',
+  'title',
+  'desc',
+  'symbol',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'text',
+  'tspan',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'clippath',
+  'mask',
+  'pattern',
+  'filter',
+  'fegaussianblur',
+  'feoffset',
+  'feblend',
+  'fecolormatrix',
+  'femerge',
+  'femergenode',
+  'fedropshadow',
+  'use',
+]);
+
+const HREF_ALLOWED_ELEMENTS = new Set(['use', 'lineargradient', 'radialgradient', 'pattern']);
+
+const URL_PRESENTATION_ATTRS = new Set([
+  'fill',
+  'stroke',
+  'clip-path',
+  'mask',
+  'filter',
+  'marker-start',
+  'marker-mid',
+  'marker-end',
+]);
+
+const ALLOWED_ATTRS = new Set([
+  'id',
+  'class',
+  'viewbox',
+  'width',
+  'height',
+  'xmlns',
+  'xmlns:xlink',
+  'version',
+  'preserveaspectratio',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'dx',
+  'dy',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'fx',
+  'fy',
+  'fr',
+  'd',
+  'points',
+  'transform',
+  'transform-origin',
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'clip-rule',
+  'clip-path',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'stroke-opacity',
+  'opacity',
+  'color',
+  'stop-color',
+  'stop-opacity',
+  'offset',
+  'gradientunits',
+  'gradienttransform',
+  'spreadmethod',
+  'patternunits',
+  'patterncontentunits',
+  'patterntransform',
+  'clippathunits',
+  'maskunits',
+  'maskcontentunits',
+  'mask',
+  'filter',
+  'filterunits',
+  'primitiveunits',
+  'stddeviation',
+  'in',
+  'in2',
+  'result',
+  'mode',
+  'type',
+  'values',
+  'flood-color',
+  'flood-opacity',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'text-anchor',
+  'dominant-baseline',
+  'letter-spacing',
+  'word-spacing',
+  'role',
+  'aria-label',
+  'aria-hidden',
+  'focusable',
+  'style',
+  'href',
+  'xlink:href',
+]);
+
+function rejectUnsafeSvg(reason: string): never {
+  throw new FaviconEngineError('UNSAFE_SVG', `SVG rejected by security policy: ${reason}`);
+}
+
+function parsePositiveLength(attrValue: string | null): number | null {
   if (!attrValue) return null;
   const match = attrValue.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/i);
   if (!match) return null;
   const num = Number(match[1]);
   return Number.isFinite(num) && num > 0 ? num : null;
+}
+
+function validateInlineStyle(styleValue: string): void {
+  if (
+    styleValue.includes('\\') ||
+    /@import\b/i.test(styleValue) ||
+    /\bexpression\s*\(/i.test(styleValue) ||
+    /\b(?:javascript|vbscript|data)\s*:/i.test(styleValue)
+  ) {
+    rejectUnsafeSvg('Unsafe CSS directive or URI in inline style attribute.');
+  }
+
+  const urlRegex = /url\s*\([^)]*\)/gi;
+  const matches = styleValue.match(urlRegex);
+  if (matches) {
+    for (const token of matches) {
+      if (!SAFE_LOCAL_URL_FN.test(token.trim())) {
+        rejectUnsafeSvg('Only local fragment url(#id) references are allowed in style.');
+      }
+    }
+  }
+}
+
+function validateElementTree(root: Element): void {
+  let elementCount = 0;
+  const stack: Element[] = [root];
+
+  while (stack.length > 0) {
+    const el = stack.pop()!;
+    elementCount++;
+    if (elementCount > MAX_SVG_ELEMENTS) {
+      rejectUnsafeSvg('SVG exceeds the maximum safe element count.');
+    }
+
+    const tag = el.localName.toLowerCase();
+    if (!ALLOWED_ELEMENTS.has(tag)) {
+      rejectUnsafeSvg(`Element <${el.tagName}> is not permitted in uploaded SVG files.`);
+    }
+
+    if (el.namespaceURI && el.namespaceURI !== SVG_NS) {
+      rejectUnsafeSvg(`Non-SVG namespace "${el.namespaceURI}" is not permitted.`);
+    }
+
+    for (const attr of Array.from(el.attributes)) {
+      const nameLower = attr.name.toLowerCase();
+      const localLower = attr.localName.toLowerCase();
+      const value = attr.value;
+
+      if (nameLower.startsWith('on') || localLower.startsWith('on')) {
+        rejectUnsafeSvg(`Event handler attribute "${attr.name}" is forbidden.`);
+      }
+
+      if (!ALLOWED_ATTRS.has(nameLower)) {
+        rejectUnsafeSvg(`Attribute "${attr.name}" is not permitted in uploaded SVG files.`);
+      }
+
+      // Namespace guard for xmlns declarations
+      if (nameLower === 'xmlns' && value.trim() !== SVG_NS) {
+        rejectUnsafeSvg(`Unsupported SVG xmlns "${value}".`);
+      }
+      if (nameLower === 'xmlns:xlink' && value.trim() !== XLINK_NS) {
+        rejectUnsafeSvg(`Unsupported xlink namespace "${value}".`);
+      }
+
+      if (nameLower === 'href' || nameLower === 'xlink:href') {
+        if (!HREF_ALLOWED_ELEMENTS.has(tag)) {
+          rejectUnsafeSvg(`Attribute "${attr.name}" is not permitted on <${el.tagName}>.`);
+        }
+        if (!FRAGMENT_ID_REF.test(value.trim())) {
+          rejectUnsafeSvg(
+            `Only local fragment references (#id) are allowed in "${attr.name}" attributes.`,
+          );
+        }
+        continue;
+      }
+
+      if (nameLower === 'style') {
+        validateInlineStyle(value);
+        continue;
+      }
+
+      if (URL_PRESENTATION_ATTRS.has(nameLower)) {
+        const trimmedVal = value.trim();
+        if (
+          trimmedVal.includes('\\') ||
+          (/\burl\s*\(/i.test(trimmedVal) && !SAFE_LOCAL_URL_FN.test(trimmedVal))
+        ) {
+          rejectUnsafeSvg(`Only local fragment url(#id) references are allowed in "${attr.name}".`);
+        }
+      }
+    }
+
+    // Remove comment & processing instruction children before re-serializing.
+    for (const child of Array.from(el.childNodes)) {
+      if (child.nodeType === 8 /* COMMENT_NODE */ || child.nodeType === 7 /* PI_NODE */) {
+        el.removeChild(child);
+      } else if (child.nodeType === 1 /* ELEMENT_NODE */) {
+        stack.push(child as Element);
+      }
+    }
+  }
 }
 
 export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult {
@@ -74,28 +280,57 @@ export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult 
     );
   }
 
-  for (const rule of FORBIDDEN_SVG_PATTERNS) {
-    if (rule.pattern.test(trimmed)) {
-      throw new FaviconEngineError('UNSAFE_SVG', `SVG rejected by security policy: ${rule.reason}`);
-    }
+  // Block XML entity/DTD declarations and stylesheet PIs prior to parsing.
+  if (/<!(?:DOCTYPE|ENTITY)\b/i.test(trimmed)) {
+    rejectUnsafeSvg('DOCTYPE and XML ENTITY declarations are forbidden.');
+  }
+  if (/<\?xml-stylesheet\b/i.test(trimmed)) {
+    rejectUnsafeSvg('XML stylesheet processing instructions are forbidden.');
   }
 
-  const svgOpenMatch = trimmed.match(/<svg\b([^>]*)>/i);
-  const hasClosingSvg = /<\/svg\s*>/i.test(trimmed);
-  if (!svgOpenMatch || !hasClosingSvg) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(trimmed, 'image/svg+xml');
+  const parserError =
+    doc.getElementsByTagName('parsererror').length > 0 ||
+    doc.getElementsByTagNameNS('*', 'parsererror').length > 0;
+  if (parserError) {
+    // Some XML payloads omit xmlns:xlink (e.g. <a xlink:href="javascript:...">), triggering
+    // a parser error before DOM walk. Still classify explicit active/URI threats as UNSAFE_SVG.
+    if (
+      /<(?:script|foreignObject|iframe|object|embed|applet|meta|base|link|a|image|style|animate|animatetransform|animatemotion|set)\b/i.test(
+        trimmed,
+      ) ||
+      /\b(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(trimmed) ||
+      /\bon[a-z]+\s*=/i.test(trimmed)
+    ) {
+      rejectUnsafeSvg('Malformed SVG contains forbidden elements, event handlers, or script URIs.');
+    }
+    throw new FaviconEngineError(
+      'INVALID_IMAGE_HEADER',
+      'File is not a valid well-formed SVG XML document.',
+    );
+  }
+
+  const root = doc.documentElement;
+  if (!root || root.localName.toLowerCase() !== 'svg') {
     throw new FaviconEngineError(
       'INVALID_IMAGE_HEADER',
       'File is not a valid complete SVG document with <svg>...</svg> root tags.',
     );
   }
 
-  const attrs = svgOpenMatch[1] ?? '';
+  if (root.namespaceURI && root.namespaceURI !== SVG_NS) {
+    rejectUnsafeSvg(`Unsupported root namespace "${root.namespaceURI}".`);
+  }
+
+  validateElementTree(root);
+
   let width = 512;
   let height = 512;
 
-  const viewBoxMatch = attrs.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
-  if (viewBoxMatch?.[1]) {
-    const parts = viewBoxMatch[1]
+  const viewBox = root.getAttribute('viewBox');
+  if (viewBox) {
+    const parts = viewBox
       .trim()
       .split(/[\s,]+/)
       .map(Number);
@@ -109,19 +344,20 @@ export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult 
       height = parts[3];
     }
   } else {
-    const parsedW = parsePositiveLength(attrs.match(/\bwidth\s*=\s*["']([^"']+)["']/i)?.[1]);
-    const parsedH = parsePositiveLength(attrs.match(/\bheight\s*=\s*["']([^"']+)["']/i)?.[1]);
+    const parsedW = parsePositiveLength(root.getAttribute('width'));
+    const parsedH = parsePositiveLength(root.getAttribute('height'));
     if (parsedW && parsedH) {
       width = parsedW;
       height = parsedH;
     }
   }
 
-  // Ensure explicit xmlns so standalone Blob URL rendering always works in all browsers.
-  let cleanSvg = trimmed;
-  if (!/\bxmlns\s*=/i.test(attrs)) {
-    cleanSvg = cleanSvg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  // Always guarantee explicit SVG namespace on standalone Blob URLs.
+  if (root.getAttribute('xmlns') !== SVG_NS) {
+    root.setAttribute('xmlns', SVG_NS);
   }
+
+  const cleanSvg = new XMLSerializer().serializeToString(root);
 
   return {
     cleanSvg,

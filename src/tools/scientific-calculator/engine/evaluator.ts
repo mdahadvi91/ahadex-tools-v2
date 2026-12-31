@@ -14,6 +14,10 @@ type Token =
   | { readonly type: 'lparen' }
   | { readonly type: 'rparen' };
 
+export const MAX_EXPRESSION_LENGTH = 512;
+export const MAX_TOKEN_COUNT = 256;
+export const MAX_NESTING_DEPTH = 32;
+
 const FUNCTION_NAMES = new Set([
   'sin',
   'cos',
@@ -49,6 +53,12 @@ function normalizeInputSymbols(raw: string): string {
 }
 
 export function tokenizeExpression(raw: string): Token[] {
+  if (raw.length > MAX_EXPRESSION_LENGTH) {
+    throw new CalculatorEngineError(
+      'SYNTAX_ERROR',
+      `Expression exceeds maximum length of ${MAX_EXPRESSION_LENGTH} characters.`,
+    );
+  }
   const input = normalizeInputSymbols(raw);
   if (!input) {
     throw new CalculatorEngineError('EMPTY_EXPRESSION', 'Expression is empty.');
@@ -153,7 +163,14 @@ export function tokenizeExpression(raw: string): Token[] {
     throw new CalculatorEngineError('UNKNOWN_TOKEN', `Unexpected character "${ch}".`);
   }
 
-  return insertImplicitMultiplication(tokens);
+  const finalTokens = insertImplicitMultiplication(tokens);
+  if (finalTokens.length > MAX_TOKEN_COUNT) {
+    throw new CalculatorEngineError(
+      'SYNTAX_ERROR',
+      `Expression exceeds maximum complexity (${MAX_TOKEN_COUNT} tokens).`,
+    );
+  }
+  return finalTokens;
 }
 
 function isValueEndToken(tok: Token): boolean {
@@ -311,9 +328,25 @@ export function evaluateExpression(
   const ansValue = Number.isFinite(options.ans) ? (options.ans as number) : 0;
   const tokens = tokenizeExpression(rawExpression);
   let pos = 0;
+  let nestingDepth = 0;
 
   const peek = (): Token | undefined => tokens[pos];
   const consume = (): Token => tokens[pos++];
+
+  function withDepth<T>(fn: () => T): T {
+    nestingDepth++;
+    if (nestingDepth > MAX_NESTING_DEPTH) {
+      throw new CalculatorEngineError(
+        'SYNTAX_ERROR',
+        `Expression nesting exceeds maximum depth of ${MAX_NESTING_DEPTH}.`,
+      );
+    }
+    try {
+      return fn();
+    } finally {
+      nestingDepth--;
+    }
+  }
 
   function parseExpression(): number {
     let left = parseTerm();
@@ -350,7 +383,7 @@ export function evaluateExpression(
     const next = peek();
     if (next && next.type === 'op' && (next.value === '+' || next.value === '-')) {
       consume();
-      const operand = parseUnary();
+      const operand = withDepth(() => parseUnary());
       return next.value === '-' ? -operand : operand;
     }
     return parsePower();
@@ -361,7 +394,7 @@ export function evaluateExpression(
     const next = peek();
     if (next && next.type === 'op' && next.value === '^') {
       consume();
-      const exponent = parseUnary();
+      const exponent = withDepth(() => parseUnary());
       const res = Math.pow(base, exponent);
       if (Number.isNaN(res)) {
         throw new CalculatorEngineError('DOMAIN_ERROR', 'Invalid power domain.');
@@ -399,7 +432,7 @@ export function evaluateExpression(
 
     if (tok.type === 'lparen') {
       consume();
-      const inner = parseExpression();
+      const inner = withDepth(() => parseExpression());
       const close = peek();
       if (!close || close.type !== 'rparen') {
         throw new CalculatorEngineError('UNBALANCED_PARENS', 'Missing closing parenthesis ).');
@@ -418,14 +451,14 @@ export function evaluateExpression(
         let arg: number;
         if (peek()?.type === 'lparen') {
           consume();
-          arg = parseExpression();
+          arg = withDepth(() => parseExpression());
           const close = peek();
           if (!close || close.type !== 'rparen') {
             throw new CalculatorEngineError('UNBALANCED_PARENS', 'Missing closing parenthesis ).');
           }
           consume();
         } else {
-          arg = parseUnary();
+          arg = withDepth(() => parseUnary());
         }
         return applyMathFunction(tok.value, arg, angleMode);
       }

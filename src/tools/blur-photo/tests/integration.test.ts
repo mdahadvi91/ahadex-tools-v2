@@ -32,12 +32,12 @@ describe('blur-photo manifest, SEO, schema, and SSR HTML', () => {
 
     const bnHtml = render('/bn/blur-photo/');
     expect(bnHtml).toContain('dir="ltr"');
-    expect(bnHtml).toContain('ফ্রি ছবি ব্লার ও প্রাইভেসি সেন্সর টুল');
+    expect(bnHtml).toContain('ফ্রি ছবি ব্লার ও মুখ ঝাপসা করার টুল');
     expect(bnHtml).toContain('"inLanguage":"bn"');
 
     const arHtml = render('/ar/blur-photo/');
     expect(arHtml).toContain('dir="rtl"');
-    expect(arHtml).toContain('أداة تمويه الصور وإخفاء البيانات الحساسة مجاناً');
+    expect(arHtml).toContain('أداة تمويه وتغبيش الصور وطمس الوجوه مجاناً');
     expect(arHtml).toContain('"inLanguage":"ar"');
   });
 });

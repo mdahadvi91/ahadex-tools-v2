@@ -693,14 +693,6 @@ export default function Tool() {
             onDragLeave={() => setDraggingFile(false)}
             onDrop={handleDrop}
             onClick={openFilePicker}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openFilePicker();
-              }
-            }}
             className="ir-studio-dropzone flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-10 text-center sm:py-14"
           >
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--studio-border-strong)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent-ink)]">

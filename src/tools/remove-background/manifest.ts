@@ -8,27 +8,27 @@ import type { ToolManifest } from '../../config/tools';
 export const manifest: ToolManifest = {
   slug: 'remove-background',
   path: '/remove-background/',
-  title: 'Remove Image Background - Free AI Background Remover Tool',
+  title: 'Remove Image Background - Free AI Cutout Studio (PNG)',
   description:
-    'Remove image backgrounds online with AI in your browser. Create transparent PNG cutouts from JPG, PNG, and WebP without server uploads.',
+    'Remove image backgrounds locally with browser AI. Refine edges with erase/restore brushes, swap backdrop colors, and export true transparent PNG.',
   locales: {
     en: {
       shortName: 'Remove Image Background',
-      title: 'Remove Image Background - Free AI Background Remover Tool',
+      title: 'Remove Image Background - Free AI Cutout Studio (PNG)',
       description:
-        'Remove image backgrounds online with AI in your browser. Create transparent PNG cutouts from JPG, PNG, and WebP without server uploads.',
+        'Remove image backgrounds locally with browser AI. Refine edges with erase/restore brushes, swap backdrop colors, and export true transparent PNG.',
     },
     bn: {
       shortName: 'ব্যাকগ্রাউন্ড রিমুভার',
-      title: 'AI ছবির ব্যাকগ্রাউন্ড রিমুভার - ব্রাউজারে ফ্রি স্বচ্ছ PNG বানান',
+      title: 'ব্যাকগ্রাউন্ড রিমুভ - ফ্রি AI ছবির ব্যাকগ্রাউন্ড রিমুভার',
       description:
-        'সার্ভারে আপলোড ছাড়াই ব্রাউজারে AI দিয়ে JPG, PNG ও WebP ছবির ব্যাকগ্রাউন্ড সরান। প্রিভিউ ও এজ ফেদারিং মিলিয়ে সরাসরি আসল স্বচ্ছ PNG ডাউনলোড করুন।',
+        'আপলোড ছাড়াই ব্রাউজারে AI দিয়ে ছবির ব্যাকগ্রাউন্ড রিমুভ করুন। ইরেজ ও রিস্টোর ব্রাশ, সাদা বা নীল ব্যাকগ্রাউন্ড পরিবর্তন এবং স্বচ্ছ PNG ডাউনলোড।',
     },
     ar: {
       shortName: 'إزالة خلفية الصور',
-      title: 'إزالة خلفية الصور بالذكاء الاصطناعي مجاناً - PNG شفاف بالمتصفح',
+      title: 'إزالة خلفية الصورة مجاناً - حذف الخلفية وPNG شفاف',
       description:
-        'أزل خلفية صور JPG وPNG وWebP بالذكاء الاصطناعي محلياً داخل متصفحك مع معاينة فورية وتنعيم الحواف، وصدّر صوراً شفافة بصيغة PNG دون رفع للخادم.',
+        'أزل خلفية الصور بالذكاء الاصطناعي مجاناً داخل متصفحك. عدّل الحواف بفرش المسح والاستعادة وغيّر لون الخلفية وصدّر PNG شفاف دون رفع للخادم.',
     },
   },
   indexable: true,

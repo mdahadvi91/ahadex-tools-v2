@@ -33,7 +33,7 @@ describe('image-metadata-remover security guards', () => {
       0xff,
       0xe1,
       0x00,
-      0x20,
+      0x22,
       0x45,
       0x78,
       0x69,
@@ -73,6 +73,61 @@ describe('image-metadata-remover security guards', () => {
     const report = inspectImageMetadata(maliciousTiff, 'loop.jpg');
     expect(report.format).toBe('jpeg');
     expect(report.hasExif).toBe(true);
+  });
+
+  it('strictly rejects truncated JPEG segments, invalid lengths, non-marker garbage, and missing SOS/EOI', async () => {
+    // 1. Truncated segment length header (SOI + FF E1 + 1 byte)
+    const truncLenHeader = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00]);
+    expect(() => inspectImageMetadata(truncLenHeader, 'trunc-hdr.jpg')).toThrow(
+      MetadataEngineError,
+    );
+
+    // 2. Invalid segment length < 2
+    const badSegLen = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x01, 0xff, 0xd9]);
+    expect(() => inspectImageMetadata(badSegLen, 'bad-len.jpg')).toThrow(MetadataEngineError);
+
+    // 3. Segment length extends past EOF
+    const pastEofSeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x40, 0x45, 0x78, 0x69, 0x66]);
+    expect(() => inspectImageMetadata(pastEofSeg, 'past-eof.jpg')).toThrow(MetadataEngineError);
+    await expect(
+      stripImageMetadata(pastEofSeg, 'past-eof.jpg', {
+        preserveColorProfile: false,
+        autoBakeOrientation: false,
+      }),
+    ).rejects.toThrow(MetadataEngineError);
+
+    // 4. Non-marker garbage before SOS
+    const garbageBeforeSos = new Uint8Array([0xff, 0xd8, 0x12, 0x34, 0xff, 0xd9]);
+    expect(() => inspectImageMetadata(garbageBeforeSos, 'garbage.jpg')).toThrow(
+      MetadataEngineError,
+    );
+
+    // 5. Missing SOS/EOI terminator after valid APP0 segment
+    const missingTerminator = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00]);
+    expect(() => inspectImageMetadata(missingTerminator, 'no-end.jpg')).toThrow(
+      MetadataEngineError,
+    );
+
+    // 6. SOS scan truncated (missing EOI FF D9)
+    const missingEoi = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0xab, 0xcd,
+    ]);
+    expect(() => inspectImageMetadata(missingEoi, 'no-eoi.jpg')).toThrow(MetadataEngineError);
+    await expect(
+      stripImageMetadata(missingEoi, 'no-eoi.jpg', {
+        preserveColorProfile: false,
+        autoBakeOrientation: false,
+      }),
+    ).rejects.toThrow(MetadataEngineError);
+
+    // 7. EOI without SOS image scan rejected by stripImageMetadata
+    const eoiOnly = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    await expect(
+      stripImageMetadata(eoiOnly, 'eoi-only.jpg', {
+        preserveColorProfile: false,
+        autoBakeOrientation: false,
+      }),
+    ).rejects.toThrow(MetadataEngineError);
   });
 
   it('strictly rejects malformed WebP RIFF lengths, truncated chunks, missing pad bytes, and missing image chunks', async () => {

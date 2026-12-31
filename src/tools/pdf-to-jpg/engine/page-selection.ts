@@ -115,14 +115,28 @@ export function dpiToViewportScale(
   pageWidthPt: number,
   pageHeightPt: number,
 ): number {
+  if (!Number.isFinite(dpi) || dpi <= 0) {
+    throw new PdfToJpgError('RENDER_FAILED', 'Render DPI must be a positive finite number.');
+  }
+  if (
+    !Number.isFinite(pageWidthPt) ||
+    !Number.isFinite(pageHeightPt) ||
+    pageWidthPt <= 0 ||
+    pageHeightPt <= 0
+  ) {
+    throw new PdfToJpgError('RENDER_FAILED', 'PDF page dimensions must be positive finite values.');
+  }
+
   const desiredScale = dpi / 72;
-  const safeW = Math.max(1, pageWidthPt);
-  const safeH = Math.max(1, pageHeightPt);
+  const edgeClamp = Math.min(MAX_SAFE_EDGE_PX / pageWidthPt, MAX_SAFE_EDGE_PX / pageHeightPt);
+  const areaClamp = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / (pageWidthPt * pageHeightPt));
 
-  const edgeClamp = Math.min(MAX_SAFE_EDGE_PX / safeW, MAX_SAFE_EDGE_PX / safeH);
-  const areaClamp = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / (safeW * safeH));
+  const safeScale = Math.min(desiredScale, edgeClamp, areaClamp);
+  if (!Number.isFinite(safeScale) || safeScale <= 0) {
+    throw new PdfToJpgError('RENDER_FAILED', 'PDF page dimensions exceed safe canvas limits.');
+  }
 
-  return Math.max(0.2, Math.min(desiredScale, edgeClamp, areaClamp));
+  return safeScale;
 }
 
 export function buildOutputImageFileName(

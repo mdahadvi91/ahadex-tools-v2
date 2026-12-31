@@ -458,7 +458,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           icon: 'lock',
           title: 'Zero Server Uploads',
           description:
-            'All processing executes in browser memory and Web Workers. Your files never leave your computer or phone.',
+            'All processing executes in browser memory using local Web APIs (and Web Workers for heavy tasks). Your files never leave your computer or phone.',
         },
         {
           icon: 'bolt',
@@ -483,7 +483,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     article: {
       heading: 'Free Online File Tools That Respect Your Privacy',
       intro:
-        'AHADEX Tools is a collection of browser-based file utilities designed to help you compress and resize images or optimize, merge, and split PDF documents without uploading private files to remote servers. Every published utility runs directly inside your browser using modern Web APIs, Canvas rendering, Web Workers, and local PDF object processing so your files stay on your own hardware.',
+        'AHADEX Tools is a collection of browser-based file utilities designed to help you compress and resize images or optimize, merge, and split PDF documents without uploading private files to remote servers. Every published utility runs directly inside your browser using modern Web APIs, Canvas rendering, local PDF object processing, and Web Workers where background processing helps keep the interface responsive.',
       sections: [
         {
           heading: 'What Makes Browser-Based Processing Different?',
@@ -513,7 +513,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
         {
           question: 'Are my files uploaded to a server?',
           answer:
-            'No. All tools on AHADEX run entirely in your browser using JavaScript and Web Workers. Your files never leave your device and are never uploaded to any server.',
+            'No. All tools on AHADEX run entirely in your browser using client-side JavaScript and Web APIs (with Web Workers for heavier image and AI tasks). Your files never leave your device and are never uploaded to any server.',
         },
         {
           question: 'Is AHADEX Tools free to use?',
@@ -662,7 +662,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           icon: 'lock',
           title: 'সার্ভারে কোনো আপলোড নেই',
           description:
-            'সব প্রসেসিং আপনার ব্রাউজারের মেমোরি ও Web Workers-এ চলে। আপনার ফাইল কখনোই কম্পিউটার বা ফোন ছেড়ে বাইরে যায় না।',
+            'সব প্রসেসিং আপনার ব্রাউজারের মেমোরিতে লোকাল Web API (এবং ভারী কাজের ক্ষেত্রে Web Workers) ব্যবহার করে চলে। আপনার ফাইল কখনোই কম্পিউটার বা ফোন ছেড়ে বাইরে যায় না।',
         },
         {
           icon: 'bolt',
@@ -686,7 +686,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     article: {
       heading: 'আপনার গোপনীয়তাকে সম্মান করা ফ্রি অনলাইন ফাইল টুলস',
       intro:
-        'AHADEX Tools হলো ব্রাউজার-ভিত্তিক আধুনিক ফাইল ইউটিলিটির একটি সমৃদ্ধ সংগ্রহ, যা ব্যক্তিগত ফাইল দূরবর্তী সার্ভারে আপলোড না করেই ছবি কম্প্রেস, রিসাইজ, ব্যাকগ্রাউন্ড রিমুভ এবং পিডিএফ অপ্টিমাইজ, মার্জ ও স্প্লিট করতে সাহায্য করে। প্রতিটি টুল আধুনিক Web API, Canvas রেন্ডারিং, Web Workers এবং লোকাল পিডিএফ প্রসেসিং ব্যবহার করে সরাসরি আপনার নিজের হার্ডওয়্যারে কাজ করে।',
+        'AHADEX Tools হলো ব্রাউজার-ভিত্তিক আধুনিক ফাইল ইউটিলিটির একটি সমৃদ্ধ সংগ্রহ, যা ব্যক্তিগত ফাইল দূরবর্তী সার্ভারে আপলোড না করেই ছবি কম্প্রেস, রিসাইজ, ব্যাকগ্রাউন্ড রিমুভ এবং পিডিএফ অপ্টিমাইজ, মার্জ ও স্প্লিট করতে সাহায্য করে। প্রতিটি টুল আধুনিক Web API, Canvas রেন্ডারিং, লোকাল পিডিএফ প্রসেসিং এবং প্রয়োজনে Web Workers ব্যবহার করে সরাসরি আপনার নিজের হার্ডওয়্যারে কাজ করে।',
       sections: [
         {
           heading: 'ব্রাউজার-ভিত্তিক প্রসেসিং কেন আলাদা?',
@@ -716,7 +716,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
         {
           question: 'আমার ফাইল কি কোনো সার্ভারে আপলোড করা হয়?',
           answer:
-            'না। AHADEX-এর সব টুল JavaScript ও Web Workers ব্যবহার করে সম্পূর্ণ আপনার ব্রাউজারে চলে। আপনার ফাইল কখনোই আপনার ডিভাইস ছেড়ে কোনো সার্ভারে যায় না।',
+            'না। AHADEX-এর সব টুল ক্লায়েন্ট-সাইড JavaScript ও Web API (এবং ভারী ইমেজ/AI টাস্কে Web Workers) ব্যবহার করে সম্পূর্ণ আপনার ব্রাউজারে চলে। আপনার ফাইল কখনোই আপনার ডিভাইস ছেড়ে কোনো সার্ভারে যায় না।',
         },
         {
           question: 'AHADEX Tools কি ব্যবহার করতে সম্পূর্ণ ফ্রি?',
@@ -863,7 +863,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
           icon: 'lock',
           title: 'دون رفع إلى الخادم إطلاقاً',
           description:
-            'تُنفذ جميع العمليات داخل ذاكرة المتصفح و Web Workers. لا تغادر ملفاتك حاسوبك أو هاتفك أبداً.',
+            'تُنفذ جميع العمليات داخل ذاكرة المتصفح عبر واجهات الويب المحلية (ومع Web Workers للمهام الثقيلة). لا تغادر ملفاتك حاسوبك أو هاتفك أبداً.',
         },
         {
           icon: 'bolt',
@@ -885,7 +885,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
     article: {
       heading: 'أدوات ملفات مجانية عبر الإنترنت تحترم خصوصيتك بالكامل',
       intro:
-        'أدوات AHADEX هي مجموعة من الأدوات العملية داخل المتصفح، صُممت لمساعدتك على ضغط الصور وتغيير أبعادها أو تحسين ملفات PDF ودمجها وتقسيمها دون رفع مستنداتك الخاصة إلى خوادم بعيدة. تعمل كل أداة مباشرة داخل متصفحك عبر واجهات الويب الحديثة و Canvas و Web Workers ومعالجة PDF المحلية لتبقى ملفاتك على جهازك.',
+        'أدوات AHADEX هي مجموعة من الأدوات العملية داخل المتصفح، صُممت لمساعدتك على ضغط الصور وتغيير أبعادها أو تحسين ملفات PDF ودمجها وتقسيمها دون رفع مستنداتك الخاصة إلى خوادم بعيدة. تعمل كل أداة مباشرة داخل متصفحك عبر واجهات الويب الحديثة و Canvas ومعالجة PDF المحلية مع استخدام Web Workers في المهام الثقيلة لتبقى ملفاتك على جهازك.',
       sections: [
         {
           heading: 'ما الذي يميز المعالجة المحلية داخل المتصفح؟',
@@ -915,7 +915,7 @@ export const HOME_TRANSLATIONS: Record<AppLocale, HomeTranslationDictionary> = {
         {
           question: 'هل يتم رفع ملفاتي إلى أي خادم؟',
           answer:
-            'لا. تعمل جميع الأدوات في AHADEX بالكامل داخل متصفحك عبر JavaScript و Web Workers. لا تغادر ملفاتك جهازك أبداً ولا يتم رفعها لأي خادم.',
+            'لا. تعمل جميع الأدوات في AHADEX بالكامل داخل متصفحك عبر JavaScript وواجهات الويب المحلية (مع Web Workers لمهام الصور والذكاء الاصطناعي الثقيلة). لا تغادر ملفاتك جهازك أبداً ولا يتم رفعها لأي خادم.',
         },
         {
           question: 'هل أدوات AHADEX مجانية الاستخدام؟',

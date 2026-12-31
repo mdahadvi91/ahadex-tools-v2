@@ -52,7 +52,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     server: {
       host: '0.0.0.0',
       port: 3000,
-      ...(configuredAllowedHosts.length > 0 ? { allowedHosts: configuredAllowedHosts } : {}),
+      allowedHosts: ['.run.app', 'localhost', '127.0.0.1', ...configuredAllowedHosts],
     },
     preview: {
       host: '0.0.0.0',

@@ -10,7 +10,7 @@ import ToolNextWorkflow from '../../components/tools/ToolNextWorkflow';
 import Button from '../../components/ui/Button';
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import { useLocale } from '../../i18n/context';
-import { evaluateExpression } from './engine';
+import { evaluateExpression, MAX_EXPRESSION_LENGTH } from './engine';
 import './styles.css';
 import { SCIENTIFIC_CALCULATOR_TRANSLATIONS } from './translations';
 import {
@@ -376,6 +376,7 @@ export default function Tool() {
               id="calc-expression-input"
               type="text"
               dir="ltr"
+              maxLength={MAX_EXPRESSION_LENGTH}
               spellCheck={false}
               autoComplete="off"
               value={expression}

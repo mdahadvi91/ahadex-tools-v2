@@ -30,9 +30,11 @@ import {
   isLowContrast,
   matchPreset,
   pointerToNormalizedPosition,
+  readPhotoHeaderDimensions,
   renderExportBlob,
   renderQrToCanvas,
   triggerBlobDownload,
+  validatePhotoDimensions,
 } from './engine';
 import { QR_CODE_GENERATOR_TRANSLATIONS } from './translations';
 import type {
@@ -248,24 +250,43 @@ export default function Tool() {
         return;
       }
       setPhotoError(null);
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
-        if (!dataUrl) return;
-        const img = new Image();
-        img.onload = () => {
-          setPhoto({
-            fileName: file.name,
-            dataUrl,
-            width: img.naturalWidth || 1000,
-            height: img.naturalHeight || 1000,
-            fileSize: file.size,
-          });
-        };
-        img.onerror = () => setPhotoError(ui.photoErrorType);
-        img.src = dataUrl;
-      };
-      reader.readAsDataURL(file);
+      void file
+        .arrayBuffer()
+        .then((buf) => {
+          const header = readPhotoHeaderDimensions(new Uint8Array(buf));
+          if (!header) {
+            setPhotoError(ui.photoErrorType);
+            return;
+          }
+          if (!validatePhotoDimensions(header.width, header.height)) {
+            setPhotoError(ui.photoErrorSize);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+            if (!dataUrl) return;
+            const img = new Image();
+            img.onload = () => {
+              if (!validatePhotoDimensions(img.naturalWidth, img.naturalHeight)) {
+                setPhotoError(ui.photoErrorSize);
+                return;
+              }
+              setPhoto({
+                fileName: file.name,
+                dataUrl,
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+                fileSize: file.size,
+              });
+            };
+            img.onerror = () => setPhotoError(ui.photoErrorType);
+            img.src = dataUrl;
+          };
+          reader.onerror = () => setPhotoError(ui.photoErrorType);
+          reader.readAsDataURL(file);
+        })
+        .catch(() => setPhotoError(ui.photoErrorType));
     },
     [ui.photoErrorSize, ui.photoErrorType],
   );

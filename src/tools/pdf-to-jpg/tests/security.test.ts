@@ -25,6 +25,16 @@ describe('pdf-to-jpg Security & Resource Guardrails', () => {
   it('caps extreme canvas dimensions to prevent tab memory exhaustion', () => {
     const clampedScale = dpiToViewportScale(300, 12_000, 12_000);
     expect(12_000 * clampedScale).toBeLessThanOrEqual(4900);
+
+    // Extreme media box must NOT be raised back to 0.2 by a floor clamp
+    const extremeScale = dpiToViewportScale(300, 100_000, 100_000);
+    expect(extremeScale).toBeLessThan(0.1);
+    expect(100_000 * extremeScale).toBeLessThanOrEqual(4900);
+    expect(100_000 * extremeScale * (100_000 * extremeScale)).toBeLessThanOrEqual(24_000_000);
+
+    // Non-positive or non-finite page dimensions must fail cleanly
+    expect(() => dpiToViewportScale(150, 0, 500)).toThrowError(PdfToJpgError);
+    expect(() => dpiToViewportScale(150, Number.NaN, 500)).toThrowError(PdfToJpgError);
     expect(() => parsePageSelectionRange('1-999', 5)).toThrowError(PdfToJpgError);
   });
 });

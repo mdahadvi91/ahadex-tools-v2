@@ -65,6 +65,14 @@ describe('Favicon Generator Security & Input Validation', () => {
       '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://tracker.invalid/p.png" /></svg>',
       '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url("https://evil.css");</style></svg>',
       '<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg>&xxe;</svg>',
+      '<?xml-stylesheet type="text/xsl" href="evil.xsl"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><use href="other.svg#icon"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="../evil.svg#icon"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="url(other.svg#grad)"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" style="fill:url(//evil.test/g.svg#a)"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" style="background:url(relative.png)"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><animate attributeName="x" from="0" to="10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><set attributeName="fill" to="red"/></svg>',
     ];
 
     for (const badSvg of vectors) {
@@ -86,13 +94,14 @@ describe('Favicon Generator Security & Input Validation', () => {
     }
   });
 
-  it('injects xmlns safely onto valid clean SVG markup', () => {
+  it('injects xmlns safely onto valid clean SVG markup and permits local fragment references', () => {
     const clean = validateAndSanitizeSvgText(
-      '<svg viewBox="0 0 120 80"><rect width="120" height="80"/></svg>',
+      '<svg viewBox="0 0 120 80"><defs><linearGradient id="g"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="120" height="80" fill="url(#g)"/></svg>',
     );
     expect(clean.width).toBe(120);
     expect(clean.height).toBe(80);
     expect(clean.cleanSvg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(clean.cleanSvg).toContain('fill="url(#g)"');
   });
 
   it('rejects extreme dimensions exceeding MAX_FAVICON_DIMENSION or 25 MP pixel safety cap', () => {

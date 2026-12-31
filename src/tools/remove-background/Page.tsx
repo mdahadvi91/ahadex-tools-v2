@@ -1,7 +1,7 @@
 /**
  * AI Image Background Remover page composition.
- * Composes breadcrumbs, hero, interactive wizard, helpful long-form content,
- * social sharing card, related tools grid, and JSON-LD structured data.
+ * Composes breadcrumbs, compact hero, interactive studio wizard, Visual Guide,
+ * helpful long-form content, social sharing card, related tools grid, and JSON-LD.
  */
 
 import Breadcrumbs from '../../components/layout/Breadcrumbs';
@@ -16,6 +16,7 @@ import Content from './Content';
 import Hero from './Hero';
 import { manifest } from './manifest';
 import { buildSchema } from './schema';
+import './styles.css';
 import { REMOVE_BACKGROUND_TRANSLATIONS } from './translations';
 import Wizard from './Wizard';
 
@@ -32,7 +33,7 @@ export default function Page() {
   const jsonLd = buildSchema(origin, locale);
 
   return (
-    <div className="bg-transparent">
+    <div className="rb-studio-page-backdrop min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

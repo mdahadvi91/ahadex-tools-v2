@@ -3,9 +3,10 @@
  * Walks JPEG markers (FF E0..FF FE) up to SOS (FF DA) to extract EXIF, GPS,
  * XMP, IPTC, ICC Profile, and COM comments, then losslessly rebuilds the image
  * stream without re-encoding pixels (or keeping Adobe/ICC color data if requested).
+ * Rejects truncated/malformed JPEG segments and missing SOS/EOI terminators.
  */
 
-import type { ExtractedMetadataTag, GpsSummary } from '../types';
+import { MetadataEngineError, type ExtractedMetadataTag, type GpsSummary } from '../types';
 import { parseTiffExif } from './tiff-exif';
 import { decodeSafeAscii, extractXmpTags } from './xmp';
 
@@ -33,7 +34,111 @@ function startsWithAscii(bytes: Uint8Array, prefix: string): boolean {
   return true;
 }
 
+function assertValidJpegSoi(bytes: Uint8Array): void {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    throw new MetadataEngineError(
+      'CORRUPT_HEADER',
+      'JPEG file is truncated or missing a valid SOI marker (FF D8).',
+    );
+  }
+}
+
+/**
+ * Validates that a JPEG scan starting at `sosOffset` (pointing at FF DA) has a
+ * complete SOS header and terminates at a real EOI marker (FF D9), skipping
+ * entropy-stuffed FF 00 bytes, restart markers (FF D0..D7), and additional
+ * progressive SOS scan headers.
+ */
+function assertCompleteSosToEoi(bytes: Uint8Array, sosOffset: number): void {
+  if (sosOffset + 4 > bytes.length) {
+    throw new MetadataEngineError('CORRUPT_HEADER', 'JPEG SOS segment header is truncated.');
+  }
+  const sosLen = (bytes[sosOffset + 2] << 8) | bytes[sosOffset + 3];
+  const sosEnd = sosOffset + 2 + sosLen;
+  if (sosLen < 6 || sosEnd > bytes.length) {
+    throw new MetadataEngineError(
+      'CORRUPT_HEADER',
+      'JPEG SOS segment length is invalid or truncated.',
+    );
+  }
+
+  let i = sosEnd;
+  while (i < bytes.length) {
+    if (bytes[i] !== 0xff) {
+      i++;
+      continue;
+    }
+    // Consume fill bytes (0xFF)
+    while (i + 1 < bytes.length && bytes[i + 1] === 0xff) {
+      i++;
+    }
+    if (i + 1 >= bytes.length) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG scan stream ended on an incomplete marker.',
+      );
+    }
+
+    const marker = bytes[i + 1];
+    if (marker === 0x00 || (marker >= 0xd0 && marker <= 0xd7)) {
+      // Entropy-stuffed 0xFF byte or restart marker inside scan data.
+      i += 2;
+      continue;
+    }
+    if (marker === 0xd9) {
+      return; // Found genuine EOI marker.
+    }
+    if (marker === 0xda) {
+      // Additional progressive scan header.
+      if (i + 4 > bytes.length) {
+        throw new MetadataEngineError(
+          'CORRUPT_HEADER',
+          'Progressive JPEG SOS header is truncated.',
+        );
+      }
+      const nextSosLen = (bytes[i + 2] << 8) | bytes[i + 3];
+      const nextSosEnd = i + 2 + nextSosLen;
+      if (nextSosLen < 6 || nextSosEnd > bytes.length) {
+        throw new MetadataEngineError(
+          'CORRUPT_HEADER',
+          'Progressive JPEG SOS segment length is invalid or truncated.',
+        );
+      }
+      i = nextSosEnd;
+      continue;
+    }
+
+    // Any other standalone/variable marker encountered in entropy stream (e.g. DNL/DHT/DQT in progressive)
+    if (marker === 0x01 || marker === 0xd8) {
+      i += 2;
+      continue;
+    }
+    if (i + 4 > bytes.length) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG segment inside scan stream is truncated.',
+      );
+    }
+    const segLen = (bytes[i + 2] << 8) | bytes[i + 3];
+    const segEnd = i + 2 + segLen;
+    if (segLen < 2 || segEnd > bytes.length) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG segment length inside scan stream is invalid or truncated.',
+      );
+    }
+    i = segEnd;
+  }
+
+  throw new MetadataEngineError(
+    'CORRUPT_HEADER',
+    'JPEG scan stream is truncated and missing an EOI marker (FF D9).',
+  );
+}
+
 export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
+  assertValidJpegSoi(bytes);
+
   const tags: ExtractedMetadataTag[] = [];
   const rawSegments: string[] = [];
   let width: number | undefined;
@@ -47,22 +152,33 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
   let hasThumbnail = false;
   let hasComments = false;
   let gps: GpsSummary | null = null;
+  let foundTerminator = false;
 
   let offset = 2;
   let segIndex = 0;
 
-  while (offset + 1 < bytes.length) {
+  while (offset < bytes.length) {
     if (bytes[offset] !== 0xff) {
-      offset++;
-      continue;
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG file contains unexpected non-marker bytes before SOS.',
+      );
     }
     while (offset + 1 < bytes.length && bytes[offset + 1] === 0xff) {
       offset++;
     }
-    if (offset + 1 >= bytes.length) break;
+    if (offset + 1 >= bytes.length) {
+      throw new MetadataEngineError('CORRUPT_HEADER', 'JPEG marker header is truncated.');
+    }
 
     const marker = bytes[offset + 1];
-    if (marker === 0xd9 || marker === 0xda) {
+    if (marker === 0xd9) {
+      foundTerminator = true;
+      break;
+    }
+    if (marker === 0xda) {
+      assertCompleteSosToEoi(bytes, offset);
+      foundTerminator = true;
       break;
     }
     if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
@@ -70,11 +186,19 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
       continue;
     }
 
-    if (offset + 4 > bytes.length) break;
+    if (offset + 4 > bytes.length) {
+      throw new MetadataEngineError('CORRUPT_HEADER', 'JPEG segment length field is truncated.');
+    }
     const segLen = (bytes[offset + 2] << 8) | bytes[offset + 3];
-    if (segLen < 2 || offset + 2 + segLen > bytes.length) break;
+    const segEnd = offset + 2 + segLen;
+    if (segLen < 2 || segEnd > bytes.length) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG segment length is invalid or extends past end of file.',
+      );
+    }
 
-    const payload = bytes.subarray(offset + 4, offset + 2 + segLen);
+    const payload = bytes.subarray(offset + 4, segEnd);
     segIndex++;
 
     if (marker >= 0xc0 && marker <= 0xc3 && payload.length >= 5) {
@@ -169,7 +293,14 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
       }
     }
 
-    offset += 2 + segLen;
+    offset = segEnd;
+  }
+
+  if (!foundTerminator) {
+    throw new MetadataEngineError(
+      'CORRUPT_HEADER',
+      'JPEG file ended unexpectedly before SOS/EOI marker.',
+    );
   }
 
   return {
@@ -192,34 +323,43 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
 /**
  * Losslessly strips EXIF, GPS, XMP, IPTC, thumbnails, comments, and unwanted APPn markers
  * while copying DQT/DHT/SOF/SOS..EOI scan bytes verbatim (zero quality loss).
+ * Throws MetadataEngineError('CORRUPT_HEADER') if the JPEG is malformed or incomplete.
  */
 export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boolean): Uint8Array {
+  assertValidJpegSoi(bytes);
+
   const chunks: Uint8Array[] = [bytes.subarray(0, 2)]; // SOI FF D8
   let offset = 2;
 
-  while (offset + 1 < bytes.length) {
+  while (offset < bytes.length) {
     if (bytes[offset] !== 0xff) {
-      // Unexpected padding before SOS; keep remaining bytes safely
-      chunks.push(bytes.subarray(offset));
-      return concatChunks(chunks);
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG file contains unexpected non-marker bytes before SOS.',
+      );
     }
 
     let ffEnd = offset;
     while (ffEnd + 1 < bytes.length && bytes[ffEnd + 1] === 0xff) {
       ffEnd++;
     }
-    if (ffEnd + 1 >= bytes.length) break;
+    if (ffEnd + 1 >= bytes.length) {
+      throw new MetadataEngineError('CORRUPT_HEADER', 'JPEG marker header is truncated.');
+    }
 
     const marker = bytes[ffEnd + 1];
 
     if (marker === 0xda) {
+      assertCompleteSosToEoi(bytes, ffEnd);
       // SOS (Start of Scan): append everything from SOS to EOI intact
       chunks.push(bytes.subarray(ffEnd));
       return concatChunks(chunks);
     }
     if (marker === 0xd9) {
-      chunks.push(bytes.subarray(ffEnd, ffEnd + 2));
-      return concatChunks(chunks);
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG file contains no image scan data (missing SOS marker).',
+      );
     }
     if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
       chunks.push(bytes.subarray(ffEnd, ffEnd + 2));
@@ -227,10 +367,17 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
       continue;
     }
 
-    if (ffEnd + 4 > bytes.length) break;
+    if (ffEnd + 4 > bytes.length) {
+      throw new MetadataEngineError('CORRUPT_HEADER', 'JPEG segment length field is truncated.');
+    }
     const segLen = (bytes[ffEnd + 2] << 8) | bytes[ffEnd + 3];
     const segEnd = ffEnd + 2 + segLen;
-    if (segLen < 2 || segEnd > bytes.length) break;
+    if (segLen < 2 || segEnd > bytes.length) {
+      throw new MetadataEngineError(
+        'CORRUPT_HEADER',
+        'JPEG segment length is invalid or extends past end of file.',
+      );
+    }
 
     const payload = bytes.subarray(ffEnd + 4, segEnd);
 
@@ -249,7 +396,10 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
     offset = segEnd;
   }
 
-  return concatChunks(chunks);
+  throw new MetadataEngineError(
+    'CORRUPT_HEADER',
+    'JPEG file ended unexpectedly before SOS/EOI marker.',
+  );
 }
 
 function concatChunks(chunks: readonly Uint8Array[]): Uint8Array {

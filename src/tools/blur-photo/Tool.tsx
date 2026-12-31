@@ -145,6 +145,9 @@ export default function Tool() {
   const sc = BLUR_STUDIO_COPY[locale];
   const fileUi = COMMON_TRANSLATIONS[locale].fileUi;
   const dropHintId = useId();
+  const exportFormatId = useId();
+  const blurStrengthId = useId();
+  const brushSizeId = useId();
 
   const [studioTheme, setStudioTheme] = useState<StudioTheme>('dark');
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
@@ -1876,9 +1879,12 @@ export default function Tool() {
                         ))}
                       </div>
                       <div className="flex min-w-[140px] flex-1 items-center gap-2 sm:max-w-[200px]">
+                        <label htmlFor={blurStrengthId} className="sr-only">
+                          {t.strengthLabel}
+                        </label>
                         <input
+                          id={blurStrengthId}
                           type="range"
-                          aria-label={t.strengthLabel}
                           data-testid="blur-percent-slider"
                           min={5}
                           max={100}
@@ -1908,12 +1914,15 @@ export default function Tool() {
                   {/* Brush Size (when painting in Brush mode) */}
                   {activeTool === 'brush' && (
                     <div className="flex items-center gap-1.5">
-                      <span className="studio-text-subtle text-[10px] font-semibold whitespace-nowrap">
+                      <label
+                        htmlFor={brushSizeId}
+                        className="studio-text-subtle text-[10px] font-semibold whitespace-nowrap"
+                      >
                         {t.brushSizeLabel}
-                      </span>
+                      </label>
                       <input
+                        id={brushSizeId}
                         type="range"
-                        aria-label={t.brushSizeLabel}
                         min={10}
                         max={90}
                         step={2}
@@ -1967,8 +1976,11 @@ export default function Tool() {
                       {sc.tools.addLayer}
                     </button>
 
+                    <label htmlFor={exportFormatId} className="sr-only">
+                      {t.formatLabel}
+                    </label>
                     <select
-                      aria-label={t.formatLabel}
+                      id={exportFormatId}
                       value={exportFormat}
                       onChange={(e) => setExportFormat(e.target.value as BlurExportFormat)}
                       className="hidden h-[38px] rounded-lg border border-[var(--studio-border)] bg-[var(--studio-bg)] px-2 text-[11px] font-semibold text-[var(--studio-text)] sm:block"

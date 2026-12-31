@@ -90,7 +90,7 @@ describe('generate-readme', () => {
     );
     expect(section).toContain('[Merge PDF](https://ahadex.online/merge-pdf/)');
     expect(section).not.toContain('Draft Tool');
-    expect(section).toContain('**2** tools and **7** static pages');
+    expect(section).toContain('**2** tools and **7** informational pages');
     expect(section).toContain('**27** static URLs');
     expect(section.indexOf('Image Tools')).toBeLessThan(section.indexOf('PDF Tools'));
   });

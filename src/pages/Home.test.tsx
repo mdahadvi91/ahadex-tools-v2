@@ -135,7 +135,7 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
     expect(arHomeHtml).toContain('إزالة خلفية الصور');
     expect(arHomeHtml).toContain('صانع السيرة الذاتية');
     expect(arHomeHtml).toContain('إزالة بيانات EXIF');
-    expect(arHomeHtml).toContain('تمويه وإخفاء الصور');
+    expect(arHomeHtml).toContain('تمويه وتغبيش الصور');
     expect(arHomeHtml).toContain('تحويل JSON إلى CSV');
     expect(arHomeHtml).toContain('مولد أيقونات المواقع');
     expect(arHomeHtml).toContain('مؤقت تنازلي عبر الإنترنت');
@@ -228,10 +228,10 @@ describe('Phase 3 Homepage & Static Pages SSR Rendering', () => {
       },
       {
         slug: 'blur-photo',
-        bnH1: 'ফ্রি ছবি ব্লার ও প্রাইভেসি সেন্সর টুল',
+        bnH1: 'ফ্রি ছবি ব্লার ও মুখ ঝাপসা করার টুল',
         bnFaqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)',
         bnInternalHref: 'href="/bn/image-compressor/"',
-        arH1: 'أداة تمويه الصور وإخفاء البيانات الحساسة مجاناً',
+        arH1: 'أداة تمويه وتغبيش الصور وطمس الوجوه مجاناً',
         arFaqHeading: 'الأسئلة الشائعة',
         arInternalHref: 'href="/ar/image-compressor/"',
       },
