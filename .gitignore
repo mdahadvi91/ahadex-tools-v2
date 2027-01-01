@@ -17,5 +17,6 @@ playwright-report/
 test-results/
 .playwright-cli/
 .aistudio/
+public/assets/aistudio/
 Screenshot_*
 

@@ -76,6 +76,42 @@ const sentenceSegmenter = HAS_SEGMENTER
 
 const textEncoder = new TextEncoder();
 
+const WHITESPACE_ONLY_RE = /^\s+$/u;
+const WORD_CHAR_RE = /[\p{L}\p{N}]/u;
+const DIGITS_ONLY_RE = /^\d+$/u;
+const ASCII_PRINTABLE_RE = /^[\x20-\x7e]+$/;
+
+function isWhitespaceSegment(segment: string): boolean {
+  if (segment.length === 1) {
+    const code = segment.charCodeAt(0);
+    if (code < 128) {
+      return (
+        code === 32 || // ' '
+        code === 10 || // '\n'
+        code === 13 || // '\r'
+        code === 9 || // '\t'
+        code === 11 || // '\v'
+        code === 12 // '\f'
+      );
+    }
+  }
+  return WHITESPACE_ONLY_RE.test(segment);
+}
+
+function measureWordGraphemes(word: string): number {
+  if (ASCII_PRINTABLE_RE.test(word)) {
+    return word.length;
+  }
+  if (graphemeSegmenter) {
+    let len = 0;
+    for (const seg of graphemeSegmenter.segment(word)) {
+      if (seg.segment) len++;
+    }
+    return len;
+  }
+  return Array.from(word).length;
+}
+
 export function extractWords(text: string): string[] {
   if (!text.trim()) return [];
   if (wordSegmenter) {
@@ -98,7 +134,7 @@ export function countGraphemes(text: string): { total: number; withoutSpaces: nu
     let withoutSpaces = 0;
     for (const seg of graphemeSegmenter.segment(text)) {
       total++;
-      if (!/^\s+$/u.test(seg.segment)) {
+      if (!isWhitespaceSegment(seg.segment)) {
         withoutSpaces++;
       }
     }
@@ -116,7 +152,7 @@ export function countSentences(text: string): number {
   if (sentenceSegmenter) {
     let count = 0;
     for (const seg of sentenceSegmenter.segment(trimmed)) {
-      if (/[\p{L}\p{N}]/u.test(seg.segment)) {
+      if (WORD_CHAR_RE.test(seg.segment)) {
         count++;
       }
     }
@@ -156,7 +192,7 @@ export function computeTopKeywords(
   for (const raw of words) {
     const normalized = raw.toLowerCase().trim();
     if (!normalized) continue;
-    if (/^\d+$/u.test(normalized)) continue;
+    if (DIGITS_ONLY_RE.test(normalized)) continue;
     if (excludeStopWords && COMMON_STOP_WORDS.has(normalized)) continue;
     totalCandidateWords++;
     counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
@@ -203,29 +239,50 @@ export function analyzeText(
 
   let totalWordChars = 0;
   let longestWordLength = 0;
+  const wordLengthCache = new Map<string, number>();
   const uniqueSet = new Set<string>();
+  const keywordCounts = new Map<string, number>();
+  let totalCandidateWords = 0;
 
   for (const word of wordsList) {
-    let len = word.length;
-    if (!/^[\x20-\x7e]+$/.test(word)) {
-      if (graphemeSegmenter) {
-        len = 0;
-        for (const seg of graphemeSegmenter.segment(word)) {
-          if (seg.segment) len++;
-        }
-      } else {
-        len = Array.from(word).length;
-      }
+    let len = wordLengthCache.get(word);
+    if (len === undefined) {
+      len = measureWordGraphemes(word);
+      wordLengthCache.set(word, len);
     }
     totalWordChars += len;
     if (len > longestWordLength) longestWordLength = len;
-    uniqueSet.add(word.toLowerCase());
+
+    const lower = word.toLowerCase();
+    uniqueSet.add(lower);
+
+    const normalized = lower.trim();
+    if (
+      normalized &&
+      !DIGITS_ONLY_RE.test(normalized) &&
+      !(options.excludeStopWords && COMMON_STOP_WORDS.has(normalized))
+    ) {
+      totalCandidateWords++;
+      keywordCounts.set(normalized, (keywordCounts.get(normalized) ?? 0) + 1);
+    }
   }
 
   const wordCount = wordsList.length;
   const readingSeconds = wordCount > 0 ? Math.max(1, Math.ceil((wordCount / readingWpm) * 60)) : 0;
   const speakingSeconds =
     wordCount > 0 ? Math.max(1, Math.ceil((wordCount / speakingWpm) * 60)) : 0;
+
+  const topKeywords: KeywordFrequencyItem[] =
+    totalCandidateWords === 0
+      ? []
+      : Array.from(keywordCounts.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 10)
+          .map(([word, count]) => ({
+            word,
+            count,
+            percentage: Number(((count / wordCount) * 100).toFixed(1)),
+          }));
 
   return {
     words: wordCount,
@@ -240,6 +297,6 @@ export function analyzeText(
     longestWordLength,
     readingSeconds,
     speakingSeconds,
-    topKeywords: computeTopKeywords(wordsList, options.excludeStopWords, 10),
+    topKeywords,
   };
 }

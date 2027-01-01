@@ -17,13 +17,15 @@ export function hasJpegSignature(bytes: Uint8Array): boolean {
   return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
+const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+
 export function detectImageMagicFormat(bytes: Uint8Array): SupportedSourceFormat | null {
   if (hasPngSignature(bytes)) return 'png';
   if (hasJpegSignature(bytes)) return 'jpeg';
 
   // Inspect leading UTF-8 prefix for SVG (<svg or <?xml ... <svg)
   const probeLen = Math.min(bytes.length, 4096);
-  const head = new TextDecoder('utf-8', { fatal: false })
+  const head = utf8Decoder
     .decode(bytes.subarray(0, probeLen))
     .replace(/^\uFEFF/, '')
     .trimStart();
@@ -78,7 +80,7 @@ export function validateFaviconBytes(
   }
 
   if (detected === 'svg') {
-    const svgText = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    const svgText = utf8Decoder.decode(bytes);
     const sanitized = validateAndSanitizeSvgText(svgText);
     return {
       format: 'svg',

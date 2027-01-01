@@ -49,7 +49,7 @@ describe('favicon-generator pure engine performance', () => {
     expect(icoMs).toBeLessThan(150);
   });
 
-  it('SVG sanitization and magic-byte validation complete 1,000 runs under 200ms', () => {
+  it('SVG sanitization and magic-byte validation complete 1,000 runs within budget (750ms / 150ms)', () => {
     const svg = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#0d9488"/></svg>';
     const svgMs = bench(() => validateAndSanitizeSvgText(svg), 1000);
     const pngMs = bench(() => validateFaviconBytes(MINIMAL_PNG, 'icon.png', 'image/png'), 1000);

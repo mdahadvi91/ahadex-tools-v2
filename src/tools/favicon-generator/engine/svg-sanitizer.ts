@@ -16,6 +16,19 @@ export interface SanitizedSvgResult {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 const MAX_SVG_ELEMENTS = 10_000;
+const textEncoder = new TextEncoder();
+let cachedParser: DOMParser | null = null;
+let cachedSerializer: XMLSerializer | null = null;
+
+function getDomParser(): DOMParser {
+  if (!cachedParser) cachedParser = new DOMParser();
+  return cachedParser;
+}
+
+function getXmlSerializer(): XMLSerializer {
+  if (!cachedSerializer) cachedSerializer = new XMLSerializer();
+  return cachedSerializer;
+}
 
 const FRAGMENT_ID_REF = /^#[A-Za-z_][A-Za-z0-9_.:-]*$/;
 const SAFE_LOCAL_URL_FN = /^url\(\s*#[A-Za-z_][A-Za-z0-9_.:-]*\s*\)$/i;
@@ -206,7 +219,9 @@ function validateElementTree(root: Element): void {
       rejectUnsafeSvg(`Non-SVG namespace "${el.namespaceURI}" is not permitted.`);
     }
 
-    for (const attr of Array.from(el.attributes)) {
+    const attrs = el.attributes;
+    for (let i = 0; i < attrs.length; i++) {
+      const attr = attrs[i];
       const nameLower = attr.name.toLowerCase();
       const localLower = attr.localName.toLowerCase();
       const value = attr.value;
@@ -256,10 +271,13 @@ function validateElementTree(root: Element): void {
     }
 
     // Remove comment & processing instruction children before re-serializing.
-    for (const child of Array.from(el.childNodes)) {
-      if (child.nodeType === 8 /* COMMENT_NODE */ || child.nodeType === 7 /* PI_NODE */) {
+    const children = el.childNodes;
+    for (let i = children.length - 1; i >= 0; i--) {
+      const child = children[i];
+      const nodeType = child.nodeType;
+      if (nodeType === 8 /* COMMENT_NODE */ || nodeType === 7 /* PI_NODE */) {
         el.removeChild(child);
-      } else if (child.nodeType === 1 /* ELEMENT_NODE */) {
+      } else if (nodeType === 1 /* ELEMENT_NODE */) {
         stack.push(child as Element);
       }
     }
@@ -272,7 +290,7 @@ export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult 
     throw new FaviconEngineError('EMPTY_FILE', 'The uploaded SVG file is empty.');
   }
 
-  const byteLen = new TextEncoder().encode(trimmed).byteLength;
+  const byteLen = textEncoder.encode(trimmed).byteLength;
   if (byteLen > MAX_SVG_FILE_BYTES) {
     throw new FaviconEngineError(
       'FILE_TOO_LARGE',
@@ -288,11 +306,8 @@ export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult 
     rejectUnsafeSvg('XML stylesheet processing instructions are forbidden.');
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(trimmed, 'image/svg+xml');
-  const parserError =
-    doc.getElementsByTagName('parsererror').length > 0 ||
-    doc.getElementsByTagNameNS('*', 'parsererror').length > 0;
+  const doc = getDomParser().parseFromString(trimmed, 'image/svg+xml');
+  const parserError = doc.getElementsByTagNameNS('*', 'parsererror').length > 0;
   if (parserError) {
     // Some XML payloads omit xmlns:xlink (e.g. <a xlink:href="javascript:...">), triggering
     // a parser error before DOM walk. Still classify explicit active/URI threats as UNSAFE_SVG.
@@ -357,7 +372,7 @@ export function validateAndSanitizeSvgText(rawText: string): SanitizedSvgResult 
     root.setAttribute('xmlns', SVG_NS);
   }
 
-  const cleanSvg = new XMLSerializer().serializeToString(root);
+  const cleanSvg = getXmlSerializer().serializeToString(root);
 
   return {
     cleanSvg,
