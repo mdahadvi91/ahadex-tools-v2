@@ -30,7 +30,7 @@ function deriveRiskLevel(params: {
   return 'clean';
 }
 
-export function inspectImageMetadata(
+function inspectImageMetadataInternal(
   bytes: Uint8Array,
   fileName = 'image',
   options?: { readonly skipJpegScanValidation?: boolean },
@@ -106,6 +106,13 @@ export function inspectImageMetadata(
   };
 }
 
+export function inspectImageMetadata(
+  bytes: Uint8Array,
+  fileName = 'image',
+): MetadataInspectionReport {
+  return inspectImageMetadataInternal(bytes, fileName);
+}
+
 export async function stripImageMetadata(
   bytes: Uint8Array,
   fileName: string,
@@ -140,7 +147,7 @@ export async function stripImageMetadata(
     cleanedBytes = stripWebpLossless(bytes, options.preserveColorProfile);
   }
 
-  const afterReport = inspectImageMetadata(cleanedBytes, outputName, {
+  const afterReport = inspectImageMetadataInternal(cleanedBytes, outputName, {
     skipJpegScanValidation: beforeReport.format === 'jpeg',
   });
   const beforeSensitive = beforeReport.tags.filter((t) => t.sensitive).length;

@@ -73,6 +73,11 @@ jobs:
         env:
           VITE_SITE_URL: https://ahadex.online
 
+      - name: Run AdSense CMP compliance E2E suite (7 tests, e2e-dev)
+        run: npm run test:e2e -- tests/e2e/adsense-cmp-compliance.spec.ts --project=e2e-dev
+        env:
+          VITE_SITE_URL: https://ahadex.online
+
       - name: Upload Playwright reports
         if: always()
         uses: actions/upload-artifact@v4
