@@ -114,22 +114,26 @@ test.describe('AI Image Background Remover E2E', () => {
       buffer: createSubjectOnDarkBackdropPng(320, 320),
     });
 
-    // Wait for real U^2-Netp WASM inference to finish
-    await expect(page.getByTestId('bg-remover-result')).toBeVisible({ timeout: 30_000 });
+    // Wait for real U^2-Netp WASM inference to finish inside Cutout Studio
+    await expect(page.getByTestId('rb-fullscreen-studio')).toBeVisible();
+    await expect(page.getByTestId('bg-remover-processing')).toBeHidden({ timeout: 30_000 });
+    await expect(page.getByText(/Background removed successfully/i)).toBeAttached({
+      timeout: 30_000,
+    });
+    const downloadBtn = page.getByTestId('rb-download-btn');
+    await expect(downloadBtn).toBeEnabled();
 
-    // Switch preview background to Black and verify slider + zoom work
-    await page.getByRole('button', { name: 'Black', exact: true }).click();
-    await page.getByRole('button', { name: '150%', exact: true }).click();
+    // Switch preview background to Black and verify compare slider works
+    await page.getByTestId('rb-dock-bg-black').click();
+    await page.getByTestId('rb-compare-btn').click();
+    await expect(page.getByTestId('rb-compare-stage')).toBeVisible();
 
-    const compareSlider = page.getByLabel(/Compare Before \/ After/i);
+    const compareSlider = page.getByLabel(/Before \/ After split/i);
     await compareSlider.fill('75');
     await expect(compareSlider).toHaveValue('75');
 
     // Download PNG even while preview background is set to Black
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download Transparent PNG' }).first().click(),
-    ]);
+    const [download] = await Promise.all([page.waitForEvent('download'), downloadBtn.click()]);
 
     expect(download.suggestedFilename()).toBe('portrait-test-no-bg.png');
     const pngBuffer = await readDownloadBuffer(download);
@@ -159,9 +163,11 @@ test.describe('AI Image Background Remover E2E', () => {
     expect(alphaCheck.topLeftAlpha).toBeLessThanOrEqual(20);
     expect(alphaCheck.centerAlpha).toBeGreaterThanOrEqual(220);
 
-    // Reset returns cleanly to dropzone
-    await page.getByRole('button', { name: 'Reset', exact: true }).click();
-    await expect(page.locator('input[type="file"]')).toBeAttached();
+    // Closing studio shows summary card and New Photo returns cleanly to dropzone
+    await page.getByTestId('rb-close-studio').click();
+    await expect(page.getByTestId('rb-summary-card')).toBeVisible();
+    await page.getByRole('button', { name: 'New Photo' }).click();
+    await expect(page.getByTestId('rb-upload-dropzone')).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(externalUploadAttempt).toEqual([]);

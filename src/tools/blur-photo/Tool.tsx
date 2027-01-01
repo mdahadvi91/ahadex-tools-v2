@@ -1048,9 +1048,9 @@ export default function Tool() {
         const pt = clientToImageCoords(e.clientX, e.clientY);
         if (!pt) return;
 
-        // If tapping an existing selectable box/oval -> select it to show resize handles
+        // If tapping an existing visible mask (including Smart Object bitmap) -> select it instead of stacking duplicates
         const hit = findTopRegionAtPoint(pt.x, pt.y, visibleRegions);
-        if (hit && (hit.shape === 'rect' || hit.shape === 'ellipse')) {
+        if (hit) {
           selectRegionOnly(hit.id);
           return;
         }

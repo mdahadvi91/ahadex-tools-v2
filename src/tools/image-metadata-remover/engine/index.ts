@@ -33,11 +33,12 @@ function deriveRiskLevel(params: {
 export function inspectImageMetadata(
   bytes: Uint8Array,
   fileName = 'image',
+  options?: { readonly skipJpegScanValidation?: boolean },
 ): MetadataInspectionReport {
   const sig = detectImageSignature(bytes);
 
   if (sig.format === 'jpeg') {
-    const info = inspectJpeg(bytes);
+    const info = inspectJpeg(bytes, { skipScanValidation: options?.skipJpegScanValidation });
     return {
       fileName,
       format: 'jpeg',
@@ -129,14 +130,19 @@ export async function stripImageMetadata(
     cleanedBytes = stripJpegLossless(cleanedBytes, options.preserveColorProfile);
     orientationBaked = true;
   } else if (beforeReport.format === 'jpeg') {
-    cleanedBytes = stripJpegLossless(bytes, options.preserveColorProfile);
+    // `bytes` was already validated end-to-end by `beforeReport = inspectImageMetadata(...)`.
+    cleanedBytes = stripJpegLossless(bytes, options.preserveColorProfile, {
+      skipScanValidation: true,
+    });
   } else if (beforeReport.format === 'png') {
     cleanedBytes = stripPngLossless(bytes, options.preserveColorProfile);
   } else {
     cleanedBytes = stripWebpLossless(bytes, options.preserveColorProfile);
   }
 
-  const afterReport = inspectImageMetadata(cleanedBytes, outputName);
+  const afterReport = inspectImageMetadata(cleanedBytes, outputName, {
+    skipJpegScanValidation: beforeReport.format === 'jpeg',
+  });
   const beforeSensitive = beforeReport.tags.filter((t) => t.sensitive).length;
   const afterSensitive = afterReport.tags.filter((t) => t.sensitive).length;
 

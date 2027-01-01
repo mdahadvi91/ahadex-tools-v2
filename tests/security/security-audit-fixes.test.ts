@@ -56,14 +56,26 @@ describe('Developer Bug & Security Fix regressions', () => {
     expect(content).not.toMatch(/allowedHosts\s*:\s*true/);
   });
 
-  it('#2: public/_headers includes Content-Security-Policy-Report-Only with Fonts and Cloudflare Insights', () => {
+  it('#2: public/_headers enforces baseline CSP and includes Report-Only policy with Fonts and Cloudflare Insights', () => {
     const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf8');
-    expect(headers).toContain('Content-Security-Policy-Report-Only:');
-    expect(headers).toContain("object-src 'none'");
-    expect(headers).toContain("frame-ancestors 'none'");
-    expect(headers).toMatch(/style-src[^;]*https:\/\/fonts\.googleapis\.com/);
-    expect(headers).toMatch(/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
-    expect(headers).toMatch(/connect-src[^;]*https:\/\/cloudflareinsights\.com/);
+    const enforcedLine = headers
+      .split(/\r?\n/)
+      .find((line) => line.trim().startsWith('Content-Security-Policy:'));
+    expect(enforcedLine).toBeDefined();
+    expect(enforcedLine).toContain("object-src 'none'");
+    expect(enforcedLine).toContain("base-uri 'self'");
+    expect(enforcedLine).toContain("frame-ancestors 'none'");
+    expect(enforcedLine).toContain("form-action 'self'");
+
+    const reportOnlyLine = headers
+      .split(/\r?\n/)
+      .find((line) => line.trim().startsWith('Content-Security-Policy-Report-Only:'));
+    expect(reportOnlyLine).toBeDefined();
+    expect(reportOnlyLine).toContain("object-src 'none'");
+    expect(reportOnlyLine).toContain("frame-ancestors 'none'");
+    expect(reportOnlyLine).toMatch(/style-src[^;]*https:\/\/fonts\.googleapis\.com/);
+    expect(reportOnlyLine).toMatch(/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+    expect(reportOnlyLine).toMatch(/connect-src[^;]*https:\/\/cloudflareinsights\.com/);
   });
 
   it('#3: sitemap omits <lastmod> when git history is unavailable and uses real git date when available', () => {

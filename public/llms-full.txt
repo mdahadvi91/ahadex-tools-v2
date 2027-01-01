@@ -27,10 +27,10 @@
 - Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
 - Preview Image (OG 1200x630): https://ahadex.online/og/image-compressor.png
 - English URL: https://ahadex.online/image-compressor/
-- Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর - JPG, PNG ও WebP সাইজ কমান (আপলোড ছাড়া)
-  - Bengali Summary: সরাসরি ব্রাউজারে আপলোড ছাড়াই JPG, PNG, WebP, GIF ও AVIF ছবি একসাথে ছোট করুন। চাকরির ফর্ম, পাসপোর্ট সাইজ, ওয়েবসাইট ও ইমেইলের জন্য ফ্রি ও ওয়াটারমার্ক-মুক্ত।
-- Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً - تقليل حجم JPG وPNG وWebP بدون رفع
-  - Arabic Summary: اضغط صور JPG وPNG وWebP وGIF وAVIF دفعة واحدة داخل متصفحك دون رفعها لأي خادم. قلّل حجم الصور للبريد ونماذج التقديم والمواقع مجاناً وبدون علامة مائية.
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-compressor/ — ফ্রি ইমেজ কমপ্রেসর – ছবির সাইজ কমান JPG, PNG ও WebP
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে একসাথে অনেক ছবির সাইজ ও MB কমান। JPG, PNG ও WebP কমপ্রেস করে চাকরির ফর্ম, পাসপোর্ট বা ওয়েবসাইটের জন্য ZIP ডাউনলোড করুন।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-compressor/ — ضغط الصور مجاناً – تصغير وتقليل حجم JPG وPNG وWebP
+  - Arabic Summary: اضغط وصغّر حجم عدة صور JPG وPNG وWebP دفعة واحدة داخل متصفحك بدون رفعها لأي خادم. قلّل الحجم للويب والبريد ونماذج التقديم وحمّلها كملف ZIP.
 - Primary Topic: image compressor
 - Related Capabilities: compress image online, compress jpg, compress png, compress webp, reduce image size, photo compressor, image compression tool
 - Summary: Image Compressor is a free browser-based tool that reduces the file size of JPG, PNG, WebP, GIF and AVIF images by re-encoding them locally using the browser Canvas API. Files are not transmitted to a server during processing, and no account is required.
@@ -76,13 +76,13 @@
 - Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
 - Preview Image (OG 1200x630): https://ahadex.online/og/image-resizer.png
 - English URL: https://ahadex.online/image-resizer/
-- Bengali URL (বাংলা): https://ahadex.online/bn/image-resizer/ — ফ্রি ইমেজ রিসাইজার - আপলোড ছাড়াই ছবির পিক্সেল মাপ পরিবর্তন করুন
-  - Bengali Summary: সরাসরি ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির পিক্সেল মাপ, শতাংশ বা সোশ্যাল প্রিসেট দিয়ে রিসাইজ করুন। আপলোড ও ওয়াটারমার্ক ছাড়াই দ্রুত রেডি করুন।
-- Arabic RTL URL (العربية): https://ahadex.online/ar/image-resizer/ — تغيير حجم الصور مجاناً - تعديل أبعاد JPG وPNG وWebP بالمتصفح
-  - Arabic Summary: غيّر أبعاد صور JPG وPNG وWebP وGIF وAVIF بالبكسل أو النسبة المئوية أو مقاسات التواصل الجاهزة داخل المتصفح مباشرة دون رفع الملفات أو علامة مائية.
+- Bengali URL (বাংলা): https://ahadex.online/bn/image-resizer/ — ফ্রি ইমেজ রিসাইজার – ছবির মাপ পরিবর্তন ও ব্যাচ রিসাইজ স্টুডিও
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে JPG, PNG, WebP, GIF ও AVIF ছবির পিক্সেল মাপ, শতাংশ, পাসপোর্ট বা সোশ্যাল প্রিসেট পরিবর্তন করুন। তুলনা স্লাইডার ও ZIP ডাউনলোডসহ ফ্রি।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/image-resizer/ — تغيير حجم الصور مجاناً – تعديل مقاس وأبعاد الصور بالبكسل
+  - Arabic Summary: عدّل مقاس وأبعاد صور JPG وPNG وWebP وGIF وAVIF بالبكسل أو النسبة المئوية أو قوالب إنستغرام ويوتيوب محلياً دون رفع الملفات، مع مقارنة فورية وتنزيل ZIP.
 - Primary Topic: image resizer
 - Related Capabilities: resize image online, resize jpg, resize png, resize webp, change image dimensions, resize photo by pixels, image dimension converter
-- Summary: Image Resizer is a free browser-based tool that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images. Resizing happens locally in the browser using the Canvas API. Files are not transmitted to a server during processing, and no account is required.
+- Summary: Image Resizer is a free browser-based batch studio that changes the pixel dimensions of JPG, PNG, WebP, GIF and AVIF images with aspect-ratio lock, social media presets, live before-and-after compare, per-photo overrides, and ZIP export. Files stay in local browser memory with no account or upload required.
 - Step-by-Step Workflow:
   1. Add images: Drag one or more images into the drop zone, or click to open your file browser.
   2. Choose dimensions: Enter exact pixel dimensions, pick a preset, or scale by percentage. Lock the aspect ratio to keep proportions.
@@ -107,7 +107,7 @@
   - Q: Can I maintain the aspect ratio?
     A: Yes. When only one dimension is set, the other is calculated from the original aspect ratio. You can also enter both dimensions to stretch the image.
   - Q: Can I resize multiple images at once?
-    A: Yes. Add multiple files; each is resized independently and can be downloaded individually or together.
+    A: Yes. Add multiple files into the fullscreen batch studio; resize every photo together with shared dimensions or give any single photo custom settings under This Photo, then download individually or all together in one ZIP archive.
   - Q: Do resized downloads include a watermark or login step?
     A: Every resized download is completely watermark-free and requires no account or registration.
   - Q: What are common social media sizes?
@@ -285,18 +285,18 @@
 - Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
 - Preview Image (OG 1200x630): https://ahadex.online/og/remove-background.png
 - English URL: https://ahadex.online/remove-background/
-- Bengali URL (বাংলা): https://ahadex.online/bn/remove-background/ — AI ছবির ব্যাকগ্রাউন্ড রিমুভার - ব্রাউজারে ফ্রি স্বচ্ছ PNG বানান
-  - Bengali Summary: সার্ভারে আপলোড ছাড়াই ব্রাউজারে AI দিয়ে JPG, PNG ও WebP ছবির ব্যাকগ্রাউন্ড সরান। প্রিভিউ ও এজ ফেদারিং মিলিয়ে সরাসরি আসল স্বচ্ছ PNG ডাউনলোড করুন।
-- Arabic RTL URL (العربية): https://ahadex.online/ar/remove-background/ — إزالة خلفية الصور بالذكاء الاصطناعي مجاناً - PNG شفاف بالمتصفح
-  - Arabic Summary: أزل خلفية صور JPG وPNG وWebP بالذكاء الاصطناعي محلياً داخل متصفحك مع معاينة فورية وتنعيم الحواف، وصدّر صوراً شفافة بصيغة PNG دون رفع للخادم.
+- Bengali URL (বাংলা): https://ahadex.online/bn/remove-background/ — ব্যাকগ্রাউন্ড রিমুভ - ফ্রি AI ছবির ব্যাকগ্রাউন্ড রিমুভার
+  - Bengali Summary: আপলোড ছাড়াই ব্রাউজারে AI দিয়ে ছবির ব্যাকগ্রাউন্ড রিমুভ করুন। ইরেজ ও রিস্টোর ব্রাশ, সাদা বা নীল ব্যাকগ্রাউন্ড পরিবর্তন এবং স্বচ্ছ PNG ডাউনলোড।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/remove-background/ — إزالة خلفية الصورة مجاناً - حذف الخلفية وPNG شفاف
+  - Arabic Summary: أزل خلفية الصور بالذكاء الاصطناعي مجاناً داخل متصفحك. عدّل الحواف بفرش المسح والاستعادة وغيّر لون الخلفية وصدّر PNG شفاف دون رفع للخادم.
 - Primary Topic: image background remover
-- Related Capabilities: remove background, background remover, remove background from image, transparent background maker, free background remover online, ai background remover, transparent png maker
+- Related Capabilities: remove background, background remover, remove background from image, transparent background maker, free background remover online, ai background remover, transparent png maker, photo cutout studio
 - Summary: Remove image backgrounds directly in your browser using AI. No account, no paid API, and no image uploads to our processing servers.
 - Step-by-Step Workflow:
-  1. Choose or drop an image: Select a JPG, JPEG, PNG, or WebP file up to 25 MB. File signatures and dimensions are checked locally in your browser.
+  1. Choose a photo or try the sample: Select a JPG, JPEG, PNG, or WebP file up to 25 MB, or click Try Sample Photo to launch the fullscreen Cutout Studio immediately.
   2. Run local AI segmentation: The browser loads the verified U²-Netp model (cached after first use) and isolates the foreground subject inside a background Web Worker.
-  3. Inspect edges & preview backdrops: Drag the before/after slider, zoom in on details, test white/black/custom backdrops, and fine-tune edge feathering.
-  4. Download transparent PNG: Export a genuine 32-bit RGBA PNG with true alpha transparency ready for ecommerce listings, thumbnails, CVs, or design software.
+  3. Refine with Erase, Restore & Backdrop tools: Touch up edges using soft or hard brushes, undo/redo edits via the History panel, compare before/after splits, and preview white, blue, black, or custom backdrops.
+  4. Download transparent PNG or backdrop file: Export a genuine 32-bit RGBA PNG with true alpha transparency—or enable Include selected backdrop color to save a ready-to-use PNG/JPG.
 - Supported Limits & Honest Constraints:
   - Accuracy on fine details: Because U²-Netp evaluates images at 320×320 resolution, very fine wispy hair, fur, semi-transparent glass, or subjects matching the background color may not cut out cleanly on every photo.
   - Single salient subject focus: Crowded group scenes or busy backgrounds with multiple competing focal points can cause partial background retention or missed edge details.
@@ -310,7 +310,7 @@
   - Q: Does the downloaded file actually have a transparent background?
     A: Yes. Unlike tools that fake transparency with a white box, this tool computes a per-pixel alpha channel mask and exports a true 32-bit RGBA PNG file. Opening it in Photoshop, Figma, Canva, or Windows/Mac previewers reveals real transparency.
   - Q: If I select a White, Black, or Custom preview background, will it change my download?
-    A: No. The background swatches only change the preview stage behind your cutout so you can inspect edges for halos. Your downloaded PNG always preserves a true transparent background.
+    A: No—by default, backdrop swatches only change the preview stage behind your cutout so you can inspect edges for halos, and your downloaded PNG remains transparent. If you want that color baked in (for example, a pure white product shot or blue passport background), open the Backdrop tab inside the History panel and enable Include selected backdrop color.
   - Q: Why does the first run take a few extra seconds to start?
     A: On your very first run, the browser downloads the ~4.4 MB U²-Netp AI model and WebAssembly runtime, verifies the SHA-256 checksum, and caches them locally. Future runs skip the network download and start much faster.
   - Q: Which image formats and resolutions are supported?
@@ -407,10 +407,10 @@
 - Status: Live (Free, No Signup, No Watermark, 100% Client-Side)
 - Preview Image (OG 1200x630): https://ahadex.online/og/blur-photo.png
 - English URL: https://ahadex.online/blur-photo/
-- Bengali URL (বাংলা): https://ahadex.online/bn/blur-photo/ — ছবি ব্লার ও সেন্সর টুল – মুখ, নম্বর প্লেট ও গোপন তথ্য ঢাকুন
-  - Bengali Summary: সার্ভারে আপলোড না করেই ব্রাউজারে ছবি থেকে মুখ, গাড়ির নম্বর প্লেট, NID বা স্ক্রিনশটের সংবেদনশীল অংশ Blur, Pixelate ও কালো বক্স দিয়ে ঢাকুন।
-- Arabic RTL URL (العربية): https://ahadex.online/ar/blur-photo/ — أداة تمويه وتغطية الصور – إخفاء الوجوه والبيانات الحساسة مجاناً
-  - Arabic Summary: قم بتمويه الوجوه وتغطية لوحات السيارات والأرقام الحساسة في صور JPG وPNG وWebP مباشرة داخل متصفحك دون رفع الملفات لأي خادم.
+- Bengali URL (বাংলা): https://ahadex.online/bn/blur-photo/ — ছবি ব্লার ও মুখ ঝাপসা করার টুল – নম্বর প্লেট ও NID ঢাকুন
+  - Bengali Summary: সার্ভারে আপলোড না করেই ব্রাউজারে ছবি ব্লার, মুখ ঝাপসা করা, নম্বর প্লেট ও NID কার্ডের গোপন তথ্য Pixelate বা সলিড বক্স দিয়ে নিরাপদে ঢাকুন।
+- Arabic RTL URL (العربية): https://ahadex.online/ar/blur-photo/ — تمويه وتغبيش الصور – طمس الوجه وإخفاء الأرقام مجاناً
+  - Arabic Summary: قم بتمويه وتغبيش الوجوه وطمس لوحات السيارات وأرقام الهوية في صور JPG وPNG وWebP داخل متصفحك مجاناً بدون رفع الملفات لأي خادم.
 - Primary Topic: blur photo online
 - Related Capabilities: pixelate image online, censor photo online, face blur tool, redact image online, hide sensitive info in photo, blur license plate in photo, solid black redact image
 - Summary: AHADEX Privacy Photo Blur & Redact combines a local 2.8 MB BlazeFace and MediaPipe Face Mesh neural pipeline with edge-aware click-to-segment object isolation and manual Photoshop-style zoom/loupe drawing—rewriting selected regions on JPG, PNG, and WebP photos using irreversible multi-pass box blur, pixel mosaic, or solid redaction directly inside your browser without server uploads.

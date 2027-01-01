@@ -244,30 +244,49 @@ test.describe('Local browser-only tool workflows', () => {
     });
 
     await page.goto('/image-compressor/');
-    const pngBuffer = createSamplePngBuffer(80, 80);
+    const fileInput = page.locator('input[type="file"]');
 
-    await page.locator('input[type="file"]').setInputFiles({
+    // Verify invalid file is rejected without opening the studio
+    await fileInput.setInputFiles({
+      name: 'not-an-image.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('plain text payload', 'utf8'),
+    });
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('ic-primary-download')).toHaveCount(0);
+
+    const pngBuffer = createSamplePngBuffer(80, 80);
+    await fileInput.setInputFiles({
       name: 'sample-e2e.png',
       mimeType: 'image/png',
       buffer: pngBuffer,
     });
 
-    await expect(page.getByText('Selected files (1)')).toBeVisible();
-    await page.getByRole('button', { name: 'Compress 1 file' }).click();
+    await expect(page.getByRole('button', { name: /Queue 1/i })).toBeVisible();
+    await expect(page.getByText('sample-e2e.png').first()).toBeVisible();
 
-    await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
-    await expect(page.getByText('sample-e2e.webp')).toBeVisible();
+    const downloadBtn = page.getByTestId('ic-primary-download');
+    await expect(downloadBtn).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await downloadBtn.click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('sample-e2e.webp');
     const outputBytes = await readDownloadBuffer(download);
     expect(outputBytes.byteLength).toBeGreaterThan(20);
+
+    // Verify multi-file upload appends cleanly to Queue 2
+    await fileInput.setInputFiles({
+      name: 'sample-e2e-2.png',
+      mimeType: 'image/png',
+      buffer: createSamplePngBuffer(64, 64),
+    });
+    await expect(page.getByRole('button', { name: /Queue 2/i })).toBeVisible();
     expect(externalRequests).toEqual([]);
   });
 
   test('Image Resizer resizes dimensions locally and downloads valid output', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/image-resizer/');
     const pngBuffer = createSamplePngBuffer(64, 64);
 
@@ -277,22 +296,55 @@ test.describe('Local browser-only tool workflows', () => {
       buffer: pngBuffer,
     });
 
-    await page.getByLabel('Width (px)').fill('32');
-    await page.getByRole('button', { name: 'Resize 1 file' }).click();
+    await expect(page.getByTestId('resize-fullscreen-studio')).toBeVisible();
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobileOverflow).toBe(false);
 
-    await expect(page.getByText('64x64 to 32x32')).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByTestId('studio-width-input').fill('32');
+    await expect(page.getByTestId('studio-height-input')).toHaveValue('32');
+
+    const downloadBtn = page.getByTestId('studio-download-single-btn');
+    await expect(downloadBtn).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await downloadBtn.click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('square-e2e-resized.webp');
+    expect(download.suggestedFilename()).toContain('square-e2e');
+    expect(download.suggestedFilename()).toMatch(/32x32.*\.webp$/);
+
     const outputBytes = await readDownloadBuffer(download);
     expect(outputBytes.byteLength).toBeGreaterThan(20);
+    const dims = await page.evaluate(async (b64) => {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+      const result = { width: bmp.width, height: bmp.height };
+      bmp.close();
+      return result;
+    }, outputBytes.toString('base64'));
+    expect(dims).toEqual({ width: 32, height: 32 });
   });
 
   test('Image Resizer handles aspect-ratio lock/unlock and preset dimensions accurately', async ({
     page,
   }) => {
+    const decodeDims = async (download: Download) => {
+      const outputBytes = await readDownloadBuffer(download);
+      return page.evaluate(async (b64) => {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+        const result = { width: bmp.width, height: bmp.height };
+        bmp.close();
+        return result;
+      }, outputBytes.toString('base64'));
+    };
+
     await page.goto('/image-resizer/');
     const rectPng = createSamplePngBuffer(120, 60);
 
@@ -302,30 +354,53 @@ test.describe('Local browser-only tool workflows', () => {
       buffer: rectPng,
     });
 
-    // 1) Aspect ratio locked (2:1 input -> width 60 produces 60x30)
-    const aspectCheckbox = page.getByLabel('Maintain aspect ratio');
-    await expect(aspectCheckbox).toBeChecked();
-    await expect(page.getByLabel('Height (px)')).toBeDisabled();
-    await page.getByLabel('Width (px)').fill('60');
-    await page.getByRole('button', { name: 'Resize 1 file' }).click();
-    await expect(page.getByText('120x60 to 60x30')).toBeVisible();
+    await expect(page.getByTestId('resize-fullscreen-studio')).toBeVisible();
 
-    // 2) Preset mode syncs dimensions cleanly and outputs exact preset target (1200x675)
-    await page.getByRole('button', { name: 'Preset', exact: true }).click();
-    const presetSelect = page.getByLabel('Preset');
-    await expect(presetSelect).toHaveValue('150x150');
-    await presetSelect.selectOption('1200x675');
-    await page.getByRole('button', { name: 'Resize 1 file' }).click();
-    await expect(page.getByText('120x60 to 1200x675')).toBeVisible();
+    // 1) Aspect ratio locked (2:1 input -> width 60 synchronizes height to 30)
+    const lockBtn = page.getByTestId('studio-aspect-lock-btn');
+    await expect(lockBtn).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('studio-width-input').fill('60');
+    await expect(page.getByTestId('studio-height-input')).toHaveValue('30');
+    await expect(page.getByTestId('studio-download-single-btn')).toBeVisible();
+    const [lockedDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('studio-download-single-btn').click(),
+    ]);
+    expect(await decodeDims(lockedDownload)).toEqual({ width: 60, height: 30 });
+
+    // 2) Preset mode defaults to Keep Ratio (fits 2:1 inside 1280x720 -> 1280x640),
+    //    and toggling to Exact Box outputs exact 1280x720 dimensions
+    await page.getByTestId('mode-btn-presets').click();
+    await page.getByTestId('preset-btn-yt-thumb').click();
+    const presetFitBtn = page.getByRole('button', { name: 'Keep Ratio' });
+    await expect(presetFitBtn).toBeVisible();
+    await expect(page.getByTestId('studio-download-single-btn')).toBeVisible();
+    const [fitPresetDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('studio-download-single-btn').click(),
+    ]);
+    expect(await decodeDims(fitPresetDownload)).toEqual({ width: 1280, height: 640 });
+
+    await presetFitBtn.click();
+    await expect(page.getByRole('button', { name: 'Exact Box' })).toBeVisible();
+    const [exactPresetDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('studio-download-single-btn').click(),
+    ]);
+    expect(await decodeDims(exactPresetDownload)).toEqual({ width: 1280, height: 720 });
 
     // 3) Aspect ratio unlocked allows independent width & height (80x50)
-    await page.getByRole('button', { name: 'Dimensions', exact: true }).click();
-    await aspectCheckbox.uncheck();
-    await expect(page.getByLabel('Height (px)')).toBeEnabled();
-    await page.getByLabel('Width (px)').fill('80');
-    await page.getByLabel('Height (px)').fill('50');
-    await page.getByRole('button', { name: 'Resize 1 file' }).click();
-    await expect(page.getByText('120x60 to 80x50')).toBeVisible();
+    await page.getByTestId('mode-btn-pixels').click();
+    await lockBtn.click();
+    await expect(lockBtn).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('studio-width-input').fill('80');
+    await page.getByTestId('studio-height-input').fill('50');
+    await expect(page.getByTestId('studio-download-single-btn')).toBeVisible();
+    const [unlockedDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('studio-download-single-btn').click(),
+    ]);
+    expect(await decodeDims(unlockedDownload)).toEqual({ width: 80, height: 50 });
   });
 
   test('PDF Compressor optimizes a multi-page PDF locally with zero outbound uploads', async ({
@@ -512,7 +587,10 @@ test.describe('Local browser-only tool workflows', () => {
     await expect(page.getByTestId('cv-live-preview')).toContainText('Sarah Jenkins');
 
     // STAGE 3: Click Use This Template -> Left Live Preview / Right Sequential Editing Panel (NO tab strip)
-    await page.getByRole('button', { name: 'Use This Template' }).click();
+    await page
+      .getByTestId('cv-template-preview-stage')
+      .getByRole('button', { name: 'Use This Template' })
+      .click();
     const previewPane = page.getByTestId('cv-preview-pane');
     const editorPanel = page.getByTestId('cv-editor-panel');
     await expect(previewPane).toBeVisible();
@@ -623,7 +701,10 @@ test.describe('Local browser-only tool workflows', () => {
     await expect(page.getByTestId('cv-recent-use-card')).toHaveCount(1);
 
     await page.getByTestId('cv-template-card').filter({ hasText: 'Manhattan ATS' }).click();
-    await page.getByRole('button', { name: 'Use This Template' }).click();
+    await page
+      .getByTestId('cv-template-preview-stage')
+      .getByRole('button', { name: 'Use This Template' })
+      .click();
     await page.getByTestId('cv-step-next-btn').click(); // -> photo
     await page.getByTestId('cv-step-next-btn').click(); // -> personal
     await page.locator('#cv-full-name').fill('Nadia Karim');
@@ -665,7 +746,10 @@ test.describe('Local browser-only tool workflows', () => {
     expect(previewStageOverflow).toBe(false);
 
     // Stage 3: Mobile split (Live Preview strictly ABOVE Editing Panel)
-    await page.getByRole('button', { name: 'Use This Template' }).click();
+    await page
+      .getByTestId('cv-template-preview-stage')
+      .getByRole('button', { name: 'Use This Template' })
+      .click();
     const previewPane = page.getByTestId('cv-preview-pane');
     const editorPanel = page.getByTestId('cv-editor-panel');
     await expect(previewPane).toBeVisible();
@@ -721,7 +805,10 @@ test.describe('Local browser-only tool workflows', () => {
 
     await page.getByTestId('cv-template-card').first().click();
     await expect(page.getByTestId('cv-template-preview-stage')).toBeVisible();
-    await page.getByRole('button', { name: 'এই টেমপ্লেট ব্যবহার করুন' }).click();
+    await page
+      .getByTestId('cv-template-preview-stage')
+      .getByRole('button', { name: 'এই টেমপ্লেট ব্যবহার করুন' })
+      .click();
 
     // Step 1 inside Editor: Select Arabic CV output language while website remains Bengali
     const cvLangSelect = page.locator('#cv-language-select');
@@ -764,7 +851,7 @@ test.describe('Local browser-only tool workflows', () => {
 
     for (const route of ['/cv-maker/', '/bn/cv-maker/', '/ar/cv-maker/']) {
       await page.goto(route);
-      const steps = page.locator('#how-to-use-visual-guide [data-testid="cv-guide-step"]');
+      const steps = page.locator('#how-to-use-visual-guide [data-testid="tool-guide-step"]');
       await expect(steps).toHaveCount(8);
 
       const count = await steps.count();

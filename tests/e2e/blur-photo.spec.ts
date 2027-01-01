@@ -40,6 +40,11 @@ test.describe('Privacy Photo Blur & Redact E2E', () => {
       page.getByRole('heading', { level: 1, name: /Privacy Photo Blur & Redact/i }),
     ).toBeVisible();
 
+    const rejectBtn = page.getByRole('button', { name: 'Reject All' });
+    if (await rejectBtn.isVisible().catch(() => false)) {
+      await rejectBtn.click();
+    }
+
     // Generate REAL 320x200 JPEG in Chromium: blue background (#1d4ed8), red corner band, and contrasting orange plate badge at (120..200, 75..125) + GPS EXIF
     const canvasJpegBase64 = await page.evaluate(async () => {
       const c = document.createElement('canvas');
@@ -69,41 +74,34 @@ test.describe('Privacy Photo Blur & Redact E2E', () => {
       buffer: Buffer.from(photoWithGps),
     });
 
-    const rejectBtn = page.getByRole('button', { name: 'Reject All' });
-    if (await rejectBtn.isVisible().catch(() => false)) {
-      await rejectBtn.click();
-    }
-
+    await expect(page.getByTestId('blur-fullscreen-studio')).toBeVisible();
     const canvas = page.getByTestId('blur-photo-canvas');
     await expect(canvas).toBeVisible();
-    await canvas.scrollIntoViewIfNeeded();
 
     // Wait for local BlazeFace WASM analysis to finish
     await expect(page.getByText(/Analyzing photo locally/i)).toBeHidden({ timeout: 20000 });
+
+    const historyBadge = page.getByTestId('floating-history-badge');
+    await expect(historyBadge).toContainText('History 1');
 
     // 1. Default Smart AI Click mode: tap the orange badge center (x=0.50, y=0.50) -> isolates ONLY that plate bitmap
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     await page.mouse.click(box!.x + box!.width * 0.5, box!.y + box!.height * 0.5);
-    await expect(page.getByText('Active Masks (1)')).toBeVisible();
-    await expect(page.getByText('#1 Blur (Smart Object)')).toBeVisible();
+    await expect(historyBadge).toContainText('History 2');
 
     // Clicking the already-masked badge again selects it rather than stacking a duplicate blur
     await page.mouse.click(box!.x + box!.width * 0.5, box!.y + box!.height * 0.5);
-    await expect(page.getByText('Active Masks (1)')).toBeVisible();
-    await expect(page.getByText('Adjust Selected Mask')).toBeVisible();
+    await expect(historyBadge).toContainText('History 2');
 
-    // Convert selected Smart Object mask to Solid Redact via Selected Mask Inspector
-    await page
-      .getByTestId('selected-mask-inspector')
-      .getByRole('button', { name: 'Solid Redact', exact: true })
-      .click();
-    await expect(page.getByText('#1 Solid Redact (Smart Object)')).toBeVisible();
+    // Convert active layer effect to Solid Redact
+    const solidBtn = page.getByRole('button', { name: 'Solid Redact', exact: true });
+    await solidBtn.click();
+    await expect(solidBtn).toHaveAttribute('aria-pressed', 'true');
+    const historyAfterSolid = await historyBadge.textContent();
 
-    // 2. Switch to Manual Draw mode: verify accidental micro-click does NOT create junk dots
-    await page.getByRole('button', { name: 'Manual Draw', exact: true }).click();
-    await page.getByRole('button', { name: 'Box', exact: true }).click();
-    await canvas.scrollIntoViewIfNeeded();
+    // 2. Switch to Box tool: verify accidental micro-click does NOT create junk masks
+    await page.getByTestId('studio-tool-box').click();
     const manualBox = await canvas.boundingBox();
     expect(manualBox).not.toBeNull();
 
@@ -111,7 +109,7 @@ test.describe('Privacy Photo Blur & Redact E2E', () => {
       manualBox!.x + manualBox!.width * 0.1,
       manualBox!.y + manualBox!.height * 0.1,
     );
-    await expect(page.getByText('Active Masks (1)')).toBeVisible();
+    await expect(historyBadge).toHaveText(historyAfterSolid ?? '');
 
     // Drag a real manual box + check loupe activates while dragging
     await page.mouse.move(
@@ -133,24 +131,32 @@ test.describe('Privacy Photo Blur & Redact E2E', () => {
       'data-loupe-active',
       'false',
     );
-    await expect(page.getByText('Active Masks (2)')).toBeVisible();
+    await expect(historyBadge).not.toHaveText(historyAfterSolid ?? '');
 
-    // Test 150% Zoom toggle and Undo Last back to Smart Object mask
-    const zoom150Btn = page.getByRole('button', { name: '150%', exact: true });
-    await zoom150Btn.click();
-    await expect(zoom150Btn).toHaveAttribute('aria-pressed', 'true');
+    // Test 150% Zoom step and Undo Last back to Smart Object mask
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(page.getByRole('button', { name: '150%', exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Undo Last' }).click();
-    await expect(page.getByText('Active Masks (1)')).toBeVisible();
+    await page.getByTestId('studio-undo-btn').click();
+    await expect(historyBadge).toHaveText(historyAfterSolid ?? '');
 
     // 3. Export lossless PNG -> verify Solid Redact inside clicked orange badge, crisp untouched background, zero EXIF
     await page.getByLabel('Export Format').selectOption('image/png');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: /Apply & Download Image/i }).click(),
+      page.getByTestId('blur-export-btn').click(),
     ]);
 
-    await expect(page.getByText('Flattened Redacted Photo Ready')).toBeVisible();
+    if (
+      await page
+        .getByTestId('blur-fullscreen-close')
+        .isVisible()
+        .catch(() => false)
+    ) {
+      await page.getByTestId('blur-fullscreen-close').click();
+    }
+    await expect(page.getByTestId('blur-export-result')).toBeVisible();
     await expect(page.getByRole('link', { name: /Verify or Strip EXIF Metadata/i })).toBeVisible();
 
     const outPath = path.join(testInfo.outputDir, 'sensitive-doc-redacted.png');
@@ -222,7 +228,7 @@ test.describe('Privacy Photo Blur & Redact E2E', () => {
 
     await page.goto('/ar/blur-photo/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('h1')).toContainText('تمويه الصور');
+    await expect(page.locator('h1')).toContainText('أداة تمويه وتغبيش الصور وطمس الوجوه مجاناً');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://ahadex.online/ar/blur-photo/',

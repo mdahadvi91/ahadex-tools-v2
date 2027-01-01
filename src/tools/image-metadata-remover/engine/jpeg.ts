@@ -64,10 +64,9 @@ function assertCompleteSosToEoi(bytes: Uint8Array, sosOffset: number): void {
 
   let i = sosEnd;
   while (i < bytes.length) {
-    if (bytes[i] !== 0xff) {
-      i++;
-      continue;
-    }
+    const ffIdx = bytes.indexOf(0xff, i);
+    if (ffIdx === -1) break;
+    i = ffIdx;
     // Consume fill bytes (0xFF)
     while (i + 1 < bytes.length && bytes[i + 1] === 0xff) {
       i++;
@@ -136,7 +135,15 @@ function assertCompleteSosToEoi(bytes: Uint8Array, sosOffset: number): void {
   );
 }
 
-export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
+export interface JpegValidationOptions {
+  /** Internal fast path when the exact buffer or scan slice was already validated. */
+  readonly skipScanValidation?: boolean;
+}
+
+export function inspectJpeg(
+  bytes: Uint8Array,
+  options: JpegValidationOptions = {},
+): JpegInspectionParts {
   assertValidJpegSoi(bytes);
 
   const tags: ExtractedMetadataTag[] = [];
@@ -177,7 +184,9 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
       break;
     }
     if (marker === 0xda) {
-      assertCompleteSosToEoi(bytes, offset);
+      if (!options.skipScanValidation) {
+        assertCompleteSosToEoi(bytes, offset);
+      }
       foundTerminator = true;
       break;
     }
@@ -325,10 +334,15 @@ export function inspectJpeg(bytes: Uint8Array): JpegInspectionParts {
  * while copying DQT/DHT/SOF/SOS..EOI scan bytes verbatim (zero quality loss).
  * Throws MetadataEngineError('CORRUPT_HEADER') if the JPEG is malformed or incomplete.
  */
-export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boolean): Uint8Array {
+export function stripJpegLossless(
+  bytes: Uint8Array,
+  preserveColorProfile: boolean,
+  options: JpegValidationOptions = {},
+): Uint8Array {
   assertValidJpegSoi(bytes);
 
   const chunks: Uint8Array[] = [bytes.subarray(0, 2)]; // SOI FF D8
+  let totalBytes = 2;
   let offset = 2;
 
   while (offset < bytes.length) {
@@ -350,10 +364,14 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
     const marker = bytes[ffEnd + 1];
 
     if (marker === 0xda) {
-      assertCompleteSosToEoi(bytes, ffEnd);
+      if (!options.skipScanValidation) {
+        assertCompleteSosToEoi(bytes, ffEnd);
+      }
       // SOS (Start of Scan): append everything from SOS to EOI intact
-      chunks.push(bytes.subarray(ffEnd));
-      return concatChunks(chunks);
+      const scanSlice = bytes.subarray(ffEnd);
+      chunks.push(scanSlice);
+      totalBytes += scanSlice.length;
+      return concatChunks(chunks, totalBytes);
     }
     if (marker === 0xd9) {
       throw new MetadataEngineError(
@@ -363,6 +381,7 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
     }
     if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
       chunks.push(bytes.subarray(ffEnd, ffEnd + 2));
+      totalBytes += 2;
       offset = ffEnd + 2;
       continue;
     }
@@ -390,7 +409,9 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
       !isAppOrComment || isApp0Jfif || (isApp2Icc && preserveColorProfile) || isApp14Adobe;
 
     if (shouldKeep) {
-      chunks.push(bytes.subarray(ffEnd, segEnd));
+      const segSlice = bytes.subarray(ffEnd, segEnd);
+      chunks.push(segSlice);
+      totalBytes += segSlice.length;
     }
 
     offset = segEnd;
@@ -402,14 +423,13 @@ export function stripJpegLossless(bytes: Uint8Array, preserveColorProfile: boole
   );
 }
 
-function concatChunks(chunks: readonly Uint8Array[]): Uint8Array {
-  let total = 0;
-  for (const c of chunks) total += c.length;
-  const out = new Uint8Array(total);
+function concatChunks(chunks: readonly Uint8Array[], totalBytes: number): Uint8Array {
+  const out = new Uint8Array(totalBytes);
   let pos = 0;
-  for (const c of chunks) {
-    out.set(c, pos);
-    pos += c.length;
+  for (let i = 0; i < chunks.length; i++) {
+    const chunk = chunks[i];
+    out.set(chunk, pos);
+    pos += chunk.length;
   }
   return out;
 }

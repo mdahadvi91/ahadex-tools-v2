@@ -24,25 +24,43 @@ const GUIDED_SLUGS = [
   'scientific-calculator',
 ] as const;
 
+const EXPECTED_STEP_COUNTS: Readonly<Record<(typeof GUIDED_SLUGS)[number], number>> = {
+  'split-pdf': 3,
+  'merge-pdf': 3,
+  'pdf-compressor': 3,
+  'pdf-to-jpg': 3,
+  'image-to-pdf': 3,
+  'image-compressor': 6,
+  'image-resizer': 6,
+  'blur-photo': 6,
+  'remove-background': 6,
+  'image-metadata-remover': 3,
+  'favicon-generator': 3,
+  'word-counter': 3,
+  'json-to-csv': 3,
+  'online-timer': 3,
+  'online-stopwatch': 3,
+  'scientific-calculator': 3,
+};
+
 test.describe('Annotated Visual Step-by-Step Guides', () => {
   test('all 16 tools render lazy 960x560 WebP guide screenshots with SVG callouts', async ({
     page,
   }) => {
     for (const slug of GUIDED_SLUGS) {
+      const expectedSteps = EXPECTED_STEP_COUNTS[slug];
       await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
       const guideSection = page.locator('#how-to-use-visual-guide');
       await guideSection.scrollIntoViewIfNeeded();
       await expect(guideSection, `${slug} missing #how-to-use-visual-guide`).toBeVisible();
 
       const steps = guideSection.locator('[data-testid="tool-guide-step"]');
-      await expect(steps, `${slug} expected 3 guide steps`).toHaveCount(3);
+      await expect(steps, `${slug} expected ${expectedSteps} guide steps`).toHaveCount(
+        expectedSteps,
+      );
 
-      const imgs = guideSection.locator('img');
-      const count = await imgs.count();
-      expect(count).toBe(3);
-
-      for (let i = 0; i < count; i++) {
-        const img = imgs.nth(i);
+      for (let i = 0; i < expectedSteps; i++) {
+        const img = steps.nth(i).locator('img');
         await img.scrollIntoViewIfNeeded();
         await expect(img).toHaveAttribute('loading', 'lazy');
         await expect(img).toHaveAttribute('width', '960');
@@ -74,10 +92,10 @@ test.describe('Annotated Visual Step-by-Step Guides', () => {
   }) => {
     const cases = [
       {
-        path: '/image-compressor/',
-        slug: 'image-compressor',
+        path: '/pdf-compressor/',
+        slug: 'pdf-compressor',
         totalSteps: 3,
-        showLabel: 'Show Guide',
+        showLabel: 'Quick Guide',
         moreLabel: 'Show More (2 more steps)',
         lessLabel: 'Show Less',
         hideLabel: 'Hide Guide',
@@ -87,17 +105,17 @@ test.describe('Annotated Visual Step-by-Step Guides', () => {
         path: '/cv-maker/',
         slug: 'cv-maker',
         totalSteps: 8,
-        showLabel: 'Show Guide',
+        showLabel: 'Quick Guide',
         moreLabel: 'Show More (7 more steps)',
         lessLabel: 'Show Less',
         hideLabel: 'Hide Guide',
         dir: 'ltr',
       },
       {
-        path: '/bn/image-compressor/',
-        slug: 'image-compressor',
+        path: '/bn/pdf-compressor/',
+        slug: 'pdf-compressor',
         totalSteps: 3,
-        showLabel: 'গাইড দেখুন',
+        showLabel: 'দ্রুত গাইড',
         moreLabel: 'আরও দেখুন (বাকি 2টি ধাপ)',
         lessLabel: 'কম দেখুন',
         hideLabel: 'বন্ধ করুন',
@@ -107,7 +125,7 @@ test.describe('Annotated Visual Step-by-Step Guides', () => {
         path: '/ar/split-pdf/',
         slug: 'split-pdf',
         totalSteps: 3,
-        showLabel: 'عرض الدليل',
+        showLabel: 'دليل سريع',
         moreLabel: 'عرض المزيد (2 خطوات أخرى)',
         lessLabel: 'عرض أقل',
         hideLabel: 'إخفاء الدليل',
