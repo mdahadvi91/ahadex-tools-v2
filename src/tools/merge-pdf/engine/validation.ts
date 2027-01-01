@@ -10,8 +10,6 @@ export const MAX_PDF_BYTES = 50 * 1024 * 1024;
 export const MAX_BATCH_BYTES = 200 * 1024 * 1024;
 export const MAX_MERGED_PAGES = 200;
 
-const PDF_HEADER = '%PDF-';
-
 export interface MergePdfErrorDetails {
   readonly fileName?: string;
   readonly totalPages?: number;
@@ -63,11 +61,22 @@ export function validateSingleMergeBuffer(item: {
       details: { fileName: item.fileName },
     };
   }
-  const decoder = new TextDecoder('ascii', { fatal: false });
-  const header = decoder.decode(
-    new Uint8Array(item.bytes, 0, Math.min(item.bytes.byteLength, 1024)),
-  );
-  if (!header.includes(PDF_HEADER)) {
+  const headLen = Math.min(item.bytes.byteLength, 1024);
+  const head = new Uint8Array(item.bytes, 0, headLen);
+  let hasPdfHeader = false;
+  for (let i = 0; i <= headLen - 5; i++) {
+    if (
+      head[i] === 0x25 && // '%'
+      head[i + 1] === 0x50 && // 'P'
+      head[i + 2] === 0x44 && // 'D'
+      head[i + 3] === 0x46 && // 'F'
+      head[i + 4] === 0x2d // '-'
+    ) {
+      hasPdfHeader = true;
+      break;
+    }
+  }
+  if (!hasPdfHeader) {
     return {
       valid: false,
       code: 'invalid-pdf',

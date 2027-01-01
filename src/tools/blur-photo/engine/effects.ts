@@ -204,6 +204,10 @@ function boxBlurHorizontal(
   radius: number,
 ): void {
   const rowBytes = patchW * 4;
+  const fullWin = radius * 2 + 1;
+  const fullInv = 1 / fullWin;
+  const hasInterior = patchW > fullWin;
+
   for (let y = 0; y < patchH; y++) {
     const rowOffset = y * rowBytes;
     let accR = 0;
@@ -212,7 +216,7 @@ function boxBlurHorizontal(
     let accA = 0;
     let winCount = 0;
 
-    // Preload [0 .. radius - 1] so the loop for x adds (x + radius) and removes (x - radius - 1) identically.
+    // Preload [0 .. radius - 1] so x = 0 adds (x + radius) cleanly.
     const preloadEnd = Math.min(patchW, radius);
     for (let ix = 0; ix < preloadEnd; ix++) {
       const idx = rowOffset + ix * 4;
@@ -223,32 +227,88 @@ function boxBlurHorizontal(
       winCount++;
     }
 
-    for (let x = 0; x < patchW; x++) {
-      const addX = x + radius;
-      if (addX < patchW) {
-        const idx = rowOffset + addX * 4;
-        accR += src[idx];
-        accG += src[idx + 1];
-        accB += src[idx + 2];
-        accA += src[idx + 3];
-        winCount++;
+    if (!hasInterior) {
+      for (let x = 0; x < patchW; x++) {
+        const addX = x + radius;
+        if (addX < patchW) {
+          const idx = rowOffset + addX * 4;
+          accR += src[idx];
+          accG += src[idx + 1];
+          accB += src[idx + 2];
+          accA += src[idx + 3];
+          winCount++;
+        }
+        const remX = x - radius - 1;
+        if (remX >= 0) {
+          const idx = rowOffset + remX * 4;
+          accR -= src[idx];
+          accG -= src[idx + 1];
+          accB -= src[idx + 2];
+          accA -= src[idx + 3];
+          winCount--;
+        }
+        const dstIdx = rowOffset + x * 4;
+        const inv = 1 / winCount;
+        dst[dstIdx] = (accR * inv + 0.5) | 0;
+        dst[dstIdx + 1] = (accG * inv + 0.5) | 0;
+        dst[dstIdx + 2] = (accB * inv + 0.5) | 0;
+        dst[dstIdx + 3] = (accA * inv + 0.5) | 0;
       }
-      const remX = x - radius - 1;
-      if (remX >= 0) {
-        const idx = rowOffset + remX * 4;
-        accR -= src[idx];
-        accG -= src[idx + 1];
-        accB -= src[idx + 2];
-        accA -= src[idx + 3];
-        winCount--;
-      }
+      continue;
+    }
 
-      const dstIdx = rowOffset + x * 4;
+    // Left ramp: x in [0 .. radius] (window grows up to fullWin).
+    let dstIdx = rowOffset;
+    let addIdx = rowOffset + radius * 4;
+    for (let x = 0; x <= radius; x++) {
+      accR += src[addIdx];
+      accG += src[addIdx + 1];
+      accB += src[addIdx + 2];
+      accA += src[addIdx + 3];
+      winCount++;
+      addIdx += 4;
+
       const inv = 1 / winCount;
-      dst[dstIdx] = Math.min(255, Math.max(0, (accR * inv + 0.5) | 0));
-      dst[dstIdx + 1] = Math.min(255, Math.max(0, (accG * inv + 0.5) | 0));
-      dst[dstIdx + 2] = Math.min(255, Math.max(0, (accB * inv + 0.5) | 0));
-      dst[dstIdx + 3] = Math.min(255, Math.max(0, (accA * inv + 0.5) | 0));
+      dst[dstIdx] = (accR * inv + 0.5) | 0;
+      dst[dstIdx + 1] = (accG * inv + 0.5) | 0;
+      dst[dstIdx + 2] = (accB * inv + 0.5) | 0;
+      dst[dstIdx + 3] = (accA * inv + 0.5) | 0;
+      dstIdx += 4;
+    }
+
+    // Interior: x in [radius + 1 .. patchW - radius - 1] (constant fullWin, branch-free).
+    let remIdx = rowOffset;
+    const interiorEndX = patchW - radius;
+    for (let x = radius + 1; x < interiorEndX; x++) {
+      accR += src[addIdx] - src[remIdx];
+      accG += src[addIdx + 1] - src[remIdx + 1];
+      accB += src[addIdx + 2] - src[remIdx + 2];
+      accA += src[addIdx + 3] - src[remIdx + 3];
+      addIdx += 4;
+      remIdx += 4;
+
+      dst[dstIdx] = (accR * fullInv + 0.5) | 0;
+      dst[dstIdx + 1] = (accG * fullInv + 0.5) | 0;
+      dst[dstIdx + 2] = (accB * fullInv + 0.5) | 0;
+      dst[dstIdx + 3] = (accA * fullInv + 0.5) | 0;
+      dstIdx += 4;
+    }
+
+    // Right ramp: x in [patchW - radius .. patchW - 1] (window shrinks).
+    for (let x = interiorEndX; x < patchW; x++) {
+      accR -= src[remIdx];
+      accG -= src[remIdx + 1];
+      accB -= src[remIdx + 2];
+      accA -= src[remIdx + 3];
+      winCount--;
+      remIdx += 4;
+
+      const inv = 1 / winCount;
+      dst[dstIdx] = (accR * inv + 0.5) | 0;
+      dst[dstIdx + 1] = (accG * inv + 0.5) | 0;
+      dst[dstIdx + 2] = (accB * inv + 0.5) | 0;
+      dst[dstIdx + 3] = (accA * inv + 0.5) | 0;
+      dstIdx += 4;
     }
   }
 }
@@ -262,54 +322,92 @@ function boxBlurVertical(
   radius: number,
 ): void {
   const rowBytes = patchW * 4;
+  const fullWin = radius * 2 + 1;
+  const fullInv = 1 / fullWin;
   colAcc.fill(0);
   let colWinCount = 0;
 
-  // Preload rows [0 .. radius - 1] so each row y adds (y + radius) and removes (y - radius - 1) identically.
+  // Preload rows [0 .. radius - 1] so y = 0 adds (y + radius) cleanly.
   const preloadEndY = Math.min(patchH, radius);
   for (let iy = 0; iy < preloadEndY; iy++) {
     const rowBase = iy * rowBytes;
-    for (let p = 0; p < rowBytes; p += 4) {
+    for (let p = 0; p < rowBytes; p++) {
       colAcc[p] += src[rowBase + p];
-      colAcc[p + 1] += src[rowBase + p + 1];
-      colAcc[p + 2] += src[rowBase + p + 2];
-      colAcc[p + 3] += src[rowBase + p + 3];
     }
     colWinCount++;
   }
 
-  for (let y = 0; y < patchH; y++) {
-    const addY = y + radius;
-    if (addY < patchH) {
-      const addBase = addY * rowBytes;
-      for (let p = 0; p < rowBytes; p += 4) {
-        colAcc[p] += src[addBase + p];
-        colAcc[p + 1] += src[addBase + p + 1];
-        colAcc[p + 2] += src[addBase + p + 2];
-        colAcc[p + 3] += src[addBase + p + 3];
+  if (patchH <= fullWin) {
+    for (let y = 0; y < patchH; y++) {
+      const addY = y + radius;
+      if (addY < patchH) {
+        const addBase = addY * rowBytes;
+        for (let p = 0; p < rowBytes; p++) {
+          colAcc[p] += src[addBase + p];
+        }
+        colWinCount++;
       }
-      colWinCount++;
-    }
-    const remY = y - radius - 1;
-    if (remY >= 0) {
-      const remBase = remY * rowBytes;
-      for (let p = 0; p < rowBytes; p += 4) {
-        colAcc[p] -= src[remBase + p];
-        colAcc[p + 1] -= src[remBase + p + 1];
-        colAcc[p + 2] -= src[remBase + p + 2];
-        colAcc[p + 3] -= src[remBase + p + 3];
+      const remY = y - radius - 1;
+      if (remY >= 0) {
+        const remBase = remY * rowBytes;
+        for (let p = 0; p < rowBytes; p++) {
+          colAcc[p] -= src[remBase + p];
+        }
+        colWinCount--;
       }
-      colWinCount--;
+      const dstBase = y * rowBytes;
+      const inv = 1 / colWinCount;
+      for (let p = 0; p < rowBytes; p++) {
+        dst[dstBase + p] = (colAcc[p] * inv + 0.5) | 0;
+      }
     }
+    return;
+  }
 
-    const dstBase = y * rowBytes;
-    const inv = 1 / colWinCount;
-    for (let p = 0; p < rowBytes; p += 4) {
-      dst[dstBase + p] = Math.min(255, Math.max(0, (colAcc[p] * inv + 0.5) | 0));
-      dst[dstBase + p + 1] = Math.min(255, Math.max(0, (colAcc[p + 1] * inv + 0.5) | 0));
-      dst[dstBase + p + 2] = Math.min(255, Math.max(0, (colAcc[p + 2] * inv + 0.5) | 0));
-      dst[dstBase + p + 3] = Math.min(255, Math.max(0, (colAcc[p + 3] * inv + 0.5) | 0));
+  // Top ramp: y in [0 .. radius].
+  let addBase = radius * rowBytes;
+  let dstBase = 0;
+  for (let y = 0; y <= radius; y++) {
+    for (let p = 0; p < rowBytes; p++) {
+      colAcc[p] += src[addBase + p];
     }
+    colWinCount++;
+    addBase += rowBytes;
+
+    const inv = 1 / colWinCount;
+    for (let p = 0; p < rowBytes; p++) {
+      dst[dstBase + p] = (colAcc[p] * inv + 0.5) | 0;
+    }
+    dstBase += rowBytes;
+  }
+
+  // Interior: y in [radius + 1 .. patchH - radius - 1] (single linear pass, constant fullInv).
+  let remBase = 0;
+  const interiorEndY = patchH - radius;
+  for (let y = radius + 1; y < interiorEndY; y++) {
+    for (let p = 0; p < rowBytes; p++) {
+      const v = colAcc[p] + src[addBase + p] - src[remBase + p];
+      colAcc[p] = v;
+      dst[dstBase + p] = (v * fullInv + 0.5) | 0;
+    }
+    addBase += rowBytes;
+    remBase += rowBytes;
+    dstBase += rowBytes;
+  }
+
+  // Bottom ramp: y in [patchH - radius .. patchH - 1].
+  for (let y = interiorEndY; y < patchH; y++) {
+    for (let p = 0; p < rowBytes; p++) {
+      colAcc[p] -= src[remBase + p];
+    }
+    colWinCount--;
+    remBase += rowBytes;
+
+    const inv = 1 / colWinCount;
+    for (let p = 0; p < rowBytes; p++) {
+      dst[dstBase + p] = (colAcc[p] * inv + 0.5) | 0;
+    }
+    dstBase += rowBytes;
   }
 }
 
@@ -399,18 +497,24 @@ export function applyBlurToPixels(
       0.08,
       Math.min(0.32, (radius * 1.4) / Math.max(8, Math.min(rx, ry))),
     );
+    const invRx = 1 / rx;
+    const invRy = 1 / ry;
+    const invFeatherNorm = 1 / featherNorm;
     for (let y = bounds.y; y < maxY; y++) {
-      const ny = (y - cy) / ry;
+      const ny = (y - cy) * invRy;
       const nySq = ny * ny;
       if (nySq > 1) continue;
+      const srcRowBase = (y - padY0) * patchW - padX0;
+      const dstRowBase = y * imgWidth;
       for (let x = bounds.x; x < maxX; x++) {
-        const nx = (x - cx) / rx;
-        const normDist = Math.sqrt(nx * nx + nySq);
-        if (normDist > 1) continue;
-        const alpha = smoothStep01((1 - normDist) / featherNorm);
+        const nx = (x - cx) * invRx;
+        const distSq = nx * nx + nySq;
+        if (distSq > 1) continue;
+        const t = (1 - Math.sqrt(distSq)) * invFeatherNorm;
+        const alpha = t >= 1 ? 1 : t <= 0 ? 0 : t * t * (3 - 2 * t);
         if (alpha <= 0) continue;
-        const srcIdx = ((y - padY0) * patchW + (x - padX0)) * 4;
-        const dstIdx = (y * imgWidth + x) * 4;
+        const srcIdx = (srcRowBase + x) * 4;
+        const dstIdx = (dstRowBase + x) * 4;
         if (alpha >= 0.99) {
           pixels[dstIdx] = src[srcIdx];
           pixels[dstIdx + 1] = src[srcIdx + 1];

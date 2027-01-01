@@ -17,13 +17,12 @@ describe('blur-photo pixel redaction performance', () => {
       pixels[i + 3] = 255;
     }
 
-    const start = performance.now();
-    applyRedactionsToPixels(pixels, width, height, [
+    const regions = [
       {
         id: 'face-1',
         label: 'Face',
-        shape: 'ellipse',
-        effect: 'blur',
+        shape: 'ellipse' as const,
+        effect: 'blur' as const,
         strength: 70,
         solidColor: '#0f172a',
         x: 400,
@@ -34,8 +33,8 @@ describe('blur-photo pixel redaction performance', () => {
       {
         id: 'plate-1',
         label: 'Plate',
-        shape: 'rect',
-        effect: 'pixelate',
+        shape: 'rect' as const,
+        effect: 'pixelate' as const,
         strength: 60,
         solidColor: '#0f172a',
         x: 900,
@@ -43,7 +42,17 @@ describe('blur-photo pixel redaction performance', () => {
         width: 320,
         height: 110,
       },
+    ];
+
+    // Warm up V8 JIT on a small buffer so the benchmark measures steady-state
+    // redaction performance rather than cold compilation overhead under CI coverage.
+    applyRedactionsToPixels(new Uint8ClampedArray(160 * 120 * 4), 160, 120, [
+      { ...regions[0], x: 10, y: 10, width: 64, height: 64 },
+      { ...regions[1], x: 80, y: 20, width: 64, height: 48 },
     ]);
+
+    const start = performance.now();
+    applyRedactionsToPixels(pixels, width, height, regions);
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(250);
   });
